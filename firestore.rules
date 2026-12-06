@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only these Google accounts can use the app. Add your friend's Gmail here.
+    function allowed() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['YOUR_GMAIL@gmail.com', 'FRIEND_GMAIL@gmail.com'];
+    }
+    // Everyone on the list can read each other's data (for the Duo tab),
+    // but you can only change your own.
+    match /people/{uid} {
+      allow read: if allowed();
+      allow write: if allowed() && request.auth.uid == uid;
+      match /parts/{part} {
+        allow read: if allowed();
+        allow write: if allowed() && request.auth.uid == uid;
+      }
+    }
+  }
+}

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duo Tracker</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+/* Paste your Firebase web config here */
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA2xP73ZYDz2XvKPt1OlQSrXYQQw--WgQM",
+  authDomain: "duo-tracker-5dca7.firebaseapp.com",
+  projectId: "duo-tracker-5dca7",
+  storageBucket: "duo-tracker-5dca7.firebasestorage.app",
+  messagingSenderId: "678527478444",
+  appId: "1:678527478444:web:305a9e6c4db2e2de4c8d09"
+};
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: two friends keeping each other honest: direct, quick, a little sporty.
+   IDEA: a ring-bound planner with coloured index tabs, one tab per part of life, and a shared scoreboard page.
+   PICTURE: the working app itself; Today opens with "study this first" and your buddy's live status.
+   COLOUR and TYPE: white paper, tomato red for you, cobalt for your buddy, charcoal ink; Manrope.
+   LAYOUT: sticky tab strip, then cards in one column, two above 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--paper:light-dark(#f6f5f2,#1c1c20);--ink:light-dark(#1d1d1f,#f1f0ed);--mute:light-dark(#6b6b70,#a2a2a8);--line:light-dark(#e4e2dc,#2e2e34);--red:#e5484d;--blue:light-dark(#2251d6,#7d9bff);--ok:light-dark(#1f8a4c,#4cc985)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;padding:12px max(4vw,14px) 6px;flex-wrap:wrap}
+h1{font-size:22px;margin:0;font-weight:800;letter-spacing:-.02em}
+h2{font-size:19px;margin:0 0 10px;font-weight:800}
+h3{font-size:16px;margin:16px 0 4px}
+.tabs{display:flex;gap:2px;overflow-x:auto;padding:0 max(4vw,14px);scrollbar-width:none}
+.tabs button{flex:none;border:0;border-radius:0;background:none;font:600 15px Manrope,sans-serif;color:var(--mute);padding:10px 11px;border-bottom:3px solid transparent;min-height:44px}
+.tabs button.on{color:var(--ink);border-color:var(--red)}
+.pill{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--red);color:#fff;border-radius:99px;padding:5px 5px 5px 14px;font-weight:700;font-size:14px}
+.pill button{background:#fff;color:var(--red);border:0;border-radius:99px;min-height:34px;padding:0 12px;font-size:13px}
+main{max-width:1180px;margin:0 auto;padding:20px max(4vw,14px) 80px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wide{grid-column:1/-1}}
+.card{background:var(--paper);border-radius:14px;padding:18px}
+.big{font-size:clamp(32px,6vw,50px);font-weight:800;line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mute{color:var(--mute);font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.grow{flex:1}
+input,select{font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;max-width:100%}
+input[type=color]{padding:3px;width:48px}
+button{font:700 15px Manrope,sans-serif;cursor:pointer;border-radius:10px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.red{background:var(--red);color:#fff;border-color:var(--red)}
+button.x{border:0;background:none;color:var(--mute);padding:0 8px;min-width:44px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar>i{display:block;height:100%;background:var(--red);border-radius:99px}
+.bar.b>i{background:var(--blue)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.tag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--line);white-space:nowrap}
+.tag.test{background:var(--red);color:#fff}.tag.assignment{background:var(--blue);color:var(--bg)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .h{font-size:12px;color:var(--mute);text-align:center}
+.cal button{min-height:64px;padding:4px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;font:600 13px Manrope,sans-serif;border-radius:8px}
+.cal button.out{opacity:.35}.cal button.today{border-color:var(--red);border-width:2px}.cal button.sel{background:var(--ink);color:var(--bg)}
+.cal small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:4px;padding:0 3px;margin-top:2px;color:#fff}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;margin-top:6px}.days i{aspect-ratio:1;border-radius:4px;background:var(--line)}.days i.on{background:var(--ok)}
+.chk{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);font-size:20px;padding:0;flex:none}
+.chk.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.alert{background:var(--red);color:#fff;border-radius:14px;padding:14px 18px;font-weight:600}
+.alert.b{background:var(--blue);color:var(--bg)}
+.alert button{background:transparent;color:inherit;border-color:currentColor;min-height:36px;margin-left:8px}
+.cols{display:flex;align-items:flex-end;gap:6px;height:140px}.cols div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--mute)}.cols b{width:100%;background:var(--red);border-radius:6px 6px 0 0;min-height:2px}.cols b.over{background:var(--ink)}.cols b.b{background:var(--blue)}
+.fig{position:relative;height:200px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.glass{display:flex;gap:6px;flex-wrap:wrap}.glass button{width:40px;min-height:52px;padding:0;border-radius:6px 6px 12px 12px;border:2px solid var(--blue)}.glass button.on{background:var(--blue)}
+.vs{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:0}
+.vs>*{padding:10px 6px;border-top:1px solid var(--line)}.vs .hd{font-weight:800;border-top:0}.vs .me{color:var(--red)}.vs .bd{color:var(--blue)}.vs .win{font-weight:800}.vs .win::after{content:" ★"}
+.who{display:flex;align-items:center;gap:10px}.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;display:none;gap:10px;align-items:center;z-index:9;max-width:92vw}
+#toast button{min-height:36px;background:var(--bg);color:var(--ink)}
+textarea{width:100%;min-height:90px;font:13px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px}
+details summary{cursor:pointer;font-weight:700;min-height:32px}
+@media(max-width:600px){.cal button{min-height:48px}.cal small{display:none}.cal button.has::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--red);margin-top:4px}}
+@media(prefers-reduced-motion:no-preference){.bar>i{transition:width .4s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Duo Tracker</h1><span class="mute" id="sync">Saved on this device</span><div id="timerPill" style="margin-left:auto"></div></div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main id="main"><section class="card">Loading…</section></main>
+<div id="toast"><span id="toastMsg"></span><button id="undo">Undo</button></div>
+<script>
+{
+const TABS=[["today","Today"],["duo","Duo"],["study","Study"],["calendar","Calendar"],["todo","To-do"],["food","Food"],["gym","Gym"],["sleep","Sleep"],["time","Time"],["skills","Skills"],["goals","Goals"],["settings","Settings"]];
+const CATS=["Study","Class","Gym","Work","Sleep","Social","Phone / screens","Chores","Other"];
+const LOGS=["food","sets","time","sleep"];
+let KEY="duoTracker.v1";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const dk=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parseD=s=>{const[y,m,d]=String(s).split("-").map(Number);return new Date(y,(m||1)-1,d||1)};
+const today=()=>dk(new Date());
+const addDays=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return dk(d)};
+const daysUntil=s=>Math.round((parseD(s)-parseD(today()))/864e5);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const fmtDur=ms=>{const m=Math.round(ms/6e4);return m<60?m+"m":Math.floor(m/60)+"h "+pad(m%60)+"m"};
+const fmtClock=ms=>{const s=Math.max(0,Math.floor(ms/1e3));return Math.floor(s/3600)+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60)};
+const niceDate=s=>parseD(s).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+const whenTxt=n=>n===0?"today":n===1?"tomorrow":n<0?(-n)+"d ago":"in "+n+" days";
+const inLast=(date,days)=>{const n=daysUntil(date);return n<=0&&n>-days};
+
+const blank=()=>({subjects:[],events:[],todos:[],food:[],sets:[],time:[],sleep:[],skills:[],goals:[],water:{},nudges:[],seenNudge:0,
+  foodGoal:{kcal:2400,p:150},waterGoal:8,sleepGoal:8,unit:"kg",nick:"",timer:null,updated:0});
+const fix=x=>Object.assign(blank(),x||{});
+let S=blank(),authUser=null,authReady=false;
+let tab=location.hash.slice(1);if(!TABS.some(t=>t[0]===tab))tab="today";
+const ui={calMonth:today().slice(0,7),calSel:today(),foodDay:today(),gymEx:"",todoShowDone:false};
+let db=null,me=null,names={},buddies={},written={},saveT=null,saving=false,again=false,last=null;
+
+/* ---------- saving & sync ---------- */
+function partsOf(X){
+  const core={...X};LOGS.forEach(k=>delete core[k]);
+  const p={core:JSON.stringify(core)},tmp={};
+  LOGS.forEach(k=>X[k].forEach(e=>{const m=(k==="time"?dk(new Date(e.start)):e.date).slice(0,7);(tmp[k+"-"+m]=tmp[k+"-"+m]||[]).push(e)}));
+  for(const id in tmp)p[id]=JSON.stringify(tmp[id]);return p;
+}
+function assemble(docs){
+  const core=docs.find(d=>d.id==="core");if(!core)return null;
+  let X;try{X=fix(JSON.parse(core.data().json))}catch(e){return null}
+  LOGS.forEach(k=>X[k]=[]);
+  docs.forEach(d=>{const k=d.id.split("-")[0];if(LOGS.includes(k)){try{X[k].push(...JSON.parse(d.data().json))}catch(e){}}});
+  return X;
+}
+async function flush(){
+  if(!db||!me)return;if(saving){again=true;return}saving=true;
+  try{
+    const p=partsOf(S),col=db.collection("people/"+me+"/parts");
+    for(const id in written)if(!(id in p))p[id]="[]";
+    for(const id in p)if(written[id]!==p[id]){await col.doc(id).set({json:p[id]});written[id]=p[id]}
+    await db.doc("people/"+me).set({updated:S.updated,name:authUser?.displayName||S.nick||"",photo:authUser?.photoURL||""});
+    setSync("Synced");
+  }catch(e){setSync(e&&e.code==="quota_exceeded"?"Storage full, sync stopped":"Saved on this device, sync failed")}
+  saving=false;if(again){again=false;flush()}
+}
+function save(){
+  S.updated=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  clearTimeout(saveT);saveT=setTimeout(flush,800);
+}
+function setSync(t){document.getElementById("sync").textContent=t}
+function change(fn,msg){last=JSON.stringify(S);fn();save();render();if(msg)toast(msg,true)}
+function toast(m,undo){const t=document.getElementById("toast");document.getElementById("toastMsg").textContent=m;document.getElementById("undo").style.display=undo?"":"none";t.style.display="flex";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",5000)}
+document.getElementById("undo").onclick=()=>{if(last){S=fix(JSON.parse(last));last=null;save();render()}document.getElementById("toast").style.display="none"};
+
+/* ---------- stats (work for you or your buddy) ---------- */
+const subjOf=(X,id)=>X.subjects.find(s=>s.id===id);
+const subj=id=>subjOf(S,id);
+const subjOpts=(sel,none)=>(none?`<option value="">${none}</option>`:"")+S.subjects.map(s=>`<option value="${esc(s.id)}"${s.id===sel?" selected":""}>${esc(s.name)}</option>`).join("");
+const entryMs=e=>(e.end||Date.now())-e.start;
+function timeIn(X,days,filter){const from=parseD(addDays(today(),-days+1)).getTime();return X.time.concat(X.timer?[X.timer]:[]).filter(e=>e.start>=from&&(!filter||filter(e))).reduce((a,e)=>a+entryMs(e),0)}
+const studyMs=(X,d)=>timeIn(X,d,e=>e.cat==="Study");
+const gymDays=(X,d)=>new Set(X.sets.filter(s=>inLast(s.date,d)).map(s=>s.date)).size;
+const sleepHrs=e=>{let a=e.bed.split(":").map(Number),b=e.wake.split(":").map(Number);let m=(b[0]*60+b[1])-(a[0]*60+a[1]);if(m<=0)m+=1440;return m/60};
+const sleepAvg=(X,d)=>{const s=X.sleep.filter(e=>inLast(e.date,d));return s.length?s.reduce((a,e)=>a+sleepHrs(e),0)/s.length:0};
+const skillChecks=(X,d)=>X.skills.reduce((a,s)=>a+Object.keys(s.days).filter(k=>inLast(k,d)).length,0);
+const todosDone=(X,d)=>X.todos.filter(t=>t.done&&t.doneOn&&inLast(t.doneOn,d)).length;
+const kcalOn=(X,d)=>X.food.filter(f=>f.date===d).reduce((a,f)=>a+ +f.kcal,0);
+const calDays=(X,d)=>{let n=0;for(let i=0;i<d;i++){const k=addDays(today(),-i),v=kcalOn(X,k);if(v>0&&Math.abs(v-X.foodGoal.kcal)<=X.foodGoal.kcal*.1)n++}return n};
+const waterDays=(X,d)=>{let n=0;for(let i=0;i<d;i++)if((X.water[addDays(today(),-i)]||0)>=X.waterGoal)n++;return n};
+function streak(sk){let n=0,d=today();if(!sk.days[d])d=addDays(d,-1);while(sk.days[d]){n++;d=addDays(d,-1)}return n}
+function best(sk){const ks=Object.keys(sk.days).sort();let b=0,c=0,prev=null;for(const k of ks){c=prev&&addDays(prev,1)===k?c+1:1;b=Math.max(b,c);prev=k}return b}
+const topStreak=X=>Math.max(0,...X.skills.map(streak));
+const e1rm=(w,r)=>w*(1+r/30);
+function recs(){
+  const W={test:3,assignment:2,other:1};
+  return S.subjects.map(s=>{
+    const up=S.events.filter(e=>!e.done&&e.subjectId===s.id&&daysUntil(e.date)>=0&&daysUntil(e.date)<=21).sort((a,b)=>a.date<b.date?-1:1);
+    const hrs=timeIn(S,7,e=>e.cat==="Study"&&e.subjectId===s.id)/36e5;
+    const score=up.reduce((a,e)=>a+(W[e.type]||1)/(daysUntil(e.date)+1),0)/(1+hrs/2);
+    return {s,score,hrs,why:up.length?`${up[0].title} ${whenTxt(daysUntil(up[0].date))}`:"Nothing due in the next 3 weeks"};
+  }).sort((a,b)=>b.score-a.score);
+}
+const timerLabel=(X,t)=>t.cat==="Study"&&subjOf(X,t.subjectId)?"Studying "+subjOf(X,t.subjectId).name:t.cat;
+function startTimer(cat,subjectId){if(S.timer)stopTimer(true);S.timer={cat,subjectId:subjectId||"",start:Date.now()};save();render()}
+function stopTimer(silent){if(!S.timer)return;const t=S.timer,ms=Date.now()-t.start;if(ms>3e4)S.time.push({id:uid(),cat:t.cat,subjectId:t.subjectId,start:t.start,end:Date.now()});S.timer=null;if(!silent){save();render();toast("Logged "+fmtDur(ms))}}
+
+/* ---------- people ---------- */
+const COLORS=["#2251d6","#d98a00","#7a4cc2","#1f8a4c"];
+const buddyIds=()=>Object.keys(buddies).filter(id=>buddies[id]);
+const nameOf=id=>id===me?(names[id]||S.nick||"You"):(names[id]||buddies[id]?.nick||"Your buddy");
+const firstName=id=>nameOf(id).split(" ")[0];
+function loadNames(){}
+
+/* ---------- views ---------- */
+const V={};
+function eventList(evs){return `<ul class="list">${evs.map(e=>{const s=subj(e.subjectId),n=daysUntil(e.date);return `<li><button class="chk${e.done?" on":""}" data-act="doneEv" data-id="${esc(e.id)}" aria-label="Mark done">${e.done?"✓":""}</button><span class="grow"><b style="${e.done?"text-decoration:line-through":""}">${esc(e.title)}</b><br><span class="mute">${niceDate(e.date)}${e.time?" "+esc(e.time):""} · ${whenTxt(n)}${s?" · "+esc(s.name):""}</span></span><span class="tag ${esc(e.type)}">${esc(e.type)}</span><button class="x" data-act="delEv" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`}).join("")||`<li class="mute">Nothing here.</li>`}</ul>`}
+const upcoming=()=>S.events.filter(e=>!e.done&&daysUntil(e.date)>=0).sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1);
+function buddyStatus(id){const X=buddies[id];return `<li><span class="av" style="background:${COLORS[buddyIds().indexOf(id)%4]}">${esc(firstName(id).slice(0,1).toUpperCase())}</span><span class="grow"><b>${esc(nameOf(id))}</b><br><span class="mute">${X.timer?esc(timerLabel(X,X.timer))+" now, "+fmtDur(Date.now()-X.timer.start):"Studied "+fmtDur(studyMs(X,1))+" today"} · 🔥 ${topStreak(X)} · ${X.skills.filter(s=>s.days[today()]).length}/${X.skills.length} skills</span></span><button data-act="nudge" data-id="${esc(id)}" data-n="👋 Get to work!">Nudge</button></li>`}
+V.today=()=>{
+  const t=today(),r=recs(),top=r.find(x=>x.score>0)||r[0];
+  const due=S.events.filter(e=>!e.done&&daysUntil(e.date)>=0&&daysUntil(e.date)<=(e.remind??2));
+  const todoDue=S.todos.filter(x=>!x.done&&x.due&&daysUntil(x.due)<=0);
+  const inbox=buddyIds().flatMap(id=>(buddies[id].nudges||[]).filter(n=>n.to===me&&n.at>S.seenNudge).map(n=>({...n,from:id})));
+  const kc=kcalOn(S,t),pr=S.food.filter(f=>f.date===t).reduce((a,f)=>a+ +(f.p||0),0),lastSleep=S.sleep.filter(e=>e.date===t)[0];
+  const empty=!S.subjects.length&&!S.skills.length&&!S.events.length;
+  return `${inbox.length?`<div class="alert b wide">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
+  ${due.length||todoDue.length?`<div class="alert wide">${due.map(e=>`⏰ ${esc(e.title)} is ${whenTxt(daysUntil(e.date))}${e.time?" at "+esc(e.time):""}`).concat(todoDue.map(x=>`☐ ${esc(x.text)} was due ${whenTxt(daysUntil(x.due))}`)).join("<br>")}</div>`:""}
+  ${empty?`<section class="card wide"><h2>Set up in two minutes</h2><p>1. Add your subjects in <a href="#study">Study</a>. 2. Put tests and due dates in <a href="#calendar">Calendar</a>. 3. Pick one or two daily skills in <a href="#skills">Skills</a>. 4. Share this page with your friend so you show up in each other's <a href="#duo">Duo</a> tab.</p></section>`:""}
+  <section class="card"><h2>Study this first</h2>${top?`<div class="row"><span class="dot" style="background:${esc(top.s.color)}"></span><span class="big">${esc(top.s.name)}</span></div><p class="mute">${esc(top.why)} · ${top.hrs.toFixed(1)}h studied this week</p><div class="row"><button class="red" data-act="startStudy" data-id="${esc(top.s.id)}">Start ${esc(top.s.name)} timer</button><button data-tab="study">All subjects</button></div>`:`<p class="mute">Add subjects in the Study tab and this tells you what to hit first.</p>`}</section>
+  <section class="card"><h2>Today so far</h2><ul class="list">
+   <li><span class="grow">Studied</span><b class="num">${fmtDur(studyMs(S,1))}</b></li>
+   <li><span class="grow">Calories</span><b class="num">${kc} / ${S.foodGoal.kcal}</b></li>
+   <li><span class="grow">Protein</span><b class="num">${pr}g / ${S.foodGoal.p}g</b></li>
+   <li><span class="grow">Water</span><b class="num">${S.water[t]||0} / ${S.waterGoal} glasses</b></li>
+   <li><span class="grow">Sleep last night</span><b class="num">${lastSleep?sleepHrs(lastSleep).toFixed(1)+"h":"not logged"}</b></li>
+   <li><span class="grow">To-dos done</span><b class="num">${todosDone(S,1)}</b></li></ul></section>
+  <section class="card"><h2>Daily skills</h2>${skillRows(true)}</section>
+  <section class="card"><h2>${buddyIds().length?"Your crew":"Coming up"}</h2>${buddyIds().length?`<ul class="list">${buddyIds().map(buddyStatus).join("")}</ul><h3>Coming up</h3>`:""}${eventList(upcoming().slice(0,4))}</section>
+  <section class="card wide"><h2>To-do</h2>${todoRows(S.todos.filter(x=>!x.done).slice(0,6))}</section>`;
+};
+V.duo=()=>{
+  const ids=buddyIds();
+  const rows=[["Study time",X=>studyMs(X,7)/36e5,v=>v.toFixed(1)+"h"],["Gym days",X=>gymDays(X,7),v=>v],["Avg sleep",X=>sleepAvg(X,7),v=>v?v.toFixed(1)+"h":"–"],["Skill check-ins",X=>skillChecks(X,7),v=>v],["Best streak now",topStreak,v=>"🔥 "+v],["To-dos done",X=>todosDone(X,7),v=>v],["Days on calorie target",X=>calDays(X,7),v=>v],["Days hit water goal",X=>waterDays(X,7),v=>v]];
+  const vs=b=>{const B=buddies[b];return `<div class="vs"><span class="hd">Last 7 days</span><span class="hd me num">${esc(firstName(me))}</span><span class="hd bd num">${esc(firstName(b))}</span>${rows.map(([l,f,fmt])=>{const a=f(S),c=f(B);return `<span>${l}</span><span class="num me${a>c?" win":""}">${fmt(a)}</span><span class="num bd${c>a?" win":""}">${fmt(c)}</span>`}).join("")}</div>`};
+  const wins=b=>{let a=0,c=0;rows.forEach(([,f])=>{const x=f(S),y=f(buddies[b]);if(x>y)a++;else if(y>x)c++});return [a,c]};
+  return ids.length?ids.map(b=>{const B=buddies[b],[a,c]=wins(b);return `<section class="card"><div class="who"><span class="av" style="background:var(--blue)">${esc(firstName(b).slice(0,1).toUpperCase())}</span><h2 class="grow" style="margin:0">You vs ${esc(firstName(b))}</h2><b class="num">${a} : ${c}</b></div><p class="mute">${B.timer?esc(timerLabel(B,B.timer))+" right now ("+fmtDur(Date.now()-B.timer.start)+")":"Not tracking anything right now"}</p>${vs(b)}
+    <div class="row" style="margin-top:14px">${["👋 Get to work!","🔥 Nice streak","📚 Study session?","💪 Gym today?","😴 Go to sleep"].map(t=>`<button data-act="nudge" data-id="${esc(b)}" data-n="${esc(t)}">${t}</button>`).join("")}</div></section>
+    <section class="card"><h2>${esc(firstName(b))}'s week</h2><h3>Skills</h3><ul class="list">${B.skills.map(s=>`<li><span class="grow">${esc(s.name)}</span><span class="mute">🔥 ${streak(s)}</span><span class="chk${s.days[today()]?" on":""}" style="display:grid;place-items:center">${s.days[today()]?"✓":""}</span></li>`).join("")||`<li class="mute">No skills yet.</li>`}</ul>
+    <h3>Goals</h3>${B.goals.map(g=>{const p=Math.min(100,g.target?g.cur/g.target*100:0);return `<div style="margin:8px 0"><div class="row"><span class="grow">${esc(g.title)}</span><span class="num mute">${+g.cur} / ${+g.target} ${esc(g.unit)}</span></div><div class="bar b"><i style="width:${p}%"></i></div></div>`}).join("")||`<p class="mute">No goals yet.</p>`}
+    <h3>Study this week</h3>${B.subjects.map(s=>`<div class="row"><span class="dot" style="background:${esc(/^#[0-9a-f]{6}$/i.test(s.color)?s.color:"#888")}"></span><span class="grow">${esc(s.name)}</span><span class="num">${fmtDur(timeIn(B,7,e=>e.cat==="Study"&&e.subjectId===s.id))}</span></div>`).join("")||`<p class="mute">No subjects yet.</p>`}</section>`}).join("")
+  :`<section class="card wide"><h2>Bring your friend in</h2><p>Send your friend this page\'s link. Once they sign in with their Google account and log anything, they show up here with a side-by-side weekly scoreboard, live "studying now" status, streaks and nudges.</p><p class="mute">Only the Gmail accounts on the allowed list can sign in. Everything you log is visible to them.</p></section>`;
+};
+V.study=()=>{
+  const r=recs(),mx=Math.max(1,...S.subjects.map(z=>timeIn(S,7,e=>e.cat==="Study"&&e.subjectId===z.id)));
+  return `<section class="card wide"><h2>What to study first</h2><p class="mute">Ranked by how soon tests and assignments are due (tests count most), minus how much you've already studied that subject this week.</p><ul class="list">${r.map((x,i)=>{const run=S.timer&&S.timer.cat==="Study"&&S.timer.subjectId===x.s.id;return `<li><b class="num" style="width:1.5em">${i+1}</b><span class="dot" style="background:${esc(x.s.color)}"></span><span class="grow"><b>${esc(x.s.name)}</b><br><span class="mute">${esc(x.why)} · ${x.hrs.toFixed(1)}h this week</span></span>${run?`<button class="red" data-act="stop" data-live="study">Stop ${fmtClock(Date.now()-S.timer.start)}</button>`:`<button class="go" data-act="startStudy" data-id="${esc(x.s.id)}">Start</button>`}<button class="x" data-act="delSubj" data-id="${esc(x.s.id)}" aria-label="Delete subject">✕</button></li>`}).join("")||`<li class="mute">No subjects yet. Add your first one below.</li>`}</ul>
+  <form class="row" data-form="subj" style="margin-top:12px"><input name="name" placeholder="New subject, e.g. Physics" required class="grow"><input type="color" name="color" value="#2251d6" aria-label="Colour"><button class="go">Add subject</button></form></section>
+  <section class="card"><h2>This week by subject</h2>${S.subjects.map(s=>{const ms=timeIn(S,7,e=>e.cat==="Study"&&e.subjectId===s.id);return `<div style="margin:10px 0"><div class="row"><span class="grow">${esc(s.name)}</span><b class="num">${fmtDur(ms)}</b></div><div class="bar"><i style="width:${ms/mx*100}%;background:${esc(s.color)}"></i></div></div>`}).join("")||`<p class="mute">Start a timer to see this fill up.</p>`}</section>
+  <section class="card"><h2>Recent sessions</h2><ul class="list">${S.time.filter(e=>e.cat==="Study").slice(-8).reverse().map(e=>`<li><span class="dot" style="background:${esc(subj(e.subjectId)?.color||"#888")}"></span><span class="grow">${esc(subj(e.subjectId)?.name||"Study")}<br><span class="mute">${niceDate(dk(new Date(e.start)))}</span></span><b class="num">${fmtDur(entryMs(e))}</b><button class="x" data-act="delTime" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`).join("")||`<li class="mute">No sessions yet.</li>`}</ul></section>`;
+};
+V.calendar=()=>{
+  const [y,m]=ui.calMonth.split("-").map(Number),first=new Date(y,m-1,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
+  let cells="";for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=dk(d),evs=S.events.filter(e=>e.date===k);
+    cells+=`<button data-act="calSel" data-id="${k}" class="${d.getMonth()!==m-1?"out ":""}${k===today()?"today ":""}${k===ui.calSel?"sel ":""}${evs.length?"has":""}">${d.getDate()}${evs.slice(0,2).map(e=>`<small style="background:${esc(subj(e.subjectId)?.color||"#6b6b70")}">${esc(e.title)}</small>`).join("")}</button>`}
+  return `<section class="card"><div class="row" style="margin-bottom:10px"><button data-act="calMove" data-id="-1" aria-label="Previous month">‹</button><h2 class="grow" style="margin:0;text-align:center">${first.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h2><button data-act="calMove" data-id="1" aria-label="Next month">›</button></div>
+  <div class="cal">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="h">${d}</div>`).join("")}${cells}</div></section>
+  <section class="card"><h2>${niceDate(ui.calSel)}</h2>${eventList(S.events.filter(e=>e.date===ui.calSel))}
+  <form data-form="event" style="display:grid;gap:8px;margin-top:12px"><input name="title" placeholder="e.g. Physics quiz" required>
+  <div class="row"><input type="date" name="date" value="${ui.calSel}" required class="grow"><input type="time" name="time" aria-label="Time"></div>
+  <div class="row"><select name="type" class="grow" aria-label="Type"><option value="test">Test</option><option value="assignment">Assignment / due date</option><option value="other">Other</option></select><select name="subjectId" class="grow" aria-label="Subject">${subjOpts("","No subject")}</select></div>
+  <label class="row mute">Remind me <select name="remind"><option value="0">on the day</option><option value="1">1 day before</option><option value="3" selected>3 days before</option><option value="7">a week before</option></select></label>
+  <button class="go">Add to calendar</button></form><p class="mute">Reminders show at the top of Today whenever you open the app.</p></section>
+  <section class="card wide"><h2>All upcoming</h2>${eventList(upcoming())}</section>`;
+};
+function todoRows(list){return `<ul class="list">${list.map(x=>`<li><button class="chk${x.done?" on":""}" data-act="todo" data-id="${esc(x.id)}" aria-label="Done">${x.done?"✓":""}</button><span class="grow"><span style="${x.done?"text-decoration:line-through;color:var(--mute)":""}">${x.pri?"<b>! </b>":""}${esc(x.text)}</span>${x.due?`<br><span class="mute"${!x.done&&daysUntil(x.due)<0?' style="color:var(--red)"':""}>Due ${whenTxt(daysUntil(x.due))}</span>`:""}</span><button class="x" data-act="delTodo" data-id="${esc(x.id)}" aria-label="Delete">✕</button></li>`).join("")||`<li class="mute">All clear.</li>`}</ul>`}
+V.todo=()=>{const open=S.todos.filter(x=>!x.done).sort((a,b)=>(b.pri?1:0)-(a.pri?1:0)||((a.due||"9")<(b.due||"9")?-1:1)),done=S.todos.filter(x=>x.done).reverse();
+  return `<section class="card wide"><h2>To-do</h2><form class="row" data-form="todo" style="margin-bottom:10px"><input name="text" placeholder="What needs doing?" required class="grow"><input type="date" name="due" aria-label="Due date"><label class="row mute"><input type="checkbox" name="pri" style="min-height:auto;width:20px;height:20px"> Important</label><button class="go">Add</button></form>${todoRows(open)}
+  ${done.length?`<details style="margin-top:12px"><summary>Done (${done.length})</summary>${todoRows(done.slice(0,30))}<button data-act="clearDone" style="margin-top:8px">Clear done</button></details>`:""}</section>`};
+V.food=()=>{
+  const d=ui.foodDay,items=S.food.filter(f=>f.date===d),sum=k=>items.reduce((a,f)=>a+ +(f[k]||0),0);
+  const recent=[...new Map(S.food.slice().reverse().map(f=>[f.name.toLowerCase(),f])).values()].slice(0,8);
+  const wk=[...Array(7)].map((_,i)=>{const k=addDays(today(),i-6);return {k,v:kcalOn(S,k)}}),mx=Math.max(S.foodGoal.kcal*1.2,...wk.map(x=>x.v));
+  const kc=sum("kcal"),w=S.water[d]||0;
+  return `<section class="card"><div class="row"><button data-act="foodDay" data-id="-1" aria-label="Previous day">‹</button><h2 class="grow" style="margin:0;text-align:center">${d===today()?"Today":niceDate(d)}</h2><button data-act="foodDay" data-id="1" aria-label="Next day">›</button></div>
+  <p class="big" style="margin:14px 0 4px">${kc}<span class="mute" style="font-size:18px"> / ${S.foodGoal.kcal} kcal</span></p><div class="bar"><i style="width:${Math.min(100,kc/S.foodGoal.kcal*100)}%"></i></div>
+  <p class="mute">${S.foodGoal.kcal-kc>=0?(S.foodGoal.kcal-kc)+" kcal left":(kc-S.foodGoal.kcal)+" kcal over"} · Protein ${sum("p")}g / ${S.foodGoal.p}g · Carbs ${sum("c")}g · Fat ${sum("f")}g</p>
+  <ul class="list">${items.map(f=>`<li><span class="grow">${esc(f.name)}<br><span class="mute">P ${+f.p||0} · C ${+f.c||0} · F ${+f.f||0}</span></span><b class="num">${+f.kcal} kcal</b><button class="x" data-act="delFood" data-id="${esc(f.id)}" aria-label="Delete">✕</button></li>`).join("")||`<li class="mute">Nothing logged.</li>`}</ul>
+  <h3>Water</h3><div class="glass">${[...Array(Math.max(S.waterGoal,w+1))].map((_,i)=>`<button class="${i<w?"on":""}" data-act="water" data-id="${i+1}" aria-label="${i+1} glasses"></button>`).join("")}</div><p class="mute">${w} of ${S.waterGoal} glasses. Tap a glass to set the count.</p></section>
+  <section class="card"><h2>Add food</h2><form data-form="food" style="display:grid;gap:8px"><input name="name" placeholder="What did you eat?" required>
+  <div class="row"><input name="kcal" type="number" min="0" placeholder="kcal" required style="width:90px"><input name="p" type="number" min="0" placeholder="Protein g" style="width:110px"><input name="c" type="number" min="0" placeholder="Carbs g" style="width:100px"><input name="f" type="number" min="0" placeholder="Fat g" style="width:90px"></div><button class="go">Add</button></form>
+  ${recent.length?`<p class="mute" style="margin-bottom:4px">Quick add again</p><div class="row">${recent.map(f=>`<button data-act="reFood" data-id="${esc(f.id)}">${esc(f.name)} · ${+f.kcal}</button>`).join("")}</div>`:""}
+  <details style="margin-top:14px"><summary>Daily targets</summary><form class="row" data-form="foodGoal" style="margin-top:8px"><label>kcal <input name="kcal" type="number" value="${S.foodGoal.kcal}" style="width:100px"></label><label>Protein g <input name="p" type="number" value="${S.foodGoal.p}" style="width:90px"></label><label>Water glasses <input name="w" type="number" value="${S.waterGoal}" style="width:70px"></label><button>Save</button></form></details></section>
+  <section class="card wide"><h2>Last 7 days</h2><div class="cols">${wk.map(x=>`<div><span class="num">${x.v||""}</span><b class="${x.v>S.foodGoal.kcal?"over":""}" style="height:${x.v/mx*100}%"></b>${parseD(x.k).toLocaleDateString(undefined,{weekday:"short"})}</div>`).join("")}</div><p class="mute">Dark bars went over your ${S.foodGoal.kcal} kcal target.</p></section>`;
+};
+V.gym=()=>{
+  const exs=[...new Set(S.sets.map(s=>s.ex))];if(!exs.includes(ui.gymEx))ui.gymEx=exs[0]||"";
+  const byDate={};S.sets.forEach(s=>(byDate[s.date]=byDate[s.date]||[]).push(s));
+  const dates=Object.keys(byDate).sort().reverse().slice(0,6);
+  const pts=Object.entries(S.sets.filter(s=>s.ex===ui.gymEx).reduce((a,s)=>{a[s.date]=Math.max(a[s.date]||0,e1rm(+s.w,+s.r));return a},{})).sort();
+  const prSet=S.sets.filter(s=>s.ex===ui.gymEx).sort((a,b)=>b.w-a.w||b.r-a.r)[0];
+  let chart="";if(pts.length>1){const vs=pts.map(p=>p[1]),lo=Math.min(...vs)*.95,hi=Math.max(...vs)*1.05||1;const xy=pts.map((p,i)=>[i/(pts.length-1)*600,200-(p[1]-lo)/((hi-lo)||1)*200]);chart=`<div class="fig"><svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-label="Strength trend"><polyline fill="none" stroke="#e5484d" stroke-width="3" vector-effect="non-scaling-stroke" points="${xy.map(p=>p.join(",")).join(" ")}"/></svg></div><div class="row mute"><span class="grow">${niceDate(pts[0][0])}: ${vs[0].toFixed(1)} ${esc(S.unit)}</span><span>${niceDate(pts.at(-1)[0])}: ${vs.at(-1).toFixed(1)} ${esc(S.unit)}</span></div>`}
+  return `<section class="card"><h2>Log a set</h2><form data-form="set" style="display:grid;gap:8px"><input name="ex" list="exl" placeholder="Exercise, e.g. Squat" required value="${esc(ui.gymEx)}"><datalist id="exl">${exs.map(e=>`<option value="${esc(e)}">`).join("")}</datalist>
+  <div class="row"><input name="w" type="number" step="0.5" min="0" placeholder="Weight (${esc(S.unit)})" required class="grow"><input name="r" type="number" min="1" placeholder="Reps" required class="grow"><input name="date" type="date" value="${today()}" class="grow" aria-label="Date"></div><button class="go">Log set</button></form>
+  <h2 style="margin-top:20px">Recent workouts</h2>${dates.map(d=>`<h3>${niceDate(d)}</h3><ul class="list">${byDate[d].map(s=>`<li><span class="grow">${esc(s.ex)}</span><span class="num">${+s.w} ${esc(S.unit)} × ${+s.r}</span><button class="x" data-act="delSet" data-id="${esc(s.id)}" aria-label="Delete">✕</button></li>`).join("")}</ul>`).join("")||`<p class="mute">No sets yet.</p>`}</section>
+  <section class="card"><h2>Progress</h2>${exs.length?`<select data-act="gymEx" aria-label="Exercise">${exs.map(e=>`<option${e===ui.gymEx?" selected":""}>${esc(e)}</option>`).join("")}</select>
+  ${prSet?`<p><span class="mute">Heaviest set</span><br><span class="big">${+prSet.w} ${esc(S.unit)}</span> <span class="mute">× ${+prSet.r}</span></p>`:""}
+  <p class="mute">Estimated one-rep max per session:</p>${chart||`<p class="mute">Log this exercise on two different days to see a trend.</p>`}<p class="mute">Gym days this week: ${gymDays(S,7)}</p>`:`<p class="mute">Log sets to see progress.</p>`}</section>`;
+};
+V.sleep=()=>{
+  const wk=[...Array(14)].map((_,i)=>{const k=addDays(today(),i-13),e=S.sleep.find(s=>s.date===k);return {k,v:e?sleepHrs(e):0}}),mx=Math.max(S.sleepGoal*1.25,...wk.map(x=>x.v));
+  const avg=sleepAvg(S,7);
+  return `<section class="card"><h2>Log last night</h2><form data-form="sleep" style="display:grid;gap:8px"><div class="row"><label class="grow">Went to bed<br><input type="time" name="bed" value="23:30" required style="width:100%"></label><label class="grow">Woke up<br><input type="time" name="wake" value="07:30" required style="width:100%"></label></div>
+  <div class="row"><label class="grow">Morning of<br><input type="date" name="date" value="${today()}" style="width:100%"></label><label class="grow">How rested?<br><select name="q" style="width:100%"><option value="1">1, wrecked</option><option value="2">2</option><option value="3" selected>3, okay</option><option value="4">4</option><option value="5">5, great</option></select></label></div><button class="go">Save</button></form>
+  <details style="margin-top:12px"><summary>Sleep target</summary><form class="row" data-form="sleepGoal" style="margin-top:8px"><input type="number" name="h" step="0.5" value="${S.sleepGoal}" style="width:90px" aria-label="Hours"> hours <button>Save</button></form></details></section>
+  <section class="card"><h2>This week</h2><p class="big">${avg?avg.toFixed(1)+"h":"–"}</p><p class="mute">Average per night over the last 7 days. Target ${S.sleepGoal}h.</p>
+  <div class="cols">${wk.map(x=>`<div><b class="${x.v&&x.v<S.sleepGoal-0.5?"over":""}" style="height:${x.v/mx*100}%"></b>${parseD(x.k).toLocaleDateString(undefined,{weekday:"narrow"})}</div>`).join("")}</div><p class="mute">Last 14 nights. Dark bars were more than 30 minutes short of your target.</p></section>
+  <section class="card wide"><h2>Recent nights</h2><ul class="list">${S.sleep.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,10).map(e=>`<li><span class="grow">${niceDate(e.date)}<br><span class="mute">${esc(e.bed)} to ${esc(e.wake)} · rested ${+e.q}/5</span></span><b class="num">${sleepHrs(e).toFixed(1)}h</b><button class="x" data-act="delSleep" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`).join("")||`<li class="mute">No nights logged yet.</li>`}</ul></section>`;
+};
+V.time=()=>{
+  const tally=days=>{const m={},from=parseD(addDays(today(),-days+1)).getTime();S.time.concat(S.timer?[S.timer]:[]).forEach(e=>{if(e.start>=from)m[e.cat]=(m[e.cat]||0)+entryMs(e)});S.sleep.filter(e=>inLast(e.date,days)).forEach(e=>m.Sleep=(m.Sleep||0)+sleepHrs(e)*36e5);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const bars=arr=>{const mx=Math.max(1,...arr.map(a=>a[1]));return arr.map(([c,ms])=>`<div style="margin:10px 0"><div class="row"><span class="grow">${esc(c)}</span><b class="num">${fmtDur(ms)}</b></div><div class="bar"><i style="width:${ms/mx*100}%"></i></div></div>`).join("")||`<p class="mute">Nothing tracked yet.</p>`};
+  return `<section class="card"><h2>What are you doing right now?</h2>${S.timer?`<p class="big" data-live="time">${fmtClock(Date.now()-S.timer.start)}</p><p class="mute">${esc(timerLabel(S,S.timer))}</p><button class="red" data-act="stop">Stop and log</button>`:`<div class="row">${CATS.filter(c=>c!=="Sleep").map(c=>`<button data-act="startCat" data-id="${esc(c)}">${esc(c)}</button>`).join("")}</div><p class="mute">For study, start the timer from the Study tab so it counts toward a subject. Sleep comes from the Sleep tab.</p>`}
+  <details style="margin-top:16px"><summary>Add time you forgot to track</summary><form data-form="manual" style="display:grid;gap:8px;margin-top:8px"><select name="cat" aria-label="Category">${CATS.filter(c=>c!=="Sleep").map(c=>`<option>${esc(c)}</option>`).join("")}</select><select name="subjectId" aria-label="Subject">${subjOpts("","Subject (study only)")}</select><div class="row"><input type="date" name="date" value="${today()}" class="grow" aria-label="Date"><input type="number" name="min" min="1" placeholder="Minutes" required class="grow"></div><button class="go">Add</button></form></details></section>
+  <section class="card"><h2>Today</h2>${bars(tally(1))}</section>
+  <section class="card wide"><h2>Last 7 days</h2>${bars(tally(7))}</section>`;
+};
+function skillRows(compact){const t=today();return `<ul class="list">${S.skills.map(s=>`<li style="flex-wrap:wrap"><button class="chk${s.days[t]?" on":""}" data-act="skill" data-id="${esc(s.id)}" aria-label="Done today">${s.days[t]?"✓":""}</button><span class="grow"><b>${esc(s.name)}</b><br><span class="mute">🔥 ${streak(s)} day streak · best ${best(s)}</span></span>${compact?"":`<button class="x" data-act="delSkill" data-id="${esc(s.id)}" aria-label="Delete">✕</button><div class="days" style="flex-basis:100%">${[...Array(14)].map((_,i)=>`<i class="${s.days[addDays(t,i-13)]?"on":""}" title="${addDays(t,i-13)}"></i>`).join("")}</div>`}</li>`).join("")||`<li class="mute">Add a skill in the Skills tab.</li>`}</ul>`}
+V.skills=()=>`<section class="card wide"><h2>Every day, a little</h2><p class="mute">Tick it off once you've done it today. Miss a day and the streak resets. Squares show the last two weeks.</p>${skillRows(false)}<form class="row" data-form="skill" style="margin-top:12px"><input name="name" placeholder="e.g. Code for 20 minutes" required class="grow"><button class="go">Add skill</button></form></section>`;
+function goalRows(){return `<ul class="list">${S.goals.map(g=>{const p=Math.min(100,g.target?g.cur/g.target*100:0);return `<li style="flex-wrap:wrap"><span class="grow"><b>${esc(g.title)}</b><br><span class="mute">${+g.cur} / ${+g.target} ${esc(g.unit)}${g.due?" · by "+niceDate(g.due):""}</span></span><button data-act="goal" data-id="${esc(g.id)}" data-n="-1" aria-label="Minus one">−</button><button data-act="goal" data-id="${esc(g.id)}" data-n="1" aria-label="Plus one">+</button><button class="x" data-act="delGoal" data-id="${esc(g.id)}" aria-label="Delete">✕</button><div class="bar" style="flex-basis:100%"><i style="width:${p}%;${p>=100?"background:var(--ok)":""}"></i></div></li>`}).join("")||`<li class="mute">No goals yet.</li>`}</ul>`}
+V.goals=()=>`<section class="card wide"><h2>Goals</h2>${goalRows()}<form data-form="goal" style="display:grid;gap:8px;margin-top:14px"><input name="title" placeholder="e.g. Bench 80 kg, A in Chemistry, Read 12 books" required><div class="row"><input name="cur" type="number" step="any" placeholder="Now" value="0" style="width:90px" aria-label="Current"><input name="target" type="number" step="any" placeholder="Target" required style="width:100px"><input name="unit" placeholder="Unit (kg, books, %)" class="grow"><input name="due" type="date" class="grow" aria-label="Deadline"></div><button class="go">Add goal</button></form></section>`;
+V.settings=()=>`<section class="card"><h2>Settings</h2><form style="display:grid;gap:10px" data-form="settings"><label>Nickname your buddy sees if your name doesn't load<br><input name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
+<p class="mute">Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<section class="card"><h2>Backup</h2><p class="mute">Copy your data somewhere safe, or paste a backup to restore it.</p><button data-act="copy">Copy backup</button><form data-form="import" style="margin-top:10px"><textarea name="json" placeholder="Paste a backup here" aria-label="Backup"></textarea><button>Restore</button></form></section>`;
+
+function gate(){return `<section class="card" style="max-width:440px;margin:8vh auto;text-align:center"><h2 style="font-size:32px">Duo Tracker</h2><p class="mute">Study, gym, food, sleep and streaks, side by side with your friend.</p>${authReady?`<button class="red" data-act="signin" style="width:100%">Sign in with Google</button><p class="mute" id="authErr"></p>`:`<p class="mute">Loading…</p>`}</section>`}
+function render(){
+  if(!me){document.getElementById("tabs").innerHTML="";const m=document.getElementById("main");m.className="";m.innerHTML=gate();renderPill();return}
+  document.getElementById("tabs").innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" class="${k===tab?"on":""}">${n}</button>`).join("");
+  const m=document.getElementById("main");m.className=["skills","goals","todo"].includes(tab)?"":"two";m.innerHTML=V[tab]();renderPill();
+}
+function renderPill(){document.getElementById("timerPill").innerHTML=S.timer?`<div class="pill"><span>${esc(timerLabel(S,S.timer))} · <span class="num">${fmtClock(Date.now()-S.timer.start)}</span></span><button data-act="stop">Stop</button></div>`:""}
+const tick=setInterval(()=>{if(!S.timer)return;renderPill();const ms=Date.now()-S.timer.start;document.querySelectorAll("[data-live]").forEach(el=>el.textContent=(el.dataset.live==="study"?"Stop ":"")+fmtClock(ms))},1000);
+
+/* ---------- actions ---------- */
+const find=(arr,id)=>S[arr].find(x=>x.id===id);
+const del=(arr,id,msg)=>change(()=>S[arr]=S[arr].filter(x=>x.id!==id),msg);
+const ACT={
+  stop:()=>stopTimer(),startStudy:id=>startTimer("Study",id),startCat:c=>startTimer(c),
+  delSubj:id=>del("subjects",id,"Subject deleted"),delEv:id=>del("events",id,"Removed"),delFood:id=>del("food",id,"Removed"),delSet:id=>del("sets",id,"Set removed"),delSkill:id=>del("skills",id,"Skill removed"),delGoal:id=>del("goals",id,"Goal removed"),delTodo:id=>del("todos",id,"Removed"),delSleep:id=>del("sleep",id,"Removed"),delTime:id=>del("time",id,"Session removed"),
+  doneEv:id=>change(()=>{const e=find("events",id);e.done=!e.done}),
+  todo:id=>change(()=>{const x=find("todos",id);x.done=!x.done;x.doneOn=x.done?today():""}),
+  clearDone:()=>change(()=>S.todos=S.todos.filter(x=>!x.done),"Cleared"),
+  skill:id=>change(()=>{const s=find("skills",id),t=today();if(s.days[t])delete s.days[t];else s.days[t]=1}),
+  goal:(id,b)=>change(()=>{const g=find("goals",id);g.cur=Math.max(0,+g.cur+ +b.dataset.n)}),
+  water:n=>change(()=>{const d=ui.foodDay,c=S.water[d]||0;S.water[d]=(+n===c)?c-1:+n}),
+  calSel:id=>{ui.calSel=id;render()},calMove:n=>{const[y,m]=ui.calMonth.split("-").map(Number);const d=new Date(y,m-1+ +n,1);ui.calMonth=d.getFullYear()+"-"+pad(d.getMonth()+1);render()},
+  foodDay:n=>{ui.foodDay=addDays(ui.foodDay,+n);render()},
+  reFood:id=>change(()=>{const f=find("food",id);S.food.push({...f,id:uid(),date:ui.foodDay})},"Added"),
+  nudge:(id,b)=>{S.nudges=[...S.nudges,{to:id,text:b.dataset.n,at:Date.now()}].slice(-20);save();toast("Nudge sent to "+firstName(id))},
+  seen:()=>change(()=>S.seenNudge=Date.now()),
+  copy:async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast("Backup copied")}catch(e){toast("Couldn't copy. Try again.")}},
+  signin:async()=>{const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:"select_account"});try{await firebase.auth().signInWithPopup(pv)}catch(e){if(/popup/i.test(e.code||""))firebase.auth().signInWithRedirect(pv);else{const el=document.getElementById("authErr");if(el)el.textContent=e.code==="auth/unauthorized-domain"?"This site isn't on Firebase's authorized domains yet.":"Sign-in failed: "+(e.message||e.code)}}},
+  signout:()=>{firebase.auth().signOut();location.hash="";location.reload()},
+  wipe:()=>change(()=>{S=blank()},"Everything erased")
+};
+document.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t){tab=t.dataset.tab;history.replaceState(null,"","#"+tab);render();scrollTo(0,0);return}const b=e.target.closest("[data-act]");if(b&&b.tagName!=="SELECT"&&ACT[b.dataset.act])ACT[b.dataset.act](b.dataset.id,b)});
+document.addEventListener("change",e=>{if(e.target.dataset.act==="gymEx"){ui.gymEx=e.target.value;render()}});
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){tab=h;render();scrollTo(0,0)}});
+const FORMS={
+  subj:f=>change(()=>S.subjects.push({id:uid(),name:f.name.trim(),color:f.color})),
+  event:f=>change(()=>{S.events.push({id:uid(),title:f.title.trim(),date:f.date,time:f.time,type:f.type,subjectId:f.subjectId,remind:+f.remind,done:false});ui.calSel=f.date;ui.calMonth=f.date.slice(0,7)},"Added to calendar"),
+  todo:f=>change(()=>S.todos.push({id:uid(),text:f.text.trim(),due:f.due,pri:!!f.pri,done:false,doneOn:""})),
+  food:f=>change(()=>S.food.push({id:uid(),date:ui.foodDay,name:f.name.trim(),kcal:+f.kcal,p:+f.p||0,c:+f.c||0,f:+f.f||0})),
+  foodGoal:f=>change(()=>{S.foodGoal={kcal:+f.kcal||2000,p:+f.p||0};S.waterGoal=Math.max(1,+f.w||8)},"Targets saved"),
+  set:f=>{ui.gymEx=f.ex.trim();change(()=>S.sets.push({id:uid(),date:f.date||today(),ex:f.ex.trim(),w:+f.w,r:+f.r}),"Set logged")},
+  sleep:f=>change(()=>{S.sleep=S.sleep.filter(e=>e.date!==f.date);S.sleep.push({id:uid(),date:f.date||today(),bed:f.bed,wake:f.wake,q:+f.q})},"Night saved"),
+  sleepGoal:f=>change(()=>S.sleepGoal=+f.h||8,"Saved"),
+  manual:f=>change(()=>{const st=parseD(f.date);st.setHours(12);S.time.push({id:uid(),cat:f.cat,subjectId:f.cat==="Study"?f.subjectId:"",start:st.getTime(),end:st.getTime()+f.min*6e4})},"Time added"),
+  skill:f=>change(()=>S.skills.push({id:uid(),name:f.name.trim(),days:{}})),
+  goal:f=>change(()=>S.goals.push({id:uid(),title:f.title.trim(),cur:+f.cur||0,target:+f.target,unit:f.unit.trim(),due:f.due})),
+  settings:f=>change(()=>{S.unit=f.unit;S.nick=f.nick.trim().slice(0,30)},"Saved"),
+  import:f=>{try{const d=JSON.parse(f.json);if(!d.subjects)throw 0;change(()=>{S=fix(d)},"Backup restored")}catch(e){toast("That doesn't look like a backup")}}
+};
+document.addEventListener("submit",e=>{const fm=e.target.closest("[data-form]");if(!fm)return;e.preventDefault();FORMS[fm.dataset.form](Object.fromEntries(new FormData(fm)))});
+
+render();
+
+/* ---------- Firebase sign-in and sync ---------- */
+(()=>{
+  if(!window.firebase||String(FIREBASE_CONFIG.apiKey).startsWith("PASTE")){authReady=true;document.getElementById("main").innerHTML=`<section class="card"><h2>Setup needed</h2><p>Paste your Firebase config at the top of index.html.</p></section>`;return}
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const fdb=firebase.firestore();
+  const subs={};
+  firebase.auth().onAuthStateChanged(async u=>{
+    authReady=true;authUser=u;
+    if(!u){me=null;render();return}
+    me=u.uid;KEY="duoTracker.v1."+me;
+    try{S=fix(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=blank()}
+    names[me]=u.displayName||"";render();
+    try{
+      const wait=setTimeout(()=>setSync("Can't reach sync yet"),10000);
+      const mine=await fdb.collection("people/"+me+"/parts").get();clearTimeout(wait);
+      db=fdb;
+      mine.docs.forEach(x=>{written[x.id]=x.data().json});
+      const R=assemble(mine.docs);
+      if(R&&(R.updated||0)>=(S.updated||0)){S=R;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+      else flush();
+      setSync("Synced");render();
+      fdb.collection("people").onSnapshot(snap=>{
+        snap.docs.forEach(p=>{const d=p.data()||{};if(d.name)names[p.id]=d.name;if(p.id===me||subs[p.id])return;
+          subs[p.id]=fdb.collection("people/"+p.id+"/parts").onSnapshot(ps=>{const X=assemble(ps.docs);if(X){buddies[p.id]=X;if(["today","duo"].includes(tab))render()}},()=>{});
+        });
+      },()=>{});
+    }catch(e){setSync(e&&e.code==="permission-denied"?"This Google account isn't allowed. Ask Arjun to add it.":"Saved on this device, sync failed")}
+  });
+})();
+}
+</script>
+</body>
+</html>
