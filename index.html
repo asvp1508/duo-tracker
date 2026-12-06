@@ -115,7 +115,7 @@ const niceDate=s=>parseD(s).toLocaleDateString(undefined,{weekday:"short",month:
 const whenTxt=n=>n===0?"today":n===1?"tomorrow":n<0?(-n)+"d ago":"in "+n+" days";
 const inLast=(date,days)=>{const n=daysUntil(date);return n<=0&&n>-days};
 
-const blank=()=>({subjects:[],events:[],todos:[],food:[],sets:[],time:[],sleep:[],skills:[],goals:[],water:{},nudges:[],seenNudge:0,
+const blank=()=>({subjects:[],events:[],todos:[],food:[],sets:[],time:[],sleep:[],skills:[],goals:[],water:{},nudges:[],seenNudge:0,gcalOn:false,gcalDel:[],
   foodGoal:{kcal:2400,p:150},waterGoal:8,sleepGoal:8,unit:"kg",nick:"",timer:null,updated:0});
 const fix=x=>Object.assign(blank(),x||{});
 let S=blank(),authUser=null,authReady=false;
@@ -154,7 +154,7 @@ function save(){
   clearTimeout(saveT);saveT=setTimeout(flush,800);
 }
 function setSync(t){document.getElementById("sync").textContent=t}
-function change(fn,msg){last=JSON.stringify(S);fn();save();render();if(msg)toast(msg,true)}
+function change(fn,msg){last=JSON.stringify(S);fn();save();render();if(msg)toast(msg,true);setTimeout(gAuto,1200)}
 function toast(m,undo){const t=document.getElementById("toast");document.getElementById("toastMsg").textContent=m;document.getElementById("undo").style.display=undo?"":"none";t.style.display="flex";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",5000)}
 document.getElementById("undo").onclick=()=>{if(last){S=fix(JSON.parse(last));last=null;save();render()}document.getElementById("toast").style.display="none"};
 
@@ -197,6 +197,54 @@ const nameOf=id=>id===me?(names[id]||S.nick||"You"):(names[id]||buddies[id]?.nic
 const firstName=id=>nameOf(id).split(" ")[0];
 function loadNames(){}
 
+/* ---------- Google Calendar ---------- */
+const GSCOPE="https://www.googleapis.com/auth/calendar.events";
+let gTok=null,gExp=0,gBusy=false;
+function gItems(){return S.events.filter(e=>!e.done&&daysUntil(e.date)>=0).map(e=>({x:e,kind:"ev"})).concat(S.todos.filter(t=>!t.done&&t.due&&daysUntil(t.due)>=0).map(t=>({x:t,kind:"todo"})))}
+function gBody(x,kind){
+  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone,date=kind==="todo"?x.due:x.date,rem=kind==="todo"?1:+(x.remind??1),s=kind==="ev"?subj(x.subjectId):null;
+  let start,end,over;
+  if(kind==="ev"&&x.time){const [h,m]=x.time.split(":").map(Number),e=parseD(date);e.setHours(h+1,m);start={dateTime:date+"T"+x.time+":00",timeZone:tz};end={dateTime:dk(e)+"T"+pad(e.getHours())+":"+pad(e.getMinutes())+":00",timeZone:tz};over=[rem*1440,60]}
+  else{start={date};end={date:addDays(date,1)};over=[Math.max(0,rem*1440-540)];if(rem>1)over.push(900)}
+  over=[...new Set(over.map(v=>Math.min(40320,v)))].map(minutes=>({method:"popup",minutes}));
+  const title=kind==="todo"?"To-do: "+x.text:(x.type==="test"?"Test: ":x.type==="assignment"?"Due: ":"")+x.title;
+  return {summary:title,description:"Added by Duo Tracker"+(s?" · "+s.name:""),start,end,reminders:{useDefault:false,overrides:over}};
+}
+const gPending=()=>gItems().filter(({x,kind})=>!x.gid||x.gsig!==JSON.stringify(gBody(x,kind))).length+S.gcalDel.length;
+async function gConnect(){
+  const pv=new firebase.auth.GoogleAuthProvider();pv.addScope(GSCOPE);if(authUser?.email)pv.setCustomParameters({login_hint:authUser.email});
+  const r=await firebase.auth().currentUser.reauthenticateWithPopup(pv);
+  gTok=r.credential&&r.credential.accessToken;gExp=Date.now()+50*6e4;
+  if(!gTok)throw {msg:"Google didn't give calendar permission. Try again and tick the calendar box."};
+}
+async function gApi(method,path,body){
+  const r=await fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events"+path,{method,headers:{Authorization:"Bearer "+gTok,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){gTok=null;throw {msg:"Calendar sign-in expired. Hit Sync now again."}}
+  if(r.status===404||r.status===410)return {gone:true};
+  if(!r.ok){const t=await r.text();throw {msg:/accessNotConfigured|has not been used|disabled/i.test(t)?"The Google Calendar API isn't turned on for this Firebase project yet.":/insufficient/i.test(t)?"Calendar permission wasn't granted. Hit Sync now and tick the calendar box.":"Google Calendar error "+r.status}}
+  return method==="DELETE"?{}:r.json();
+}
+async function gSync(interactive){
+  if(gBusy)return;gBusy=true;const err=m=>{const el=document.getElementById("gErr");if(el)el.textContent=m;if(interactive)toast(m)};
+  try{
+    if(!gTok||Date.now()>gExp){if(!interactive)return;await gConnect()}
+    if(!S.gcalOn){S.gcalOn=true}
+    let add=0,upd=0;
+    for(const gid of S.gcalDel.slice()){await gApi("DELETE","/"+encodeURIComponent(gid));S.gcalDel=S.gcalDel.filter(g=>g!==gid)}
+    for(const {x,kind} of gItems()){
+      const body=gBody(x,kind),sig=JSON.stringify(body);
+      if(x.gid&&x.gsig===sig)continue;
+      let res=x.gid?await gApi("PATCH","/"+encodeURIComponent(x.gid),body):{gone:true};
+      if(res.gone){res=await gApi("POST","",body);add++}else upd++;
+      x.gid=res.id;x.gsig=sig;save();
+    }
+    save();render();if(interactive||add||upd)toast(add||upd?`Google Calendar: ${add} added, ${upd} updated`:"Google Calendar is up to date");
+  }catch(e){err(e&&e.msg?e.msg:e&&e.code==="auth/popup-blocked"?"Your browser blocked the Google popup. Allow popups for this site and try again.":e&&e.code==="auth/user-mismatch"?"Pick the same Google account you signed in with.":"Couldn't reach Google Calendar"+(e&&e.code?" ("+e.code+")":""));save();render()}
+  finally{gBusy=false}
+}
+function gAuto(){if(S.gcalOn&&gTok&&Date.now()<gExp&&gPending())gSync(false)}
+function gCard(){const n=gPending();return `<section class="card wide"><h2>Google Calendar</h2>${S.gcalOn?`<p>Tests, due dates and to-dos with a due date go into your Google Calendar with phone reminders, using the "Remind me" setting on each one. ${n?`<b>${n} waiting to sync.</b>`:"Everything's synced."}</p><div class="row"><button class="go" data-act="gsync">Sync now</button><button data-act="goff">Stop syncing</button></div><p class="mute">New dates sync on their own for about an hour after you hit Sync now. After that, hit it again.</p>`:`<p>Send your tests, due dates and to-dos to your Google Calendar so your phone actually reminds you.</p><button class="red" data-act="gsync">Connect Google Calendar</button>`}<p class="mute" id="gErr" style="color:var(--red)"></p></section>`}
+
 /* ---------- views ---------- */
 const V={};
 function eventList(evs){return `<ul class="list">${evs.map(e=>{const s=subj(e.subjectId),n=daysUntil(e.date);return `<li><button class="chk${e.done?" on":""}" data-act="doneEv" data-id="${esc(e.id)}" aria-label="Mark done">${e.done?"✓":""}</button><span class="grow"><b style="${e.done?"text-decoration:line-through":""}">${esc(e.title)}</b><br><span class="mute">${niceDate(e.date)}${e.time?" "+esc(e.time):""} · ${whenTxt(n)}${s?" · "+esc(s.name):""}</span></span><span class="tag ${esc(e.type)}">${esc(e.type)}</span><button class="x" data-act="delEv" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`}).join("")||`<li class="mute">Nothing here.</li>`}</ul>`}
@@ -211,6 +259,7 @@ V.today=()=>{
   const empty=!S.subjects.length&&!S.skills.length&&!S.events.length;
   return `${inbox.length?`<div class="alert b wide">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
   ${due.length||todoDue.length?`<div class="alert wide">${due.map(e=>`⏰ ${esc(e.title)} is ${whenTxt(daysUntil(e.date))}${e.time?" at "+esc(e.time):""}`).concat(todoDue.map(x=>`☐ ${esc(x.text)} was due ${whenTxt(daysUntil(x.due))}`)).join("<br>")}</div>`:""}
+  ${S.gcalOn&&gPending()?`<div class="card wide row"><span class="grow">${gPending()} date${gPending()>1?"s":""} not in Google Calendar yet.</span><button class="go" data-act="gsync">Sync now</button></div>`:""}
   ${empty?`<section class="card wide"><h2>Set up in two minutes</h2><p>1. Add your subjects in <a href="#study">Study</a>. 2. Put tests and due dates in <a href="#calendar">Calendar</a>. 3. Pick one or two daily skills in <a href="#skills">Skills</a>. 4. Share this page with your friend so you show up in each other's <a href="#duo">Duo</a> tab.</p></section>`:""}
   <section class="card"><h2>Study this first</h2>${top?`<div class="row"><span class="dot" style="background:${esc(top.s.color)}"></span><span class="big">${esc(top.s.name)}</span></div><p class="mute">${esc(top.why)} · ${top.hrs.toFixed(1)}h studied this week</p><div class="row"><button class="red" data-act="startStudy" data-id="${esc(top.s.id)}">Start ${esc(top.s.name)} timer</button><button data-tab="study">All subjects</button></div>`:`<p class="mute">Add subjects in the Study tab and this tells you what to hit first.</p>`}</section>
   <section class="card"><h2>Today so far</h2><ul class="list">
@@ -255,7 +304,7 @@ V.calendar=()=>{
   <div class="row"><select name="type" class="grow" aria-label="Type"><option value="test">Test</option><option value="assignment">Assignment / due date</option><option value="other">Other</option></select><select name="subjectId" class="grow" aria-label="Subject">${subjOpts("","No subject")}</select></div>
   <label class="row mute">Remind me <select name="remind"><option value="0">on the day</option><option value="1">1 day before</option><option value="3" selected>3 days before</option><option value="7">a week before</option></select></label>
   <button class="go">Add to calendar</button></form><p class="mute">Reminders show at the top of Today whenever you open the app.</p></section>
-  <section class="card wide"><h2>All upcoming</h2>${eventList(upcoming())}</section>`;
+  <section class="card wide"><h2>All upcoming</h2>${eventList(upcoming())}</section>${gCard()}`;
 };
 function todoRows(list){return `<ul class="list">${list.map(x=>`<li><button class="chk${x.done?" on":""}" data-act="todo" data-id="${esc(x.id)}" aria-label="Done">${x.done?"✓":""}</button><span class="grow"><span style="${x.done?"text-decoration:line-through;color:var(--mute)":""}">${x.pri?"<b>! </b>":""}${esc(x.text)}</span>${x.due?`<br><span class="mute"${!x.done&&daysUntil(x.due)<0?' style="color:var(--red)"':""}>Due ${whenTxt(daysUntil(x.due))}</span>`:""}</span><button class="x" data-act="delTodo" data-id="${esc(x.id)}" aria-label="Delete">✕</button></li>`).join("")||`<li class="mute">All clear.</li>`}</ul>`}
 V.todo=()=>{const open=S.todos.filter(x=>!x.done).sort((a,b)=>(b.pri?1:0)-(a.pri?1:0)||((a.due||"9")<(b.due||"9")?-1:1)),done=S.todos.filter(x=>x.done).reverse();
@@ -328,13 +377,14 @@ const tick=setInterval(()=>{if(!S.timer)return;renderPill();const ms=Date.now()-
 
 /* ---------- actions ---------- */
 const find=(arr,id)=>S[arr].find(x=>x.id===id);
-const del=(arr,id,msg)=>change(()=>S[arr]=S[arr].filter(x=>x.id!==id),msg);
+const del=(arr,id,msg)=>change(()=>{const it=S[arr].find(x=>x.id===id);if(it&&it.gid)S.gcalDel.push(it.gid);S[arr]=S[arr].filter(x=>x.id!==id)},msg);
 const ACT={
   stop:()=>stopTimer(),startStudy:id=>startTimer("Study",id),startCat:c=>startTimer(c),
   delSubj:id=>del("subjects",id,"Subject deleted"),delEv:id=>del("events",id,"Removed"),delFood:id=>del("food",id,"Removed"),delSet:id=>del("sets",id,"Set removed"),delSkill:id=>del("skills",id,"Skill removed"),delGoal:id=>del("goals",id,"Goal removed"),delTodo:id=>del("todos",id,"Removed"),delSleep:id=>del("sleep",id,"Removed"),delTime:id=>del("time",id,"Session removed"),
   doneEv:id=>change(()=>{const e=find("events",id);e.done=!e.done}),
   todo:id=>change(()=>{const x=find("todos",id);x.done=!x.done;x.doneOn=x.done?today():""}),
   clearDone:()=>change(()=>S.todos=S.todos.filter(x=>!x.done),"Cleared"),
+  gsync:()=>gSync(true),goff:()=>change(()=>{S.gcalOn=false;gTok=null},"Calendar sync off. Dates already added stay in Google Calendar."),
   skill:id=>change(()=>{const s=find("skills",id),t=today();if(s.days[t])delete s.days[t];else s.days[t]=1}),
   goal:(id,b)=>change(()=>{const g=find("goals",id);g.cur=Math.max(0,+g.cur+ +b.dataset.n)}),
   water:n=>change(()=>{const d=ui.foodDay,c=S.water[d]||0;S.water[d]=(+n===c)?c-1:+n}),
