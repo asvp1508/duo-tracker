@@ -215,7 +215,7 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
 <div id="toast"><span id="toastMsg"></span><button id="undo">Undo</button></div>
 <script>
 {
-const TABS=[["today","Today"],["duo","Duo"],["study","Study"],["calendar","Calendar"],["todo","To-do"],["food","Food"],["gym","Gym"],["sleep","Sleep"],["time","Time"],["skills","Skills"],["goals","Goals"],["settings","Settings"]];
+const TABS=[["today","Today"],["duo","Duo"],["study","Study"],["calendar","Calendar"],["todo","To-do"],["food","Food"],["gym","Gym"],["sleep","Sleep"],["time","Time"],["skills","Skills"],["goals","Goals"],["grades","Grades"],["settings","Settings"]];
 const CATS=["Study","Class","Gym","Work","Sleep","Social","Phone / screens","Chores","Other"];
 const LOGS=["food","sets","time","sleep"];
 let KEY="duoTracker.v1";
@@ -242,7 +242,7 @@ let lastTab="",popAt=null;
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function countUp(root){if(reduce||!window.requestAnimationFrame)return;root.querySelectorAll(".big,.score,.dial text:first-of-type").forEach(el=>{const txt=el.textContent,m=txt.match(/\d+(\.\d+)?/g);if(!m||txt.length>24)return;const t0=performance.now(),D=700;const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);let i=0;el.textContent=txt.replace(/\d+(\.\d+)?/g,n=>{const v=parseFloat(n)*e,dp=(n.split(".")[1]||"").length;return dp?v.toFixed(dp):String(Math.round(v))});if(k<1)requestAnimationFrame(step);else el.textContent=txt};requestAnimationFrame(step)})}
 function burst(el,big){if(reduce||!el)return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,cs=getComputedStyle(document.documentElement),cols=["--red","--blue","--sun1","--ok"].map(v=>cs.getPropertyValue(v).trim());const n=big?36:16;for(let i=0;i<n;i++){const d=document.createElement("i");d.className="burst";const a=Math.random()*Math.PI*2,sp=(big?90:50)+Math.random()*(big?120:60);d.style.cssText=`left:${cx}px;top:${cy}px;background:${cols[i%4]};--dx:${Math.cos(a)*sp}px;--dy:${Math.sin(a)*sp-30}px;--r:${Math.random()*540}deg`;document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}}
-const ui={shelfSel:"",calMonth:today().slice(0,7),calSel:today(),foodDay:today(),gymEx:"",todoShowDone:false};
+const ui={course:"",shelfSel:"",calMonth:today().slice(0,7),calSel:today(),foodDay:today(),gymEx:"",todoShowDone:false};
 let db=null,me=null,names={},buddies={},written={},saveT=null,saving=false,again=false,last=null;
 
 /* ---------- saving & sync ---------- */
@@ -358,7 +358,7 @@ try{applyTheme(localStorage.getItem("duoTracker.theme")||"ocean")}catch(e){}
 /* ---------- Google Calendar ---------- */
 const GSCOPE="https://www.googleapis.com/auth/calendar.events";
 let gTok=null,gExp=0,gBusy=false;
-function gItems(){return S.events.filter(e=>!e.done&&daysUntil(e.date)>=0).map(e=>({x:e,kind:"ev"})).concat(S.todos.filter(t=>!t.done&&t.due&&daysUntil(t.due)>=0).map(t=>({x:t,kind:"todo"})))}
+function gItems(){return S.events.filter(e=>e.src!=="canvas"&&!e.done&&daysUntil(e.date)>=0).map(e=>({x:e,kind:"ev"})).concat(S.todos.filter(t=>!t.done&&t.due&&daysUntil(t.due)>=0).map(t=>({x:t,kind:"todo"})))}
 function gBody(x,kind){
   const tz=Intl.DateTimeFormat().resolvedOptions().timeZone,date=kind==="todo"?x.due:x.date,rem=kind==="todo"?1:+(x.remind??1),s=kind==="ev"?subj(x.subjectId):null;
   let start,end,over;
@@ -400,7 +400,7 @@ async function gSync(interactive){
   }catch(e){err(e&&e.msg?e.msg:e&&e.code==="auth/popup-blocked"?"Your browser blocked the Google popup. Allow popups for this site and try again.":e&&e.code==="auth/user-mismatch"?"Pick the same Google account you signed in with.":"Couldn't reach Google Calendar"+(e&&e.code?" ("+e.code+")":""));save();render()}
   finally{gBusy=false}
 }
-function gAuto(){if(S.gcalOn&&gTok&&Date.now()<gExp&&gPending())gSync(false)}
+function gAuto(){if(S.canvasCal&&gTok&&Date.now()<gExp&&Date.now()-(S.canvasLast||0)>30*6e4)canvasImport(false);if(S.gcalOn&&gTok&&Date.now()<gExp&&gPending())gSync(false)}
 function gCard(){const n=gPending();return `<section class="card wide"><h2>Google Calendar</h2>${S.gcalOn?`<p>Tests, due dates and to-dos with a due date go into your Google Calendar with phone reminders, using the "Remind me" setting on each one. ${n?`<b>${n} waiting to sync.</b>`:"Everything's synced."}</p><div class="row"><button class="go" data-act="gsync">Sync now</button><button data-act="goff">Stop syncing</button></div><p class="mute">New dates sync on their own for about an hour after you hit Sync now. After that, hit it again.</p>`:`<p>Send your tests, due dates and to-dos to your Google Calendar so your phone actually reminds you.</p><button class="red" data-act="gsync">Connect Google Calendar</button>`}<p class="mute" id="gErr" style="color:var(--red)"></p></section>`}
 
 /* ---------- living hero ---------- */
@@ -463,12 +463,93 @@ function startHero(){
   if(reduce)draw(0);else heroRAF=requestAnimationFrame(loop);
 }
 
+/* ---------- grade simulator ---------- */
+const LETTERS=[[97,"A+"],[93,"A"],[90,"A-"],[87,"B+"],[83,"B"],[80,"B-"],[77,"C+"],[73,"C"],[70,"C-"],[67,"D+"],[63,"D"],[60,"D-"],[0,"F"]];
+const letter=p=>p==null?"–":LETTERS.find(([m])=>p>=m)[1];
+const G=()=>(S.grades=S.grades||{courses:[]});
+function courseGrade(c,mode,fill){ // mode: "actual" | "proj"; fill: percent for ungraded items (for what-if)
+  const val=it=>it.score!==""&&it.score!=null?+it.score:mode==="proj"&&it.exp!==""&&it.exp!=null?+it.exp:fill!=null&&(it.score===""||it.score==null)?fill/100*(+it.max||0):null;
+  if(c.mode==="points"){let e=0,m=0;c.items.forEach(it=>{const v=val(it);if(v!=null&&+it.max>0){e+=v;m+=+it.max}});return m?e/m*100:null}
+  let tw=0,acc=0;c.cats.forEach(cat=>{let e=0,m=0;c.items.filter(it=>it.catId===cat.id).forEach(it=>{const v=val(it);if(v!=null&&+it.max>0){e+=v;m+=+it.max}});if(m){tw+=+cat.weight||0;acc+=(+cat.weight||0)*e/m*100}});
+  return tw?acc/tw:null;
+}
+function needed(c,target){
+  const open=c.items.filter(it=>(it.score===""||it.score==null)&&+it.max>0);if(!open.length)return null;
+  const a=courseGrade(c,"actual",0),b=courseGrade(c,"actual",100);if(a==null||b==null||b===a)return null;
+  return (target-a)/(b-a)*100;
+}
+const pct=v=>v==null?"–":v.toFixed(1)+"%";
+function gradesView(){
+  const cs=G().courses;if(!cs.some(c=>c.id===ui.course))ui.course=cs[0]?.id||"";
+  const c=cs.find(x=>x.id===ui.course);
+  const head=`<section class="card wide"><h2>Grade simulator</h2><div class="row">${cs.map(x=>`<button class="${x.id===ui.course?"go":""}" data-act="course" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join("")}<details><summary class="tag" style="padding:10px 14px;font-size:15px;list-style:none">+ Add course</summary><form class="row" data-form="course" autocomplete="off" style="margin-top:8px"><input autocomplete="off" name="label" placeholder="e.g. AP Calc BC" required list="subjl"><datalist id="subjl">${S.subjects.map(s=>`<option value="${esc(s.name)}">`).join("")}</datalist><select name="mode" aria-label="Grading"><option value="weighted">Weighted categories</option><option value="points">Total points</option></select><button class="go">Add</button></form></details></div>${cs.length?"":`<p class="mute">Add a course, set how it's graded, then list assignments with your expected and real scores.</p>`}</section>`;
+  if(!c)return head;
+  const cur=courseGrade(c,"actual"),proj=courseGrade(c,"proj"),tgt=+c.target||90,need=needed(c,tgt);
+  const wsum=c.cats.reduce((a,x)=>a+(+x.weight||0),0);
+  const catOpts=sel=>c.cats.map(k=>`<option value="${esc(k.id)}"${k.id===sel?" selected":""}>${esc(k.name)}</option>`).join("");
+  const cal=S.events.filter(e=>(e.type==="assignment"||e.type==="test")&&(!c.subjectId||e.subjectId===c.subjectId)&&!c.items.some(it=>it.evId===e.id)).slice(0,8);
+  return head+`
+  <section class="card"><div class="pair"><div style="text-align:center">${dial((cur||0)/100,pct(cur),"current · "+letter(cur),"gc")}</div><div style="text-align:center">${dial((proj||0)/100,pct(proj),"projected · "+letter(proj),"gp")}</div></div>
+   <p class="mute" style="text-align:center;margin-bottom:6px">Current counts only graded work. Projected adds your expected scores.</p>
+   <form class="row" data-form="target" autocomplete="off" style="justify-content:center"><label class="row">Target <input autocomplete="off" type="number" name="t" value="${tgt}" min="0" max="120" step="0.5" style="width:90px">%</label><button>Set</button></form>
+   <p style="text-align:center;font-weight:700">${need==null?"Add ungraded assignments to see what you need.":need>100?`You'd need ${need.toFixed(0)}% on everything left. ${tgt}% is out of reach without extra credit.`:need<=0?`You've already locked in ${tgt}%. Nice.`:`To finish at ${tgt}%, average <span style="color:var(--red)">${need.toFixed(1)}%</span> on the ungraded work.`}</p>
+   <div class="row" style="justify-content:center"><button data-act="delCourse" data-id="${esc(c.id)}">Delete course</button></div></section>
+  <section class="card">${c.mode==="points"?`<h2>Total points</h2><p class="mute">Your grade is points earned ÷ points possible.</p><button data-act="courseMode" data-id="weighted">Switch to weighted categories</button>`:`<h2>Categories</h2><p class="mute" style="margin-top:-6px">Weights add up to ${wsum}%${wsum!==100?" (should be 100%; grades are scaled to what's there)":""}.</p>
+   <ul class="list">${c.cats.map(k=>`<li><span class="grow">${esc(k.name)}</span><b class="num">${+k.weight}%</b><span class="mute num">${pct((()=>{let e=0,m=0;c.items.filter(i=>i.catId===k.id&&i.score!==""&&i.score!=null&&+i.max>0).forEach(i=>{e+=+i.score;m+=+i.max});return m?e/m*100:null})())}</span><button class="x" data-act="delCat" data-id="${esc(k.id)}" aria-label="Delete category">✕</button></li>`).join("")||`<li class="mute">Add categories from your syllabus, like Tests 50%, Homework 30%.</li>`}</ul>
+   <form class="row" data-form="cat" autocomplete="off" style="margin-top:8px"><input autocomplete="off" name="label" placeholder="e.g. Tests" required class="grow"><input autocomplete="off" name="w" type="number" min="0" max="100" step="any" placeholder="Weight %" required style="width:110px"><button class="go">Add</button></form>
+   <button data-act="courseMode" data-id="points" style="margin-top:10px">Switch to total points</button>`}</section>
+  <section class="card wide"><h2>Assignments</h2>
+   <div class="scroll"><table style="width:100%;border-collapse:collapse;min-width:560px"><thead><tr class="mute" style="text-align:left"><th style="padding:6px">Assignment</th>${c.mode==="points"?"":`<th>Category</th>`}<th class="num">Out of</th><th class="num">Expected</th><th class="num">Actual</th><th class="num">%</th><th></th></tr></thead><tbody>
+   ${c.items.map(it=>{const v=it.score!==""&&it.score!=null?+it.score:it.exp!==""&&it.exp!=null?+it.exp:null;return `<tr style="border-top:1px solid var(--line)" data-item="${esc(it.id)}"><td style="padding:6px">${esc(it.name)}</td>${c.mode==="points"?"":`<td><select data-f="catId" aria-label="Category">${catOpts(it.catId)}</select></td>`}<td class="num"><input autocomplete="off" data-f="max" type="number" step="any" min="0" value="${esc(it.max)}" style="width:80px" aria-label="Out of"></td><td class="num"><input autocomplete="off" data-f="exp" type="number" step="any" min="0" value="${esc(it.exp??"")}" placeholder="guess" style="width:84px" aria-label="Expected"></td><td class="num"><input autocomplete="off" data-f="score" type="number" step="any" min="0" value="${esc(it.score??"")}" placeholder="–" style="width:84px" aria-label="Actual"></td><td class="num ${it.score!==""&&it.score!=null?"":"mute"}">${v!=null&&+it.max?(v/it.max*100).toFixed(0)+"%":"–"}</td><td><button class="x" data-act="delItem" data-id="${esc(it.id)}" aria-label="Delete">✕</button></td></tr>`}).join("")||`<tr><td class="mute" style="padding:6px" colspan="7">No assignments yet.</td></tr>`}
+   </tbody></table></div>
+   <form class="row" data-form="item" autocomplete="off" style="margin-top:10px"><input autocomplete="off" name="label" placeholder="e.g. Unit 3 test" required class="grow">${c.mode==="points"?"":`<select name="cat" aria-label="Category">${catOpts("")}</select>`}<input autocomplete="off" name="max" type="number" step="any" min="0" placeholder="Out of" value="100" style="width:90px"><input autocomplete="off" name="exp" type="number" step="any" min="0" placeholder="Expected" style="width:100px"><input autocomplete="off" name="score" type="number" step="any" min="0" placeholder="Actual" style="width:90px"><button class="go">Add</button></form>
+   ${cal.length?`<p class="mute" style="margin-bottom:4px">From your calendar${c.subjectId?"":" (link this course to a subject to filter)"}:</p><div class="row">${cal.map(e=>`<button data-act="itemFromEv" data-id="${esc(e.id)}">+ ${esc(e.title)}</button>`).join("")}</div>`:""}
+  </section>`;
+};
+/* ---------- Canvas via Google Calendar ---------- */
+async function gCal(path){
+  const r=await fetch("https://www.googleapis.com/calendar/v3"+path,{headers:{Authorization:"Bearer "+gTok}});
+  if(r.status===401){gTok=null;throw {msg:"Google sign-in expired. Try again."}}
+  if(!r.ok){const t=await r.text();throw {msg:/insufficient/i.test(t)?"Calendar permission wasn't granted.":/accessNotConfigured|disabled/i.test(t)?"The Google Calendar API isn't turned on yet.":"Google Calendar error "+r.status}}
+  return r.json();
+}
+let canvasCals=null,canvasBusy=false;
+async function canvasPick(){try{if(!gTok||Date.now()>gExp)await gConnect();const j=await gCal("/users/me/calendarList?minAccessRole=reader");canvasCals=(j.items||[]).map(c=>({id:c.id,name:c.summaryOverride||c.summary||c.id}));render()}catch(e){toast(e.msg||"Couldn't list your calendars"+(e.code?" ("+e.code+")":""))}}
+function canvasMatchSubject(title){const m=title.match(/\[([^\]]+)\]\s*$/),course=(m?m[1]:"").toLowerCase();if(!course)return "";const words=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>1);const cw=words(course);let best="",bs=0;S.subjects.forEach(s=>{const sw=words(s.name),hit=sw.filter(w=>cw.includes(w)).length/Math.max(1,sw.length);if(hit>bs){bs=hit;best=s.id}});return bs>=.5?best:""}
+async function canvasImport(interactive){
+  if(!S.canvasCal||canvasBusy)return;if(!gTok||Date.now()>gExp){if(!interactive)return;try{await gConnect()}catch(e){return toast(e.msg||"Couldn't connect to Google")}}
+  canvasBusy=true;
+  try{
+    const min=new Date(Date.now()-7*864e5).toISOString(),max=new Date(Date.now()+120*864e5).toISOString();
+    let items=[],pageToken="";do{const j=await gCal(`/calendars/${encodeURIComponent(S.canvasCal)}/events?singleEvents=true&maxResults=250&timeMin=${encodeURIComponent(min)}&timeMax=${encodeURIComponent(max)}${pageToken?"&pageToken="+encodeURIComponent(pageToken):""}`);items=items.concat(j.items||[]);pageToken=j.nextPageToken||""}while(pageToken&&items.length<1500);
+    let add=0,upd=0;
+    change(()=>{
+      items.forEach(ev=>{if(ev.status==="cancelled"||!ev.start)return;
+        const title=String(ev.summary||"Untitled").slice(0,140),sd=ev.start.date||ev.start.dateTime;if(!sd)return;
+        let date,time="";if(ev.start.date)date=ev.start.date;else{const d=new Date(sd);date=dk(d);time=pad(d.getHours())+":"+pad(d.getMinutes());if(time==="23:59")time=""}
+        const type=/\b(test|exam|quiz|midterm|final)\b/i.test(title)?"test":"assignment",clean=title.replace(/\s*\[[^\]]+\]\s*$/,"");
+        const ex=S.events.find(e=>e.extId===ev.id);
+        if(ex){if(ex.title!==clean||ex.date!==date||ex.time!==time){ex.title=clean;ex.date=date;ex.time=time;upd++}}
+        else{S.events.push({id:uid(),extId:ev.id,src:"canvas",title:clean,date,time,type,subjectId:canvasMatchSubject(title),remind:type==="test"?3:1,done:false});add++}
+      });
+      S.canvasLast=Date.now();
+    });
+    if(interactive||add||upd)toast(`Canvas: ${add} new, ${upd} updated`);
+  }catch(e){if(interactive)toast(e.msg||"Couldn't import from Canvas")}
+  finally{canvasBusy=false}
+}
+function canvasCard(){
+  return `<section class="card wide"><h2>Canvas assignments</h2>${S.canvasCal?`<p>Pulling assignments from your Canvas calendar. Last checked ${S.canvasLast?new Date(S.canvasLast).toLocaleString():"never"}.</p><div class="row"><button class="go" data-act="canvasNow">Import now</button><button data-act="canvasOff">Disconnect</button></div><p class="mute">Canvas items show up in your calendar, "study first" and reminders. Google refreshes the Canvas feed every few hours, so brand-new assignments can take a while to appear.</p>`
+  :`<p style="margin-top:0">Get your Canvas assignments in here automatically, in two steps:</p><ol style="margin:0 0 10px;padding-left:20px"><li>In Canvas, open <b>Calendar</b> → <b>Calendar Feed</b> (bottom right) and copy the link.</li><li>In Google Calendar on a computer, <b>Other calendars → + → From URL</b>, paste it, and add it.</li></ol>
+   ${canvasCals?`<div class="row"><select id="canvasSel" aria-label="Pick your Canvas calendar" class="grow">${canvasCals.map(c=>`<option value="${esc(c.id)}"${/canvas|instructure|calendar feed/i.test(c.name+c.id)?" selected":""}>${esc(c.name)}</option>`).join("")}</select><button class="go" data-act="canvasUse">Use this calendar</button></div>`:`<button class="red" data-act="canvasPick">Pick my Canvas calendar</button>`}`}</section>`;
+}
+
 /* ---------- views ---------- */
-const V={};
+const V={};V.grades=gradesView;
 function eventList(evs){return `<ul class="list">${evs.map(e=>{const s=subj(e.subjectId),n=daysUntil(e.date);return `<li><button class="chk${e.done?" on":""}" data-act="doneEv" data-id="${esc(e.id)}" aria-label="Mark done">${e.done?"✓":""}</button><span class="grow"><b style="${e.done?"text-decoration:line-through":""}">${esc(e.title)}</b><br><span class="mute">${niceDate(e.date)}${e.time?" "+esc(e.time):""} · ${whenTxt(n)}${s?" · "+esc(s.name):""}</span></span><span class="tag ${esc(e.type)}">${esc(e.type)}</span><button class="x" data-act="delEv" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`}).join("")||`<li class="mute">Nothing here.</li>`}</ul>`}
 const upcoming=()=>S.events.filter(e=>!e.done&&daysUntil(e.date)>=0).sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1);
 function buddyStatus(id){const X=buddies[id];return `<li><span class="av" style="background:${COLORS[buddyIds().indexOf(id)%4]}">${esc(firstName(id).slice(0,1).toUpperCase())}</span><span class="grow"><b>${esc(nameOf(id))}</b><br><span class="mute">${X.timer?esc(timerLabel(X,X.timer))+" now, "+fmtDur(Date.now()-X.timer.start):"Studied "+fmtDur(studyMs(X,1))+" today"} · 🔥 ${topStreak(X)} · ${X.skills.filter(s=>s.days[today()]).length}/${X.skills.length} skills</span></span><button data-act="nudge" data-id="${esc(id)}" data-n="👋 Get to work!">Nudge</button></li>`}
-const IC={today:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',duo:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.8.2 4.5 2 5 5"/>',study:'<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/>',calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/>',food:'<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.3-3.5 4-3.5 7.5V14H17"/>',gym:'<path d="M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12"/>',sleep:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',skills:'<path d="M12 3c1 3.5 5 5.4 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.3 1.6 1.1 2.6 2.3 2.8C11 8.4 11.2 5.4 12 3z"/>',goals:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>',plus:'<path d="M12 5v14M5 12h14"/>',play:'<path d="M8 5.5v13l10.5-6.5z"/>',drop:'<path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/>',bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'};
+const IC={today:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',duo:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.8.2 4.5 2 5 5"/>',study:'<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/>',calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/>',food:'<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.3-3.5 4-3.5 7.5V14H17"/>',gym:'<path d="M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12"/>',sleep:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',skills:'<path d="M12 3c1 3.5 5 5.4 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.3 1.6 1.1 2.6 2.3 2.8C11 8.4 11.2 5.4 12 3z"/>',grades:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',goals:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>',plus:'<path d="M12 5v14M5 12h14"/>',play:'<path d="M8 5.5v13l10.5-6.5z"/>',drop:'<path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/>',bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'};
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||""}</svg>`;
 const initial=id=>esc((firstName(id)||"?").slice(0,1).toUpperCase());
 function dial(frac,big,small,id){
@@ -573,7 +654,7 @@ V.calendar=()=>{
   <div class="row"><select name="type" class="grow" aria-label="Type"><option value="test">Test</option><option value="assignment">Assignment / due date</option><option value="other">Other</option></select><select name="subjectId" class="grow" aria-label="Subject">${subjOpts("","No subject")}</select></div>
   <label class="row mute">Remind me <select name="remind"><option value="0">on the day</option><option value="1">1 day before</option><option value="3" selected>3 days before</option><option value="7">a week before</option></select></label>
   <button class="go">Add to calendar</button></form><p class="mute">Reminders show at the top of Today whenever you open the app.</p></section>
-  <section class="card wide"><h2>All upcoming</h2>${eventList(upcoming())}</section>${gCard()}`;
+  <section class="card wide"><h2>All upcoming</h2>${eventList(upcoming())}</section>${canvasCard()}${gCard()}`;
 };
 function todoRows(list){return `<ul class="list">${list.map(x=>`<li><button class="chk${x.done?" on":""}" data-act="todo" data-id="${esc(x.id)}" aria-label="Done">${x.done?"✓":""}</button><span class="grow"><span style="${x.done?"text-decoration:line-through;color:var(--mute)":""}">${x.pri?"<b>! </b>":""}${esc(x.text)}</span>${x.due?`<br><span class="mute"${!x.done&&daysUntil(x.due)<0?' style="color:var(--red)"':""}>Due ${whenTxt(daysUntil(x.due))}</span>`:""}</span><button class="x" data-act="delTodo" data-id="${esc(x.id)}" aria-label="Delete">✕</button></li>`).join("")||`<li class="mute">All clear.</li>`}</ul>`}
 V.todo=()=>{const open=S.todos.filter(x=>!x.done).sort((a,b)=>(b.pri?1:0)-(a.pri?1:0)||((a.due||"9")<(b.due||"9")?-1:1)),done=S.todos.filter(x=>x.done).reverse();
@@ -641,7 +722,7 @@ function backupCard(){
   <details style="margin-top:10px"><summary>Copy or paste as text</summary><button data-act="copy" style="margin-top:8px">Copy backup text</button><form autocomplete="off" data-form="import" style="margin-top:10px"><textarea autocomplete="off" spellcheck="false" name="json" placeholder="Paste a backup here" aria-label="Backup"></textarea><button>Restore</button></form></details>`;
 }
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>`<button class="tile" data-act="theme" data-id="${k}" aria-pressed="${(S.theme||"ocean")===k}" style="background:${T.bg};border:2px solid ${(S.theme||"ocean")===k?T.red:T.line};color:${T.ink};text-align:left;min-height:96px"><b>${T.name}</b><span style="display:flex;gap:6px">${[T.panel,T.red,T.blue,T.g1].map(c=>`<i style="width:22px;height:22px;border-radius:50%;background:${c};border:1px solid ${T.line}"></i>`).join("")}</span><span style="font-size:12px;color:${T.mute}">${(S.theme||"ocean")===k?"In use":"Tap to use"}</span></button>`).join("")}</div></section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Nickname your buddy sees if your name doesn't load<br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: hero-2 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<p class="mute">App version: grades-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 <section class="card"><h2>Backups</h2>${backupCard()}</section>`;
 
 function gate(){return `<section class="card" style="max-width:440px;margin:8vh auto;text-align:center"><h2 style="font-size:32px">Duo Tracker</h2><p class="mute">Study, gym, food, sleep and streaks, side by side with your friend.</p>${authReady?`<button class="red" data-act="signin" style="width:100%">Sign in with Google</button><p class="mute" id="authErr"></p>`:`<p class="mute">Loading…</p>`}</section>`}
@@ -650,8 +731,10 @@ function render(){
   if(me&&loading&&!db){document.getElementById("main").innerHTML=`<section class="card">Loading your data…</section>`;return}
   if(!me){document.getElementById("tabs").style.display="none";const m=document.getElementById("main");m.className="";m.innerHTML=gate();renderPill();return}
   document.getElementById("tabs").style.display="";document.getElementById("tabs").innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" class="${k===tab?"on":""}"${k===tab?' aria-current="page"':""}>${icon(k)}${n}</button>`).join("");
+  const ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.f&&ae.closest("[data-item]")?[ae.closest("[data-item]").dataset.item,ae.dataset.f]:null;
   const m=document.getElementById("main"),entering=lastTab!==tab;lastTab=tab;m.className=(["skills","goals","todo","today"].includes(tab)?"":"two")+(entering?" enter":"");m.innerHTML=V[tab]();renderPill();
   if(entering){[m,...m.querySelectorAll(".dash>.stack,.tiles,.cols,.shelf")].forEach(g=>[...g.children].forEach((k,i)=>k.style.setProperty("--i",Math.min(i,12))));try{countUp(m)}catch(e){}clearTimeout(render.t);render.t=setTimeout(()=>m.classList.remove("enter"),1600)}
+  if(fk){const el=m.querySelector(`[data-item="${fk[0]}"] [data-f="${fk[1]}"]`);if(el)el.focus()}
   if(tab==="today"){try{startHero()}catch(e){}}
   if(popAt){const el=m.querySelector(`[data-act="${popAt.act}"][data-id="${CSS.escape(popAt.id||"")}"]`);if(el){el.classList.add("pop")}popAt=null}
 }
@@ -684,6 +767,16 @@ const ACT={
   focusAdd:()=>{const el=document.getElementById("subjName");if(el){el.scrollIntoView({block:"center"});el.focus()}},
   editSubj:id=>{ui.editSubj=id;if(tab!=="study"){tab="study";history.replaceState(null,"","#study")}render();const el=document.getElementById("editSubjName");if(el){el.focus();el.select()}},
   cancelEdit:()=>{ui.editSubj="";render()},
+  course:id=>{ui.course=id;render()},
+  delCourse:id=>{if(confirm("Delete this course and its grades?"))change(()=>G().courses=G().courses.filter(c=>c.id!==id),"Course deleted")},
+  courseMode:m=>change(()=>{const c=G().courses.find(x=>x.id===ui.course);c.mode=m}),
+  delCat:id=>change(()=>{const c=G().courses.find(x=>x.id===ui.course);c.cats=c.cats.filter(k=>k.id!==id)}),
+  delItem:id=>change(()=>{const c=G().courses.find(x=>x.id===ui.course);c.items=c.items.filter(i=>i.id!==id)},"Removed"),
+  itemFromEv:id=>change(()=>{const c=G().courses.find(x=>x.id===ui.course),e=find("events",id);c.items.push({id:uid(),evId:id,name:e.title,catId:(c.cats.find(k=>e.type==="test"?/test|exam|quiz/i.test(k.name):/home|assign|hw|lab|class/i.test(k.name))||c.cats[0]||{}).id||"",max:100,exp:"",score:""})}),
+  canvasPick:()=>canvasPick(),
+  canvasUse:()=>{const v=document.getElementById("canvasSel")?.value;if(v){change(()=>S.canvasCal=v);canvasImport(true)}},
+  canvasNow:()=>canvasImport(true),
+  canvasOff:()=>change(()=>{S.canvasCal="";canvasCals=null},"Canvas disconnected. Imported items stay."),
   seen:()=>change(()=>S.seenNudge=Date.now()),
   copy:async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast("Backup copied")}catch(e){toast("Couldn't copy. Try again.")}},
   signin:async()=>{const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:"select_account"});try{await firebase.auth().signInWithPopup(pv)}catch(e){if(/popup/i.test(e.code||""))firebase.auth().signInWithRedirect(pv);else{const el=document.getElementById("authErr");if(el)el.textContent=e.code==="auth/unauthorized-domain"?"This site isn't on Firebase's authorized domains yet.":"Sign-in failed: "+(e.message||e.code)}}},
@@ -692,10 +785,14 @@ const ACT={
 };
 document.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t){tab=t.dataset.tab;history.replaceState(null,"","#"+tab);render();scrollTo(0,0);return}const b=e.target.closest("[data-act]");if(b&&b.tagName!=="SELECT"&&ACT[b.dataset.act]){popAt={act:b.dataset.act,id:b.dataset.id};ACT[b.dataset.act](b.dataset.id,b);popAt=null}});
 document.addEventListener("mouseover",e=>{const sp=e.target.closest(".spine:not(.add)"),pl=document.getElementById("plate");if(!pl)return;if(sp){if(pl.dataset.show!==sp.dataset.id){pl.dataset.show=sp.dataset.id;pl.innerHTML=shelfPlate(sp.dataset.id)}}else if(!e.target.closest("#plate")&&pl.dataset.show&&pl.dataset.show!==ui.shelfSel){pl.dataset.show=ui.shelfSel;pl.innerHTML=shelfPlate(ui.shelfSel)}});
-document.addEventListener("change",e=>{if(e.target.id==="restoreFile"&&e.target.files[0]){const fr=new FileReader();fr.onload=()=>{try{restoreFrom(JSON.parse(fr.result),"the backup file")}catch(x){toast("That file isn't a Duo Tracker backup")}};fr.readAsText(e.target.files[0]);e.target.value="";return}if(e.target.dataset.act==="gymEx"){ui.gymEx=e.target.value;render()}});
+document.addEventListener("change",e=>{const tr=e.target.closest("[data-item]");if(tr&&e.target.dataset.f){const c=G().courses.find(x=>x.id===ui.course),it=c&&c.items.find(i=>i.id===tr.dataset.item);if(it){const f=e.target.dataset.f,v=e.target.value;setTimeout(()=>change(()=>{it[f]=f==="catId"?v:(v===""?"":+v)}),0)}return}if(e.target.id==="restoreFile"&&e.target.files[0]){const fr=new FileReader();fr.onload=()=>{try{restoreFrom(JSON.parse(fr.result),"the backup file")}catch(x){toast("That file isn't a Duo Tracker backup")}};fr.readAsText(e.target.files[0]);e.target.value="";return}if(e.target.dataset.act==="gymEx"){ui.gymEx=e.target.value;render()}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){tab=h;render();scrollTo(0,0)}});
 const FORMS={
   editSubj:f=>{ui.editSubj="";change(()=>{const x=find("subjects",f.id);if(x){x.name=f.label.trim().slice(0,60)||x.name;x.color=f.color}},"Subject updated")},
+  course:f=>change(()=>{const sub=S.subjects.find(s=>s.name.toLowerCase()===f.label.trim().toLowerCase());const c={id:uid(),name:f.label.trim(),subjectId:sub?sub.id:"",mode:f.mode,target:90,cats:f.mode==="weighted"?[]:[],items:[]};G().courses.push(c);ui.course=c.id}),
+  cat:f=>change(()=>{const c=G().courses.find(x=>x.id===ui.course);c.cats.push({id:uid(),name:f.label.trim(),weight:+f.w||0})}),
+  item:f=>change(()=>{const c=G().courses.find(x=>x.id===ui.course);c.items.push({id:uid(),name:f.label.trim(),catId:f.cat||"",max:+f.max||0,exp:f.exp===""?"":+f.exp,score:f.score===""?"":+f.score})}),
+  target:f=>change(()=>{G().courses.find(x=>x.id===ui.course).target=+f.t||90}),
   subj:f=>change(()=>S.subjects.push({id:uid(),name:f.label.trim(),color:f.color})),
   event:f=>change(()=>{S.events.push({id:uid(),title:f.title.trim(),date:f.date,time:f.time,type:f.type,subjectId:f.subjectId,remind:+f.remind,done:false});ui.calSel=f.date;ui.calMonth=f.date.slice(0,7)},"Added to calendar"),
   todo:f=>change(()=>S.todos.push({id:uid(),text:f.text.trim(),due:f.due,pri:!!f.pri,done:false,doneOn:""})),
