@@ -20,20 +20,20 @@ window.FIREBASE_CONFIG = {
 };
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: two friends keeping each other honest, a calm night-time control room.
    IDEA: a calm harbour at dusk; a home dashboard for your life: rooms become parts of your day, devices become habits.
    PICTURE: the study dial and the members row on Today; the face-off header on Duo.
-   COLOUR and TYPE: deep ocean navy, sea-glass teal for you, sky blue for your buddy, a warm sand sun; Manrope.
+   COLOUR and TYPE: deep ocean navy, sea-glass teal for you, sky blue for your buddy, a warm sand sun; Geist.
    LAYOUT: icon sidebar on the left (bottom bar on phones), cards in a grid. */
 :root{color-scheme:dark;--bg:#061626;--panel:#0b2136;--panel2:#113049;--line:#1e4664;--ink:#e8f3fa;--mute:#8fb2c9;--red:#2dd4bf;--blue:#7cc4ff;--g1:#2f6fdc;--hi:#0f3150;--core:#123a5c;--track:#14334f;--sun1:#ffe0a8;--sun2:#f2a65a;--hill:#164a72;--on:#04121f;--ok:#4ade80;--grad:linear-gradient(90deg,var(--g1),var(--red))}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow-x:clip}
 a{color:var(--blue)}
 .app{display:grid;grid-template-columns:88px minmax(0,1fr);min-height:100vh}
 .side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px;padding:14px 8px;border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:none;background:var(--bg)}
-.side button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:12px;background:none;color:var(--mute);font:700 11px Manrope,sans-serif;padding:8px 2px;min-height:56px;flex:none}
+.side button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:12px;background:none;color:var(--mute);font:700 11px 'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:8px 2px;min-height:56px;flex:none}
 .side button svg{width:22px;height:22px}
 .side button.on{color:var(--ink);background:var(--panel2)}
 .side button.on svg{color:var(--red)}
@@ -53,9 +53,9 @@ main{max-width:1240px;margin:0 auto;padding:16px max(3vw,14px) 90px;display:grid
 .list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .list li:first-child{border-top:0}
 .grow{flex:1}
-input,select{font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;max-width:100%}
+input,select{font:16px 'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;max-width:100%}
 input[type=color]{padding:3px;width:48px}
-button{font:700 15px Manrope,sans-serif;cursor:pointer;border-radius:12px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+button{font:700 15px 'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer;border-radius:12px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
 button.go{background:var(--blue);color:var(--on);border-color:var(--blue)}
 button.red{background:var(--red);color:var(--on);border-color:var(--red)}
 button.x{border:0;background:none;color:var(--mute);padding:0 8px;min-width:44px}
@@ -68,7 +68,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .tag.test{background:var(--red);color:var(--on)}.tag.assignment{background:var(--blue);color:var(--on)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .cal .h{font-size:12px;color:var(--mute);text-align:center}
-.cal button{min-height:64px;padding:4px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;font:600 13px Manrope,sans-serif;border-radius:10px;background:var(--bg)}
+.cal button{min-height:64px;padding:4px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;font:600 13px 'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;border-radius:10px;background:var(--bg)}
 .cal button.out{opacity:.35}.cal button.today{border-color:var(--red);border-width:2px}.cal button.sel{background:var(--blue);color:var(--on)}
 .cal small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:4px;padding:0 3px;margin-top:2px;color:#fff}
 .days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;margin-top:6px}.days i{aspect-ratio:1;border-radius:4px;background:var(--line)}.days i.on{background:var(--ok)}
@@ -130,6 +130,47 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
  .hello{padding-right:18px}.hello svg{opacity:.25;width:60%}
  .cal button{min-height:48px}.cal small{display:none}.cal button.has::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--red);margin-top:4px}
 }
+/* liquid glass */
+.liquid-glass,.card,.tile,.side,.plate,.hero .chip,.shorts button,.top{background:color-mix(in srgb,var(--panel) 42%,transparent);background-blend-mode:luminosity;-webkit-backdrop-filter:blur(var(--blur,10px));backdrop-filter:blur(var(--blur,10px));border:none;box-shadow:inset 0 1px 1px color-mix(in srgb,var(--ink) 12%,transparent);position:relative;overflow:hidden}
+.liquid-glass::before,.card::before,.tile::before,.side::before,.plate::before,.hero .chip::before,.shorts button::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.4px;background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 45%,transparent) 0%,color-mix(in srgb,var(--ink) 15%,transparent) 20%,transparent 40%,transparent 60%,color-mix(in srgb,var(--ink) 15%,transparent) 80%,color-mix(in srgb,var(--ink) 45%,transparent) 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;z-index:0}
+.card>*,.tile>*{position:relative;z-index:1}
+.card>canvas,.card>.stars,.card>.decor,.hero .legend,.hero .tip{position:absolute}
+.top{position:sticky;top:0;z-index:5;border-radius:0;max-width:none;padding-left:max(3vw,14px);padding-right:max(3vw,14px);padding-bottom:12px;overflow:visible}
+.side{background:color-mix(in srgb,var(--bg) 55%,transparent);border-right:0}
+.side::before{border-radius:0}
+.shorts button{border:0}
+.ambient{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg);pointer-events:none}
+.ambient i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(70px);opacity:.38}
+.ambient i:nth-child(1){background:var(--g1);left:-15vmax;top:-20vmax}
+.ambient i:nth-child(2){background:var(--red);right:-20vmax;top:10vmax;opacity:.22}
+.ambient i:nth-child(3){background:var(--blue);left:20vmax;bottom:-30vmax;opacity:.22}
+@media(prefers-reduced-motion:no-preference){@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(6vmax,4vmax) scale(1.08)}66%{transform:translate(-4vmax,6vmax) scale(.95)}}.ambient i{animation:drift 26s ease-in-out infinite}.ambient i:nth-child(2){animation-duration:32s;animation-delay:-8s}.ambient i:nth-child(3){animation-duration:38s;animation-delay:-16s}}
+body{background:transparent}
+input,select,textarea{background:color-mix(in srgb,var(--bg) 60%,transparent)}
+@media(max-width:700px){.card,.tile,.plate,.hero .chip,.shorts button{--blur:0px;background:color-mix(in srgb,var(--panel) 82%,transparent)}.ambient i{filter:blur(50px)}}
+/* landing */
+.landing{position:fixed;inset:0;z-index:30;overflow:hidden;color:#fff;background:#050b14}
+.landing canvas{position:absolute;inset:0;width:100%;height:100%}
+.landing .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.1) 60%),linear-gradient(0deg,rgba(0,0,0,.55),transparent 45%);pointer-events:none}
+.landing .lg{--ink:#fff;--panel:#ffffff}
+.landing nav{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:20px clamp(20px,3vw,32px);gap:12px}
+.landing .logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px}
+.landing .logo svg{width:24px;height:24px}
+.landing .pillnav{display:flex;gap:4px;border-radius:14px;padding:6px;background:rgba(255,255,255,.02)}
+.landing .pillnav button{background:none;border:0;color:rgba(255,255,255,.7);font-size:14px;font-weight:500;min-height:34px;padding:0 12px;border-radius:8px}
+.landing .pillnav button.on,.landing .pillnav button:hover{background:rgba(255,255,255,.15);color:#fff}
+.landing .wbtn{background:#fff;color:#000;border:0;border-radius:99px;font-weight:600;padding:0 22px;min-height:48px}
+.landing .wbtn:hover{background:rgba(255,255,255,.9)}
+.landing .gbtn{color:#fff;border:0;border-radius:99px;font-weight:600;padding:0 22px;min-height:48px;background:rgba(255,255,255,.02)}
+.landing .gbtn:hover{background:rgba(255,255,255,.07)}
+.landing .copy{position:absolute;left:0;bottom:0;z-index:2;padding:0 clamp(24px,5vw,56px) clamp(36px,6vw,64px);max-width:720px}
+.landing h1{font-size:clamp(40px,6.4vw,76px);font-weight:500;line-height:1.02;letter-spacing:-.035em;margin:0 0 16px;text-wrap:balance}
+.landing p{color:rgba(255,255,255,.65);font-size:16px;line-height:1.6;max-width:46ch;margin:0 0 26px}
+.landing .feat{position:absolute;right:clamp(20px,3vw,32px);top:96px;z-index:2;width:min(320px,40vw);display:grid;gap:10px}
+.landing .feat div{border-radius:16px;padding:14px 16px;background:rgba(255,255,255,.02)}
+.landing .feat b{display:block;font-weight:600}.landing .feat span{color:rgba(255,255,255,.65);font-size:14px}
+.landing .err{color:#ffb4a8;margin-top:12px;font-size:14px}
+@media(max-width:760px){.landing .pillnav,.landing .feat{display:none}.landing .copy{padding-bottom:40px}}
 /* living hero (Today) */
 .hero{position:relative;overflow:hidden;padding:0;min-height:clamp(340px,46vw,440px);background:radial-gradient(ellipse 70% 80% at 72% 50%,color-mix(in srgb,var(--g1) 22%,transparent),transparent 70%),var(--bg);border-color:var(--line)}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
@@ -209,6 +250,7 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
 </style>
 </head>
 <body>
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="app"><nav class="side" id="tabs" aria-label="Sections"></nav>
 <div><header class="top"><h1>Duo Tracker</h1><span class="mute" id="sync">Saved on this device</span><div id="timerPill" style="margin-left:auto"></div></header>
 <main id="main"><section class="card">Loading…</section></main></div></div>
@@ -425,7 +467,8 @@ function startHero(){
   let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const BAND={skill:.62,study:.28,food:-.05,gym:-.32,sleep:-.6};
   const pts=[];
-  [me,...buddyIds()].forEach((id,wi)=>{const X=id===me?S:buddies[id];if(!X)return;heroItems(X).forEach(it=>{const lon=it.day/HERO_DAYS*Math.PI*2+(wi?.11:0)+(rnd()-.5)*.16,lat=(BAND[it.cat]+(rnd()-.5)*.16)*Math.PI/2,r=.86+rnd()*.14;pts.push({x:Math.cos(lat)*Math.cos(lon)*r,y:Math.sin(lat)*r,z:Math.cos(lat)*Math.sin(lon)*r,w:it.w,c:wi?C.bud:C.me,today:it.day===HERO_DAYS-1,label:(wi?firstName(id)+": ":"")+it.label,key:wi+it.cat})})});
+  if(!me){const cats=Object.keys(BAND);for(let wi=0;wi<2;wi++)for(let d=0;d<HERO_DAYS;d++)cats.forEach(cat=>{if(rnd()<.55){const lon=d/HERO_DAYS*Math.PI*2+(wi?.11:0)+(rnd()-.5)*.16,lat=(BAND[cat]+(rnd()-.5)*.16)*Math.PI/2,r=.86+rnd()*.14;pts.push({x:Math.cos(lat)*Math.cos(lon)*r,y:Math.sin(lat)*r,z:Math.cos(lat)*Math.sin(lon)*r,w:.7+rnd()*1.2,c:wi?C.bud:C.me,today:d===HERO_DAYS-1,label:"",key:wi+cat})}})}
+  [me,...buddyIds()].forEach((id,wi)=>{const X=id===me?S:buddies[id];if(!X||!me)return;heroItems(X).forEach(it=>{const lon=it.day/HERO_DAYS*Math.PI*2+(wi?.11:0)+(rnd()-.5)*.16,lat=(BAND[it.cat]+(rnd()-.5)*.16)*Math.PI/2,r=.86+rnd()*.14;pts.push({x:Math.cos(lat)*Math.cos(lon)*r,y:Math.sin(lat)*r,z:Math.cos(lat)*Math.sin(lon)*r,w:it.w,c:wi?C.bud:C.me,today:it.day===HERO_DAYS-1,label:(wi?firstName(id)+": ":"")+it.label,key:wi+it.cat})})});
   const dust=[],N=weak?140:260;for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,rr=Math.sqrt(1-y*y),th=i*2.399963;const k=1.02+rnd()*.25;dust.push({x:Math.cos(th)*rr*k,y:y*k,z:Math.sin(th)*rr*k})}
   const links=[];const byKey={};pts.forEach((p,i)=>(byKey[p.key]=byKey[p.key]||[]).push(i));Object.values(byKey).forEach(a=>{a.sort((i,j)=>Math.atan2(pts[i].z,pts[i].x)-Math.atan2(pts[j].z,pts[j].x));for(let k=1;k<a.length;k++)links.push([a[k-1],a[k]])});
   let W=0,H=0,dpr=Math.min(1.5,devicePixelRatio||1),tilt=.32,drag=null,vel=reduce?0:.0016,proj=[],visible=true,last=0;
@@ -458,7 +501,7 @@ function startHero(){
   cv.addEventListener("pointerup",()=>{drag=null;cv.style.cursor=""});
   cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
     if(drag){heroAng=drag.a+(e.clientX-drag.x)*.008;tilt=Math.max(-.9,Math.min(.9,drag.t+(e.clientY-drag.y)*.005));if(reduce)draw(0);tip.style.display="none";return}
-    const q=near(x,y);if(q){tip.textContent=q.p.label;tip.style.left=q.X+"px";tip.style.top=q.Y+"px";tip.style.display="block"}else tip.style.display="none"});
+    const q=near(x,y);if(q&&q.p.label){tip.textContent=q.p.label;tip.style.left=q.X+"px";tip.style.top=q.Y+"px";tip.style.display="block"}else tip.style.display="none"});
   cv.addEventListener("pointerleave",()=>{tip.style.display="none"});
   if(reduce)draw(0);else heroRAF=requestAnimationFrame(loop);
 }
@@ -555,7 +598,7 @@ const initial=id=>esc((firstName(id)||"?").slice(0,1).toUpperCase());
 function dial(frac,big,small,id){
   const r=78,c=2*Math.PI*r,f=Math.max(0,Math.min(1,frac));let ticks="";
   for(let i=0;i<60;i++){const a=(i/60)*2*Math.PI-Math.PI/2,x1=100+96*Math.cos(a),y1=100+96*Math.sin(a),x2=100+(i%5?91:88)*Math.cos(a),y2=100+(i%5?91:88)*Math.sin(a);ticks+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="stroke:var(${i/60<f?"--red":"--line"})" stroke-width="2"/>`}
-  return `<svg class="dial" viewBox="0 0 200 200" role="img" aria-label="${esc(big)} ${esc(small)}"><defs><linearGradient id="g${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--red)"/></linearGradient><radialGradient id="r${id}"><stop offset="0" style="stop-color:var(--core)"/><stop offset="1" style="stop-color:var(--panel)"/></radialGradient></defs>${ticks}<circle cx="100" cy="100" r="${r}" fill="url(#r${id})" style="stroke:var(--track)" stroke-width="12"/>${f>0?"":"<!--"}<circle cx="100" cy="100" r="${r}" fill="none" stroke="url(#g${id})" stroke-width="12" class="arc" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 100 100)"/>${f>0?"":"-->"}<text x="100" y="100" text-anchor="middle" style="fill:var(--ink)" font-size="34" font-weight="800" font-family="Manrope,sans-serif">${esc(big)}</text><text x="100" y="124" text-anchor="middle" style="fill:var(--mute)" font-size="13" font-weight="600" font-family="Manrope,sans-serif">${esc(small)}</text></svg>`;
+  return `<svg class="dial" viewBox="0 0 200 200" role="img" aria-label="${esc(big)} ${esc(small)}"><defs><linearGradient id="g${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--red)"/></linearGradient><radialGradient id="r${id}"><stop offset="0" style="stop-color:var(--core)"/><stop offset="1" style="stop-color:var(--panel)"/></radialGradient></defs>${ticks}<circle cx="100" cy="100" r="${r}" fill="url(#r${id})" style="stroke:var(--track)" stroke-width="12"/>${f>0?"":"<!--"}<circle cx="100" cy="100" r="${r}" fill="none" stroke="url(#g${id})" stroke-width="12" class="arc" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 100 100)"/>${f>0?"":"-->"}<text x="100" y="100" text-anchor="middle" style="fill:var(--ink)" font-size="34" font-weight="800" font-family="'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">${esc(big)}</text><text x="100" y="124" text-anchor="middle" style="fill:var(--mute)" font-size="13" font-weight="600" font-family="'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">${esc(small)}</text></svg>`;
 }
 const HELLO_ART=`<svg viewBox="0 0 240 180" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><defs><linearGradient id="hp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sun1)"/><stop offset="1" style="stop-color:var(--sun2)"/></linearGradient><linearGradient id="hv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--hill)"/></linearGradient></defs><circle cx="170" cy="70" r="40" fill="url(#hp)"/><circle cx="182" cy="62" r="40" style="fill:var(--hi)" opacity=".55"/><g style="fill:var(--ink)"><circle cx="70" cy="30" r="1.6"/><circle cx="110" cy="18" r="1.2"/><circle cx="220" cy="24" r="1.5"/><circle cx="96" cy="70" r="1"/><circle cx="226" cy="110" r="1.1"/></g><path d="M0 180V150c30-18 60-24 90-14 24-26 66-30 92-8 22-6 44 0 58 14v38z" fill="url(#hv)" opacity=".9"/><path d="M40 180c20-20 52-28 80-20 26-16 60-14 84 4 14 0 26 6 36 16z" style="fill:var(--hi)"/><path d="M0 118c20-6 40 6 60 0s40-6 60 0 40 6 60 0 40-6 60 0" fill="none" style="stroke:var(--blue)" stroke-width="2" opacity=".35"/><path d="M10 104c16-5 32 5 48 0s32-5 48 0" fill="none" style="stroke:var(--sun1)" stroke-width="1.6" opacity=".35"/><rect x="150" y="128" width="34" height="24" rx="4" style="fill:var(--bg)"/><rect x="155" y="133" width="24" height="10" rx="2" style="fill:var(--red)"/><rect x="162" y="152" width="10" height="5" style="fill:var(--bg)"/></svg>`;
 V.today=()=>{
@@ -722,14 +765,23 @@ function backupCard(){
   <details style="margin-top:10px"><summary>Copy or paste as text</summary><button data-act="copy" style="margin-top:8px">Copy backup text</button><form autocomplete="off" data-form="import" style="margin-top:10px"><textarea autocomplete="off" spellcheck="false" name="json" placeholder="Paste a backup here" aria-label="Backup"></textarea><button>Restore</button></form></details>`;
 }
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>`<button class="tile" data-act="theme" data-id="${k}" aria-pressed="${(S.theme||"ocean")===k}" style="background:${T.bg};border:2px solid ${(S.theme||"ocean")===k?T.red:T.line};color:${T.ink};text-align:left;min-height:96px"><b>${T.name}</b><span style="display:flex;gap:6px">${[T.panel,T.red,T.blue,T.g1].map(c=>`<i style="width:22px;height:22px;border-radius:50%;background:${c};border:1px solid ${T.line}"></i>`).join("")}</span><span style="font-size:12px;color:${T.mute}">${(S.theme||"ocean")===k?"In use":"Tap to use"}</span></button>`).join("")}</div></section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Nickname your buddy sees if your name doesn't load<br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: grades-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<p class="mute">App version: glass-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 <section class="card"><h2>Backups</h2>${backupCard()}</section>`;
 
-function gate(){return `<section class="card" style="max-width:440px;margin:8vh auto;text-align:center"><h2 style="font-size:32px">Duo Tracker</h2><p class="mute">Study, gym, food, sleep and streaks, side by side with your friend.</p>${authReady?`<button class="red" data-act="signin" style="width:100%">Sign in with Google</button><p class="mute" id="authErr"></p>`:`<p class="mute">Loading…</p>`}</section>`}
+function gate(){
+  const feats=[["Study smarter","Timers per subject and a pick for what to study first, from your real deadlines."],["Side by side","See your friend's streaks and study time live. Nudge each other."],["Everything in one place","Calendar, grades, gym, food, sleep, to-dos and daily skills."]];
+  return `<section class="landing"><canvas id="heroCv" aria-hidden="true"></canvas><div class="shade"></div><div class="tip" id="heroTip" style="display:none"></div>
+  <nav class="lg"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 8.5c-2 0-3.5 1.6-3.5 3.5s1.5 3.5 3.5 3.5c3.5 0 7.5-7 11-7 2 0 3.5 1.6 3.5 3.5s-1.5 3.5-3.5 3.5c-3.5 0-7.5-7-11-7z"/></svg>Duo Tracker</div>
+   <div class="pillnav liquid-glass"><button class="on" data-act="landFeat" data-id="0">Study</button><button data-act="landFeat" data-id="1">Duo</button><button data-act="landFeat" data-id="2">Everything</button></div>
+   ${authReady?`<button class="wbtn" data-act="signin" style="min-height:42px;font-size:14px">Sign in</button>`:`<span></span>`}</nav>
+  <div class="feat lg">${feats.map(([t,d],i)=>`<div class="liquid-glass" data-feat="${i}"><b>${t}</b><span>${d}</span></div>`).join("")}</div>
+  <div class="copy lg"><h1>Stay on track. Together.</h1><p>One place for study, gym, food, sleep and streaks, with your friend right next to you, keeping you both honest.</p>
+   <div class="row" style="gap:12px">${authReady?`<button class="wbtn" data-act="signin">Sign in with Google</button><button class="gbtn liquid-glass" data-act="landFeat" data-id="1">See how it works</button>`:`<span style="color:rgba(255,255,255,.65)">Loading…</span>`}</div><div class="err" id="authErr"></div></div></section>`;
+}
 function render(){
   if(me)applyTheme(S.theme||"ocean");
   if(me&&loading&&!db){document.getElementById("main").innerHTML=`<section class="card">Loading your data…</section>`;return}
-  if(!me){document.getElementById("tabs").style.display="none";const m=document.getElementById("main");m.className="";m.innerHTML=gate();renderPill();return}
+  if(!me){document.getElementById("tabs").style.display="none";const m=document.getElementById("main");m.className="";m.innerHTML=gate();renderPill();try{startHero()}catch(e){}return}
   document.getElementById("tabs").style.display="";document.getElementById("tabs").innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" class="${k===tab?"on":""}"${k===tab?' aria-current="page"':""}>${icon(k)}${n}</button>`).join("");
   const ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.f&&ae.closest("[data-item]")?[ae.closest("[data-item]").dataset.item,ae.dataset.f]:null;
   const m=document.getElementById("main"),entering=lastTab!==tab;lastTab=tab;m.className=(["skills","goals","todo","today"].includes(tab)?"":"two")+(entering?" enter":"");m.innerHTML=V[tab]();renderPill();
@@ -777,6 +829,7 @@ const ACT={
   canvasUse:()=>{const v=document.getElementById("canvasSel")?.value;if(v){change(()=>S.canvasCal=v);canvasImport(true)}},
   canvasNow:()=>canvasImport(true),
   canvasOff:()=>change(()=>{S.canvasCal="";canvasCals=null},"Canvas disconnected. Imported items stay."),
+  landFeat:i=>{document.querySelectorAll(".landing .pillnav button").forEach(b=>b.classList.toggle("on",b.dataset.id===i));document.querySelectorAll("[data-feat]").forEach(f=>{f.style.outline=f.dataset.feat===i?"2px solid rgba(255,255,255,.5)":""})},
   seen:()=>change(()=>S.seenNudge=Date.now()),
   copy:async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast("Backup copied")}catch(e){toast("Couldn't copy. Try again.")}},
   signin:async()=>{const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:"select_account"});try{await firebase.auth().signInWithPopup(pv)}catch(e){if(/popup/i.test(e.code||""))firebase.auth().signInWithRedirect(pv);else{const el=document.getElementById("authErr");if(el)el.textContent=e.code==="auth/unauthorized-domain"?"This site isn't on Firebase's authorized domains yet.":"Sign-in failed: "+(e.message||e.code)}}},
