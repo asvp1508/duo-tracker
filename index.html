@@ -166,10 +166,10 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
 .plate{flex:1;background:color-mix(in srgb,var(--panel) 80%,transparent);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:112px;backdrop-filter:blur(4px)}
 .plate .k{font-size:12px;font-weight:800;color:var(--mute);letter-spacing:.02em}
 .plate h2{font-size:24px;margin:2px 0 4px}
-.shelf{position:relative;display:flex;align-items:flex-end;gap:6px;padding:28px 22px 0;overflow-x:auto;scrollbar-width:none;min-height:262px;scroll-snap-type:x proximity}
+.shelf{position:relative;display:flex;align-items:flex-end;gap:6px;padding:28px 22px 0;overflow-x:auto;scrollbar-width:none;min-height:300px;scroll-snap-type:x proximity}
 .spine{flex:none;scroll-snap-align:center;position:relative;width:54px;border-radius:5px 5px 2px 2px;border:0;padding:10px 0 12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;color:#fff;background:var(--c);background-image:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.12) 35%,rgba(0,0,0,.05) 60%,rgba(0,0,0,.3));box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 6px 10px rgba(0,0,0,.35);transition:transform .25s ease,box-shadow .25s;min-height:0;font-weight:800}
 .spine b{font-size:13px;opacity:.9}
-.spine span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:14px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:70%;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.spine span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;line-height:1.15;letter-spacing:.02em;white-space:normal;overflow-wrap:break-word;text-align:center;overflow:hidden;max-height:calc(100% - 92px);max-width:calc(100% - 8px);text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .spine::before,.spine::after{content:"";position:absolute;left:6px;right:6px;height:3px;background:rgba(255,255,255,.35);border-radius:2px}
 .spine::before{top:30px}.spine::after{bottom:34px}
 .spine:hover,.spine:focus-visible,.spine.sel{transform:translateY(-22px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 18px 22px rgba(0,0,0,.45)}
@@ -225,6 +225,35 @@ details.school>summary::-webkit-details-marker{display:none}
 .card li textarea{font:14px/1.4 inherit;font-family:inherit;min-height:0;margin-top:6px}
 .tag.ct-Reach{background:var(--red);color:var(--on)}.tag.ct-Target{background:var(--blue);color:var(--on)}.tag.ct-Safety{background:var(--ok,#3ecf8e);color:var(--on)}
 .tag.st-Submitted,.tag.st-Accepted,.tag.st-Committed{background:var(--ok,#3ecf8e);color:var(--on)}.tag.st-Rejected{opacity:.6}
+
+/* open book */
+.bookov{position:fixed;inset:0;z-index:55;background:rgba(2,6,12,.72);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;animation:fin .3s ease}
+.book{position:relative;width:min(980px,100%);background:var(--bc);border-radius:14px;padding:14px 14px 10px;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.3)}
+.spread{display:grid;grid-template-columns:1fr 1fr;gap:0;perspective:1800px;min-height:min(560px,72vh)}
+.spread.one{grid-template-columns:1fr}
+.pg{position:relative;background:#f6efdf;color:#2a2118;padding:26px 28px 34px;overflow:auto;max-height:72vh;background-image:repeating-linear-gradient(180deg,transparent 0 31px,rgba(70,90,140,.13) 31px 32px);font-size:15px}
+.spread:not(.one) .pg:first-child{border-radius:6px 0 0 6px;box-shadow:inset -18px 0 24px -18px rgba(0,0,0,.35)}
+.spread:not(.one) .pg:last-child{border-radius:0 6px 6px 0;box-shadow:inset 18px 0 24px -18px rgba(0,0,0,.35)}
+.spread.one .pg{border-radius:6px}
+.pg.turnf{animation:turnf .45s ease both;transform-origin:left center}.pg.turnb{animation:turnb .45s ease both;transform-origin:right center}
+@keyframes turnf{from{transform:rotateY(-35deg);opacity:.2}to{transform:none;opacity:1}}@keyframes turnb{from{transform:rotateY(35deg);opacity:.2}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.pg.turnf,.pg.turnb{animation:none}}
+.pgtitle{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.01em}
+.pgsub{color:#7a6a55;margin:4px 0 16px}
+.pgstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}.pgstats div{background:rgba(0,0,0,.05);border-radius:8px;padding:8px}.pgstats b{display:block;font-size:18px}.pgstats span{font-size:12px;color:#7a6a55}
+.pghead{display:flex;justify-content:space-between;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#7a5a3a;margin:14px 0 6px;border-bottom:1px solid rgba(122,90,58,.3);padding-bottom:3px}
+.pgline{margin:4px 0}.pgmute{color:#8a7a65}.pgfoot{margin-top:18px;font-size:13px}.pgend{margin-top:40%;text-align:center}
+.pglink{color:#2251d6;cursor:pointer;text-decoration:underline;font-size:13px}
+.pgent{margin:6px 0 10px}.pgwhen{font-size:14px}
+.pgnote{width:100%;background:transparent;border:0;border-bottom:1px dashed rgba(42,33,24,.25);border-radius:0;color:#2a2118;padding:4px 0;min-height:32px;font-family:inherit;font-size:15px;font-style:italic}
+.pgnote::placeholder{color:#a8977f}.pgnote:focus{outline:none;border-bottom-color:#7a5a3a}
+.pgno{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:12px;color:#a8977f}
+.bnav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;color:#fff;font-weight:700}
+.bnav button{min-width:44px;background:rgba(0,0,0,.25);color:#fff;border-color:rgba(255,255,255,.25)}.bnav button.go{background:#fff;color:#111}.bnav button:disabled{opacity:.35}
+.bx{position:absolute;top:-14px;right:-10px;z-index:2;width:40px;min-height:40px;border-radius:50%;padding:0;background:#111;color:#fff;border:1px solid rgba(255,255,255,.3)}
+.notebar{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:58;width:min(560px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 18px 40px rgba(0,0,0,.4);animation:fin .25s}
+.notebar label{display:block;font-weight:700;margin-bottom:8px}
+@media(max-width:760px){.pg{padding:20px 18px 30px}.pgstats{grid-template-columns:repeat(2,1fr)}.notebar{bottom:84px}}
 /* full-screen study */
 .focus{position:fixed;inset:0;z-index:60;background:#020306;color:#fff;overflow:hidden;animation:fin .7s ease}
 @keyframes fin{from{opacity:0}to{opacity:1}}
@@ -367,7 +396,7 @@ function recs(){
 }
 const timerLabel=(X,t)=>t.cat==="Study"&&subjOf(X,t.subjectId)?"Studying "+subjOf(X,t.subjectId).name:t.cat;
 function startTimer(cat,subjectId){if(S.timer)stopTimer(true);S.paused=null;S.timer={cat,subjectId:subjectId||"",start:Date.now()};save();render()}
-function stopTimer(silent){if(!S.timer)return;const t=S.timer,ms=Date.now()-t.start;if(ms>3e4)S.time.push({id:uid(),cat:t.cat,subjectId:t.subjectId,start:t.start,end:Date.now()});S.timer=null;if(!silent){save();render();toast("Logged "+fmtDur(ms))}}
+function stopTimer(silent,ask){if(!S.timer)return;const t=S.timer,ms=Date.now()-t.start;if(ms>3e4)S.time.push({id:uid(),cat:t.cat,subjectId:t.subjectId,start:t.start,end:Date.now()});S.timer=null;if(!silent){save();render();toast("Logged "+fmtDur(ms))}if((ask||!silent)&&t.cat==="Study"&&t.subjectId)setTimeout(()=>askNote(t.subjectId),400)}
 
 /* ---------- people ---------- */
 const COLORS=["#2251d6","#d98a00","#7a4cc2","#1f8a4c"];
@@ -753,8 +782,44 @@ function focusTick(){const el=document.getElementById("focus");if(!el)return;con
   el.querySelector("#focusNote").textContent=S.paused?"Paused":ms<45*6e4?"The flower opens fully at 45 minutes":"Fully open. Nice work."}
 function pauseTimer(){if(!S.timer)return;const t=S.timer,acc=(t.acc||0)+Date.now()-t.start;stopTimer(true);S.paused={cat:t.cat,subjectId:t.subjectId,acc};save();render();focusTick()}
 function resumeTimer(){if(!S.paused)return;const p=S.paused;S.paused=null;startTimer(p.cat,p.subjectId);S.timer.acc=p.acc;save();focusTick()}
-function endSession(){const total=elapsed();if(S.timer)stopTimer(true);S.paused=null;save();closeFocus();render();toast("Session "+fmtDur(total))}
+function endSession(){const total=elapsed(),sid=(S.timer||S.paused||{}).subjectId,cat=(S.timer||S.paused||{}).cat;if(S.timer)stopTimer(true);S.paused=null;if(cat==="Study"&&sid)setTimeout(()=>askNote(sid),400);save();closeFocus();render();toast("Session "+fmtDur(total))}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("focus"))closeFocus()});
+/* ---------- open book: a subject's journal ---------- */
+let bookState=null;
+const subjSessions=id=>S.time.filter(e=>e.cat==="Study"&&e.subjectId===id&&e.end).sort((a,b)=>b.start-a.start);
+function subjStreak(id){const days=new Set(subjSessions(id).map(e=>dk(new Date(e.start))));let d=today();if(!days.has(d))d=addDays(d,-1);let n=0;while(days.has(d)){n++;d=addDays(d,-1)}return n}
+const weekStart=ms=>{const d=new Date(ms);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return dk(d)};
+function bookPages(id){const s=subjOf(S,id);if(!s)return [];const ses=subjSessions(id),tot=ses.reduce((a,e)=>a+entryMs(e),0),wk=timeIn(S,7,e=>e.cat==="Study"&&e.subjectId===id);
+  const byDay={};ses.forEach(e=>{const k=dk(new Date(e.start));byDay[k]=(byDay[k]||0)+entryMs(e)});const best=Object.entries(byDay).sort((a,b)=>b[1]-a[1])[0];
+  const tests=S.events.filter(e=>!e.done&&e.subjectId===id&&daysUntil(e.date)>=0).sort((a,b)=>a.date<b.date?-1:1).slice(0,4);
+  const course=(S.grades&&S.grades.courses||[]).find(c=>c.subjectId===id);const g=course?courseGrade(course,"actual"):null;
+  const first=ses.length?ses[ses.length-1].start:0;
+  const cover=`<div class="pgtitle">${esc(s.name)}</div><div class="pgsub">${first?"Since "+new Date(first).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"}):"A fresh notebook"}</div>
+   <div class="pgstats"><div><b>${fmtDur(tot)}</b><span>all time</span></div><div><b>${fmtDur(wk)}</b><span>this week</span></div><div><b>${ses.length}</b><span>session${ses.length===1?"":"s"}</span></div><div><b>${subjStreak(id)}</b><span>day streak</span></div></div>
+   ${best?`<p class="pgline">Best day: <b>${niceDate(best[0])}</b>, ${fmtDur(best[1])}</p>`:""}
+   ${course?`<p class="pgline">Grade: <b>${pct(g)} ${g!=null?letter(g):""}</b> <a data-tab="grades" class="pglink">open Grades</a></p>`:""}
+   <div class="pghead">Coming up</div>${tests.length?tests.map(e=>`<p class="pgline">${e.type==="test"?"Test":"Due"}: <b>${esc(e.title)}</b>, ${whenTxt(daysUntil(e.date))}</p>`).join(""):`<p class="pgline pgmute">Nothing on the calendar for this subject.</p>`}
+   <p class="pgmute pgfoot">${ses.length?"Turn the page for every session, newest first.":"Start a timer and your sessions get written in here."}</p>`;
+  const rows=[];let lastW="";ses.forEach(e=>{const w=weekStart(e.start);if(w!==lastW){lastW=w;const wt=ses.filter(x=>weekStart(x.start)===w).reduce((a,x)=>a+entryMs(x),0);rows.push({h:`Week of ${parseD(w).toLocaleDateString(undefined,{month:"short",day:"numeric"})}`,t:fmtDur(wt)})}rows.push({e})});
+  const pages=[cover];const PER=7;for(let i=0;i<rows.length;i+=PER){let chunk=rows.slice(i,i+PER);pages.push(chunk.map(r=>r.h?`<div class="pghead"><span>${r.h}</span><span>${r.t}</span></div>`:(()=>{const e=r.e,d=new Date(e.start);return `<div class="pgent"><div class="pgwhen"><b>${d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}</b> · ${d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})} · ${fmtDur(entryMs(e))}</div><input class="pgnote" autocomplete="off" data-note="${esc(e.id)}" value="${esc(e.note||"")}" placeholder="What did you cover?" maxlength="140"></div>`})()).join(""))}
+  return pages}
+function openBook(id){if(!subjOf(S,id))return;bookState={id,k:0};drawBook(0)}
+function closeBook(){document.getElementById("bookov")?.remove();document.body.style.overflow="";bookState=null}
+function drawBook(dir){if(!bookState)return;const s=subjOf(S,bookState.id);if(!s)return closeBook();const pages=bookPages(bookState.id),one=matchMedia("(max-width:760px)").matches,per=one?1:2,max=Math.max(0,Math.ceil(pages.length/per)-1);
+  bookState.k=Math.max(0,Math.min(bookState.k,max));const k=bookState.k,c=/^#[0-9a-f]{6}$/i.test(s.color)?s.color:"#2251d6";
+  let ov=document.getElementById("bookov");if(!ov){ov=document.createElement("div");ov.id="bookov";ov.className="bookov";ov.setAttribute("role","dialog");ov.setAttribute("aria-label",s.name+" notebook");document.body.appendChild(ov);document.body.style.overflow="hidden";ov.addEventListener("click",e=>{if(e.target===ov)closeBook()})}
+  const pg=i=>`<div class="pg${dir?(dir>0?" turnf":" turnb"):""}">${pages[i]!=null?pages[i]:`<p class="pgmute pgend">The rest of this notebook is still blank.</p>`}<span class="pgno">${i+1}</span></div>`;
+  ov.innerHTML=`<div class="book" style="--bc:${c}"><button class="bx" data-act="closeBook" aria-label="Close">✕</button><div class="spread${one?" one":""}">${one?pg(k):pg(2*k)+pg(2*k+1)}</div>
+   <div class="bnav"><button data-act="bookTurn" data-id="-1"${k===0?" disabled":""} aria-label="Previous page">‹</button><span>${k+1} / ${max+1}</span><button data-act="bookTurn" data-id="1"${k===max?" disabled":""} aria-label="Next page">›</button>${S.timer&&S.timer.subjectId===s.id?"":`<button class="go" data-act="startStudy" data-id="${esc(s.id)}">Study ${esc(s.name)}</button>`}</div></div>`}
+document.addEventListener("keydown",e=>{if(!bookState)return;if(e.key==="Escape"){if(e.target.blur)e.target.blur();closeBook();return}if(e.target.closest&&e.target.closest("input"))return;if(e.key==="ArrowRight"){bookState.k++;drawBook(1)}if(e.key==="ArrowLeft"&&bookState.k>0){bookState.k--;drawBook(-1)}});
+document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.note;if(!id)return;const x=S.time.find(t=>t.id===id);if(x){x.note=e.target.value.trim().slice(0,140);save();toast("Note saved")}});
+/* note prompt after a study session */
+function askNote(subjectId){const x=S.time.filter(e=>e.cat==="Study"&&e.subjectId===subjectId&&e.end&&Date.now()-e.end<15*6e4).sort((a,b)=>b.end-a.end)[0];if(!x)return;const s=subjOf(S,subjectId);
+  document.getElementById("notebar")?.remove();const el=document.createElement("form");el.id="notebar";el.className="notebar";el.autocomplete="off";
+  el.innerHTML=`<label>For your ${esc(s?s.name:"")} notebook: what did you cover?</label><div class="row"><input autocomplete="off" name="n" maxlength="140" placeholder="e.g. Ch 6 practice, normal distributions" class="grow"><button class="go">Save</button><button type="button" data-skip>Skip</button></div>`;
+  document.body.appendChild(el);const inp=el.querySelector("input");setTimeout(()=>inp.focus(),50);
+  el.addEventListener("submit",ev=>{ev.preventDefault();ev.stopPropagation();const v=inp.value.trim().slice(0,140);if(v){x.note=v;save();toast("Written in your notebook")}el.remove()});
+  el.querySelector("[data-skip]").onclick=()=>el.remove();clearTimeout(askNote.t);askNote.t=setTimeout(()=>{if(document.activeElement!==inp)el.remove()},45e3)}
 /* ---------- views ---------- */
 const V={};V.grades=gradesView;V.college=collegeView;
 function eventList(evs){return `<ul class="list">${evs.map(e=>{const s=subj(e.subjectId),n=daysUntil(e.date);return `<li><button class="chk${e.done?" on":""}" data-act="doneEv" data-id="${esc(e.id)}" aria-label="Mark done">${e.done?"✓":""}</button><span class="grow"><b style="${e.done?"text-decoration:line-through":""}">${esc(e.title)}</b><br><span class="mute">${niceDate(e.date)}${e.time?" "+esc(e.time):""} · ${whenTxt(n)}${s?" · "+esc(s.name):""}</span></span><span class="tag ${esc(e.type)}">${esc(e.type)}</span><button class="x" data-act="delEv" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`}).join("")||`<li class="mute">Nothing here.</li>`}</ul>`}
@@ -834,15 +899,15 @@ function shelfPlate(id){
   const r=recs(),i=r.findIndex(x=>x.s.id===id),x=r[i];
   if(!x)return `<span class="k">YOUR SHELF</span><h2>Add your first subject</h2><p class="mute" style="margin:0">Each subject becomes a book. The one to study first sits at number 1.</p>`;
   const run=S.timer&&S.timer.cat==="Study"&&S.timer.subjectId===id,sessions=S.time.filter(e=>e.cat==="Study"&&e.subjectId===id).length;
-  return `<span class="k">No. ${i+1}${i===0&&x.score>0?" · STUDY THIS FIRST":""}</span><h2>${esc(x.s.name)}</h2><p class="mute" style="margin:0 0 10px">${esc(x.why)} · ${x.hrs.toFixed(1)}h this week · ${sessions} session${sessions===1?"":"s"} total</p>${run?`<button class="red" data-act="stop" data-live="study">Stop ${fmtClock(Date.now()-S.timer.start)}</button>`:`<button class="go" data-act="startStudy" data-id="${esc(id)}">Start ${esc(x.s.name)} timer</button>`} <button data-act="editSubj" data-id="${esc(id)}">Edit</button>`;
+  return `<span class="k">No. ${i+1}${i===0&&x.score>0?" · STUDY THIS FIRST":""}</span><h2>${esc(x.s.name)}</h2><p class="mute" style="margin:0 0 10px">${esc(x.why)} · ${x.hrs.toFixed(1)}h this week · ${sessions} session${sessions===1?"":"s"} total</p>${run?`<button class="red" data-act="stop" data-live="study">Stop ${fmtClock(Date.now()-S.timer.start)}</button>`:`<button class="go" data-act="startStudy" data-id="${esc(id)}">Start ${esc(x.s.name)} timer</button>`} <button data-act="openBook" data-id="${esc(id)}">Open book</button> <button data-act="editSubj" data-id="${esc(id)}">Edit</button>`;
 }
 let STARS="";{let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;for(let i=0;i<46;i++)STARS+=`<circle cx="${(rnd()*100).toFixed(1)}%" cy="${(rnd()*55).toFixed(1)}%" r="${(rnd()*1.2+.3).toFixed(2)}" opacity="${(rnd()*.6+.25).toFixed(2)}"/>`}
 function shelf(){
   const r=recs();if(!S.subjects.some(s=>s.id===ui.shelfSel))ui.shelfSel=r[0]?.s.id||"";
   const hrs=r.map(x=>x.hrs),mx=Math.max(1,...hrs);
-  return `<section class="card wide shelfcard"><svg class="stars" aria-hidden="true" style="fill:var(--ink)">${STARS}</svg>
+  let H=0;return `<section class="card wide shelfcard"><svg class="stars" aria-hidden="true" style="fill:var(--ink)">${STARS}</svg>
   <div class="shelfhead"><div class="lamp" aria-hidden="true"><i></i></div><div class="plate" id="plate" aria-live="polite">${shelfPlate(ui.shelfSel)}</div></div>
-  <div class="shelf" id="shelf" role="list" aria-label="Your subjects">${r.map((x,i)=>{const run=S.timer&&S.timer.cat==="Study"&&S.timer.subjectId===x.s.id;const c=/^#[0-9a-f]{6}$/i.test(x.s.color)?x.s.color:"#2251d6";return `<button class="spine${x.s.id===ui.shelfSel?" sel":""}${run?" run":""}" role="listitem" data-act="spine" data-id="${esc(x.s.id)}" style="--c:${c};height:${150+Math.round(x.hrs/mx*70)+(i%3)*8}px" aria-label="${i+1}. ${esc(x.s.name)}"><b>${i+1}</b><span>${esc(x.s.name)}</span><b style="font-size:10px">${x.hrs.toFixed(1)}h</b></button>`}).join("")}<button class="spine add" data-act="focusAdd" style="height:150px" aria-label="Add a subject">+</button></div>
+  <div class="shelf" id="shelf" role="list" aria-label="Your subjects">${r.map((x,i)=>{const run=S.timer&&S.timer.cat==="Study"&&S.timer.subjectId===x.s.id;const c=/^#[0-9a-f]{6}$/i.test(x.s.color)?x.s.color:"#2251d6";return `<button class="spine${x.s.id===ui.shelfSel?" sel":""}${run?" run":""}" role="listitem" data-act="spine" data-id="${esc(x.s.id)}" style="--c:${c};height:${H=200+Math.round(x.hrs/mx*60)+(i%3)*8}px;width:${[54,74,94][Math.min(2,Math.ceil(x.s.name.length*8.2/(H-96))-1)]||94}px" aria-label="${i+1}. ${esc(x.s.name)}"><b>${i+1}</b><span style="font-size:${Math.max(9,Math.min(13,Math.floor((H-96)/(Math.max(...x.s.name.split(/\s+/).map(w=>w.length))*.74))))}px">${esc(x.s.name)}</span><b style="font-size:10px">${x.hrs.toFixed(1)}h</b></button>`}).join("")}<button class="spine add" data-act="focusAdd" style="height:200px" aria-label="Add a subject">+</button></div>
   <svg class="decor" viewBox="0 0 230 200" aria-hidden="true"><rect x="40" y="6" width="120" height="96" rx="4" style="fill:var(--hi);stroke:#8a5d37" stroke-width="7"/><g style="fill:var(--sun1)"><circle cx="70" cy="34" r="2"/><circle cx="96" cy="50" r="2.4"/><circle cx="124" cy="30" r="1.8"/><circle cx="134" cy="70" r="2.2"/><circle cx="80" cy="76" r="1.6"/></g><path d="M70 34L96 50L124 30M96 50L134 70M96 50L80 76" style="stroke:var(--sun1)" stroke-width="1" opacity=".6" fill="none"/><path d="M178 200v-36h34v36z" fill="#7a4a2c"/><path d="M174 164h42l-4 8h-34z" fill="#9a6b43"/><path d="M195 164c-2-22-14-30-22-34 10 0 18 8 22 18 2-16 10-26 20-30-6 8-10 20-10 34" style="fill:var(--ok)" opacity=".85"/></svg>
   <div class="plank"></div><div class="lip"></div></section>`;
 }
@@ -933,7 +998,7 @@ function backupCard(){
   <details style="margin-top:10px"><summary>Copy or paste as text</summary><button data-act="copy" style="margin-top:8px">Copy backup text</button><form autocomplete="off" data-form="import" style="margin-top:10px"><textarea autocomplete="off" spellcheck="false" name="json" placeholder="Paste a backup here" aria-label="Backup"></textarea><button>Restore</button></form></details>`;
 }
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>`<button class="tile" data-act="theme" data-id="${k}" aria-pressed="${(S.theme||"ocean")===k}" style="background:${T.bg};border:2px solid ${(S.theme||"ocean")===k?T.red:T.line};color:${T.ink};text-align:left;min-height:96px"><b>${T.name}</b><span style="display:flex;gap:6px">${[T.panel,T.red,T.blue,T.g1].map(c=>`<i style="width:22px;height:22px;border-radius:50%;background:${c};border:1px solid ${T.line}"></i>`).join("")}</span><span style="font-size:12px;color:${T.mute}">${(S.theme||"ocean")===k?"In use":"Tap to use"}</span></button>`).join("")}</div></section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Nickname your buddy sees if your name doesn't load<br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: logo-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<p class="mute">App version: book-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 <section class="card"><h2>College</h2><p class="mute" style="margin-top:-6px">Sets up the College tab for your year. Your College stuff stays on your own screen, it isn't shown in Duo.</p><div class="row">${["9","10","11","12"].map(y=>`<button class="${CO().year===y?"go":""}" data-act="colYear" data-id="${y}">${yrName(y)}</button>`).join("")}</div></section>
 <section class="card"><h2>Backups</h2>${backupCard()}</section>`;
 
@@ -982,7 +1047,8 @@ const ACT={
   download:()=>downloadBackup(),
   restoreSnap:k=>{const sn=lsGet(".snaps",{});if(sn[k])restoreFrom(JSON.parse(sn[k]),"the snapshot from "+niceDate(k))},
   restoreCopy:i=>{const c=lsGet(".copies",[])[+i];if(c)restoreFrom(JSON.parse(c.json),"the saved copy")},
-  spine:id=>{ui.shelfSel=id;document.querySelectorAll(".spine").forEach(b=>b.classList.toggle("sel",b.dataset.id===id));document.getElementById("plate").innerHTML=shelfPlate(id)},
+  closeBook:()=>closeBook(),bookTurn:d=>{if(!bookState)return;bookState.k+=+d;drawBook(+d)},openBook:id=>openBook(id),
+  spine:id=>{if(ui.shelfSel===id&&document.querySelector(`.spine.sel[data-id="${CSS.escape(id)}"]`))return openBook(id);ui.shelfSel=id;document.querySelectorAll(".spine").forEach(b=>b.classList.toggle("sel",b.dataset.id===id));document.getElementById("plate").innerHTML=shelfPlate(id)},
   focusAdd:()=>{const el=document.getElementById("subjName");if(el){el.scrollIntoView({block:"center"});el.focus()}},
   editSubj:id=>{ui.editSubj=id;if(tab!=="study"){tab="study";history.replaceState(null,"","#study")}render();const el=document.getElementById("editSubjName");if(el){el.focus();el.select()}},
   cancelEdit:()=>{ui.editSubj="";render()},
@@ -1004,7 +1070,7 @@ const ACT={
   signout:()=>{firebase.auth().signOut();location.hash="";location.reload()},
   wipe:()=>{if(!confirm("Erase ALL your data on every device? A copy is kept on this device, but download a backup first if you're not sure."))return;keepCopy(S,"Before erasing everything");change(()=>{const th=S.theme;S=blank();S.theme=th},"Everything erased")}
 };
-document.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t){tab=t.dataset.tab;history.replaceState(null,"","#"+tab);render();scrollTo(0,0);return}const b=e.target.closest("[data-act]");if(b&&b.tagName!=="SELECT"&&ACT[b.dataset.act]){popAt={act:b.dataset.act,id:b.dataset.id};ACT[b.dataset.act](b.dataset.id,b);popAt=null}});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t){if(bookState)closeBook();tab=t.dataset.tab;history.replaceState(null,"","#"+tab);render();scrollTo(0,0);return}const b=e.target.closest("[data-act]");if(b&&b.tagName!=="SELECT"&&ACT[b.dataset.act]){popAt={act:b.dataset.act,id:b.dataset.id};ACT[b.dataset.act](b.dataset.id,b);popAt=null}});
 document.addEventListener("mouseover",e=>{const sp=e.target.closest(".spine:not(.add)"),pl=document.getElementById("plate");if(!pl)return;if(sp){if(pl.dataset.show!==sp.dataset.id){pl.dataset.show=sp.dataset.id;pl.innerHTML=shelfPlate(sp.dataset.id)}}else if(!e.target.closest("#plate")&&pl.dataset.show&&pl.dataset.show!==ui.shelfSel){pl.dataset.show=ui.shelfSel;pl.innerHTML=shelfPlate(ui.shelfSel)}});
 document.addEventListener("change",e=>{const cf=e.target.dataset&&e.target.dataset.col;if(cf){const[coll,id,f]=cf.split(":"),it=(CO()[coll]||[]).find(x=>x.id===id);if(it){const v=e.target.value;setTimeout(()=>change(()=>{it[f]=v;if(coll==="recs"&&f==="status"&&v!=="To ask"&&!it.asked)it.asked=today();syncCollegeEvents()}),0)}return}const tr=e.target.closest("[data-item]");if(tr&&e.target.dataset.f){const c=G().courses.find(x=>x.id===ui.course),it=c&&c.items.find(i=>i.id===tr.dataset.item);if(it){const f=e.target.dataset.f,v=e.target.value;setTimeout(()=>change(()=>{it[f]=f==="catId"?v:(v===""?"":+v)}),0)}return}if(e.target.id==="restoreFile"&&e.target.files[0]){const fr=new FileReader();fr.onload=()=>{try{restoreFrom(JSON.parse(fr.result),"the backup file")}catch(x){toast("That file isn't a Duo Tracker backup")}};fr.readAsText(e.target.files[0]);e.target.value="";return}if(e.target.dataset.act==="gymEx"){ui.gymEx=e.target.value;render()}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){tab=h;render();scrollTo(0,0)}});
