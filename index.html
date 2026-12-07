@@ -282,6 +282,15 @@ details.school>summary::-webkit-details-marker{display:none}
 .mdots button.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
 .rfrow{text-align:left;background:none;border:0;padding:0;color:inherit;font-weight:400;min-height:0;width:100%}
 .rfrow b{font-weight:700}
+.peekbar{border:2px solid var(--blue)}@media(min-width:900px){.peekbar{position:sticky;top:6px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.25)}}
+.peekbar .av{flex:none}
+.peektabs{flex-wrap:nowrap;overflow-x:auto;margin-top:12px;padding-bottom:2px}
+.peektabs button{flex:none;min-height:40px;font-size:14px;display:inline-flex;align-items:center;gap:6px;padding:0 12px}.peektabs button svg{width:18px;height:18px;flex:none}
+.peektabs button.on{background:var(--blue);color:var(--on);border-color:var(--blue)}
+main.peeking>.card:not(.peekbar){border-color:var(--blue)}
+main.peeking [data-form],main.peeking button.x,main.peeking details:has([data-form]){display:none!important}
+main.peeking :disabled{cursor:default}
+.seeall{margin-top:8px;min-height:36px;font-size:13px}
 </style>
 </head>
 <body>
@@ -882,7 +891,7 @@ function askNote(subjectId){const x=S.time.filter(e=>e.cat==="Study"&&e.subjectI
 const V={};V.grades=gradesView;V.college=collegeView;
 function eventList(evs){return `<ul class="list">${evs.map(e=>{const s=subj(e.subjectId),n=daysUntil(e.date);return `<li><button class="chk${e.done?" on":""}" data-act="doneEv" data-id="${esc(e.id)}" aria-label="Mark done">${e.done?"✓":""}</button><span class="grow"><b style="${e.done?"text-decoration:line-through":""}">${esc(e.title)}</b><br><span class="mute">${niceDate(e.date)}${e.time?" "+esc(e.time):""} · ${whenTxt(n)}${s?" · "+esc(s.name):""}</span></span><span class="tag ${esc(e.type)}">${esc(e.type)}</span><button class="x" data-act="delEv" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`}).join("")||`<li class="mute">Nothing here.</li>`}</ul>`}
 const upcoming=()=>S.events.filter(e=>!e.done&&daysUntil(e.date)>=0).sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1);
-function buddyStatus(id){const X=buddies[id];return `<li><span class="av" style="background:${COLORS[buddyIds().indexOf(id)%4]}">${esc(firstName(id).slice(0,1).toUpperCase())}</span><span class="grow"><b>${esc(nameOf(id))}</b><br><span class="mute">${X.timer?esc(timerLabel(X,X.timer))+" now, "+fmtDur(Date.now()-X.timer.start):"Studied "+fmtDur(studyMs(X,1))+" today"} · 🔥 ${topStreak(X)} · ${X.skills.filter(s=>s.days[today()]).length}/${X.skills.length} skills</span></span><button data-act="nudge" data-id="${esc(id)}" data-n="👋 Get to work!">Nudge</button></li>`}
+function buddyStatus(id){const X=buddies[id];return `<li><span class="av" style="background:${COLORS[buddyIds().indexOf(id)%4]}">${esc(firstName(id).slice(0,1).toUpperCase())}</span><span class="grow"><b>${esc(nameOf(id))}</b><br><span class="mute">${X.timer?esc(timerLabel(X,X.timer))+" now, "+fmtDur(Date.now()-X.timer.start):"Studied "+fmtDur(studyMs(X,1))+" today"} · 🔥 ${topStreak(X)} · ${X.skills.filter(s=>s.days[today()]).length}/${X.skills.length} skills</span></span><button data-act="peek" data-id="${esc(id)}">See all</button><button data-act="nudge" data-id="${esc(id)}" data-n="👋 Get to work!">Nudge</button></li>`}
 const IC={reflect:'<path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',college:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',today:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',duo:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.8.2 4.5 2 5 5"/>',study:'<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/>',calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/>',food:'<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.3-3.5 4-3.5 7.5V14H17"/>',gym:'<path d="M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12"/>',sleep:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',skills:'<path d="M12 3c1 3.5 5 5.4 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.3 1.6 1.1 2.6 2.3 2.8C11 8.4 11.2 5.4 12 3z"/>',grades:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',goals:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>',plus:'<path d="M12 5v14M5 12h14"/>',play:'<path d="M8 5.5v13l10.5-6.5z"/>',drop:'<path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/>',bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'};
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||""}</svg>`;
 const initial=id=>esc((firstName(id)||"?").slice(0,1).toUpperCase());
@@ -904,7 +913,7 @@ V.today=()=>{
   const sub=next?`${next.title} ${whenTxt(daysUntil(next.date))}.`:"No deadlines coming up.";
   const empty=!S.subjects.length&&!S.skills.length&&!S.events.length;
   const shorts=[[top?"startStudy":"", top?top.s.id:"", "play", top?"Study "+top.s.name:"Study"],["", "food","food","Log food"],["","gym","gym","Log a set"],["","sleep","sleep","Log sleep"],["","todo","todo","Add to-do"],["","reflect","reflect","Reflect"],["water","","drop","+1 water"]];
-  const mem=id=>{const X=id===me?S:buddies[id],live=!!X.timer;return `<button class="mem" ${id===me?'data-tab="settings"':'data-tab="duo"'}><span class="av${id===me?"":" b"}${live?" live":""}">${initial(id)}</span>${esc(id===me?"You":firstName(id))}<small>${live?esc(timerLabel(X,X.timer)):"🔥 "+topStreak(X)+" · "+fmtDur(studyMs(X,1))}</small></button>`};
+  const mem=id=>{const X=id===me?S:buddies[id],live=!!X.timer;return `<button class="mem" ${id===me?'data-tab="settings"':`data-act="peek" data-id="${esc(id)}"`}><span class="av${id===me?"":" b"}${live?" live":""}">${initial(id)}</span>${esc(id===me?"You":firstName(id))}<small>${live?esc(timerLabel(X,X.timer)):"🔥 "+topStreak(X)+" · "+fmtDur(studyMs(X,1))}</small></button>`};
   return `${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
   ${due.length||todoDue.length?`<div class="alert">${due.map(e=>`${esc(e.title)} is ${whenTxt(daysUntil(e.date))}${e.time?" at "+esc(e.time):""}`).concat(todoDue.map(x=>`To-do "${esc(x.text)}" was due ${whenTxt(daysUntil(x.due))}`)).join("<br>")}</div>`:""}
   ${S.updated&&Date.now()-lsGet(".lastDownload",0)>14*864e5&&S.subjects.length+S.skills.length+S.food.length>3?`<div class="card row"><span class="grow">It's been a while since your last backup file.</span><button data-act="download">Download backup</button></div>`:""}
@@ -939,11 +948,11 @@ V.today=()=>{
 };
 V.duo=()=>{
   const ids=buddyIds();
-  if(!ids.length)return `<section class="card"><h2>Bring your friend in</h2><p>Send your friend this page's link. Once they sign in with their Google account and log anything, they show up here.</p><p class="mute">Only the Gmail accounts on the allowed list can sign in. Everything you log is visible to them.</p></section>`;
+  if(!ids.length)return `<section class="card"><h2>Bring your friend in</h2><p>Send your friend this page's link. Once they sign in with their Google account and log anything, they show up here.</p><p class="mute">Only the Gmail accounts on the allowed list can sign in. Everything you log is visible to them, except Reflect, which stays private.</p></section>`;
   const rows=[["Study time",X=>studyMs(X,7)/36e5,v=>v.toFixed(1)+"h"],["Gym days",X=>gymDays(X,7),v=>v],["Avg sleep",X=>sleepAvg(X,7),v=>v?v.toFixed(1)+"h":"–"],["Skill check-ins",X=>skillChecks(X,7),v=>v],["Best streak now",topStreak,v=>"🔥 "+v],["To-dos done",X=>todosDone(X,7),v=>v],["Days on calorie target",X=>calDays(X,7),v=>v],["Days hit water goal",X=>waterDays(X,7),v=>v]];
   return ids.map(b=>{const B=buddies[b];let a=0,c=0;rows.forEach(([,f])=>{const x=f(S),y=f(B);if(x>y)a++;else if(y>x)c++});
    const sMe=studyMs(S,7),sB=studyMs(B,7),wk=Math.max(sMe,sB,36e5);
-   return `<section class="card wide"><div class="face"><div><span class="av">${initial(me)}</span><b>${esc(firstName(me))}</b><br><span class="mute">${S.timer?esc(timerLabel(S,S.timer))+" now":"Not tracking"}</span></div><div><div class="score">${a} : ${c}</div><span class="mute">categories won this week</span></div><div><span class="av b">${initial(b)}</span><b>${esc(firstName(b))}</b><br><span class="mute">${B.timer?esc(timerLabel(B,B.timer))+", "+fmtDur(Date.now()-B.timer.start):"Not tracking"}</span></div></div></section>
+   return `<section class="card wide"><div class="face"><div><span class="av">${initial(me)}</span><b>${esc(firstName(me))}</b><br><span class="mute">${S.timer?esc(timerLabel(S,S.timer))+" now":"Not tracking"}</span></div><div><div class="score">${a} : ${c}</div><span class="mute">categories won this week</span></div><div><button class="av b" data-act="peek" data-id="${esc(b)}" aria-label="See all of ${esc(firstName(b))}'s stuff" style="border:0;padding:0;min-height:0">${initial(b)}</button><b>${esc(firstName(b))}</b><br><span class="mute">${B.timer?esc(timerLabel(B,B.timer))+", "+fmtDur(Date.now()-B.timer.start):"Not tracking"}</span><br><button class="go seeall" data-act="peek" data-id="${esc(b)}">See all of ${esc(firstName(b))}'s stuff</button></div></div></section>
    <section class="card"><h2>Study this week</h2><div class="pair">${[[me,sMe,"m"],[b,sB,"b"+b.slice(0,4)]].map(([id,ms,k])=>`<div style="text-align:center">${dial(ms/wk,fmtDur(ms),firstName(id),k)}</div>`).join("")}</div></section>
    <section class="card"><h2>Head to head</h2><p class="mute" style="margin-top:-6px">Last 7 days. <span style="color:var(--red)">■</span> ${esc(firstName(me))} <span style="color:var(--blue)">■</span> ${esc(firstName(b))}</p><div class="duel">${rows.map(([l,f,fmt])=>{const x=f(S),y=f(B),mx=Math.max(x,y)||1;return `<div class="l"><span class="num${x>y?" win":""}" style="color:var(--red)">${fmt(x)}</span><span class="mute">${l}</span><span class="num${y>x?" win":""}" style="color:var(--blue)">${fmt(y)}</span></div><div class="bar o me"><i style="width:${x/mx*100}%"></i></div><div class="bar b"><i style="width:${y/mx*100}%"></i></div>`}).join("")}</div></section>
    <section class="card wide"><h2>Send ${esc(firstName(b))} a nudge</h2><div class="shorts">${[["bell","👋 Get to work!"],["skills","🔥 Nice streak"],["study","📚 Study session?"],["gym","💪 Gym today?"],["sleep","😴 Go to sleep"]].map(([ic,t])=>`<button data-act="nudge" data-id="${esc(b)}" data-n="${esc(t)}">${icon(ic)}${esc(t.slice(t.indexOf(" ")+1))}</button>`).join("")}</div></section>
@@ -1064,6 +1073,16 @@ V.reflect=()=>{
   <section class="card"><h2>Last two weeks</h2><div class="mdots">${wk.map(d=>`<button data-act="rfOpen" data-id="${d}" class="${d===rfDay?"sel":""}" aria-label="${esc(niceDate(d))}">${emo(RF.e[d])||(rfHas(RF.e[d])?"✎":"<span class='mute'>·</span>")}<small>${parseD(d).toLocaleDateString(undefined,{weekday:"narrow"})}</small></button>`).join("")}</div><p class="mute">You reflected on ${n7} of the last 7 days.</p></section>
   <section class="card"><h2>Past entries</h2><ul class="list">${list.slice(0,ui.rfAll?1e4:10).map(e=>`<li><button class="rfrow" data-act="rfOpen" data-id="${e.date}"><b>${emo(e)?emo(e)+" ":""}${esc(niceDate(e.date))}</b><br><span class="mute">${esc(snip(e))||"Mood only"}</span></button></li>`).join("")||`<li class="mute">Nothing yet. Your entries show up here.</li>`}</ul>${list.length>10&&!ui.rfAll?`<button data-act="rfAll" style="margin-top:8px">Show all ${list.length}</button>`:""}</section>`;
 };
+/* ---------- read-only view of your duo (never includes Reflect: that data isn't even readable) ---------- */
+const PEEK=[["sleep","Sleep"],["food","Food"],["gym","Gym"],["study","Study"],["todo","To-do"],["calendar","Calendar"],["time","Time"],["skills","Skills"],["goals","Goals"],["grades","Grades"],["college","College"]];
+let peek=null;
+function peekView(){
+  const id=peek.id,B=buddies[id];if(!PEEK.some(x=>x[0]===peek.tab))peek.tab="sleep";
+  const nm=esc(firstName(id)||"your duo"),real=S,keep=JSON.stringify(ui);let body;
+  try{S=B;body=V[peek.tab]()}catch(e){body=`<section class="card wide"><p class="mute">Couldn't show this part of ${nm}'s tracker right now.</p></section>`}finally{S=real;Object.assign(ui,JSON.parse(keep))}
+  return `<section class="card wide peekbar"><div class="row"><span class="av b">${initial(id)}</span><span class="grow"><b>You're looking at ${nm}'s tracker</b><br><span class="mute">Read-only. Nothing here changes ${nm}'s data or yours. Reflections stay private.</span></span><button class="go" data-act="unpeek">Back to mine</button></div>
+  <div class="row peektabs" role="tablist" aria-label="${nm}'s sections">${PEEK.map(([k,l])=>`<button role="tab" aria-selected="${k===peek.tab}" class="${k===peek.tab?"on":""}" data-act="peekTab" data-id="${k}">${icon(k)}${l}</button>`).join("")}</div></section>`+String(body).replace(/data-live=/g,"data-was-live=");
+}
 function backupCard(){
   const ld=lsGet(".lastDownload",0),sn=lsGet(".snaps",{}),cp=lsGet(".copies",[]);
   return `<p style="margin-top:0">Your data is saved in Firebase under your Google account, so it's there on any device you sign in on. As a free extra safety net, download a backup file now and then.</p>
@@ -1074,7 +1093,7 @@ function backupCard(){
   <details style="margin-top:10px"><summary>Copy or paste as text</summary><button data-act="copy" style="margin-top:8px">Copy backup text</button><form autocomplete="off" data-form="import" style="margin-top:10px"><textarea autocomplete="off" spellcheck="false" name="json" placeholder="Paste a backup here" aria-label="Backup"></textarea><button>Restore</button></form></details>`;
 }
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>`<button class="tile" data-act="theme" data-id="${k}" aria-pressed="${(S.theme||"ocean")===k}" style="background:${T.bg};border:2px solid ${(S.theme||"ocean")===k?T.red:T.line};color:${T.ink};text-align:left;min-height:96px"><b>${T.name}</b><span style="display:flex;gap:6px">${[T.panel,T.red,T.blue,T.g1].map(c=>`<i style="width:22px;height:22px;border-radius:50%;background:${c};border:1px solid ${T.line}"></i>`).join("")}</span><span style="font-size:12px;color:${T.mute}">${(S.theme||"ocean")===k?"In use":"Tap to use"}</span></button>`).join("")}</div></section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Nickname your buddy sees if your name doesn't load<br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: reflect-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<p class="mute">App version: duo-view-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 <section class="card"><h2>College</h2><p class="mute" style="margin-top:-6px">Sets up the College tab for your year. Your College stuff stays on your own screen, it isn't shown in Duo.</p><div class="row">${["9","10","11","12"].map(y=>`<button class="${CO().year===y?"go":""}" data-act="colYear" data-id="${y}">${yrName(y)}</button>`).join("")}</div></section>
 <section class="card"><h2>Backups</h2>${backupCard()}</section>`;
 
@@ -1085,10 +1104,13 @@ function render(){
   document.querySelector(".app").style.gridTemplateColumns=me?"":"1fr";if(!me){document.getElementById("tabs").style.display="none";const m=document.getElementById("main");m.className="";m.innerHTML=gate();renderPill();return}
   document.getElementById("tabs").style.display="";document.getElementById("tabs").innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" class="${k===tab?"on":""}"${k===tab?' aria-current="page"':""}>${icon(k)}${n}</button>`).join("");
   const ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.f&&ae.closest("[data-item]")?[ae.closest("[data-item]").dataset.item,ae.dataset.f]:null;
-  const m=document.getElementById("main"),entering=lastTab!==tab;lastTab=tab;m.className=(["skills","goals","todo","today"].includes(tab)?"":"two")+(entering?" enter":"");m.innerHTML=V[tab]();renderPill();
+  const m=document.getElementById("main"),entering=lastTab!==tab;lastTab=tab;if(peek&&(tab!=="duo"||!buddies[peek.id]))peek=null;
+  const pk=!!peek;m.className=(["skills","goals","todo","today"].includes(pk?peek.tab:tab)?"":"two")+(entering?" enter":"")+(pk?" peeking":"");m.innerHTML=pk?peekView():V[tab]();renderPill();
+  if(pk)m.querySelectorAll("button,input,select,textarea").forEach(el=>{if(!el.closest(".peekbar"))el.disabled=true});
+  if(pk)m.querySelectorAll(":scope>.card:not(.peekbar)").forEach(c=>{const h=c.querySelector("h2");if(h&&c.innerText.trim()===h.innerText.trim())c.style.display="none"});
   if(entering){[m,...m.querySelectorAll(".dash>.stack,.tiles,.cols,.shelf")].forEach(g=>[...g.children].forEach((k,i)=>k.style.setProperty("--i",Math.min(i,12))));try{countUp(m)}catch(e){}clearTimeout(render.t);render.t=setTimeout(()=>m.classList.remove("enter"),1600)}
   if(fk){const el=m.querySelector(`[data-item="${fk[0]}"] [data-f="${fk[1]}"]`);if(el)el.focus()}
-  if(tab==="today"){try{startHero()}catch(e){}}
+  if(tab==="today"&&!pk){try{startHero()}catch(e){}}
   if(popAt){const el=m.querySelector(`[data-act="${popAt.act}"][data-id="${CSS.escape(popAt.id||"")}"]`);if(el){el.classList.add("pop")}popAt=null}
 }
 function renderPill(){const t=S.timer||S.paused;document.getElementById("timerPill").innerHTML=t?`<div class="pill"><span>${S.paused?"Paused · ":""}${esc(timerLabel(S,t))} · <span class="num">${fmtClock(elapsed())}</span></span><button data-act="focus" aria-label="Full screen">Focus</button><button data-act="stop">Stop</button></div>`:""}
@@ -1121,6 +1143,9 @@ const ACT={
   water:()=>change(()=>{const d=today();S.water[d]=(S.water[d]||0)+1},"Water +1"),
   theme:k=>{if(THEMES[k])change(()=>S.theme=k)},
   download:()=>downloadBackup(),
+  peek:id=>{if(!buddies[id])return;peek={id,tab:(peek&&peek.tab)||"sleep"};tab="duo";history.replaceState(null,"","#duo");render();scrollTo(0,0)},
+  peekTab:id=>{if(peek){peek.tab=id;render()}},
+  unpeek:()=>{peek=null;render();scrollTo(0,0)},
   rfDay:id=>{const d=addDays(rfDay,+id);if(d<=today()){rfDay=d;render()}},
   rfOpen:id=>{rfDay=id;render();scrollTo(0,0)},
   rfAll:()=>{ui.rfAll=true;render()},
@@ -1151,7 +1176,7 @@ const ACT={
   signout:()=>{firebase.auth().signOut();location.hash="";location.reload()},
   wipe:()=>{if(!confirm("Erase ALL your data on every device, including your reflections? A copy is kept on this device, but download a backup first if you're not sure."))return;keepCopy(S,"Before erasing everything");for(const d in RF.e){RF.e[d]={date:d,del:true,updated:Date.now()};RF.dirty[d]=1}rfStore();rfFlush();change(()=>{const th=S.theme;S=blank();S.theme=th},"Everything erased")}
 };
-document.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t){if(bookState)closeBook();tab=t.dataset.tab;history.replaceState(null,"","#"+tab);render();scrollTo(0,0);return}const b=e.target.closest("[data-act]");if(b&&b.tagName!=="SELECT"&&ACT[b.dataset.act]){popAt={act:b.dataset.act,id:b.dataset.id};ACT[b.dataset.act](b.dataset.id,b);popAt=null}});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t&&peek&&t.closest("main")){e.preventDefault();if(PEEK.some(x=>x[0]===t.dataset.tab)){peek.tab=t.dataset.tab;render();scrollTo(0,0)}return}if(t){peek=null;if(bookState)closeBook();tab=t.dataset.tab;history.replaceState(null,"","#"+tab);render();scrollTo(0,0);return}const b=e.target.closest("[data-act]");if(b&&b.tagName!=="SELECT"&&ACT[b.dataset.act]){popAt={act:b.dataset.act,id:b.dataset.id};ACT[b.dataset.act](b.dataset.id,b);popAt=null}});
 document.addEventListener("mouseover",e=>{const sp=e.target.closest(".spine:not(.add)"),pl=document.getElementById("plate");if(!pl)return;if(sp){if(pl.dataset.show!==sp.dataset.id){pl.dataset.show=sp.dataset.id;pl.innerHTML=shelfPlate(sp.dataset.id)}}else if(!e.target.closest("#plate")&&pl.dataset.show&&pl.dataset.show!==ui.shelfSel){pl.dataset.show=ui.shelfSel;pl.innerHTML=shelfPlate(ui.shelfSel)}});
 document.addEventListener("change",e=>{const cf=e.target.dataset&&e.target.dataset.col;if(cf){const[coll,id,f]=cf.split(":"),it=(CO()[coll]||[]).find(x=>x.id===id);if(it){const v=e.target.value;setTimeout(()=>change(()=>{it[f]=v;if(coll==="recs"&&f==="status"&&v!=="To ask"&&!it.asked)it.asked=today();syncCollegeEvents()}),0)}return}const tr=e.target.closest("[data-item]");if(tr&&e.target.dataset.f){const c=G().courses.find(x=>x.id===ui.course),it=c&&c.items.find(i=>i.id===tr.dataset.item);if(it){const f=e.target.dataset.f,v=e.target.value;setTimeout(()=>change(()=>{it[f]=f==="catId"?v:(v===""?"":+v)}),0)}return}if(e.target.id==="restoreFile"&&e.target.files[0]){const fr=new FileReader();fr.onload=()=>{try{restoreFrom(JSON.parse(fr.result),"the backup file")}catch(x){toast("That file isn't a Duo Tracker backup")}};fr.readAsText(e.target.files[0]);e.target.value="";return}if(e.target.dataset.act==="gymEx"){ui.gymEx=e.target.value;render()}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){tab=h;render();scrollTo(0,0)}});
@@ -1187,7 +1212,7 @@ const FORMS={
 };
 document.addEventListener("input",e=>{const f=e.target.dataset&&e.target.dataset.rf;if(f&&f!=="day"&&me)rfEdit(rfDay,f,e.target.value.slice(0,5000))});
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.rf==="day"&&e.target.value){rfDay=e.target.value>today()?today():e.target.value;render()}});
-document.addEventListener("submit",e=>{const fm=e.target.closest("[data-form]");if(!fm)return;e.preventDefault();FORMS[fm.dataset.form](Object.fromEntries(new FormData(fm)))});
+document.addEventListener("submit",e=>{const fm=e.target.closest("[data-form]");if(!fm)return;e.preventDefault();if(peek&&fm.closest("main"))return;FORMS[fm.dataset.form](Object.fromEntries(new FormData(fm)))});
 
 render();
 
