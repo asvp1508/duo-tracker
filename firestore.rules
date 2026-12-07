@@ -16,6 +16,11 @@ service cloud.firestore {
         allow read: if allowed();
         allow write: if allowed() && request.auth.uid == uid;
       }
+      // Reflections are private: only the owner can read or write them.
+      // Your duo can NOT see these, even though they can see everything else.
+      match /private/{entry} {
+        allow read, write: if allowed() && request.auth.uid == uid;
+      }
     }
   }
 }

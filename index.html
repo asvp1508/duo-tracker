@@ -268,6 +268,20 @@ details.school>summary::-webkit-details-marker{display:none}
 .focus .fnote{font-size:13px;color:rgba(255,255,255,.38);margin-bottom:22px;min-height:1.4em}
 .focus .fctl{display:flex;gap:10px;justify-content:center}
 .focus.paused .ftime{opacity:.5}
+.refl .lock{margin:4px 0 6px}
+.refl .rq{display:block;margin-top:16px;font-weight:700}
+.refl textarea{font:16px/1.55 Manrope,sans-serif;min-height:0;margin-top:6px;padding:10px 12px;resize:vertical}
+.refl textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.moods{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.moods button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:66px;min-height:64px;font-size:12px;padding:6px 10px}
+.moods button span{font-size:26px;line-height:1}
+.moods button.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
+.mdots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.mdots button{min-height:52px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;gap:2px}
+.mdots small{font-size:11px;color:var(--mute);font-weight:600}
+.mdots button.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
+.rfrow{text-align:left;background:none;border:0;padding:0;color:inherit;font-weight:400;min-height:0;width:100%}
+.rfrow b{font-weight:700}
 </style>
 </head>
 <body>
@@ -277,7 +291,7 @@ details.school>summary::-webkit-details-marker{display:none}
 <div id="toast"><span id="toastMsg"></span><button id="undo">Undo</button></div>
 <script>
 {
-const TABS=[["today","Today"],["duo","Duo"],["study","Study"],["calendar","Calendar"],["todo","To-do"],["food","Food"],["gym","Gym"],["sleep","Sleep"],["time","Time"],["skills","Skills"],["goals","Goals"],["grades","Grades"],["college","College"],["settings","Settings"]];
+const TABS=[["today","Today"],["duo","Duo"],["study","Study"],["calendar","Calendar"],["todo","To-do"],["food","Food"],["gym","Gym"],["sleep","Sleep"],["time","Time"],["skills","Skills"],["goals","Goals"],["reflect","Reflect"],["grades","Grades"],["college","College"],["settings","Settings"]];
 const CATS=["Study","Class","Gym","Work","Sleep","Social","Phone / screens","Chores","Other"];
 const LOGS=["food","sets","time","sleep"];
 let KEY="duoTracker.v1";
@@ -350,14 +364,50 @@ function snapshotDaily(){
   if(!lsSet(".snaps",sn)){delete sn[keys[0]];lsSet(".snaps",sn)}
 }
 function keepCopy(X,why){const c=lsGet(".copies",[]);c.push({at:Date.now(),why,json:JSON.stringify(X)});while(c.length>3)c.shift();lsSet(".copies",c)}
+/* ---------- private reflection ----------
+   Never stored in S (S is readable by your duo). Lives in people/<uid>/private/r-<date>,
+   which the Firestore rules let only the owner read or write. Local cache: KEY+".refl". */
+const MOODS=[["1","😞","Rough"],["2","😕","Meh"],["3","😐","Okay"],["4","🙂","Good"],["5","😄","Great"]];
+let RF={e:{},dirty:{}},rfState="",rfT=null,rfDay="",rfBusy=false;
+function rfLoad(){RF=lsGet(".refl",null)||{};RF.e=RF.e||{};RF.dirty=RF.dirty||{};rfDay=today();rfState=""}
+const rfStore=()=>lsSet(".refl",RF);
+const rfCol=()=>db.collection("people/"+me+"/private");
+const rfHas=x=>!!(x&&!x.del&&(x.mood||String(x.went||"").trim()||String(x.change||"").trim()||String(x.text||"").trim()));
+function rfMsg(){const n=Object.keys(RF.dirty).length;return rfState==="rules"?"Saved on this device only. Private syncing needs a one-time Firebase rules update.":rfState==="off"?"Saved on this device. It syncs when you're back online.":n?"Saving…":"Saved privately"}
+function rfMark(){const el=document.getElementById("rfMark");if(el)el.textContent=rfMsg()}
+function rfEdit(d,f,v){const x=RF.e[d]=RF.e[d]&&!RF.e[d].del?RF.e[d]:{date:d};x[f]=v;x.updated=Date.now();RF.dirty[d]=1;rfStore();rfMark();clearTimeout(rfT);rfT=setTimeout(rfFlush,1200)}
+async function rfFlush(){
+  if(!db||!me)return;if(rfBusy){clearTimeout(rfT);rfT=setTimeout(rfFlush,800);return}rfBusy=true;
+  try{
+    for(const d of Object.keys(RF.dirty)){const x=RF.e[d],u=x&&x.updated,ref=rfCol().doc("r-"+d);
+      if(rfHas(x))await ref.set({date:d,mood:x.mood||"",went:x.went||"",change:x.change||"",text:x.text||"",updated:u});else await ref.delete();
+      if(RF.e[d]===x&&(!x||x.updated===u)){delete RF.dirty[d];if(!rfHas(x))delete RF.e[d]}
+    }
+    rfState="";
+  }catch(e){rfState=e&&e.code==="permission-denied"?"rules":"off"}
+  rfStore();rfBusy=false;rfMark();
+}
+function rfListen(){
+  rfCol().onSnapshot(ps=>{
+    if(ps.metadata&&ps.metadata.hasPendingWrites)return;
+    const seen={};let ch=false;
+    ps.docs.forEach(doc=>{const c=doc.data()||{},d=c.date;if(!d)return;seen[d]=1;if(RF.dirty[d])return;const l=RF.e[d];if(!l||(c.updated||0)>(l.updated||0)){RF.e[d]={date:d,mood:c.mood||"",went:c.went||"",change:c.change||"",text:c.text||"",updated:c.updated||0};ch=true}});
+    for(const d in RF.e)if(!seen[d]&&!RF.dirty[d]&&!(ps.metadata&&ps.metadata.fromCache)){delete RF.e[d];ch=true}
+    const was=rfState;rfState="";if(ch)rfStore();
+    if(Object.keys(RF.dirty).length)rfFlush();
+    if(tab==="reflect"&&(ch||was)){const ae=document.activeElement;if(ae&&ae.dataset&&ae.dataset.rf&&ae.tagName==="TEXTAREA")rfMark();else render()}
+  },e=>{rfState=e&&e.code==="permission-denied"?"rules":"off";if(tab==="reflect")rfMark()});
+}
+function rfMerge(arr){if(!Array.isArray(arr))return 0;let n=0;arr.forEach(c=>{if(!c||!/^\d{4}-\d\d-\d\d$/.test(c.date||""))return;const l=RF.e[c.date];if(!rfHas(l)||(c.updated||0)>(l.updated||0)){RF.e[c.date]={date:c.date,mood:String(c.mood||""),went:String(c.went||""),change:String(c.change||""),text:String(c.text||""),updated:Date.now()};RF.dirty[c.date]=1;n++}});if(n){rfStore();rfFlush()}return n}
 function downloadBackup(){
-  const blob=new Blob([JSON.stringify({app:"duo-tracker",v:1,exported:new Date().toISOString(),data:S},null,1)],{type:"application/json"});
+  const blob=new Blob([JSON.stringify({app:"duo-tracker",v:1,exported:new Date().toISOString(),data:S,reflections:Object.values(RF.e).filter(rfHas)},null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="duo-tracker-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   lsSet(".lastDownload",Date.now());toast("Backup file downloaded");render();
 }
 function restoreFrom(d,label){
   const x=d&&d.data&&d.data.subjects?d.data:d;
   if(!x||!Array.isArray(x.subjects))return toast("That doesn't look like a Duo Tracker backup");
+  if(d&&d.reflections)rfMerge(d.reflections);
   if(!confirm("Replace everything in the app with "+label+"? Your current data is kept as a copy on this device in case you change your mind."))return;
   keepCopy(S,"Before restoring "+label);change(()=>{const th=S.theme;S=fix(x);if(!S.theme)S.theme=th},"Restored "+label);
 }
@@ -833,7 +883,7 @@ const V={};V.grades=gradesView;V.college=collegeView;
 function eventList(evs){return `<ul class="list">${evs.map(e=>{const s=subj(e.subjectId),n=daysUntil(e.date);return `<li><button class="chk${e.done?" on":""}" data-act="doneEv" data-id="${esc(e.id)}" aria-label="Mark done">${e.done?"✓":""}</button><span class="grow"><b style="${e.done?"text-decoration:line-through":""}">${esc(e.title)}</b><br><span class="mute">${niceDate(e.date)}${e.time?" "+esc(e.time):""} · ${whenTxt(n)}${s?" · "+esc(s.name):""}</span></span><span class="tag ${esc(e.type)}">${esc(e.type)}</span><button class="x" data-act="delEv" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`}).join("")||`<li class="mute">Nothing here.</li>`}</ul>`}
 const upcoming=()=>S.events.filter(e=>!e.done&&daysUntil(e.date)>=0).sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1);
 function buddyStatus(id){const X=buddies[id];return `<li><span class="av" style="background:${COLORS[buddyIds().indexOf(id)%4]}">${esc(firstName(id).slice(0,1).toUpperCase())}</span><span class="grow"><b>${esc(nameOf(id))}</b><br><span class="mute">${X.timer?esc(timerLabel(X,X.timer))+" now, "+fmtDur(Date.now()-X.timer.start):"Studied "+fmtDur(studyMs(X,1))+" today"} · 🔥 ${topStreak(X)} · ${X.skills.filter(s=>s.days[today()]).length}/${X.skills.length} skills</span></span><button data-act="nudge" data-id="${esc(id)}" data-n="👋 Get to work!">Nudge</button></li>`}
-const IC={college:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',today:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',duo:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.8.2 4.5 2 5 5"/>',study:'<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/>',calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/>',food:'<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.3-3.5 4-3.5 7.5V14H17"/>',gym:'<path d="M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12"/>',sleep:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',skills:'<path d="M12 3c1 3.5 5 5.4 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.3 1.6 1.1 2.6 2.3 2.8C11 8.4 11.2 5.4 12 3z"/>',grades:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',goals:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>',plus:'<path d="M12 5v14M5 12h14"/>',play:'<path d="M8 5.5v13l10.5-6.5z"/>',drop:'<path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/>',bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'};
+const IC={reflect:'<path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',college:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',today:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',duo:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.8.2 4.5 2 5 5"/>',study:'<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/>',calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/>',food:'<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.3-3.5 4-3.5 7.5V14H17"/>',gym:'<path d="M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12"/>',sleep:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',skills:'<path d="M12 3c1 3.5 5 5.4 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.3 1.6 1.1 2.6 2.3 2.8C11 8.4 11.2 5.4 12 3z"/>',grades:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',goals:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>',plus:'<path d="M12 5v14M5 12h14"/>',play:'<path d="M8 5.5v13l10.5-6.5z"/>',drop:'<path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/>',bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'};
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||""}</svg>`;
 const initial=id=>esc((firstName(id)||"?").slice(0,1).toUpperCase());
 function dial(frac,big,small,id){
@@ -853,7 +903,7 @@ V.today=()=>{
   const hour=new Date().getHours(),greet=hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";
   const sub=next?`${next.title} ${whenTxt(daysUntil(next.date))}.`:"No deadlines coming up.";
   const empty=!S.subjects.length&&!S.skills.length&&!S.events.length;
-  const shorts=[[top?"startStudy":"", top?top.s.id:"", "play", top?"Study "+top.s.name:"Study"],["", "food","food","Log food"],["","gym","gym","Log a set"],["","sleep","sleep","Log sleep"],["","todo","todo","Add to-do"],["water","","drop","+1 water"]];
+  const shorts=[[top?"startStudy":"", top?top.s.id:"", "play", top?"Study "+top.s.name:"Study"],["", "food","food","Log food"],["","gym","gym","Log a set"],["","sleep","sleep","Log sleep"],["","todo","todo","Add to-do"],["","reflect","reflect","Reflect"],["water","","drop","+1 water"]];
   const mem=id=>{const X=id===me?S:buddies[id],live=!!X.timer;return `<button class="mem" ${id===me?'data-tab="settings"':'data-tab="duo"'}><span class="av${id===me?"":" b"}${live?" live":""}">${initial(id)}</span>${esc(id===me?"You":firstName(id))}<small>${live?esc(timerLabel(X,X.timer)):"🔥 "+topStreak(X)+" · "+fmtDur(studyMs(X,1))}</small></button>`};
   return `${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
   ${due.length||todoDue.length?`<div class="alert">${due.map(e=>`${esc(e.title)} is ${whenTxt(daysUntil(e.date))}${e.time?" at "+esc(e.time):""}`).concat(todoDue.map(x=>`To-do "${esc(x.text)}" was due ${whenTxt(daysUntil(x.due))}`)).join("<br>")}</div>`:""}
@@ -996,6 +1046,24 @@ function skillRows(compact){const t=today();return `<ul class="list">${S.skills.
 V.skills=()=>`<section class="card wide"><h2>Every day, a little</h2><p class="mute">Tick it off once you've done it today. Miss a day and the streak resets. Squares show the last two weeks.</p>${skillRows(false)}<form autocomplete="off" class="row" data-form="skill" style="margin-top:12px"><input autocomplete="off" name="label" placeholder="e.g. Code for 20 minutes" required class="grow"><button class="go">Add skill</button></form></section>`;
 function goalRows(){return `<ul class="list">${S.goals.map(g=>{const p=Math.min(100,g.target?g.cur/g.target*100:0);return `<li style="flex-wrap:wrap"><span class="grow"><b>${esc(g.title)}</b><br><span class="mute">${+g.cur} / ${+g.target} ${esc(g.unit)}${g.due?" · by "+niceDate(g.due):""}</span></span><button data-act="goal" data-id="${esc(g.id)}" data-n="-1" aria-label="Minus one">−</button><button data-act="goal" data-id="${esc(g.id)}" data-n="1" aria-label="Plus one">+</button><button class="x" data-act="delGoal" data-id="${esc(g.id)}" aria-label="Delete">✕</button><div class="bar" style="flex-basis:100%"><i style="width:${p}%;${p>=100?"background:var(--ok)":""}"></i></div></li>`}).join("")||`<li class="mute">No goals yet.</li>`}</ul>`}
 V.goals=()=>`<section class="card wide"><h2>Goals</h2>${goalRows()}<form autocomplete="off" data-form="goal" style="display:grid;gap:8px;margin-top:14px"><input autocomplete="off" name="title" placeholder="e.g. Bench 80 kg, A in Chemistry, Read 12 books" required><div class="row"><input autocomplete="off" name="cur" type="number" step="any" placeholder="Now" value="0" style="width:90px" aria-label="Current"><input autocomplete="off" name="target" type="number" step="any" placeholder="Target" required style="width:100px"><input autocomplete="off" name="unit" placeholder="Unit (kg, books, %)" class="grow"><input autocomplete="off" name="due" type="date" class="grow" aria-label="Deadline"></div><button class="go">Add goal</button></form></section>`;
+V.reflect=()=>{
+  const t=today();if(!rfDay||rfDay>t)rfDay=t;
+  const x=rfHas(RF.e[rfDay])?RF.e[rfDay]:{},bud=buddyIds().map(firstName).filter(Boolean).join(" or ")||"your duo";
+  const list=Object.values(RF.e).filter(rfHas).sort((a,b)=>a.date<b.date?1:-1);
+  const wk=[...Array(14)].map((_,i)=>addDays(t,i-13)),n7=wk.slice(7).filter(d=>rfHas(RF.e[d])).length;
+  const emo=e=>e&&e.mood&&MOODS[+e.mood-1]?MOODS[+e.mood-1][1]:"";
+  const snip=e=>{const s=[e.went,e.change,e.text].map(v=>String(v||"").trim()).find(Boolean)||"";return s.length>90?s.slice(0,90)+"…":s};
+  const ta=(f,q,ph,rows)=>`<label class="rq">${q}<textarea data-f="${f}" data-rf="${f}" rows="${rows}" maxlength="5000" placeholder="${ph}">${esc(x[f]||"")}</textarea></label>`;
+  return `<section class="card wide refl" data-item="refl"><div class="row"><h2 class="grow" style="margin:0">${rfDay===t?"Today":esc(niceDate(rfDay))}</h2><button data-act="rfDay" data-id="-1" aria-label="Day before">‹</button><input type="date" data-rf="day" value="${rfDay}" max="${t}" aria-label="Pick a day"><button data-act="rfDay" data-id="1" aria-label="Day after"${rfDay>=t?" disabled":""}>›</button></div>
+  <p class="mute lock">🔒 Just for you. This never shows in Duo, and ${esc(bud)} can't open it.</p>
+  <span class="rq">How are you feeling?</span><div class="moods" role="group" aria-label="Mood">${MOODS.map(([v,e,l])=>`<button type="button" data-act="rfMood" data-id="${v}" aria-pressed="${x.mood===v}" class="${x.mood===v?"on":""}"><span aria-hidden="true">${e}</span>${l}</button>`).join("")}</div>
+  ${ta("went","How did the day go?","What happened, what felt good, what didn't",3)}
+  ${ta("change","One thing to do differently tomorrow","Keep it small",2)}
+  ${ta("text","Anything else on your mind","Write freely",6)}
+  <div class="row" style="margin-top:10px"><span class="mute grow" id="rfMark">${esc(rfMsg())}</span>${rfHas(x)?`<button class="x" data-act="rfDel" style="width:auto">Delete entry</button>`:""}</div></section>
+  <section class="card"><h2>Last two weeks</h2><div class="mdots">${wk.map(d=>`<button data-act="rfOpen" data-id="${d}" class="${d===rfDay?"sel":""}" aria-label="${esc(niceDate(d))}">${emo(RF.e[d])||(rfHas(RF.e[d])?"✎":"<span class='mute'>·</span>")}<small>${parseD(d).toLocaleDateString(undefined,{weekday:"narrow"})}</small></button>`).join("")}</div><p class="mute">You reflected on ${n7} of the last 7 days.</p></section>
+  <section class="card"><h2>Past entries</h2><ul class="list">${list.slice(0,ui.rfAll?1e4:10).map(e=>`<li><button class="rfrow" data-act="rfOpen" data-id="${e.date}"><b>${emo(e)?emo(e)+" ":""}${esc(niceDate(e.date))}</b><br><span class="mute">${esc(snip(e))||"Mood only"}</span></button></li>`).join("")||`<li class="mute">Nothing yet. Your entries show up here.</li>`}</ul>${list.length>10&&!ui.rfAll?`<button data-act="rfAll" style="margin-top:8px">Show all ${list.length}</button>`:""}</section>`;
+};
 function backupCard(){
   const ld=lsGet(".lastDownload",0),sn=lsGet(".snaps",{}),cp=lsGet(".copies",[]);
   return `<p style="margin-top:0">Your data is saved in Firebase under your Google account, so it's there on any device you sign in on. As a free extra safety net, download a backup file now and then.</p>
@@ -1006,7 +1074,7 @@ function backupCard(){
   <details style="margin-top:10px"><summary>Copy or paste as text</summary><button data-act="copy" style="margin-top:8px">Copy backup text</button><form autocomplete="off" data-form="import" style="margin-top:10px"><textarea autocomplete="off" spellcheck="false" name="json" placeholder="Paste a backup here" aria-label="Backup"></textarea><button>Restore</button></form></details>`;
 }
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>`<button class="tile" data-act="theme" data-id="${k}" aria-pressed="${(S.theme||"ocean")===k}" style="background:${T.bg};border:2px solid ${(S.theme||"ocean")===k?T.red:T.line};color:${T.ink};text-align:left;min-height:96px"><b>${T.name}</b><span style="display:flex;gap:6px">${[T.panel,T.red,T.blue,T.g1].map(c=>`<i style="width:22px;height:22px;border-radius:50%;background:${c};border:1px solid ${T.line}"></i>`).join("")}</span><span style="font-size:12px;color:${T.mute}">${(S.theme||"ocean")===k?"In use":"Tap to use"}</span></button>`).join("")}</div></section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Nickname your buddy sees if your name doesn't load<br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: book-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<p class="mute">App version: reflect-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 <section class="card"><h2>College</h2><p class="mute" style="margin-top:-6px">Sets up the College tab for your year. Your College stuff stays on your own screen, it isn't shown in Duo.</p><div class="row">${["9","10","11","12"].map(y=>`<button class="${CO().year===y?"go":""}" data-act="colYear" data-id="${y}">${yrName(y)}</button>`).join("")}</div></section>
 <section class="card"><h2>Backups</h2>${backupCard()}</section>`;
 
@@ -1053,6 +1121,11 @@ const ACT={
   water:()=>change(()=>{const d=today();S.water[d]=(S.water[d]||0)+1},"Water +1"),
   theme:k=>{if(THEMES[k])change(()=>S.theme=k)},
   download:()=>downloadBackup(),
+  rfDay:id=>{const d=addDays(rfDay,+id);if(d<=today()){rfDay=d;render()}},
+  rfOpen:id=>{rfDay=id;render();scrollTo(0,0)},
+  rfAll:()=>{ui.rfAll=true;render()},
+  rfMood:id=>{const x=RF.e[rfDay];rfEdit(rfDay,"mood",rfHas(x)&&x.mood===id?"":id);render()},
+  rfDel:()=>{if(!confirm("Delete the reflection for "+niceDate(rfDay)+"? This can't be undone."))return;RF.e[rfDay]={date:rfDay,del:true,updated:Date.now()};RF.dirty[rfDay]=1;rfStore();rfFlush();render();toast("Entry deleted")},
   restoreSnap:k=>{const sn=lsGet(".snaps",{});if(sn[k])restoreFrom(JSON.parse(sn[k]),"the snapshot from "+niceDate(k))},
   restoreCopy:i=>{const c=lsGet(".copies",[])[+i];if(c)restoreFrom(JSON.parse(c.json),"the saved copy")},
   closeBook:()=>closeBook(),bookTurn:d=>{if(!bookState)return;bookState.k+=+d;drawBook(+d)},openBook:id=>openBook(id),
@@ -1076,7 +1149,7 @@ const ACT={
   copy:async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast("Backup copied")}catch(e){toast("Couldn't copy. Try again.")}},
   signin:async()=>{const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:"select_account"});try{await firebase.auth().signInWithPopup(pv)}catch(e){if(/popup/i.test(e.code||""))firebase.auth().signInWithRedirect(pv);else{const el=document.getElementById("authErr");if(el)el.textContent=e.code==="auth/unauthorized-domain"?"This site isn't on Firebase's authorized domains yet.":"Sign-in failed: "+(e.message||e.code)}}},
   signout:()=>{firebase.auth().signOut();location.hash="";location.reload()},
-  wipe:()=>{if(!confirm("Erase ALL your data on every device? A copy is kept on this device, but download a backup first if you're not sure."))return;keepCopy(S,"Before erasing everything");change(()=>{const th=S.theme;S=blank();S.theme=th},"Everything erased")}
+  wipe:()=>{if(!confirm("Erase ALL your data on every device, including your reflections? A copy is kept on this device, but download a backup first if you're not sure."))return;keepCopy(S,"Before erasing everything");for(const d in RF.e){RF.e[d]={date:d,del:true,updated:Date.now()};RF.dirty[d]=1}rfStore();rfFlush();change(()=>{const th=S.theme;S=blank();S.theme=th},"Everything erased")}
 };
 document.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t){if(bookState)closeBook();tab=t.dataset.tab;history.replaceState(null,"","#"+tab);render();scrollTo(0,0);return}const b=e.target.closest("[data-act]");if(b&&b.tagName!=="SELECT"&&ACT[b.dataset.act]){popAt={act:b.dataset.act,id:b.dataset.id};ACT[b.dataset.act](b.dataset.id,b);popAt=null}});
 document.addEventListener("mouseover",e=>{const sp=e.target.closest(".spine:not(.add)"),pl=document.getElementById("plate");if(!pl)return;if(sp){if(pl.dataset.show!==sp.dataset.id){pl.dataset.show=sp.dataset.id;pl.innerHTML=shelfPlate(sp.dataset.id)}}else if(!e.target.closest("#plate")&&pl.dataset.show&&pl.dataset.show!==ui.shelfSel){pl.dataset.show=ui.shelfSel;pl.innerHTML=shelfPlate(ui.shelfSel)}});
@@ -1112,6 +1185,8 @@ const FORMS={
   settings:f=>change(()=>{S.unit=f.unit;S.studyGoal=Math.max(10,+f.sg||120);S.nick=f.nick.trim().slice(0,30)},"Saved"),
   import:f=>{try{restoreFrom(JSON.parse(f.json),"the pasted backup")}catch(e){toast("That doesn't look like a backup")}}
 };
+document.addEventListener("input",e=>{const f=e.target.dataset&&e.target.dataset.rf;if(f&&f!=="day"&&me)rfEdit(rfDay,f,e.target.value.slice(0,5000))});
+document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.rf==="day"&&e.target.value){rfDay=e.target.value>today()?today():e.target.value;render()}});
 document.addEventListener("submit",e=>{const fm=e.target.closest("[data-form]");if(!fm)return;e.preventDefault();FORMS[fm.dataset.form](Object.fromEntries(new FormData(fm)))});
 
 render();
@@ -1125,13 +1200,13 @@ render();
   firebase.auth().onAuthStateChanged(async u=>{
     authReady=true;authUser=u;
     if(!u){me=null;render();return}
-    me=u.uid;KEY="duoTracker.v1."+me;
+    me=u.uid;KEY="duoTracker.v1."+me;rfLoad();
     try{S=fix(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=blank()}
     names[me]=u.displayName||"";render();
     try{
       const wait=setTimeout(()=>{setSync("Can't reach sync yet, still trying");if(loading){loading=false;render()}},10000);
       const mine=await fdb.collection("people/"+me+"/parts").get();clearTimeout(wait);
-      db=fdb;
+      db=fdb;try{rfListen()}catch(e){}
       mine.docs.forEach(x=>{written[x.id]=x.data().json});
       const R=assemble(mine.docs),ru=R?(R.updated||0):0,lu=S.updated||0;
       if(!R){if(lu)flush()}
