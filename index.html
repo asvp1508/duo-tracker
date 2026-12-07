@@ -92,6 +92,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .glass{display:flex;gap:6px;flex-wrap:wrap}.glass button{width:40px;min-height:52px;padding:0;border-radius:6px 6px 12px 12px;border:2px solid var(--blue);background:var(--bg)}.glass button.on{background:var(--blue)}
 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none;background:var(--grad)}
 .av.b{background:linear-gradient(135deg,var(--blue),var(--g1))}
+.av{position:relative}.pdot{position:absolute;right:-1px;bottom:-1px;width:28%;height:28%;min-width:10px;min-height:10px;border-radius:50%;border:2px solid var(--panel);background:var(--mute);display:none}
+.pdot.on,.pdot.off{display:block}.pdot.on{background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pres 2s infinite}
+@keyframes pres{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.pres{font-size:12px;font-weight:600;color:var(--mute)}.pres.on{color:var(--ok)}.pres:empty{display:none}
 .who{display:flex;align-items:center;gap:10px}
 /* dashboard pieces */
 .dash{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
@@ -180,7 +184,7 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
 .spine.add{--c:transparent;background-image:none;border:2px dashed var(--line);color:var(--mute);box-shadow:none;justify-content:center}
 .plank{position:relative;height:22px;margin:0 10px;border-radius:4px;background:linear-gradient(180deg,#9a6b43,#6b4527 60%,#4a2f1a);box-shadow:0 10px 18px rgba(0,0,0,.45)}
 .plank+.lip{height:10px;margin:0 22px 16px;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent);border-radius:0 0 8px 8px}
-@media(prefers-reduced-motion:reduce){.spine{transition:none}}
+@media(prefers-reduced-motion:reduce){.spine{transition:none}.pdot.on{animation:none}}
 /* motion layer */
 @media(prefers-reduced-motion:no-preference){
  @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
@@ -352,7 +356,7 @@ async function flush(){
     const upd=S.updated,ids=Object.keys(p).filter(id=>id!=="core").concat("core");
     for(const id of ids)if(written[id]!==p[id]){await col.doc(id).set({json:p[id]});written[id]=p[id]}
     setBase(JSON.parse(p.core).updated||upd);
-    await db.doc("people/"+me).set({updated:S.updated,name:authUser?.displayName||S.nick||"",photo:authUser?.photoURL||""});
+    await db.doc("people/"+me).set({updated:S.updated,name:authUser?.displayName||S.nick||"",photo:authUser?.photoURL||""},{merge:true});
     setSync("Synced");
   }catch(e){setSync(e&&e.code==="quota_exceeded"?"Storage full, sync stopped":"Saved on this device, sync failed")}
   saving=false;if(again){again=false;flush()}
@@ -913,7 +917,7 @@ V.today=()=>{
   const sub=next?`${next.title} ${whenTxt(daysUntil(next.date))}.`:"No deadlines coming up.";
   const empty=!S.subjects.length&&!S.skills.length&&!S.events.length;
   const shorts=[[top?"startStudy":"", top?top.s.id:"", "play", top?"Study "+top.s.name:"Study"],["", "food","food","Log food"],["","gym","gym","Log a set"],["","sleep","sleep","Log sleep"],["","todo","todo","Add to-do"],["","reflect","reflect","Reflect"],["water","","drop","+1 water"]];
-  const mem=id=>{const X=id===me?S:buddies[id],live=!!X.timer;return `<button class="mem" ${id===me?'data-tab="settings"':`data-act="peek" data-id="${esc(id)}"`}><span class="av${id===me?"":" b"}${live?" live":""}">${initial(id)}</span>${esc(id===me?"You":firstName(id))}<small>${live?esc(timerLabel(X,X.timer)):"🔥 "+topStreak(X)+" · "+fmtDur(studyMs(X,1))}</small></button>`};
+  const mem=id=>{const X=id===me?S:buddies[id],live=!!X.timer;return `<button class="mem" ${id===me?'data-tab="settings"':`data-act="peek" data-id="${esc(id)}"`}><span class="av${id===me?"":" b"}${live?" live":""}">${initial(id)}${id===me?"":pdot(id)}</span>${esc(id===me?"You":firstName(id))}${id===me?"":`<small class="pres" data-pres="${esc(id)}"></small>`}<small>${live?esc(timerLabel(X,X.timer)):"🔥 "+topStreak(X)+" · "+fmtDur(studyMs(X,1))}</small></button>`};
   return `${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
   ${due.length||todoDue.length?`<div class="alert">${due.map(e=>`${esc(e.title)} is ${whenTxt(daysUntil(e.date))}${e.time?" at "+esc(e.time):""}`).concat(todoDue.map(x=>`To-do "${esc(x.text)}" was due ${whenTxt(daysUntil(x.due))}`)).join("<br>")}</div>`:""}
   ${S.updated&&Date.now()-lsGet(".lastDownload",0)>14*864e5&&S.subjects.length+S.skills.length+S.food.length>3?`<div class="card row"><span class="grow">It's been a while since your last backup file.</span><button data-act="download">Download backup</button></div>`:""}
@@ -952,7 +956,7 @@ V.duo=()=>{
   const rows=[["Study time",X=>studyMs(X,7)/36e5,v=>v.toFixed(1)+"h"],["Gym days",X=>gymDays(X,7),v=>v],["Avg sleep",X=>sleepAvg(X,7),v=>v?v.toFixed(1)+"h":"–"],["Skill check-ins",X=>skillChecks(X,7),v=>v],["Best streak now",topStreak,v=>"🔥 "+v],["To-dos done",X=>todosDone(X,7),v=>v],["Days on calorie target",X=>calDays(X,7),v=>v],["Days hit water goal",X=>waterDays(X,7),v=>v]];
   return ids.map(b=>{const B=buddies[b];let a=0,c=0;rows.forEach(([,f])=>{const x=f(S),y=f(B);if(x>y)a++;else if(y>x)c++});
    const sMe=studyMs(S,7),sB=studyMs(B,7),wk=Math.max(sMe,sB,36e5);
-   return `<section class="card wide"><div class="face"><div><span class="av">${initial(me)}</span><b>${esc(firstName(me))}</b><br><span class="mute">${S.timer?esc(timerLabel(S,S.timer))+" now":"Not tracking"}</span></div><div><div class="score">${a} : ${c}</div><span class="mute">categories won this week</span></div><div><button class="av b" data-act="peek" data-id="${esc(b)}" aria-label="See all of ${esc(firstName(b))}'s stuff" style="border:0;padding:0;min-height:0">${initial(b)}</button><b>${esc(firstName(b))}</b><br><span class="mute">${B.timer?esc(timerLabel(B,B.timer))+", "+fmtDur(Date.now()-B.timer.start):"Not tracking"}</span><br><button class="go seeall" data-act="peek" data-id="${esc(b)}">See all of ${esc(firstName(b))}'s stuff</button></div></div></section>
+   return `<section class="card wide"><div class="face"><div><span class="av">${initial(me)}</span><b>${esc(firstName(me))}</b><br><span class="mute">${S.timer?esc(timerLabel(S,S.timer))+" now":"Not tracking"}</span></div><div><div class="score">${a} : ${c}</div><span class="mute">categories won this week</span></div><div><button class="av b" data-act="peek" data-id="${esc(b)}" aria-label="See all of ${esc(firstName(b))}'s stuff" style="border:0;padding:0;min-height:0">${initial(b)}${pdot(b)}</button><b>${esc(firstName(b))}</b><br><span class="pres" data-pres="${esc(b)}"></span><br><span class="mute">${B.timer?esc(timerLabel(B,B.timer))+", "+fmtDur(Date.now()-B.timer.start):"Not tracking"}</span><br><button class="go seeall" data-act="peek" data-id="${esc(b)}">See all of ${esc(firstName(b))}'s stuff</button></div></div></section>
    <section class="card"><h2>Study this week</h2><div class="pair">${[[me,sMe,"m"],[b,sB,"b"+b.slice(0,4)]].map(([id,ms,k])=>`<div style="text-align:center">${dial(ms/wk,fmtDur(ms),firstName(id),k)}</div>`).join("")}</div></section>
    <section class="card"><h2>Head to head</h2><p class="mute" style="margin-top:-6px">Last 7 days. <span style="color:var(--red)">■</span> ${esc(firstName(me))} <span style="color:var(--blue)">■</span> ${esc(firstName(b))}</p><div class="duel">${rows.map(([l,f,fmt])=>{const x=f(S),y=f(B),mx=Math.max(x,y)||1;return `<div class="l"><span class="num${x>y?" win":""}" style="color:var(--red)">${fmt(x)}</span><span class="mute">${l}</span><span class="num${y>x?" win":""}" style="color:var(--blue)">${fmt(y)}</span></div><div class="bar o me"><i style="width:${x/mx*100}%"></i></div><div class="bar b"><i style="width:${y/mx*100}%"></i></div>`}).join("")}</div></section>
    <section class="card wide"><h2>Send ${esc(firstName(b))} a nudge</h2><div class="shorts">${[["bell","👋 Get to work!"],["skills","🔥 Nice streak"],["study","📚 Study session?"],["gym","💪 Gym today?"],["sleep","😴 Go to sleep"]].map(([ic,t])=>`<button data-act="nudge" data-id="${esc(b)}" data-n="${esc(t)}">${icon(ic)}${esc(t.slice(t.indexOf(" ")+1))}</button>`).join("")}</div></section>
@@ -1073,6 +1077,43 @@ V.reflect=()=>{
   <section class="card"><h2>Last two weeks</h2><div class="mdots">${wk.map(d=>`<button data-act="rfOpen" data-id="${d}" class="${d===rfDay?"sel":""}" aria-label="${esc(niceDate(d))}">${emo(RF.e[d])||(rfHas(RF.e[d])?"✎":"<span class='mute'>·</span>")}<small>${parseD(d).toLocaleDateString(undefined,{weekday:"narrow"})}</small></button>`).join("")}</div><p class="mute">You reflected on ${n7} of the last 7 days.</p></section>
   <section class="card"><h2>Past entries</h2><ul class="list">${list.slice(0,ui.rfAll?1e4:10).map(e=>`<li><button class="rfrow" data-act="rfOpen" data-id="${e.date}"><b>${emo(e)?emo(e)+" ":""}${esc(niceDate(e.date))}</b><br><span class="mute">${esc(snip(e))||"Mood only"}</span></button></li>`).join("")||`<li class="mute">Nothing yet. Your entries show up here.</li>`}</ul>${list.length>10&&!ui.rfAll?`<button data-act="rfAll" style="margin-top:8px">Show all ${list.length}</button>`:""}</section>`;
 };
+/* ---------- presence: is your duo on the app right now? ----------
+   Stored as people/<uid>.seen {on,tab,at} in your own profile doc, so the existing rules cover it.
+   Writes only while you're active: one every ~45s, plus one when you switch tabs or leave. Nothing while away.
+   Reflect is never named: on that tab you only show as "Online". */
+const PRES={},HB=45e3,STALE=150e3,IDLE=5*6e4;let presAt=0,presSent="",presT=null,lastAct=Date.now(),skew=0;
+function presTab(){if(focusOn)return "Study focus";return tab==="reflect"?"":(TABS.find(t=>t[0]===tab)||[])[1]||""}
+function presActive(){return document.visibilityState==="visible"&&(Date.now()-lastAct<IDLE||!!S.timer)}
+function presWrite(force){
+  if(!db||!me)return;const on=presActive(),t=on?presTab():"",sig=on+"|"+t;
+  if(!on&&presSent.startsWith("false"))return;
+  if(!force&&sig===presSent&&Date.now()-presAt<HB-3e3)return;
+  presAt=Date.now();presSent=sig;
+  db.doc("people/"+me).set({seen:{on,tab:t,at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).catch(()=>{});
+}
+function presSoon(){clearTimeout(presT);presT=setTimeout(()=>presWrite(),1500)}
+function presTake(doc){
+  const d=doc.data({serverTimestamps:"estimate"})||{},x=d.seen;if(!x||!x.at||!x.at.toMillis)return;
+  const at=x.at.toMillis();
+  if(doc.id===me){if(!doc.metadata.hasPendingWrites&&presAt&&Math.abs(at-presAt)<6e5)skew=at-presAt;return}
+  PRES[doc.id]={on:!!x.on,tab:String(x.tab||""),at};
+}
+function presInfo(id){
+  const x=PRES[id];if(!x)return null;const ago=Date.now()+skew-x.at;
+  if(x.on&&ago<STALE)return {on:1,txt:"Online now"+(x.tab?" · on "+x.tab:"")};
+  const m=Math.max(1,Math.round(ago/6e4)),d=new Date(x.at-skew);
+  const txt=m<60?m+" min ago":dk(d)===today()?"today at "+d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):dk(d)===addDays(today(),-1)?"yesterday at "+d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):niceDate(dk(d));
+  return {on:0,txt:"Last seen "+txt};
+}
+function presPaint(){
+  document.querySelectorAll("[data-pres]").forEach(el=>{const p=presInfo(el.dataset.pres);el.textContent=p?p.txt:"";el.classList.toggle("on",!!(p&&p.on))});
+  document.querySelectorAll("[data-pdot]").forEach(el=>{const p=presInfo(el.dataset.pdot);el.className="pdot"+(p?p.on?" on":" off":"");el.title=p?p.txt:""});
+}
+const pdot=id=>`<i class="pdot" data-pdot="${esc(id)}" aria-hidden="true"></i>`;
+setInterval(()=>{presWrite();presPaint()},15e3);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")lastAct=Date.now();presWrite()});
+addEventListener("pagehide",()=>{if(db&&me){presSent="false|";db.doc("people/"+me).set({seen:{on:false,tab:"",at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).catch(()=>{})}});
+["pointerdown","keydown","wheel","touchstart"].forEach(ev=>addEventListener(ev,()=>{const was=Date.now()-lastAct>=IDLE;lastAct=Date.now();if(was)presWrite()},{passive:true,capture:true}));
 /* ---------- read-only view of your duo (never includes Reflect: that data isn't even readable) ---------- */
 const PEEK=[["sleep","Sleep"],["food","Food"],["gym","Gym"],["study","Study"],["todo","To-do"],["calendar","Calendar"],["time","Time"],["skills","Skills"],["goals","Goals"],["grades","Grades"],["college","College"]];
 let peek=null;
@@ -1080,7 +1121,7 @@ function peekView(){
   const id=peek.id,B=buddies[id];if(!PEEK.some(x=>x[0]===peek.tab))peek.tab="sleep";
   const nm=esc(firstName(id)||"your duo"),real=S,keep=JSON.stringify(ui);let body;
   try{S=B;body=V[peek.tab]()}catch(e){body=`<section class="card wide"><p class="mute">Couldn't show this part of ${nm}'s tracker right now.</p></section>`}finally{S=real;Object.assign(ui,JSON.parse(keep))}
-  return `<section class="card wide peekbar"><div class="row"><span class="av b">${initial(id)}</span><span class="grow"><b>You're looking at ${nm}'s tracker</b><br><span class="mute">Read-only. Nothing here changes ${nm}'s data or yours. Reflections stay private.</span></span><button class="go" data-act="unpeek">Back to mine</button></div>
+  return `<section class="card wide peekbar"><div class="row"><span class="av b">${initial(id)}${pdot(id)}</span><span class="grow"><b>You're looking at ${nm}'s tracker</b> <span class="pres" data-pres="${esc(id)}"></span><br><span class="mute">Read-only. Nothing here changes ${nm}'s data or yours. Reflections stay private.</span></span><button class="go" data-act="unpeek">Back to mine</button></div>
   <div class="row peektabs" role="tablist" aria-label="${nm}'s sections">${PEEK.map(([k,l])=>`<button role="tab" aria-selected="${k===peek.tab}" class="${k===peek.tab?"on":""}" data-act="peekTab" data-id="${k}">${icon(k)}${l}</button>`).join("")}</div></section>`+String(body).replace(/data-live=/g,"data-was-live=");
 }
 function backupCard(){
@@ -1093,7 +1134,7 @@ function backupCard(){
   <details style="margin-top:10px"><summary>Copy or paste as text</summary><button data-act="copy" style="margin-top:8px">Copy backup text</button><form autocomplete="off" data-form="import" style="margin-top:10px"><textarea autocomplete="off" spellcheck="false" name="json" placeholder="Paste a backup here" aria-label="Backup"></textarea><button>Restore</button></form></details>`;
 }
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>`<button class="tile" data-act="theme" data-id="${k}" aria-pressed="${(S.theme||"ocean")===k}" style="background:${T.bg};border:2px solid ${(S.theme||"ocean")===k?T.red:T.line};color:${T.ink};text-align:left;min-height:96px"><b>${T.name}</b><span style="display:flex;gap:6px">${[T.panel,T.red,T.blue,T.g1].map(c=>`<i style="width:22px;height:22px;border-radius:50%;background:${c};border:1px solid ${T.line}"></i>`).join("")}</span><span style="font-size:12px;color:${T.mute}">${(S.theme||"ocean")===k?"In use":"Tap to use"}</span></button>`).join("")}</div></section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Nickname your buddy sees if your name doesn't load<br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: duo-view-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<p class="mute">App version: presence-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 <section class="card"><h2>College</h2><p class="mute" style="margin-top:-6px">Sets up the College tab for your year. Your College stuff stays on your own screen, it isn't shown in Duo.</p><div class="row">${["9","10","11","12"].map(y=>`<button class="${CO().year===y?"go":""}" data-act="colYear" data-id="${y}">${yrName(y)}</button>`).join("")}</div></section>
 <section class="card"><h2>Backups</h2>${backupCard()}</section>`;
 
@@ -1110,6 +1151,7 @@ function render(){
   if(pk)m.querySelectorAll(":scope>.card:not(.peekbar)").forEach(c=>{const h=c.querySelector("h2");if(h&&c.innerText.trim()===h.innerText.trim())c.style.display="none"});
   if(entering){[m,...m.querySelectorAll(".dash>.stack,.tiles,.cols,.shelf")].forEach(g=>[...g.children].forEach((k,i)=>k.style.setProperty("--i",Math.min(i,12))));try{countUp(m)}catch(e){}clearTimeout(render.t);render.t=setTimeout(()=>m.classList.remove("enter"),1600)}
   if(fk){const el=m.querySelector(`[data-item="${fk[0]}"] [data-f="${fk[1]}"]`);if(el)el.focus()}
+  presPaint();presSoon();
   if(tab==="today"&&!pk){try{startHero()}catch(e){}}
   if(popAt){const el=m.querySelector(`[data-act="${popAt.act}"][data-id="${CSS.escape(popAt.id||"")}"]`);if(el){el.classList.add("pop")}popAt=null}
 }
@@ -1245,10 +1287,12 @@ render();
         ps.docs.forEach(x=>{written[x.id]=x.data().json});S=X;setBase(X.updated);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();
       },()=>{});
       fdb.collection("people").onSnapshot(snap=>{
-        snap.docs.forEach(p=>{const d=p.data()||{};if(d.name)names[p.id]=d.name;if(p.id===me||subs[p.id])return;
+        snap.docs.forEach(p=>{const d=p.data()||{};if(d.name)names[p.id]=d.name;try{presTake(p)}catch(e){}if(p.id===me||subs[p.id])return;
           subs[p.id]=fdb.collection("people/"+p.id+"/parts").onSnapshot(ps=>{const X=assemble(ps.docs);if(X){const fresh=!buddies[p.id];buddies[p.id]=X;takeDuoLogs();if(["today","duo"].includes(tab)||(fresh&&tab==="sleep"))render()}},()=>{});
         });
+        presPaint();
       },()=>{});
+      presWrite(true);
     }catch(e){loading=false;render();setSync(e&&e.code==="permission-denied"?"This Google account isn't allowed. Ask Arjun to add it.":"Saved on this device, sync failed")}
   });
 })();
