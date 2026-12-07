@@ -423,6 +423,8 @@ async function gSync(interactive){
   }catch(e){err(e&&e.msg?e.msg:e&&e.code==="auth/popup-blocked"?"Your browser blocked the Google popup. Allow popups for this site and try again.":e&&e.code==="auth/user-mismatch"?"Pick the same Google account you signed in with.":"Couldn't reach Google Calendar"+(e&&e.code?" ("+e.code+")":""));save();render()}
   finally{gBusy=false}
 }
+function canvasAuto(minGap){if(helperOk(S.canvasHelper)&&authUser&&!loading&&!document.hidden&&Date.now()-(S.canvasLast||0)>minGap)canvasImport(false)}
+setInterval(()=>canvasAuto(5*6e4),30e3);document.addEventListener("visibilitychange",()=>canvasAuto(60e3));
 function gAuto(){if(S.canvasCal&&gTok&&Date.now()<gExp&&Date.now()-(S.canvasLast||0)>30*6e4)canvasImport(false);if(S.gcalOn&&gTok&&Date.now()<gExp&&gPending())gSync(false)}
 function gCard(){const n=gPending();return `<section class="card wide"><h2>Google Calendar</h2>${S.gcalOn?`<p>Tests, due dates and to-dos with a due date go into your Google Calendar with phone reminders, using the "Remind me" setting on each one. ${n?`<b>${n} waiting to sync.</b>`:"Everything's synced."}</p><div class="row"><button class="go" data-act="gsync">Sync now</button><button data-act="goff">Stop syncing</button></div><p class="mute">New dates sync on their own for about an hour after you hit Sync now. After that, hit it again.</p>`:`<p>Send your tests, due dates and to-dos to your Google Calendar so your phone actually reminds you.</p><button class="red" data-act="gsync">Connect Google Calendar</button>`}<p class="mute" id="gErr" style="color:var(--red)"></p></section>`}
 
@@ -610,35 +612,62 @@ async function gCal(path){
   if(!r.ok){const t=await r.text();throw {msg:/insufficient/i.test(t)?"Calendar permission wasn't granted.":/accessNotConfigured|disabled/i.test(t)?"The Google Calendar API isn't turned on yet.":"Google Calendar error "+r.status}}
   return r.json();
 }
+
+/* ---------- Canvas direct (via your own Google Apps Script helper) ---------- */
+const CANVAS_GS="// Duo Tracker: Canvas helper. Paste your Canvas Calendar Feed link between the quotes, then Deploy as a Web app.\nconst FEED = \"PASTE_YOUR_CANVAS_FEED_LINK_HERE\";\n\nfunction doGet() {\n  if (!/^https:\\/\\/.+\\.ics(\\?.*)?$/.test(FEED)) return out(\"ERR: paste your Canvas feed link into FEED and deploy again\");\n  const r = UrlFetchApp.fetch(FEED, { muteHttpExceptions: true, followRedirects: true });\n  if (r.getResponseCode() !== 200) return out(\"ERR: Canvas answered \" + r.getResponseCode());\n  return out(r.getContentText());\n}\nfunction out(s) { return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.TEXT); }\n";
+const helperOk=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(String(u||"").trim());
+function parseICS(txt){const lines=String(txt).replace(/\r\n?/g,"\n").replace(/\n[ \t]/g,"").split("\n"),out=[];let cur=null;
+  const un=v=>v.replace(/\\n/gi," ").replace(/\\([,;\\])/g,"$1");
+  for(const ln of lines){if(ln==="BEGIN:VEVENT"){cur={};continue}if(ln==="END:VEVENT"){if(cur)out.push(cur);cur=null;continue}if(!cur)continue;
+    const i=ln.indexOf(":");if(i<0)continue;const head=ln.slice(0,i),val=ln.slice(i+1),name=head.split(";")[0].toUpperCase();
+    if(name==="UID")cur.id=val.trim();else if(name==="SUMMARY")cur.summary=un(val);else if(name==="STATUS")cur.status=val.trim().toLowerCase();
+    else if(name==="DTSTART"){const m=val.trim().match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/);if(!m)continue;
+      if(!m[4])cur.start={date:`${m[1]}-${m[2]}-${m[3]}`};else{const d=m[7]?new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6])):new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]);cur.start={dateTime:d.toISOString()}}}}
+  return out.filter(e=>e.id&&e.start)}
+async function canvasFetchDirect(){const r=await fetch(S.canvasHelper.trim(),{redirect:"follow",cache:"no-store"});const t=await r.text();
+  if(t.startsWith("ERR:"))throw {msg:"Canvas helper: "+t.slice(4).trim()};if(!t.includes("BEGIN:VCALENDAR"))throw {msg:"The helper didn't send back a calendar. Check it's deployed with access set to Anyone."};
+  const min=Date.now()-7*864e5,max=Date.now()+120*864e5;return parseICS(t).filter(e=>{const x=new Date(e.start.date?e.start.date+"T12:00":e.start.dateTime).getTime();return x>=min&&x<=max})}
 let canvasCals=null,canvasBusy=false;
 async function canvasPick(){try{if(!gTok||Date.now()>gExp)await gConnect();const j=await gCal("/users/me/calendarList?minAccessRole=reader");canvasCals=(j.items||[]).map(c=>({id:c.id,name:c.summaryOverride||c.summary||c.id}));render()}catch(e){toast(e.msg||"Couldn't list your calendars"+(e.code?" ("+e.code+")":""))}}
 function canvasMatchSubject(title){const m=title.match(/\[([^\]]+)\]\s*$/),course=(m?m[1]:"").toLowerCase();if(!course)return "";const words=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>1);const cw=words(course);let best="",bs=0;S.subjects.forEach(s=>{const sw=words(s.name),hit=sw.filter(w=>cw.includes(w)).length/Math.max(1,sw.length);if(hit>bs){bs=hit;best=s.id}});return bs>=.5?best:""}
 async function canvasImport(interactive){
-  if(!S.canvasCal||canvasBusy)return;if(!gTok||Date.now()>gExp){if(!interactive)return;try{await gConnect()}catch(e){return toast(e.msg||"Couldn't connect to Google")}}
+  const direct=helperOk(S.canvasHelper);
+  if((!S.canvasCal&&!direct)||canvasBusy)return;if(!direct&&(!gTok||Date.now()>gExp)){if(!interactive)return;try{await gConnect()}catch(e){return toast(e.msg||"Couldn't connect to Google")}}
   canvasBusy=true;
   try{
-    const min=new Date(Date.now()-7*864e5).toISOString(),max=new Date(Date.now()+120*864e5).toISOString();
-    let items=[],pageToken="";do{const j=await gCal(`/calendars/${encodeURIComponent(S.canvasCal)}/events?singleEvents=true&maxResults=250&timeMin=${encodeURIComponent(min)}&timeMax=${encodeURIComponent(max)}${pageToken?"&pageToken="+encodeURIComponent(pageToken):""}`);items=items.concat(j.items||[]);pageToken=j.nextPageToken||""}while(pageToken&&items.length<1500);
+    let items;if(direct)items=await canvasFetchDirect();else{const min=new Date(Date.now()-7*864e5).toISOString(),max=new Date(Date.now()+120*864e5).toISOString();
+    items=[];let pageToken="";do{const j=await gCal(`/calendars/${encodeURIComponent(S.canvasCal)}/events?singleEvents=true&maxResults=250&timeMin=${encodeURIComponent(min)}&timeMax=${encodeURIComponent(max)}${pageToken?"&pageToken="+encodeURIComponent(pageToken):""}`);items=items.concat(j.items||[]);pageToken=j.nextPageToken||""}while(pageToken&&items.length<1500);}
     let add=0,upd=0;
     change(()=>{
       items.forEach(ev=>{if(ev.status==="cancelled"||!ev.start)return;
         const title=String(ev.summary||"Untitled").slice(0,140),sd=ev.start.date||ev.start.dateTime;if(!sd)return;
         let date,time="";if(ev.start.date)date=ev.start.date;else{const d=new Date(sd);date=dk(d);time=pad(d.getHours())+":"+pad(d.getMinutes());if(time==="23:59")time=""}
         const type=/\b(test|exam|quiz|midterm|final)\b/i.test(title)?"test":"assignment",clean=title.replace(/\s*\[[^\]]+\]\s*$/,"");
-        const ex=S.events.find(e=>e.extId===ev.id);
+        let ex=S.events.find(e=>e.extId===ev.id);
+        if(!ex){ex=S.events.find(e=>e.src==="canvas"&&e.title===clean&&Math.abs(parseD(e.date)-parseD(date))<=864e5*1.5&&!items.some(o=>o.id===e.extId));if(ex)ex.extId=ev.id}
         if(ex){if(ex.title!==clean||ex.date!==date||ex.time!==time){ex.title=clean;ex.date=date;ex.time=time;upd++}}
         else{S.events.push({id:uid(),extId:ev.id,src:"canvas",title:clean,date,time,type,subjectId:canvasMatchSubject(title),remind:type==="test"?3:1,done:false});add++}
       });
       S.canvasLast=Date.now();
     });
-    if(interactive||add||upd)toast(`Canvas: ${add} new, ${upd} updated`);
+    if(interactive||add||upd)toast(add||upd?`Canvas: ${add} new, ${upd} updated`:"Canvas is up to date");
   }catch(e){if(interactive)toast(e.msg||"Couldn't import from Canvas")}
   finally{canvasBusy=false}
 }
 function canvasCard(){
-  return `<section class="card wide"><h2>Canvas assignments</h2>${S.canvasCal?`<p>Pulling assignments from your Canvas calendar. Last checked ${S.canvasLast?new Date(S.canvasLast).toLocaleString():"never"}.</p><div class="row"><button class="go" data-act="canvasNow">Import now</button><button data-act="canvasOff">Disconnect</button></div><p class="mute">Canvas items show up in your calendar, "study first" and reminders. Google refreshes the Canvas feed every few hours, so brand-new assignments can take a while to appear.</p>`
+  if(helperOk(S.canvasHelper))return `<section class="card wide"><h2>Canvas assignments</h2><p><b>Live.</b> Pulled straight from Canvas when you open the app, every few minutes while it's open, and when you tap Sync now. Last synced ${S.canvasLast?new Date(S.canvasLast).toLocaleString():"never"}.</p><div class="row"><button class="go" data-act="canvasNow">Sync now</button><button data-act="canvasHelperOff">Remove helper</button></div><p class="mute">Canvas items show up in your calendar, "study first" and reminders.</p></section>`;
+  return `<section class="card wide"><h2>Canvas assignments</h2>
+   <h3 style="margin:4px 0">Instant sync (about 5 minutes, once)</h3><ol style="margin:0 0 10px;padding-left:20px;line-height:1.7">
+   <li>In Canvas, open <b>Calendar</b> → <b>Calendar Feed</b> (bottom right) and copy the link.</li>
+   <li>Go to <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a> (signed in with your Gmail) to make a new project. Delete what's there and paste this script: <button data-act="copyCanvasGs">Copy script</button></li>
+   <li>Paste your Canvas link between the quotes on the <code>FEED</code> line and press save.</li>
+   <li><b>Deploy → New deployment</b>, click the gear, pick <b>Web app</b>. Execute as <b>Me</b>, who has access <b>Anyone</b>. Deploy and allow access. If Google says the app isn't verified, click <b>Advanced → Go to project</b>, since it's your own script.</li>
+   <li>Copy the <b>Web app URL</b> (ends in <code>/exec</code>) and paste it here:</li></ol>
+   <form class="row" data-form="canvasHelper" autocomplete="off"><input autocomplete="off" name="url" type="url" placeholder="https://script.google.com/macros/s/…/exec" required class="grow"><button class="go">Connect</button></form>
+   <p class="mute" style="font-size:13px">Keep that link to yourself. Anyone with it can see your Canvas calendar (not change it).</p>
+   <details style="margin-top:10px"${S.canvasCal?" open":""}><summary>${S.canvasCal?"Currently using Google Calendar (slower)":"Or: through Google Calendar (no script, but a few hours behind)"}</summary>${S.canvasCal?`<p>Pulling assignments from your Canvas calendar. Last checked ${S.canvasLast?new Date(S.canvasLast).toLocaleString():"never"}.</p><div class="row"><button class="go" data-act="canvasNow">Import now</button><button data-act="canvasOff">Disconnect</button></div><p class="mute">Canvas items show up in your calendar, "study first" and reminders. Google refreshes the Canvas feed every few hours, so brand-new assignments can take a while to appear.</p>`
   :`<p style="margin-top:0">Get your Canvas assignments in here automatically, in two steps:</p><ol style="margin:0 0 10px;padding-left:20px"><li>In Canvas, open <b>Calendar</b> → <b>Calendar Feed</b> (bottom right) and copy the link.</li><li>In Google Calendar on a computer, <b>Other calendars → + → From URL</b>, paste it, and add it.</li></ol>
-   ${canvasCals?`<div class="row"><select id="canvasSel" aria-label="Pick your Canvas calendar" class="grow">${canvasCals.map(c=>`<option value="${esc(c.id)}"${/canvas|instructure|calendar feed/i.test(c.name+c.id)?" selected":""}>${esc(c.name)}</option>`).join("")}</select><button class="go" data-act="canvasUse">Use this calendar</button></div>`:`<button class="red" data-act="canvasPick">Pick my Canvas calendar</button>`}`}</section>`;
+   ${canvasCals?`<div class="row"><select id="canvasSel" aria-label="Pick your Canvas calendar" class="grow">${canvasCals.map(c=>`<option value="${esc(c.id)}"${/canvas|instructure|calendar feed/i.test(c.name+c.id)?" selected":""}>${esc(c.name)}</option>`).join("")}</select><button class="go" data-act="canvasUse">Use this calendar</button></div>`:`<button class="red" data-act="canvasPick">Pick my Canvas calendar</button>`}`}</details></section>`;
 }
 
 let bloomRAF=0;
@@ -887,7 +916,7 @@ function backupCard(){
   <details style="margin-top:10px"><summary>Copy or paste as text</summary><button data-act="copy" style="margin-top:8px">Copy backup text</button><form autocomplete="off" data-form="import" style="margin-top:10px"><textarea autocomplete="off" spellcheck="false" name="json" placeholder="Paste a backup here" aria-label="Backup"></textarea><button>Restore</button></form></details>`;
 }
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>`<button class="tile" data-act="theme" data-id="${k}" aria-pressed="${(S.theme||"ocean")===k}" style="background:${T.bg};border:2px solid ${(S.theme||"ocean")===k?T.red:T.line};color:${T.ink};text-align:left;min-height:96px"><b>${T.name}</b><span style="display:flex;gap:6px">${[T.panel,T.red,T.blue,T.g1].map(c=>`<i style="width:22px;height:22px;border-radius:50%;background:${c};border:1px solid ${T.line}"></i>`).join("")}</span><span style="font-size:12px;color:${T.mute}">${(S.theme||"ocean")===k?"In use":"Tap to use"}</span></button>`).join("")}</div></section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Nickname your buddy sees if your name doesn't load<br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: college-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<p class="mute">App version: canvas-live-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 <section class="card"><h2>College</h2><p class="mute" style="margin-top:-6px">Sets up the College tab for your year. Your College stuff stays on your own screen, it isn't shown in Duo.</p><div class="row">${["9","10","11","12"].map(y=>`<button class="${CO().year===y?"go":""}" data-act="colYear" data-id="${y}">${yrName(y)}</button>`).join("")}</div></section>
 <section class="card"><h2>Backups</h2>${backupCard()}</section>`;
 
@@ -949,6 +978,8 @@ const ACT={
   canvasPick:()=>canvasPick(),
   canvasUse:()=>{const v=document.getElementById("canvasSel")?.value;if(v){change(()=>S.canvasCal=v);canvasImport(true)}},
   canvasNow:()=>canvasImport(true),
+  canvasHelperOff:()=>change(()=>{S.canvasHelper=""},"Helper removed. Imported items stay."),
+  copyCanvasGs:(id,b)=>{const done=()=>toast("Script copied. Paste it into script.google.com");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(CANVAS_GS).then(done,()=>prompt("Copy this script:",CANVAS_GS));else prompt("Copy this script:",CANVAS_GS)},
   canvasOff:()=>change(()=>{S.canvasCal="";canvasCals=null},"Canvas disconnected. Imported items stay."),
   seen:()=>change(()=>S.seenNudge=Date.now()),
   copy:async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast("Backup copied")}catch(e){toast("Couldn't copy. Try again.")}},
@@ -976,6 +1007,7 @@ const FORMS={
   colAidF:f=>change(()=>{CO().aid.push({id:uid(),label:f.label.trim(),date:f.date,done:false});syncCollegeEvents()}),
   colAct:f=>change(()=>CO().acts.push({id:uid(),kind:f.kind,name:f.name.trim(),role:(f.role||"").trim(),grades:(f.grades||"").trim(),hrs:f.hrs||"",desc:""})),
   colPlan:f=>change(()=>CO().plan.push({id:uid(),year:f.year,name:f.name.trim(),level:f.level})),
+  canvasHelper:f=>{const u=String(f.url||"").trim();if(!helperOk(u))return toast("That doesn't look like the Web app URL. It should start with https://script.google.com/macros/s/ and end with /exec");change(()=>{S.canvasHelper=u;S.canvasLast=0});canvasImport(true)},
   todo:f=>change(()=>S.todos.push({id:uid(),text:f.text.trim(),due:f.due,pri:!!f.pri,done:false,doneOn:""})),
   food:f=>change(()=>S.food.push({id:uid(),date:ui.foodDay,name:f.label.trim(),kcal:+f.kcal,p:+f.p||0,c:+f.c||0,f:+f.f||0})),
   foodGoal:f=>change(()=>{S.foodGoal={kcal:+f.kcal||2000,p:+f.p||0};S.waterGoal=Math.max(1,+f.w||8)},"Targets saved"),
