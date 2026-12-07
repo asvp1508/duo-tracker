@@ -97,6 +97,22 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @keyframes pres{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
 .pres{font-size:12px;font-weight:600;color:var(--mute)}.pres.on{color:var(--ok)}.pres:empty{display:none}
 .who{display:flex;align-items:center;gap:10px}
+.side button{position:relative}.nbadge{position:absolute;top:4px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:var(--on);font:800 11px/18px Manrope,sans-serif;padding:0 5px;text-align:center}.nbadge:empty{display:none}
+.chat{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}.chathead .av+.av{margin-left:-14px;border:2px solid var(--panel)}
+.chatlog{height:clamp(300px,calc(100dvh - 330px),720px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:2px;padding:10px 6px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.chatlog>:first-child{margin-top:auto}
+.chatempty{text-align:center;margin:auto}
+.chatday{align-self:center;font-size:12px;font-weight:700;color:var(--mute);background:var(--panel);border-radius:99px;padding:2px 10px;margin:10px 0 6px}
+.msg{display:flex;flex-direction:column;align-items:flex-start;max-width:min(78%,520px);margin-top:8px}.msg.join{margin-top:1px}
+.msg.me{align-self:flex-end;align-items:flex-end}
+.bub{background:var(--panel2);color:var(--ink);border-radius:16px 16px 16px 5px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}
+.msg.me .bub{background:var(--blue);color:var(--on);border-radius:16px 16px 5px 16px}
+.msg .mt{font-size:11px;color:var(--mute);margin:1px 6px 0}.who2{font-size:12px;font-weight:700;color:var(--mute);margin:0 8px 1px}
+.chatmore{align-self:center;min-height:34px;font-size:13px;margin-bottom:6px}
+.chatbar{display:flex;gap:8px;align-items:flex-end}.chatbar textarea{flex:1;min-height:44px;max-height:140px;resize:none;font:16px/1.4 Manrope,sans-serif;padding:10px 12px;border-radius:14px}
+.chatfoot{margin:0;font-size:12px}
+.chatnote{border-color:var(--blue)}
+@media(max-width:700px){.chatlog{height:calc(100dvh - 300px)}.chatfoot{display:none}}
 /* dashboard pieces */
 .dash{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:1000px){.dash{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
@@ -304,7 +320,7 @@ main.peeking :disabled{cursor:default}
 <div id="toast"><span id="toastMsg"></span><button id="undo">Undo</button></div>
 <script>
 {
-const TABS=[["today","Today"],["duo","Duo"],["study","Study"],["calendar","Calendar"],["todo","To-do"],["food","Food"],["gym","Gym"],["sleep","Sleep"],["time","Time"],["skills","Skills"],["goals","Goals"],["reflect","Reflect"],["grades","Grades"],["college","College"],["settings","Settings"]];
+const TABS=[["today","Today"],["duo","Duo"],["chat","Chat"],["study","Study"],["calendar","Calendar"],["todo","To-do"],["food","Food"],["gym","Gym"],["sleep","Sleep"],["time","Time"],["skills","Skills"],["goals","Goals"],["reflect","Reflect"],["grades","Grades"],["college","College"],["settings","Settings"]];
 const CATS=["Study","Class","Gym","Work","Sleep","Social","Phone / screens","Chores","Other"];
 const LOGS=["food","sets","time","sleep"];
 let KEY="duoTracker.v1";
@@ -352,7 +368,7 @@ async function flush(){
   if(!db||!me)return;if(saving){again=true;return}saving=true;
   try{
     const p=partsOf(S),col=db.collection("people/"+me+"/parts");
-    for(const id in written)if(!(id in p))p[id]="[]";
+    for(const id in written)if(!(id in p)&&id!=="chat")p[id]="[]";
     const upd=S.updated,ids=Object.keys(p).filter(id=>id!=="core").concat("core");
     for(const id of ids)if(written[id]!==p[id]){await col.doc(id).set({json:p[id]});written[id]=p[id]}
     setBase(JSON.parse(p.core).updated||upd);
@@ -895,8 +911,8 @@ function askNote(subjectId){const x=S.time.filter(e=>e.cat==="Study"&&e.subjectI
 const V={};V.grades=gradesView;V.college=collegeView;
 function eventList(evs){return `<ul class="list">${evs.map(e=>{const s=subj(e.subjectId),n=daysUntil(e.date);return `<li><button class="chk${e.done?" on":""}" data-act="doneEv" data-id="${esc(e.id)}" aria-label="Mark done">${e.done?"✓":""}</button><span class="grow"><b style="${e.done?"text-decoration:line-through":""}">${esc(e.title)}</b><br><span class="mute">${niceDate(e.date)}${e.time?" "+esc(e.time):""} · ${whenTxt(n)}${s?" · "+esc(s.name):""}</span></span><span class="tag ${esc(e.type)}">${esc(e.type)}</span><button class="x" data-act="delEv" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`}).join("")||`<li class="mute">Nothing here.</li>`}</ul>`}
 const upcoming=()=>S.events.filter(e=>!e.done&&daysUntil(e.date)>=0).sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1);
-function buddyStatus(id){const X=buddies[id];return `<li><span class="av" style="background:${COLORS[buddyIds().indexOf(id)%4]}">${esc(firstName(id).slice(0,1).toUpperCase())}</span><span class="grow"><b>${esc(nameOf(id))}</b><br><span class="mute">${X.timer?esc(timerLabel(X,X.timer))+" now, "+fmtDur(Date.now()-X.timer.start):"Studied "+fmtDur(studyMs(X,1))+" today"} · 🔥 ${topStreak(X)} · ${X.skills.filter(s=>s.days[today()]).length}/${X.skills.length} skills</span></span><button data-act="peek" data-id="${esc(id)}">See all</button><button data-act="nudge" data-id="${esc(id)}" data-n="👋 Get to work!">Nudge</button></li>`}
-const IC={reflect:'<path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',college:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',today:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',duo:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.8.2 4.5 2 5 5"/>',study:'<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/>',calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/>',food:'<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.3-3.5 4-3.5 7.5V14H17"/>',gym:'<path d="M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12"/>',sleep:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',skills:'<path d="M12 3c1 3.5 5 5.4 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.3 1.6 1.1 2.6 2.3 2.8C11 8.4 11.2 5.4 12 3z"/>',grades:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',goals:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>',plus:'<path d="M12 5v14M5 12h14"/>',play:'<path d="M8 5.5v13l10.5-6.5z"/>',drop:'<path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/>',bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'};
+function buddyStatus(id){const X=buddies[id];return `<li><span class="av" style="background:${COLORS[buddyIds().indexOf(id)%4]}">${esc(firstName(id).slice(0,1).toUpperCase())}</span><span class="grow"><b>${esc(nameOf(id))}</b><br><span class="mute">${X.timer?esc(timerLabel(X,X.timer))+" now, "+fmtDur(Date.now()-X.timer.start):"Studied "+fmtDur(studyMs(X,1))+" today"} · 🔥 ${topStreak(X)} · ${X.skills.filter(s=>s.days[today()]).length}/${X.skills.length} skills</span></span><button data-act="peek" data-id="${esc(id)}">See all</button><button data-tab="chat">Text</button><button data-act="nudge" data-id="${esc(id)}" data-n="👋 Get to work!">Nudge</button></li>`}
+const IC={chat:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/>',reflect:'<path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',college:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',today:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',duo:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.8.2 4.5 2 5 5"/>',study:'<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/>',calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/>',food:'<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.3-3.5 4-3.5 7.5V14H17"/>',gym:'<path d="M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12"/>',sleep:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',skills:'<path d="M12 3c1 3.5 5 5.4 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.3 1.6 1.1 2.6 2.3 2.8C11 8.4 11.2 5.4 12 3z"/>',grades:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',goals:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>',plus:'<path d="M12 5v14M5 12h14"/>',play:'<path d="M8 5.5v13l10.5-6.5z"/>',drop:'<path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/>',bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'};
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||""}</svg>`;
 const initial=id=>esc((firstName(id)||"?").slice(0,1).toUpperCase());
 function dial(frac,big,small,id){
@@ -918,7 +934,8 @@ V.today=()=>{
   const empty=!S.subjects.length&&!S.skills.length&&!S.events.length;
   const shorts=[[top?"startStudy":"", top?top.s.id:"", "play", top?"Study "+top.s.name:"Study"],["", "food","food","Log food"],["","gym","gym","Log a set"],["","sleep","sleep","Log sleep"],["","todo","todo","Add to-do"],["","reflect","reflect","Reflect"],["water","","drop","+1 water"]];
   const mem=id=>{const X=id===me?S:buddies[id],live=!!X.timer;return `<button class="mem" ${id===me?'data-tab="settings"':`data-act="peek" data-id="${esc(id)}"`}><span class="av${id===me?"":" b"}${live?" live":""}">${initial(id)}${id===me?"":pdot(id)}</span>${esc(id===me?"You":firstName(id))}${id===me?"":`<small class="pres" data-pres="${esc(id)}"></small>`}<small>${live?esc(timerLabel(X,X.timer)):"🔥 "+topStreak(X)+" · "+fmtDur(studyMs(X,1))}</small></button>`};
-  return `${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
+  const unread=chatUnread();
+  return `${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
   ${due.length||todoDue.length?`<div class="alert">${due.map(e=>`${esc(e.title)} is ${whenTxt(daysUntil(e.date))}${e.time?" at "+esc(e.time):""}`).concat(todoDue.map(x=>`To-do "${esc(x.text)}" was due ${whenTxt(daysUntil(x.due))}`)).join("<br>")}</div>`:""}
   ${S.updated&&Date.now()-lsGet(".lastDownload",0)>14*864e5&&S.subjects.length+S.skills.length+S.food.length>3?`<div class="card row"><span class="grow">It's been a while since your last backup file.</span><button data-act="download">Download backup</button></div>`:""}
   ${S.gcalOn&&gPending()?`<div class="card row"><span class="grow">${gPending()} date${gPending()>1?"s":""} not in Google Calendar yet.</span><button class="go" data-act="gsync">Sync now</button></div>`:""}
@@ -1111,9 +1128,73 @@ function presPaint(){
 }
 const pdot=id=>`<i class="pdot" data-pdot="${esc(id)}" aria-hidden="true"></i>`;
 setInterval(()=>{presWrite();presPaint()},15e3);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")lastAct=Date.now();presWrite()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")lastAct=Date.now();presWrite();chatMarkRead()});
 addEventListener("pagehide",()=>{if(db&&me){presSent="false|";db.doc("people/"+me).set({seen:{on:false,tab:"",at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).catch(()=>{})}});
 ["pointerdown","keydown","wheel","touchstart"].forEach(ev=>addEventListener(ev,()=>{const was=Date.now()-lastAct>=IDLE;lastAct=Date.now();if(was)presWrite()},{passive:true,capture:true}));
+/* ---------- chat: text your duo ----------
+   Your messages live in your own doc people/<uid>/parts/chat {json:"[]", m:[{id,t,x}], read}, so the existing rules cover it
+   (you write only your own, your duo can read it). The app merges both people's m into one conversation.
+   json:"[]" is there on purpose: older app versions treat every parts doc as data and leave it alone only when json is "[]".
+   read = time of the newest message from your duo that you've seen (drives the unread badge and "Seen"). */
+const CHAT={},CHAT_MAX=800,CHAT_SHOW=150;let chatReadSent=0,chatReady=false;
+const chatRef=()=>db.doc("people/"+me+"/parts/chat");
+function chatTake(id,doc){const d=doc&&doc.exists?doc.data()||{}:{};CHAT[id]={m:(Array.isArray(d.m)?d.m:[]).filter(x=>x&&x.id&&typeof x.x==="string"&&+x.t>0),read:+d.read||0,pending:!!(doc&&doc.metadata&&doc.metadata.hasPendingWrites),server:!!(doc&&doc.metadata&&!doc.metadata.fromCache)}}
+function chatListen(){chatRef().onSnapshot({includeMetadataChanges:true},d=>{const was=CHAT[me];chatTake(me,d);if(was&&was.server&&!CHAT[me].server)CHAT[me].server=true;chatReady=true;chatPaint()},()=>{chatReady=true;chatPaint()})}
+function chatIn(id,doc){
+  const old=CHAT[id];chatTake(id,doc);
+  if(old&&chatReady&&(tab!=="chat"||document.visibilityState!=="visible")){const top=Math.max(0,...old.m.map(x=>+x.t)),r=(CHAT[me]||{}).read||0,nw=CHAT[id].m.filter(x=>+x.t>top&&+x.t>r);
+    if(nw.length&&tab!=="chat")toast("💬 "+firstName(id)+": "+(nw[nw.length-1].x.length>80?nw[nw.length-1].x.slice(0,80)+"…":nw[nw.length-1].x))}
+  chatPaint();if(tab==="today"&&!peek&&old&&chatUnread())render();
+}
+const chatWho=()=>buddyIds().map(firstName).filter(Boolean).join(" & ")||"your duo";
+function chatAll(){const a=[];for(const id in CHAT)if(id===me||buddies[id])CHAT[id].m.forEach(x=>a.push({...x,from:id}));return a.sort((p,q)=>p.t-q.t||(p.id<q.id?-1:1))}
+function chatUnread(){if(!chatReady||!CHAT[me])return 0;const r=CHAT[me].read||0;let n=0;for(const id in CHAT)if(id!==me&&buddies[id])n+=CHAT[id].m.filter(x=>+x.t>r).length;return n}
+function chatBadge(){const n=chatUnread(),b=document.getElementById("chatBadge");if(b)b.textContent=n?(n>99?"99+":String(n)):"";document.title=(n?"("+n+") ":"")+"Duo Tracker"}
+function chatMarkRead(){
+  if(tab!=="chat"||peek||document.visibilityState!=="visible"||!db||!me||!chatReady||!CHAT[me])return;
+  let t=0;for(const id in CHAT)if(id!==me)CHAT[id].m.forEach(x=>{if(+x.t>t)t=+x.t});
+  if(t>(CHAT[me].read||0)&&t>chatReadSent){chatReadSent=t;CHAT[me].read=t;chatRef().set({json:"[]",read:t},{merge:true}).catch(()=>{chatReadSent=0})}
+  chatBadge();
+}
+function chatSend(text){
+  text=String(text).trim().slice(0,1000);if(!text)return false;
+  if(!db||!me||!chatReady){toast("Chat is still connecting, try again in a second");return false}
+  const msg={id:uid()+uid().slice(0,4),t:Date.now(),x:text},mine=CHAT[me]||(CHAT[me]={m:[],read:0});
+  if(mine.server&&mine.m.length>=CHAT_MAX){mine.m=mine.m.concat(msg).slice(-(CHAT_MAX-200));chatRef().set({json:"[]",m:mine.m},{merge:true}).catch(chatFail)}
+  else{mine.m=mine.m.concat(msg);chatRef().set({json:"[]",m:firebase.firestore.FieldValue.arrayUnion(msg)},{merge:true}).catch(chatFail)}
+  mine.pending=true;chatPaint(true);return true;
+}
+function chatFail(e){toast(e&&e.code==="permission-denied"?"Couldn't send: this account isn't allowed to write":"Couldn't send that message. Check your connection.")}
+function chatWipe(){if(db&&me)chatRef().set({json:"[]",m:[],read:(CHAT[me]||{}).read||0}).catch(()=>{})}
+const chatTime=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+function chatHTML(){
+  if(!buddyIds().length)return `<p class="mute chatempty">Once your duo signs in, you can text each other here.</p>`;
+  const all=chatAll();if(!all.length)return `<p class="mute chatempty">${chatReady?"No messages yet. Say hi 👋":"Loading messages…"}</p>`;
+  const list=ui.chatMore?all:all.slice(-CHAT_SHOW),multi=buddyIds().length>1;
+  const lastMine=[...all].reverse().find(x=>x.from===me),seen=lastMine&&buddyIds().some(b=>CHAT[b]&&CHAT[b].read>=lastMine.t);
+  let out=all.length>list.length?`<button class="chatmore" data-act="chatMore">Show ${all.length-list.length} earlier</button>`:"",day="",prev=null;
+  list.forEach(x=>{
+    const d=dk(new Date(x.t));if(d!==day){day=d;prev=null;out+=`<div class="chatday">${d===today()?"Today":d===addDays(today(),-1)?"Yesterday":esc(niceDate(d))}</div>`}
+    const mine=x.from===me,join=prev&&prev.from===x.from&&x.t-prev.t<3e5;
+    out+=`<div class="msg${mine?" me":""}${join?" join":""}">${!mine&&multi&&!join?`<small class="who2">${esc(firstName(x.from))}</small>`:""}<span class="bub">${esc(x.x)}</span><small class="mt">${chatTime(x.t)}${mine&&x===lastMine?(CHAT[me]&&CHAT[me].pending?" · Sending…":seen?" · Seen":""):""}</small></div>`;
+    prev=x;
+  });
+  return out;
+}
+function chatPaint(bottom){
+  chatBadge();const el=document.getElementById("chatLog");if(!el)return;
+  const near=el.scrollHeight-el.scrollTop-el.clientHeight<120;el.innerHTML=chatHTML();
+  if(bottom||near)el.scrollTop=el.scrollHeight;chatMarkRead();
+}
+function chatGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight+2,140)+"px"}
+function chatOpened(){const el=document.getElementById("chatLog");if(el)el.scrollTop=el.scrollHeight;const i=document.getElementById("chatIn");if(i&&i.value)chatGrow(i);chatMarkRead()}
+V.chat=()=>{
+  const b=buddyIds(),first=b[0]||"";
+  return `<section class="card wide chat" data-item="chat"><div class="row chathead">${b.length?b.map(id=>`<span class="av b">${initial(id)}${pdot(id)}</span>`).join(""):`<span class="av b">?</span>`}<span class="grow"><b>${esc(chatWho())}</b><br><span class="pres" data-pres="${esc(first)}"></span></span></div>
+  <div class="chatlog" id="chatLog" role="log" aria-live="polite" aria-label="Messages">${chatHTML()}</div>
+  <form autocomplete="off" class="chatbar" data-form="chat"><textarea id="chatIn" name="x" data-f="x" rows="1" maxlength="1000" placeholder="Message ${esc(b.length?firstName(first):"your duo")}" aria-label="Message"${b.length?"":" disabled"}>${esc(ui.chatDraft||"")}</textarea><button class="go"${b.length?"":" disabled"}>Send</button></form>
+  <p class="mute chatfoot">Only you and ${esc(chatWho())} can read this. Enter sends, Shift+Enter for a new line.</p></section>`;
+};
 /* ---------- read-only view of your duo (never includes Reflect: that data isn't even readable) ---------- */
 const PEEK=[["sleep","Sleep"],["food","Food"],["gym","Gym"],["study","Study"],["todo","To-do"],["calendar","Calendar"],["time","Time"],["skills","Skills"],["goals","Goals"],["grades","Grades"],["college","College"]];
 let peek=null;
@@ -1134,7 +1215,7 @@ function backupCard(){
   <details style="margin-top:10px"><summary>Copy or paste as text</summary><button data-act="copy" style="margin-top:8px">Copy backup text</button><form autocomplete="off" data-form="import" style="margin-top:10px"><textarea autocomplete="off" spellcheck="false" name="json" placeholder="Paste a backup here" aria-label="Backup"></textarea><button>Restore</button></form></details>`;
 }
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>`<button class="tile" data-act="theme" data-id="${k}" aria-pressed="${(S.theme||"ocean")===k}" style="background:${T.bg};border:2px solid ${(S.theme||"ocean")===k?T.red:T.line};color:${T.ink};text-align:left;min-height:96px"><b>${T.name}</b><span style="display:flex;gap:6px">${[T.panel,T.red,T.blue,T.g1].map(c=>`<i style="width:22px;height:22px;border-radius:50%;background:${c};border:1px solid ${T.line}"></i>`).join("")}</span><span style="font-size:12px;color:${T.mute}">${(S.theme||"ocean")===k?"In use":"Tap to use"}</span></button>`).join("")}</div></section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Nickname your buddy sees if your name doesn't load<br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: presence-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<p class="mute">App version: chat-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 <section class="card"><h2>College</h2><p class="mute" style="margin-top:-6px">Sets up the College tab for your year. Your College stuff stays on your own screen, it isn't shown in Duo.</p><div class="row">${["9","10","11","12"].map(y=>`<button class="${CO().year===y?"go":""}" data-act="colYear" data-id="${y}">${yrName(y)}</button>`).join("")}</div></section>
 <section class="card"><h2>Backups</h2>${backupCard()}</section>`;
 
@@ -1143,7 +1224,7 @@ function render(){
   if(me)applyTheme(S.theme||"ocean");
   if(me&&loading&&!db){document.getElementById("main").innerHTML=`<section class="card">Loading your data…</section>`;return}
   document.querySelector(".app").style.gridTemplateColumns=me?"":"1fr";if(!me){document.getElementById("tabs").style.display="none";const m=document.getElementById("main");m.className="";m.innerHTML=gate();renderPill();return}
-  document.getElementById("tabs").style.display="";document.getElementById("tabs").innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" class="${k===tab?"on":""}"${k===tab?' aria-current="page"':""}>${icon(k)}${n}</button>`).join("");
+  document.getElementById("tabs").style.display="";document.getElementById("tabs").innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" class="${k===tab?"on":""}"${k===tab?' aria-current="page"':""}>${icon(k)}${n}${k==="chat"?'<b class="nbadge" id="chatBadge"></b>':""}</button>`).join("");
   const ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.f&&ae.closest("[data-item]")?[ae.closest("[data-item]").dataset.item,ae.dataset.f]:null;
   const m=document.getElementById("main"),entering=lastTab!==tab;lastTab=tab;if(peek&&(tab!=="duo"||!buddies[peek.id]))peek=null;
   const pk=!!peek;m.className=(["skills","goals","todo","today"].includes(pk?peek.tab:tab)?"":"two")+(entering?" enter":"")+(pk?" peeking":"");m.innerHTML=pk?peekView():V[tab]();renderPill();
@@ -1151,7 +1232,7 @@ function render(){
   if(pk)m.querySelectorAll(":scope>.card:not(.peekbar)").forEach(c=>{const h=c.querySelector("h2");if(h&&c.innerText.trim()===h.innerText.trim())c.style.display="none"});
   if(entering){[m,...m.querySelectorAll(".dash>.stack,.tiles,.cols,.shelf")].forEach(g=>[...g.children].forEach((k,i)=>k.style.setProperty("--i",Math.min(i,12))));try{countUp(m)}catch(e){}clearTimeout(render.t);render.t=setTimeout(()=>m.classList.remove("enter"),1600)}
   if(fk){const el=m.querySelector(`[data-item="${fk[0]}"] [data-f="${fk[1]}"]`);if(el)el.focus()}
-  presPaint();presSoon();
+  presPaint();presSoon();chatBadge();if(tab==="chat"&&!pk)chatOpened();
   if(tab==="today"&&!pk){try{startHero()}catch(e){}}
   if(popAt){const el=m.querySelector(`[data-act="${popAt.act}"][data-id="${CSS.escape(popAt.id||"")}"]`);if(el){el.classList.add("pop")}popAt=null}
 }
@@ -1186,6 +1267,7 @@ const ACT={
   theme:k=>{if(THEMES[k])change(()=>S.theme=k)},
   download:()=>downloadBackup(),
   peek:id=>{if(!buddies[id])return;peek={id,tab:(peek&&peek.tab)||"sleep"};tab="duo";history.replaceState(null,"","#duo");render();scrollTo(0,0)},
+  chatMore:()=>{ui.chatMore=true;const el=document.getElementById("chatLog");if(el){const h=el.scrollHeight;el.innerHTML=chatHTML();el.scrollTop=el.scrollHeight-h}},
   peekTab:id=>{if(peek){peek.tab=id;render()}},
   unpeek:()=>{peek=null;render();scrollTo(0,0)},
   rfDay:id=>{const d=addDays(rfDay,+id);if(d<=today()){rfDay=d;render()}},
@@ -1216,13 +1298,14 @@ const ACT={
   copy:async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast("Backup copied")}catch(e){toast("Couldn't copy. Try again.")}},
   signin:async()=>{const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:"select_account"});try{await firebase.auth().signInWithPopup(pv)}catch(e){if(/popup/i.test(e.code||""))firebase.auth().signInWithRedirect(pv);else{const el=document.getElementById("authErr");if(el)el.textContent=e.code==="auth/unauthorized-domain"?"This site isn't on Firebase's authorized domains yet.":"Sign-in failed: "+(e.message||e.code)}}},
   signout:()=>{firebase.auth().signOut();location.hash="";location.reload()},
-  wipe:()=>{if(!confirm("Erase ALL your data on every device, including your reflections? A copy is kept on this device, but download a backup first if you're not sure."))return;keepCopy(S,"Before erasing everything");for(const d in RF.e){RF.e[d]={date:d,del:true,updated:Date.now()};RF.dirty[d]=1}rfStore();rfFlush();change(()=>{const th=S.theme;S=blank();S.theme=th},"Everything erased")}
+  wipe:()=>{if(!confirm("Erase ALL your data on every device, including your reflections and the messages you sent? A copy is kept on this device, but download a backup first if you're not sure."))return;keepCopy(S,"Before erasing everything");for(const d in RF.e){RF.e[d]={date:d,del:true,updated:Date.now()};RF.dirty[d]=1}rfStore();rfFlush();chatWipe();change(()=>{const th=S.theme;S=blank();S.theme=th},"Everything erased")}
 };
 document.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t&&peek&&t.closest("main")){e.preventDefault();if(PEEK.some(x=>x[0]===t.dataset.tab)){peek.tab=t.dataset.tab;render();scrollTo(0,0)}return}if(t){peek=null;if(bookState)closeBook();tab=t.dataset.tab;history.replaceState(null,"","#"+tab);render();scrollTo(0,0);return}const b=e.target.closest("[data-act]");if(b&&b.tagName!=="SELECT"&&ACT[b.dataset.act]){popAt={act:b.dataset.act,id:b.dataset.id};ACT[b.dataset.act](b.dataset.id,b);popAt=null}});
 document.addEventListener("mouseover",e=>{const sp=e.target.closest(".spine:not(.add)"),pl=document.getElementById("plate");if(!pl)return;if(sp){if(pl.dataset.show!==sp.dataset.id){pl.dataset.show=sp.dataset.id;pl.innerHTML=shelfPlate(sp.dataset.id)}}else if(!e.target.closest("#plate")&&pl.dataset.show&&pl.dataset.show!==ui.shelfSel){pl.dataset.show=ui.shelfSel;pl.innerHTML=shelfPlate(ui.shelfSel)}});
 document.addEventListener("change",e=>{const cf=e.target.dataset&&e.target.dataset.col;if(cf){const[coll,id,f]=cf.split(":"),it=(CO()[coll]||[]).find(x=>x.id===id);if(it){const v=e.target.value;setTimeout(()=>change(()=>{it[f]=v;if(coll==="recs"&&f==="status"&&v!=="To ask"&&!it.asked)it.asked=today();syncCollegeEvents()}),0)}return}const tr=e.target.closest("[data-item]");if(tr&&e.target.dataset.f){const c=G().courses.find(x=>x.id===ui.course),it=c&&c.items.find(i=>i.id===tr.dataset.item);if(it){const f=e.target.dataset.f,v=e.target.value;setTimeout(()=>change(()=>{it[f]=f==="catId"?v:(v===""?"":+v)}),0)}return}if(e.target.id==="restoreFile"&&e.target.files[0]){const fr=new FileReader();fr.onload=()=>{try{restoreFrom(JSON.parse(fr.result),"the backup file")}catch(x){toast("That file isn't a Duo Tracker backup")}};fr.readAsText(e.target.files[0]);e.target.value="";return}if(e.target.dataset.act==="gymEx"){ui.gymEx=e.target.value;render()}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){tab=h;render();scrollTo(0,0)}});
 const FORMS={
+  chat:f=>{if(chatSend(f.x||"")){ui.chatDraft="";const el=document.getElementById("chatIn");if(el){el.value="";chatGrow(el);el.focus()}}},
   editSubj:f=>{ui.editSubj="";change(()=>{const x=find("subjects",f.id);if(x){x.name=f.label.trim().slice(0,60)||x.name;x.color=f.color}},"Subject updated")},
   course:f=>change(()=>{const sub=S.subjects.find(s=>s.name.toLowerCase()===f.label.trim().toLowerCase());const c={id:uid(),name:f.label.trim(),subjectId:sub?sub.id:"",mode:f.mode,target:90,cats:f.mode==="weighted"?[]:[],items:[]};G().courses.push(c);ui.course=c.id}),
   cat:f=>change(()=>{const c=G().courses.find(x=>x.id===ui.course);c.cats.push({id:uid(),name:f.label.trim(),weight:+f.w||0})}),
@@ -1252,8 +1335,9 @@ const FORMS={
   settings:f=>change(()=>{S.unit=f.unit;S.studyGoal=Math.max(10,+f.sg||120);S.nick=f.nick.trim().slice(0,30)},"Saved"),
   import:f=>{try{restoreFrom(JSON.parse(f.json),"the pasted backup")}catch(e){toast("That doesn't look like a backup")}}
 };
-document.addEventListener("input",e=>{const f=e.target.dataset&&e.target.dataset.rf;if(f&&f!=="day"&&me)rfEdit(rfDay,f,e.target.value.slice(0,5000))});
+document.addEventListener("input",e=>{if(e.target.id==="chatIn"){ui.chatDraft=e.target.value;chatGrow(e.target);return}const f=e.target.dataset&&e.target.dataset.rf;if(f&&f!=="day"&&me)rfEdit(rfDay,f,e.target.value.slice(0,5000))});
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.rf==="day"&&e.target.value){rfDay=e.target.value>today()?today():e.target.value;render()}});
+document.addEventListener("keydown",e=>{if(e.target.id==="chatIn"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.target.form.requestSubmit()}});
 document.addEventListener("submit",e=>{const fm=e.target.closest("[data-form]");if(!fm)return;e.preventDefault();if(peek&&fm.closest("main"))return;FORMS[fm.dataset.form](Object.fromEntries(new FormData(fm)))});
 
 render();
@@ -1273,8 +1357,8 @@ render();
     try{
       const wait=setTimeout(()=>{setSync("Can't reach sync yet, still trying");if(loading){loading=false;render()}},10000);
       const mine=await fdb.collection("people/"+me+"/parts").get();clearTimeout(wait);
-      db=fdb;try{rfListen()}catch(e){}
-      mine.docs.forEach(x=>{written[x.id]=x.data().json});
+      db=fdb;try{rfListen()}catch(e){}try{chatListen()}catch(e){}
+      mine.docs.forEach(x=>{if(x.id!=="chat")written[x.id]=x.data().json});
       const R=assemble(mine.docs),ru=R?(R.updated||0):0,lu=S.updated||0;
       if(!R){if(lu)flush()}
       else if(lu>ru&&getBase()===ru){flush()}
@@ -1284,11 +1368,11 @@ render();
       fdb.collection("people/"+me+"/parts").onSnapshot(ps=>{
         if(ps.metadata&&ps.metadata.hasPendingWrites)return;
         const X=assemble(ps.docs);if(!X||saving||saveT||(X.updated||0)<=(S.updated||0))return;
-        ps.docs.forEach(x=>{written[x.id]=x.data().json});S=X;setBase(X.updated);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();
+        ps.docs.forEach(x=>{if(x.id!=="chat")written[x.id]=x.data().json});S=X;setBase(X.updated);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();
       },()=>{});
       fdb.collection("people").onSnapshot(snap=>{
         snap.docs.forEach(p=>{const d=p.data()||{};if(d.name)names[p.id]=d.name;try{presTake(p)}catch(e){}if(p.id===me||subs[p.id])return;
-          subs[p.id]=fdb.collection("people/"+p.id+"/parts").onSnapshot(ps=>{const X=assemble(ps.docs);if(X){const fresh=!buddies[p.id];buddies[p.id]=X;takeDuoLogs();if(["today","duo"].includes(tab)||(fresh&&tab==="sleep"))render()}},()=>{});
+          subs[p.id]=fdb.collection("people/"+p.id+"/parts").onSnapshot(ps=>{const ch=ps.docChanges(),c=ch.find(x=>x.doc.id==="chat");if(c){try{chatIn(p.id,c.type==="removed"?null:c.doc)}catch(e){}if(ch.length===1&&buddies[p.id])return}else if(!CHAT[p.id])CHAT[p.id]={m:[],read:0};const X=assemble(ps.docs);if(X){const fresh=!buddies[p.id];buddies[p.id]=X;takeDuoLogs();if(["today","duo"].includes(tab)||(fresh&&tab==="sleep"))render()}},()=>{});
         });
         presPaint();
       },()=>{});
