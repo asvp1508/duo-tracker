@@ -295,7 +295,7 @@ const niceDate=s=>parseD(s).toLocaleDateString(undefined,{weekday:"short",month:
 const whenTxt=n=>n===0?"today":n===1?"tomorrow":n<0?(-n)+"d ago":"in "+n+" days";
 const inLast=(date,days)=>{const n=daysUntil(date);return n<=0&&n>-days};
 
-const blank=()=>({subjects:[],events:[],todos:[],food:[],sets:[],time:[],sleep:[],skills:[],goals:[],water:{},nudges:[],seenNudge:0,studyGoal:120,gcalOn:false,gcalDel:[],
+const blank=()=>({subjects:[],events:[],todos:[],food:[],sets:[],time:[],sleep:[],skills:[],goals:[],water:{},nudges:[],seenNudge:0,duoLogs:[],gotDuo:[],studyGoal:120,gcalOn:false,gcalDel:[],
   foodGoal:{kcal:2400,p:150},waterGoal:8,sleepGoal:8,unit:"kg",nick:"",timer:null,paused:null,updated:0});
 const fix=x=>Object.assign(blank(),x||{});
 let S=blank(),authUser=null,authReady=false,loading=true;
@@ -401,6 +401,14 @@ function stopTimer(silent,ask){if(!S.timer)return;const t=S.timer,ms=Date.now()-
 /* ---------- people ---------- */
 const COLORS=["#2251d6","#d98a00","#7a4cc2","#1f8a4c"];
 const buddyIds=()=>Object.keys(buddies).filter(id=>buddies[id]);
+/* nights a buddy logged for me: they write into their own data (rules only let you write yours), my app copies them into my log */
+function takeDuoLogs(){
+  if(!me||loading)return;const got=new Set(S.gotDuo||[]),add=[];
+  buddyIds().forEach(id=>(buddies[id].duoLogs||[]).forEach(l=>{if(l.to===me&&l.kind==="sleep"&&!got.has(l.id)&&/^\d{4}-\d\d-\d\d$/.test(l.date||"")&&/^\d\d:\d\d$/.test(l.bed||"")&&/^\d\d:\d\d$/.test(l.wake||""))add.push({...l,from:id})}));
+  if(!add.length)return;
+  const msg=firstName(add[0].from)+" logged your sleep for "+niceDate(add[0].date)+(add.length>1?" and "+(add.length-1)+" more":"");
+  change(()=>{add.forEach(l=>{S.gotDuo=[...(S.gotDuo||[]),l.id].slice(-50);S.sleep=S.sleep.filter(e=>e.date!==l.date);S.sleep.push({id:uid(),date:l.date,bed:l.bed,wake:l.wake,q:Math.min(5,Math.max(1,+l.q||3)),by:l.from})})});toast(msg+". Tap Edit in Sleep to change it.");
+}
 const nameOf=id=>id===me?(names[id]||S.nick||"You"):(names[id]||buddies[id]?.nick||"Your buddy");
 const firstName=id=>nameOf(id).split(" ")[0];
 function loadNames(){}
@@ -969,12 +977,12 @@ V.gym=()=>{
 V.sleep=()=>{
   const wk=[...Array(14)].map((_,i)=>{const k=addDays(today(),i-13),e=S.sleep.find(s=>s.date===k);return {k,v:e?sleepHrs(e):0}}),mx=Math.max(S.sleepGoal*1.25,...wk.map(x=>x.v));
   const avg=sleepAvg(S,7);
-  return `<section class="card"><h2>Log last night</h2><form autocomplete="off" data-form="sleep" style="display:grid;gap:8px"><div class="row"><label class="grow">Went to bed<br><input autocomplete="off" type="time" name="bed" value="23:30" required style="width:100%"></label><label class="grow">Woke up<br><input autocomplete="off" type="time" name="wake" value="07:30" required style="width:100%"></label></div>
-  <div class="row"><label class="grow">Morning of<br><input autocomplete="off" type="date" name="date" value="${today()}" style="width:100%"></label><label class="grow">How rested?<br><select name="q" style="width:100%"><option value="1">1, wrecked</option><option value="2">2</option><option value="3" selected>3, okay</option><option value="4">4</option><option value="5">5, great</option></select></label></div><button class="go">Save</button></form>
+  return `<section class="card"><h2>Log a night</h2><form autocomplete="off" data-form="sleep" id="sleepForm" style="display:grid;gap:8px">${buddyIds().length?`<label>Who slept<br><select name="for" style="width:100%"><option value="">Me</option>${buddyIds().map(b=>`<option value="${esc(b)}">${esc(firstName(b))} (fills it in for them)</option>`).join("")}</select></label>`:""}<div class="row"><label class="grow">Went to bed<br><input autocomplete="off" type="time" name="bed" value="23:30" required style="width:100%"></label><label class="grow">Woke up<br><input autocomplete="off" type="time" name="wake" value="07:30" required style="width:100%"></label></div>
+  <div class="row"><label class="grow">Morning of<br><input autocomplete="off" type="date" name="date" value="${today()}" max="${today()}" style="width:100%"></label><label class="grow">How rested?<br><select name="q" style="width:100%"><option value="1">1, wrecked</option><option value="2">2</option><option value="3" selected>3, okay</option><option value="4">4</option><option value="5">5, great</option></select></label></div><button class="go">Save</button><p class="mute" style="margin:0;font-size:13px">Missed a night? Change "Morning of" to that day. Saving over a day replaces it.</p></form>
   <details style="margin-top:12px"><summary>Sleep target</summary><form autocomplete="off" class="row" data-form="sleepGoal" style="margin-top:8px"><input autocomplete="off" type="number" name="h" step="0.5" value="${S.sleepGoal}" style="width:90px" aria-label="Hours"> hours <button>Save</button></form></details></section>
   <section class="card"><h2>This week</h2><p class="big">${avg?avg.toFixed(1)+"h":"–"}</p><p class="mute">Average per night over the last 7 days. Target ${S.sleepGoal}h.</p>
   <div class="cols">${wk.map(x=>`<div><b class="${x.v&&x.v<S.sleepGoal-0.5?"over":""}" style="height:${x.v/mx*100}%"></b>${parseD(x.k).toLocaleDateString(undefined,{weekday:"narrow"})}</div>`).join("")}</div><p class="mute">Last 14 nights. Dark bars were more than 30 minutes short of your target.</p></section>
-  <section class="card wide"><h2>Recent nights</h2><ul class="list">${S.sleep.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,10).map(e=>`<li><span class="grow">${niceDate(e.date)}<br><span class="mute">${esc(e.bed)} to ${esc(e.wake)} · rested ${+e.q}/5</span></span><b class="num">${sleepHrs(e).toFixed(1)}h</b><button class="x" data-act="delSleep" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`).join("")||`<li class="mute">No nights logged yet.</li>`}</ul></section>`;
+  <section class="card wide"><h2>Recent nights</h2><ul class="list">${S.sleep.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,10).map(e=>`<li><span class="grow">${niceDate(e.date)}<br><span class="mute">${esc(e.bed)} to ${esc(e.wake)} · rested ${+e.q}/5${e.by?" · added by "+esc(firstName(e.by)):""}</span></span><b class="num">${sleepHrs(e).toFixed(1)}h</b><button data-act="editSleep" data-id="${esc(e.id)}">Edit</button><button class="x" data-act="delSleep" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`).join("")||`<li class="mute">No nights logged yet.</li>`}</ul></section>`;
 };
 V.time=()=>{
   const tally=days=>{const m={},from=parseD(addDays(today(),-days+1)).getTime();S.time.concat(S.timer?[S.timer]:[]).forEach(e=>{if(e.start>=from)m[e.cat]=(m[e.cat]||0)+entryMs(e)});S.sleep.filter(e=>inLast(e.date,days)).forEach(e=>m.Sleep=(m.Sleep||0)+sleepHrs(e)*36e5);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
@@ -1023,7 +1031,7 @@ const find=(arr,id)=>S[arr].find(x=>x.id===id);
 const del=(arr,id,msg)=>change(()=>{const it=S[arr].find(x=>x.id===id);if(it&&it.gid)S.gcalDel.push(it.gid);S[arr]=S[arr].filter(x=>x.id!==id)},msg);
 const ACT={
   stop:()=>{if(S.paused&&!S.timer){endSession();return}stopTimer();closeFocus()},startStudy:id=>{startTimer("Study",id);openFocus()},focus:()=>openFocus(),focusExit:()=>closeFocus(),focusPause:()=>S.paused?resumeTimer():pauseTimer(),focusStop:()=>endSession(),startCat:c=>startTimer(c),
-  delSubj:id=>del("subjects",id,"Subject deleted"),delEv:id=>del("events",id,"Removed"),delFood:id=>del("food",id,"Removed"),delSet:id=>del("sets",id,"Set removed"),delSkill:id=>del("skills",id,"Skill removed"),delGoal:id=>del("goals",id,"Goal removed"),delTodo:id=>del("todos",id,"Removed"),delSleep:id=>del("sleep",id,"Removed"),delTime:id=>del("time",id,"Session removed"),
+  delSubj:id=>del("subjects",id,"Subject deleted"),delEv:id=>del("events",id,"Removed"),delFood:id=>del("food",id,"Removed"),delSet:id=>del("sets",id,"Set removed"),delSkill:id=>del("skills",id,"Skill removed"),delGoal:id=>del("goals",id,"Goal removed"),delTodo:id=>del("todos",id,"Removed"),delSleep:id=>del("sleep",id,"Removed"),editSleep:id=>{const e=S.sleep.find(x=>x.id===id),F=document.getElementById("sleepForm");if(!e||!F)return;const E=F.elements;if(E.for)E.for.value="";E.bed.value=e.bed;E.wake.value=e.wake;E.date.value=e.date;E.q.value=String(e.q||3);F.scrollIntoView({behavior:"smooth",block:"center"});E.bed.focus()},delTime:id=>del("time",id,"Session removed"),
   doneEv:id=>change(()=>{const e=find("events",id);e.done=!e.done}),
   colYear:y=>change(()=>{CO().year=y},yrName(y)+" year set"),
   colDel:k=>{const[coll,id]=k.split(":");change(()=>{const c=CO();c[coll]=c[coll].filter(x=>x.id!==id);if(coll==="schools")c.essays.forEach(e=>{if(e.schoolId===id)e.schoolId=""});syncCollegeEvents()},"Removed")},
@@ -1095,7 +1103,8 @@ const FORMS={
   food:f=>change(()=>S.food.push({id:uid(),date:ui.foodDay,name:f.label.trim(),kcal:+f.kcal,p:+f.p||0,c:+f.c||0,f:+f.f||0})),
   foodGoal:f=>change(()=>{S.foodGoal={kcal:+f.kcal||2000,p:+f.p||0};S.waterGoal=Math.max(1,+f.w||8)},"Targets saved"),
   set:f=>{ui.gymEx=f.ex.trim();change(()=>S.sets.push({id:uid(),date:f.date||today(),ex:f.ex.trim(),w:+f.w,r:+f.r}),"Set logged")},
-  sleep:f=>change(()=>{S.sleep=S.sleep.filter(e=>e.date!==f.date);S.sleep.push({id:uid(),date:f.date||today(),bed:f.bed,wake:f.wake,q:+f.q})},"Night saved"),
+  sleep:f=>{const d=f.date||today();if(f.for&&buddies[f.for]){change(()=>S.duoLogs=[...(S.duoLogs||[]),{id:uid(),to:f.for,kind:"sleep",date:d,bed:f.bed,wake:f.wake,q:+f.q,at:Date.now()}].slice(-20),"Saved. It goes into "+firstName(f.for)+"'s sleep log next time they open the app");return}
+    change(()=>{S.sleep=S.sleep.filter(e=>e.date!==d);S.sleep.push({id:uid(),date:d,bed:f.bed,wake:f.wake,q:+f.q})},"Night saved")},
   sleepGoal:f=>change(()=>S.sleepGoal=+f.h||8,"Saved"),
   manual:f=>change(()=>{const st=parseD(f.date);st.setHours(12);S.time.push({id:uid(),cat:f.cat,subjectId:f.cat==="Study"?f.subjectId:"",start:st.getTime(),end:st.getTime()+f.min*6e4})},"Time added"),
   skill:f=>change(()=>S.skills.push({id:uid(),name:f.label.trim(),days:{}})),
@@ -1137,7 +1146,7 @@ render();
       },()=>{});
       fdb.collection("people").onSnapshot(snap=>{
         snap.docs.forEach(p=>{const d=p.data()||{};if(d.name)names[p.id]=d.name;if(p.id===me||subs[p.id])return;
-          subs[p.id]=fdb.collection("people/"+p.id+"/parts").onSnapshot(ps=>{const X=assemble(ps.docs);if(X){buddies[p.id]=X;if(["today","duo"].includes(tab))render()}},()=>{});
+          subs[p.id]=fdb.collection("people/"+p.id+"/parts").onSnapshot(ps=>{const X=assemble(ps.docs);if(X){const fresh=!buddies[p.id];buddies[p.id]=X;takeDuoLogs();if(["today","duo"].includes(tab)||(fresh&&tab==="sleep"))render()}},()=>{});
         });
       },()=>{});
     }catch(e){loading=false;render();setSync(e&&e.code==="permission-denied"?"This Google account isn't allowed. Ask Arjun to add it.":"Saved on this device, sync failed")}
