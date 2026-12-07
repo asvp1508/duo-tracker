@@ -5,6 +5,16 @@
 <meta name="theme-color" content="#061626">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duo Tracker</title>
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Duo">
+<meta name="application-name" content="Duo Tracker">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -923,15 +933,15 @@ function backupCard(){
   <details style="margin-top:10px"><summary>Copy or paste as text</summary><button data-act="copy" style="margin-top:8px">Copy backup text</button><form autocomplete="off" data-form="import" style="margin-top:10px"><textarea autocomplete="off" spellcheck="false" name="json" placeholder="Paste a backup here" aria-label="Backup"></textarea><button>Restore</button></form></details>`;
 }
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>`<button class="tile" data-act="theme" data-id="${k}" aria-pressed="${(S.theme||"ocean")===k}" style="background:${T.bg};border:2px solid ${(S.theme||"ocean")===k?T.red:T.line};color:${T.ink};text-align:left;min-height:96px"><b>${T.name}</b><span style="display:flex;gap:6px">${[T.panel,T.red,T.blue,T.g1].map(c=>`<i style="width:22px;height:22px;border-radius:50%;background:${c};border:1px solid ${T.line}"></i>`).join("")}</span><span style="font-size:12px;color:${T.mute}">${(S.theme||"ocean")===k?"In use":"Tap to use"}</span></button>`).join("")}</div></section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Nickname your buddy sees if your name doesn't load<br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: canvas-live-2 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<p class="mute">App version: logo-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 <section class="card"><h2>College</h2><p class="mute" style="margin-top:-6px">Sets up the College tab for your year. Your College stuff stays on your own screen, it isn't shown in Duo.</p><div class="row">${["9","10","11","12"].map(y=>`<button class="${CO().year===y?"go":""}" data-act="colYear" data-id="${y}">${yrName(y)}</button>`).join("")}</div></section>
 <section class="card"><h2>Backups</h2>${backupCard()}</section>`;
 
-function gate(){return `<section class="card" style="max-width:440px;margin:8vh auto;text-align:center"><h2 style="font-size:32px">Duo Tracker</h2><p class="mute">Study, gym, food, sleep and streaks, side by side with your friend.</p>${authReady?`<button class="red" data-act="signin" style="width:100%">Sign in with Google</button><p class="mute" id="authErr"></p>`:`<p class="mute">Loading…</p>`}</section>`}
+function gate(){return `<section class="card" style="max-width:440px;margin:8vh auto;text-align:center"><img src="icons/icon-192.png" alt="" width="104" height="104" style="display:block;margin:0 auto 4px;border-radius:24px"><h2 style="font-size:32px">Duo Tracker</h2><p class="mute">Study, gym, food, sleep and streaks, side by side with your friend.</p>${authReady?`<button class="red" data-act="signin" style="width:100%">Sign in with Google</button><p class="mute" id="authErr"></p>`:`<p class="mute">Loading…</p>`}</section>`}
 function render(){
   if(me)applyTheme(S.theme||"ocean");
   if(me&&loading&&!db){document.getElementById("main").innerHTML=`<section class="card">Loading your data…</section>`;return}
-  if(!me){document.getElementById("tabs").style.display="none";const m=document.getElementById("main");m.className="";m.innerHTML=gate();renderPill();return}
+  document.querySelector(".app").style.gridTemplateColumns=me?"":"1fr";if(!me){document.getElementById("tabs").style.display="none";const m=document.getElementById("main");m.className="";m.innerHTML=gate();renderPill();return}
   document.getElementById("tabs").style.display="";document.getElementById("tabs").innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" class="${k===tab?"on":""}"${k===tab?' aria-current="page"':""}>${icon(k)}${n}</button>`).join("");
   const ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.f&&ae.closest("[data-item]")?[ae.closest("[data-item]").dataset.item,ae.dataset.f]:null;
   const m=document.getElementById("main"),entering=lastTab!==tab;lastTab=tab;m.className=(["skills","goals","todo","today"].includes(tab)?"":"two")+(entering?" enter":"");m.innerHTML=V[tab]();renderPill();
