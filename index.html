@@ -130,6 +130,21 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
  .hello{padding-right:18px}.hello svg{opacity:.25;width:60%}
  .cal button{min-height:48px}.cal small{display:none}.cal button.has::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--red);margin-top:4px}
 }
+/* living hero (Today) */
+.hero{position:relative;overflow:hidden;padding:0;min-height:clamp(340px,46vw,440px);background:radial-gradient(ellipse 70% 80% at 72% 50%,color-mix(in srgb,var(--g1) 22%,transparent),transparent 70%),var(--bg);border-color:var(--line)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.hero .over{position:relative;z-index:1;padding:clamp(20px,3vw,34px);max-width:min(560px,58%);pointer-events:none}
+.hero .over *{pointer-events:auto}
+.hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1;letter-spacing:-.035em;margin:0 0 10px;text-wrap:balance}
+.hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.hero .chip{background:color-mix(in srgb,var(--panel) 78%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 12px;backdrop-filter:blur(6px)}
+.hero .chip b{display:block;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
+.hero .chip span{font-size:12px;color:var(--mute);font-weight:700}
+.hero .legend{position:absolute;right:16px;bottom:12px;z-index:1;display:flex;gap:12px;font-size:12px;color:var(--mute);font-weight:700;flex-wrap:wrap;justify-content:flex-end;pointer-events:none}
+.hero .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.hero .tip{position:absolute;z-index:2;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap;transform:translate(-50%,-130%);display:none}
+@media(max-width:700px){.hero .legend .desc{display:none}.hero .over{max-width:100%}.hero{min-height:460px}.hero .over{padding-bottom:170px}}
 /* bookshelf (Study) */
 .shelfcard{position:relative;overflow:hidden;padding:0;background:radial-gradient(ellipse 60% 70% at 18% 8%,color-mix(in srgb,var(--sun1) 22%,transparent),transparent 70%),linear-gradient(180deg,var(--bg),var(--panel));}
 .shelfcard .stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -388,6 +403,66 @@ async function gSync(interactive){
 function gAuto(){if(S.gcalOn&&gTok&&Date.now()<gExp&&gPending())gSync(false)}
 function gCard(){const n=gPending();return `<section class="card wide"><h2>Google Calendar</h2>${S.gcalOn?`<p>Tests, due dates and to-dos with a due date go into your Google Calendar with phone reminders, using the "Remind me" setting on each one. ${n?`<b>${n} waiting to sync.</b>`:"Everything's synced."}</p><div class="row"><button class="go" data-act="gsync">Sync now</button><button data-act="goff">Stop syncing</button></div><p class="mute">New dates sync on their own for about an hour after you hit Sync now. After that, hit it again.</p>`:`<p>Send your tests, due dates and to-dos to your Google Calendar so your phone actually reminds you.</p><button class="red" data-act="gsync">Connect Google Calendar</button>`}<p class="mute" id="gErr" style="color:var(--red)"></p></section>`}
 
+/* ---------- living hero ---------- */
+const HERO_DAYS=28;
+function heroItems(X){
+  const out=[],from=addDays(today(),-HERO_DAYS+1),inR=d=>d>=from&&d<=today(),di=d=>HERO_DAYS-1+daysUntil(d);
+  X.time.filter(e=>e.cat==="Study").forEach(e=>{const d=dk(new Date(e.start));if(inR(d))out.push({cat:"study",day:di(d),w:Math.min(2.2,.7+entryMs(e)/36e5*.6),label:"Study · "+(subjOf(X,e.subjectId)?.name||"session")+" · "+fmtDur(entryMs(e))+" · "+niceDate(d)})});
+  const g={};X.sets.forEach(x=>{if(inR(x.date))g[x.date]=(g[x.date]||0)+1});Object.entries(g).forEach(([d,n])=>out.push({cat:"gym",day:di(d),w:Math.min(2.2,.8+n*.12),label:"Gym · "+n+" sets · "+niceDate(d)}));
+  X.sleep.forEach(e=>{if(inR(e.date)){const h=sleepHrs(e);out.push({cat:"sleep",day:di(e.date),w:.6+Math.min(1.4,h/8),label:"Sleep · "+h.toFixed(1)+"h · "+niceDate(e.date)})}});
+  X.skills.forEach(sk=>Object.keys(sk.days).forEach(d=>{if(inR(d))out.push({cat:"skill",day:di(d),w:1,label:sk.name+" · "+niceDate(d)})}));
+  const f=new Set(X.food.filter(x=>inR(x.date)).map(x=>x.date));f.forEach(d=>out.push({cat:"food",day:di(d),w:.8,label:"Food logged · "+niceDate(d)}));
+  return out;
+}
+const heroCount=X=>heroItems(X).length;
+let heroAng=0.6,heroRAF=0;
+function startHero(){
+  cancelAnimationFrame(heroRAF);
+  const cv=document.getElementById("heroCv");if(!cv)return;
+  const box=cv.parentElement,tip=document.getElementById("heroTip"),ctx=cv.getContext("2d");if(!ctx)return;
+  const cs=getComputedStyle(document.documentElement),C={me:cs.getPropertyValue("--red").trim(),bud:cs.getPropertyValue("--blue").trim(),ink:cs.getPropertyValue("--ink").trim(),sun:cs.getPropertyValue("--sun1").trim()};
+  const weak=(navigator.hardwareConcurrency||4)<=2||matchMedia("(max-width:700px)").matches;
+  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const BAND={skill:.62,study:.28,food:-.05,gym:-.32,sleep:-.6};
+  const pts=[];
+  [me,...buddyIds()].forEach((id,wi)=>{const X=id===me?S:buddies[id];if(!X)return;heroItems(X).forEach(it=>{const lon=it.day/HERO_DAYS*Math.PI*2+(wi?.11:0)+(rnd()-.5)*.16,lat=(BAND[it.cat]+(rnd()-.5)*.16)*Math.PI/2,r=.86+rnd()*.14;pts.push({x:Math.cos(lat)*Math.cos(lon)*r,y:Math.sin(lat)*r,z:Math.cos(lat)*Math.sin(lon)*r,w:it.w,c:wi?C.bud:C.me,today:it.day===HERO_DAYS-1,label:(wi?firstName(id)+": ":"")+it.label,key:wi+it.cat})})});
+  const dust=[],N=weak?140:260;for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,rr=Math.sqrt(1-y*y),th=i*2.399963;const k=1.02+rnd()*.25;dust.push({x:Math.cos(th)*rr*k,y:y*k,z:Math.sin(th)*rr*k})}
+  const links=[];const byKey={};pts.forEach((p,i)=>(byKey[p.key]=byKey[p.key]||[]).push(i));Object.values(byKey).forEach(a=>{a.sort((i,j)=>Math.atan2(pts[i].z,pts[i].x)-Math.atan2(pts[j].z,pts[j].x));for(let k=1;k<a.length;k++)links.push([a[k-1],a[k]])});
+  let W=0,H=0,dpr=Math.min(1.5,devicePixelRatio||1),tilt=.32,drag=null,vel=reduce?0:.0016,proj=[],visible=true,last=0;
+  const size=()=>{W=box.clientWidth;H=box.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};
+  const ro=new ResizeObserver(()=>{size();if(reduce)draw(0)});ro.observe(box);size();
+  const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting});io.observe(box);
+  const alpha=(hex,a)=>{const h=hex.replace("#","");if(h.length!==6)return hex;return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a})`};
+  function draw(t){
+    const narrow=W<700,cx=narrow?W/2:W*.68,cy=narrow?H*.68:H/2,R=Math.min(narrow?W*.42:W*.3,H*.42),ca=Math.cos(heroAng),sa=Math.sin(heroAng),ct=Math.cos(tilt),st=Math.sin(tilt);
+    const P=q=>{const x=q.x*ca-q.z*sa,z0=q.x*sa+q.z*ca,y=q.y*ct-z0*st,z=q.y*st+z0*ct,s=3/(3+z);return {X:cx+x*R*s,Y:cy-y*R*s,z,s}};
+    ctx.clearRect(0,0,W,H);
+    const g=ctx.createRadialGradient(cx,cy,R*.1,cx,cy,R*1.25);g.addColorStop(0,alpha(C.sun,.10));g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=C.ink;for(const d of dust){const p=P(d);ctx.globalAlpha=.08+.22*(1-p.z)/2;ctx.fillRect(p.X,p.Y,1.3*p.s,1.3*p.s)}
+    proj=pts.map(p=>({...P(p),p}));
+    ctx.lineWidth=1;for(const [i,j] of links){const a=proj[i],b=proj[j];ctx.globalAlpha=.10+.18*(2-a.z-b.z)/4;ctx.strokeStyle=a.p.c;ctx.beginPath();ctx.moveTo(a.X,a.Y);ctx.lineTo(b.X,b.Y);ctx.stroke()}
+    const order=proj.map((_,i)=>i).sort((i,j)=>proj[j].z-proj[i].z);
+    for(const i of order){const q=proj[i],front=(1-q.z)/2,pulse=q.p.today&&!reduce?1+.35*Math.sin(t/300+i):1,r=(1.6+q.p.w*2.2)*q.s*pulse;
+      ctx.globalAlpha=.25+.75*front;const gr=ctx.createRadialGradient(q.X,q.Y,0,q.X,q.Y,r*3.2);gr.addColorStop(0,alpha(q.p.c,.55));gr.addColorStop(1,alpha(q.p.c,0));ctx.fillStyle=gr;ctx.beginPath();ctx.arc(q.X,q.Y,r*3.2,0,7);ctx.fill();
+      ctx.fillStyle=q.p.c;ctx.beginPath();ctx.arc(q.X,q.Y,r,0,7);ctx.fill();if(q.p.today){ctx.fillStyle="#fff";ctx.globalAlpha=.8*front;ctx.beginPath();ctx.arc(q.X,q.Y,r*.4,0,7);ctx.fill()}}
+    ctx.globalAlpha=1;
+  }
+  function loop(t){
+    if(!cv.isConnected){ro.disconnect();io.disconnect();return}
+    heroRAF=requestAnimationFrame(loop);
+    if(!visible||document.hidden)return;if(weak&&t-last<32)return;last=t;
+    if(!drag)heroAng+=vel;draw(t);
+  }
+  const near=(x,y)=>{let best=null,bd=16*16;for(const q of proj){const d=(q.X-x)**2+(q.Y-y)**2;if(d<bd&&q.z<.4){bd=d;best=q}}return best};
+  cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,a:heroAng,t:tilt};cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing"});
+  cv.addEventListener("pointerup",()=>{drag=null;cv.style.cursor=""});
+  cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    if(drag){heroAng=drag.a+(e.clientX-drag.x)*.008;tilt=Math.max(-.9,Math.min(.9,drag.t+(e.clientY-drag.y)*.005));if(reduce)draw(0);tip.style.display="none";return}
+    const q=near(x,y);if(q){tip.textContent=q.p.label;tip.style.left=q.X+"px";tip.style.top=q.Y+"px";tip.style.display="block"}else tip.style.display="none"});
+  cv.addEventListener("pointerleave",()=>{tip.style.display="none"});
+  if(reduce)draw(0);else heroRAF=requestAnimationFrame(loop);
+}
+
 /* ---------- views ---------- */
 const V={};
 function eventList(evs){return `<ul class="list">${evs.map(e=>{const s=subj(e.subjectId),n=daysUntil(e.date);return `<li><button class="chk${e.done?" on":""}" data-act="doneEv" data-id="${esc(e.id)}" aria-label="Mark done">${e.done?"✓":""}</button><span class="grow"><b style="${e.done?"text-decoration:line-through":""}">${esc(e.title)}</b><br><span class="mute">${niceDate(e.date)}${e.time?" "+esc(e.time):""} · ${whenTxt(n)}${s?" · "+esc(s.name):""}</span></span><span class="tag ${esc(e.type)}">${esc(e.type)}</span><button class="x" data-act="delEv" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`}).join("")||`<li class="mute">Nothing here.</li>`}</ul>`}
@@ -419,8 +494,12 @@ V.today=()=>{
   ${due.length||todoDue.length?`<div class="alert">${due.map(e=>`${esc(e.title)} is ${whenTxt(daysUntil(e.date))}${e.time?" at "+esc(e.time):""}`).concat(todoDue.map(x=>`To-do "${esc(x.text)}" was due ${whenTxt(daysUntil(x.due))}`)).join("<br>")}</div>`:""}
   ${S.updated&&Date.now()-lsGet(".lastDownload",0)>14*864e5&&S.subjects.length+S.skills.length+S.food.length>3?`<div class="card row"><span class="grow">It's been a while since your last backup file.</span><button data-act="download">Download backup</button></div>`:""}
   ${S.gcalOn&&gPending()?`<div class="card row"><span class="grow">${gPending()} date${gPending()>1?"s":""} not in Google Calendar yet.</span><button class="go" data-act="gsync">Sync now</button></div>`:""}
+  <section class="card hero" id="hero"><canvas id="heroCv" aria-hidden="true"></canvas><div class="tip" id="heroTip"></div>
+   <div class="over"><span class="mute" style="font-weight:700">${new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</span><h1>${greet},<br><em>${esc(firstName(me))}.</em></h1><p style="margin:0;font-weight:600;max-width:40ch">${esc(sub)} ${S.skills.filter(s=>s.days[t]).length} of ${S.skills.length} skills done today.</p>
+   <div class="chips"><div class="chip"><b>${fmtDur(studied)}</b><span>studied today</span></div><div class="chip"><b>🔥 ${topStreak(S)}</b><span>best streak</span></div><div class="chip"><b>${gymDays(S,7)}</b><span>gym days this week</span></div><div class="chip"><b>${heroCount(S)}</b><span>wins in 4 weeks</span></div></div></div>
+   <div class="legend"><span><i style="background:var(--red)"></i>You</span>${buddyIds().map(b=>`<span><i style="background:var(--blue)"></i>${esc(firstName(b))}</span>`).join("")}<span class="desc">Each dot is a study session, workout, night of sleep, skill day or meal day from the last 4 weeks. Drag to spin.</span></div></section>
   <div class="dash"><div class="stack">
-   <section class="card hello"><h1>${greet}, ${esc(firstName(me))}!</h1><p class="mute" style="margin:0 0 10px">${new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</p><p style="margin:0;font-weight:600">${esc(sub)}<br>${S.skills.filter(s=>s.days[t]).length} of ${S.skills.length} skills done today.</p>${HELLO_ART}</section>
+
    ${empty?`<section class="card"><h2>Set up in two minutes</h2><p style="margin:0">Add subjects in <a href="#study">Study</a>, tests and due dates in <a href="#calendar">Calendar</a>, and a daily skill or two in <a href="#skills">Skills</a>.</p></section>`:""}
    <section class="card"><h2>Shortcuts</h2><div class="shorts">${shorts.map(([act,id,ic,l])=>act?`<button data-act="${act}" data-id="${esc(id)}">${icon(ic)}${esc(l)}</button>`:`<button data-tab="${id}">${icon(ic)}${esc(l)}</button>`).join("")}</div></section>
    <div class="pair">
@@ -562,7 +641,7 @@ function backupCard(){
   <details style="margin-top:10px"><summary>Copy or paste as text</summary><button data-act="copy" style="margin-top:8px">Copy backup text</button><form data-form="import" style="margin-top:10px"><textarea name="json" placeholder="Paste a backup here" aria-label="Backup"></textarea><button>Restore</button></form></details>`;
 }
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>`<button class="tile" data-act="theme" data-id="${k}" aria-pressed="${(S.theme||"ocean")===k}" style="background:${T.bg};border:2px solid ${(S.theme||"ocean")===k?T.red:T.line};color:${T.ink};text-align:left;min-height:96px"><b>${T.name}</b><span style="display:flex;gap:6px">${[T.panel,T.red,T.blue,T.g1].map(c=>`<i style="width:22px;height:22px;border-radius:50%;background:${c};border:1px solid ${T.line}"></i>`).join("")}</span><span style="font-size:12px;color:${T.mute}">${(S.theme||"ocean")===k?"In use":"Tap to use"}</span></button>`).join("")}</div></section><section class="card"><h2>Settings</h2><form style="display:grid;gap:10px" data-form="settings"><label>Nickname your buddy sees if your name doesn't load<br><input name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: shelf-2 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<p class="mute">App version: hero-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 <section class="card"><h2>Backups</h2>${backupCard()}</section>`;
 
 function gate(){return `<section class="card" style="max-width:440px;margin:8vh auto;text-align:center"><h2 style="font-size:32px">Duo Tracker</h2><p class="mute">Study, gym, food, sleep and streaks, side by side with your friend.</p>${authReady?`<button class="red" data-act="signin" style="width:100%">Sign in with Google</button><p class="mute" id="authErr"></p>`:`<p class="mute">Loading…</p>`}</section>`}
@@ -573,6 +652,7 @@ function render(){
   document.getElementById("tabs").style.display="";document.getElementById("tabs").innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" class="${k===tab?"on":""}"${k===tab?' aria-current="page"':""}>${icon(k)}${n}</button>`).join("");
   const m=document.getElementById("main"),entering=lastTab!==tab;lastTab=tab;m.className=(["skills","goals","todo","today"].includes(tab)?"":"two")+(entering?" enter":"");m.innerHTML=V[tab]();renderPill();
   if(entering){[m,...m.querySelectorAll(".dash>.stack,.tiles,.cols,.shelf")].forEach(g=>[...g.children].forEach((k,i)=>k.style.setProperty("--i",Math.min(i,12))));try{countUp(m)}catch(e){}clearTimeout(render.t);render.t=setTimeout(()=>m.classList.remove("enter"),1600)}
+  if(tab==="today"){try{startHero()}catch(e){}}
   if(popAt){const el=m.querySelector(`[data-act="${popAt.act}"][data-id="${CSS.escape(popAt.id||"")}"]`);if(el){el.classList.add("pop")}popAt=null}
 }
 function renderPill(){document.getElementById("timerPill").innerHTML=S.timer?`<div class="pill"><span>${esc(timerLabel(S,S.timer))} · <span class="num">${fmtClock(Date.now()-S.timer.start)}</span></span><button data-act="stop">Stop</button></div>`:""}
