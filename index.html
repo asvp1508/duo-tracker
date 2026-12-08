@@ -361,7 +361,7 @@ const niceDate=s=>parseD(s).toLocaleDateString(undefined,{weekday:"short",month:
 const whenTxt=n=>n===0?"today":n===1?"tomorrow":n<0?(-n)+"d ago":"in "+n+" days";
 const inLast=(date,days,X)=>{const n=daysUntil(date,X);return n<=0&&n>-days};
 
-const blank=()=>({subjects:[],events:[],todos:[],food:[],sets:[],time:[],sleep:[],skills:[],goals:[],water:{},nudges:[],seenNudge:0,duoLogs:[],gotDuo:[],studyGoal:120,dayStart:3,gcalOn:false,gcalDel:[],
+const blank=()=>({subjects:[],events:[],todos:[],food:[],sets:[],time:[],sleep:[],skills:[],goals:[],water:{},nudges:[],seenNudge:0,duoLogs:[],gotDuo:[],studyGoal:120,dayStart:3,gcalOn:false,gcalDel:[],canvasMap:{},
   foodGoal:{kcal:2400,p:150},waterGoal:8,sleepGoal:8,unit:"kg",nick:"",timer:null,paused:null,updated:0});
 const fix=x=>Object.assign(blank(),x||{});
 let S=blank(),authUser=null,authReady=false,loading=true;
@@ -801,7 +801,20 @@ async function canvasFetchDirect(){let r;
   const min=Date.now()-7*864e5,max=Date.now()+120*864e5;return parseICS(t).filter(e=>{const x=new Date(e.start.date?e.start.date+"T12:00":e.start.dateTime).getTime();return x>=min&&x<=max})}
 let canvasCals=null,canvasBusy=false;
 async function canvasPick(){try{if(!gTok||Date.now()>gExp)await gConnect();const j=await gCal("/users/me/calendarList?minAccessRole=reader");canvasCals=(j.items||[]).map(c=>({id:c.id,name:c.summaryOverride||c.summary||c.id}));render()}catch(e){toast(e.msg||"Couldn't list your calendars"+(e.code?" ("+e.code+")":""))}}
-function canvasMatchSubject(title){const m=title.match(/\[([^\]]+)\]\s*$/),course=(m?m[1]:"").toLowerCase();if(!course)return "";const words=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>1);const cw=words(course);let best="",bs=0;S.subjects.forEach(s=>{const sw=words(s.name),hit=sw.filter(w=>cw.includes(w)).length/Math.max(1,sw.length);if(hit>bs){bs=hit;best=s.id}});return bs>=.5?best:""}
+/* Canvas class -> subject. Matched on the Canvas class name (the [brackets] at the end of each Canvas title), never on words in the assignment title.
+   S.canvasMap[class name] = subjectId ("" = no subject) once you pick; until then a careful guess. Items you change by hand keep e.subjHand. */
+const canvasCourseOf=title=>{const m=String(title||"").match(/\[([^\]]+)\]\s*$/);return m?m[1].trim().slice(0,120):""};
+function canvasOldGuess(title){const course=canvasCourseOf(title).toLowerCase();if(!course)return "";const words=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>1);const cw=words(course);let best="",bs=0;S.subjects.forEach(s=>{const sw=words(s.name),hit=sw.filter(w=>cw.includes(w)).length/Math.max(1,sw.length);if(hit>bs){bs=hit;best=s.id}});return bs>=.5?best:""}
+const CSTOP=new Set("ap honors hon h ib dual enrollment de cp gt pre intro introduction to of and the a an in for with on class course period per pd sem semester yr year block section sec grade gr room rm teacher mr mrs ms dr".split(" "));
+const cWords=s=>String(s||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w&&!CSTOP.has(w)&&!/\d/.test(w)&&!/^[a-z]$/.test(w));
+function canvasGuess(course){const cw=cWords(course);if(!cw.length)return "";const acr=cw.map(w=>w[0]).join("");
+  const hit=w=>cw.includes(w)||(w.length>=3&&cw.some(c=>c.startsWith(w)||(c.length>=4&&w.startsWith(c))||(w.length>=4&&c.length>=4&&w.slice(0,4)===c.slice(0,4)&&w.slice(0,Math.ceil(Math.min(w.length,c.length)*.8))===c.slice(0,Math.ceil(Math.min(w.length,c.length)*.8)))))||(w.length>=2&&cw.length>=2&&(acr===w||acr===w.replace(/^ap/,"")));
+  const sc=S.subjects.map(s=>{const sw=cWords(s.name);if(!sw.length)return {s,v:0};const sacr=sw.map(w=>w[0]).join("");if(sw.length>=2&&cw.includes(sacr))return {s,v:1};return {s,v:sw.filter(hit).length/sw.length}}).filter(x=>x.v>=.5).sort((a,b)=>b.v-a.v);
+  return sc.length&&(sc.length===1||sc[0].v>sc[1].v)?sc[0].s.id:""}
+const canvasMapped=c=>c&&Object.prototype.hasOwnProperty.call(S.canvasMap||{},c);
+function canvasSubjFor(course){if(!course)return "";if(canvasMapped(course)){const id=S.canvasMap[course];return id&&subj(id)?id:""}return canvasGuess(course)}
+function canvasRetag(course){let n=0;S.events.forEach(e=>{if(e.src!=="canvas"||e.subjHand||!e.course||(course&&e.course!==course))return;const id=canvasSubjFor(e.course);if((e.subjectId||"")!==id){e.subjectId=id;n++}});return n}
+function canvasCourses(){const m={};S.events.forEach(e=>{if(e.src==="canvas"&&e.course)(m[e.course]=m[e.course]||[]).push(e)});return Object.keys(m).sort((a,b)=>a.localeCompare(b)).map(c=>({c,n:m[c].length,hand:m[c].filter(e=>e.subjHand).length}))}
 async function canvasImport(interactive){
   const direct=helperOk(S.canvasHelper);
   if((!S.canvasCal&&!direct)||canvasBusy)return;if(!direct&&(!gTok||Date.now()>gExp)){if(!interactive)return;try{await gConnect()}catch(e){return toast(e.msg||"Couldn't connect to Google")}}
@@ -817,8 +830,11 @@ async function canvasImport(interactive){
         const type=/\b(test|exam|quiz|midterm|final)\b/i.test(title)?"test":"assignment",clean=title.replace(/\s*\[[^\]]+\]\s*$/,"");
         let ex=S.events.find(e=>e.extId===ev.id);
         if(!ex){ex=S.events.find(e=>e.src==="canvas"&&e.title===clean&&Math.abs(parseD(e.date)-parseD(date))<=864e5*1.5&&!items.some(o=>o.id===e.extId));if(ex)ex.extId=ev.id}
-        if(ex){if(!ex.edited&&(ex.title!==clean||ex.date!==date||ex.time!==time)){ex.title=clean;ex.date=date;ex.time=time;upd++}}
-        else{S.events.push({id:uid(),extId:ev.id,src:"canvas",title:clean,date,time,type,w:guessW(clean,type),subjectId:canvasMatchSubject(title),remind:type==="test"?3:1,done:false});add++}
+        const course=canvasCourseOf(title);
+        if(ex){if(!ex.edited&&(ex.title!==clean||ex.date!==date||ex.time!==time)){ex.title=clean;ex.date=date;ex.time=time;upd++}
+          if(course&&ex.course!==course){if(!ex.course&&ex.subjHand===undefined&&ex.subjectId&&ex.subjectId!==canvasOldGuess(title))ex.subjHand=true;ex.course=course}
+          if(course&&!ex.subjHand){const id=canvasSubjFor(course);if((ex.subjectId||"")!==id){ex.subjectId=id;upd++}}}
+        else{S.events.push({id:uid(),extId:ev.id,src:"canvas",title:clean,course,date,time,type,w:guessW(clean,type),subjectId:canvasSubjFor(course),remind:type==="test"?3:1,done:false});add++}
       });
       S.canvasLast=Date.now();
     });
@@ -827,6 +843,9 @@ async function canvasImport(interactive){
   }catch(e){canvasErr=e.msg||("Couldn't import from Canvas"+(e&&e.message?": "+e.message:""));if(interactive){toast(canvasErr);render()}}
   finally{canvasBusy=false}
 }
+function canvasMapCard(){const L=canvasCourses();if(!L.length)return "";
+  return `<section class="card wide"><h2>Canvas classes</h2><p class="mute" style="margin-top:-6px">Pick the subject for each Canvas class once. Every assignment from that class goes there, new ones too. Anything you changed by hand on a single assignment stays how you set it.</p>
+  ${S.subjects.length?`<ul class="list">${L.map(x=>{const set=canvasMapped(x.c),cur=canvasSubjFor(x.c);return `<li style="flex-wrap:wrap"><span class="grow" style="min-width:180px"><b>${esc(x.c)}</b><br><span class="mute">${x.n} item${x.n>1?"s":""}${x.hand?` · ${x.hand} you changed by hand`:""}${set?"":cur?" · my guess":" · not matched yet"}</span></span><select data-cmap="${esc(x.c)}" aria-label="Subject for ${esc(x.c)}"${set?"":' style="border-style:dashed"'}>${subjOpts(cur,"No subject")}</select>${!set&&cur?`<button class="go" data-act="cmapOk" data-id="${esc(x.c)}">Looks right</button>`:""}${x.hand?`<button data-act="cmapAll" data-id="${esc(x.c)}">${x.n>1?`Put all ${x.n} here`:"Put it here"}</button>`:""}</li>`}).join("")}</ul>`:`<p>Add your subjects in the Study tab first, then match your classes here.</p>`}</section>`}
 function canvasCard(){
   if(helperOk(S.canvasHelper))return `<section class="card wide"><h2>Canvas assignments</h2><p><b>Live.</b> Pulled straight from Canvas when you open the app, every few minutes while it's open, and when you tap Sync now. Last synced ${S.canvasLast?new Date(S.canvasLast).toLocaleString():"never"}.</p>${canvasErr?`<p style="color:var(--red);font-weight:700">Last try failed: ${esc(canvasErr)}</p><details><summary>How to fix</summary><ol style="padding-left:20px;line-height:1.7"><li>Open your script at script.google.com → <b>Deploy → Manage deployments</b>.</li><li>Click the pencil. Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b> (not "Anyone with Google account"). Under Version pick <b>New version</b>, then Deploy. Your link stays the same.</li><li>Check: open your helper link in an incognito window. You should see text starting with <code>BEGIN:VCALENDAR</code>. A sign-in page means access still isn't Anyone. Text starting with <code>ERR:</code> means the FEED line is wrong.</li><li>Come back and tap Sync now.</li></ol></details>`:""}<div class="row"><button class="go" data-act="canvasNow">Sync now</button><a class="tag" style="padding:10px 14px;font-size:15px;text-decoration:none;color:var(--ink)" href="${esc(S.canvasHelper)}" target="_blank" rel="noopener">Test link</a><button data-act="canvasHelperOff">Remove helper</button></div><p class="mute">Canvas items show up in your calendar, "study first" and reminders.</p></section>`;
   return `<section class="card wide"><h2>Canvas assignments</h2>
@@ -1067,7 +1086,7 @@ V.calendar=()=>{
   <label class="row mute">Counts as <select name="w" class="grow"><option value="">Guess from the name</option><option value="major">Major</option><option value="minor">Minor</option><option value="practice">Practice</option></select></label>
   <label class="row mute">Remind me <select name="remind"><option value="0">on the day</option><option value="1">1 day before</option><option value="3" selected>3 days before</option><option value="7">a week before</option></select></label>
   <button class="go">Add to calendar</button></form><p class="mute">Reminders show at the top of Today whenever you open the app.</p></section>
-  <section class="card wide"><h2>All upcoming</h2><p class="mute" style="margin-top:-6px">Tests and assignments are grouped as major, minor or practice. Canvas items get a best guess: tap the coloured label to change it.</p>${groupedEvents(upcoming())}</section>${canvasCard()}${gCard()}`;
+  <section class="card wide"><h2>All upcoming</h2><p class="mute" style="margin-top:-6px">Tests and assignments are grouped as major, minor or practice. Canvas items get a best guess: tap the coloured label to change it.</p>${groupedEvents(upcoming())}</section>${canvasMapCard()}${canvasCard()}${gCard()}`;
 };
 function todoMeta(x){const s=subj(x.subjectId),late=!x.done&&x.due&&daysUntil(x.due)<0;if(!s&&!x.due)return "";return `<br><span class="mute">${s?`<span class="dot" style="display:inline-block;width:9px;height:9px;vertical-align:middle;margin-right:4px;background:${esc(s.color)}"></span>${esc(s.name)}`:""}${s&&x.due?" · ":""}${x.due?`<span${late?' style="color:var(--red)"':""}>Due ${whenTxt(daysUntil(x.due))}</span>`:""}</span>`}
 function todoFilter(list){const f=ui.todoSubj;if(!f)return list;return list.filter(x=>f==="none"?!subj(x.subjectId):x.subjectId===f)}
@@ -1355,6 +1374,8 @@ const ACT={
   canvasPick:()=>canvasPick(),
   canvasUse:()=>{const v=document.getElementById("canvasSel")?.value;if(v){change(()=>S.canvasCal=v);canvasImport(true)}},
   canvasNow:()=>canvasImport(true),
+  cmapOk:c=>change(()=>{S.canvasMap[c]=canvasSubjFor(c);canvasRetag(c)},"Saved"),
+  cmapAll:c=>change(()=>{S.events.forEach(e=>{if(e.src==="canvas"&&e.course===c)e.subjHand=false});if(!canvasMapped(c))S.canvasMap[c]=canvasSubjFor(c);canvasRetag(c)},"Every "+c+" item now follows the class"),
   canvasHelperOff:()=>change(()=>{S.canvasHelper=""},"Helper removed. Imported items stay."),
   copyCanvasGs:(id,b)=>{const done=()=>toast("Script copied. Paste it into script.google.com");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(CANVAS_GS).then(done,()=>prompt("Copy this script:",CANVAS_GS));else prompt("Copy this script:",CANVAS_GS)},
   canvasOff:()=>change(()=>{S.canvasCal="";canvasCals=null},"Canvas disconnected. Imported items stay."),
@@ -1376,7 +1397,8 @@ const FORMS={
   item:f=>change(()=>{const c=G().courses.find(x=>x.id===ui.course);c.items.push({id:uid(),name:f.label.trim(),catId:f.cat||"",max:+f.max||0,exp:f.exp===""?"":+f.exp,score:f.score===""?"":+f.score})}),
   target:f=>change(()=>{G().courses.find(x=>x.id===ui.course).target=+f.t||90}),
   subj:f=>change(()=>S.subjects.push({id:uid(),name:f.label.trim(),color:f.color})),
-  evEdit:f=>{ui.evEdit="";change(()=>{const e=find("events",f.id);if(!e)return;const t=f.title.trim()||e.title;if(e.src==="canvas"&&(t!==e.title||f.date!==e.date||(f.time||"")!==(e.time||"")))e.edited=true;e.title=t;if(f.date)e.date=f.date;e.time=f.time||"";e.type=["test","assignment","other"].includes(f.type)?f.type:e.type;e.subjectId=f.subjectId||"";e.w=WT[f.w]&&e.type!=="other"?f.w:"";e.remind=+f.remind;ui.calSel=e.date},"Saved")},
+  evEdit:f=>{ui.evEdit="";change(()=>{const e=find("events",f.id);if(!e)return;const t=f.title.trim()||e.title;if(e.src==="canvas"&&(t!==e.title||f.date!==e.date||(f.time||"")!==(e.time||"")))e.edited=true;let more=0;const ns=f.subjectId&&subj(f.subjectId)?f.subjectId:"";if(e.src==="canvas"&&e.course&&ns!==(e.subjectId||"")){if(!canvasMapped(e.course)){S.canvasMap[e.course]=ns;e.subjHand=false;more=canvasRetag(e.course)-1}else e.subjHand=ns!==canvasSubjFor(e.course)}
+    e.title=t;if(f.date)e.date=f.date;e.time=f.time||"";e.type=["test","assignment","other"].includes(f.type)?f.type:e.type;e.subjectId=ns;if(more)setTimeout(()=>toast(`Saved. ${more} other ${e.course} item${more>1?"s":""} moved to ${ns?subj(ns).name:"no subject"} too`,true),50);e.w=WT[f.w]&&e.type!=="other"?f.w:"";e.remind=+f.remind;ui.calSel=e.date},"Saved")},
   event:f=>change(()=>{S.events.push({id:uid(),title:f.title.trim(),date:f.date,time:f.time,type:f.type,w:WT[f.w]&&f.type!=="other"?f.w:"",subjectId:f.subjectId,remind:+f.remind,done:false});ui.calSel=f.date;ui.calMonth=f.date.slice(0,7)},"Added to calendar"),
   colSchool:f=>change(()=>{const cur=!!f.curious;CO().schools.push({id:uid(),name:f.name.trim(),type:f.type,status:cur?"Curious":"Researching",plan:f.plan||"",deadline:f.deadline||"",aidDeadline:"",why:"",check:cur?[]:DEFAULT_CHECK.map(t=>({id:uid(),text:t,done:false}))});syncCollegeEvents()}),
   colCheckAll:f=>{const t=f.text.trim();if(!t)return;change(()=>colPicked(CO().schools.filter(s=>s.status!=="Curious")).forEach(s=>{s.check=s.check||[];if(!s.check.some(x=>ckKey(x.text)===ckKey(t)))s.check.push({id:uid(),text:t,done:false})}),"Step added")},
@@ -1404,6 +1426,7 @@ const FORMS={
 };
 document.addEventListener("input",e=>{if(e.target.id==="chatIn"){ui.chatDraft=e.target.value;chatGrow(e.target);return}const f=e.target.dataset&&e.target.dataset.rf;if(f&&f!=="day"&&me)rfEdit(rfDay,f,e.target.value.slice(0,5000))});
 document.addEventListener("change",e=>{const wid=e.target.dataset&&e.target.dataset.w;if(!wid||peek)return;const v=e.target.value;if(!WT[v])return;setTimeout(()=>change(()=>{const x=find("events",wid);if(x)x.w=v},"Marked "+WT[v].toLowerCase()),0)});
+document.addEventListener("change",e=>{const c=e.target.dataset&&e.target.dataset.cmap;if(c==null||peek)return;const v=e.target.value&&subj(e.target.value)?e.target.value:"";setTimeout(()=>{let n=0;change(()=>{S.canvasMap[c]=v;n=canvasRetag(c)});toast(`${c} → ${v?subj(v).name:"no subject"}${n?` (${n} moved)`:""}`,true)},0)});
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.rf==="day"&&e.target.value){rfDay=e.target.value>today()?today():e.target.value;render()}});
 document.addEventListener("keydown",e=>{if(e.target.id==="chatIn"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.target.form.requestSubmit()}});
 document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.keep)ui.colOpen[d.dataset.keep]=d.open},true);
