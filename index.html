@@ -831,7 +831,8 @@ async function canvasImport(interactive){
 }
 /* ---------- Canvas grades (same helper, ?what=grades; token lives only in the person's own script) ---------- */
 let gradesErr="",gradesCode="",gradesBusy=false;
-function matchSubjectName(name){const words=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>1);const cw=words(name);let best="",bs=0;S.subjects.forEach(s=>{const sw=words(s.name),hit=sw.filter(w=>cw.includes(w)).length/Math.max(1,sw.length);if(hit>bs){bs=hit;best=s.id}});return bs>=.5?best:""}
+const GSTOP=new Set("ap honors hon ib dual enrollment de cp gt pre intro introduction to of and the an in for with on class course period per pd sem semester yr year block section sec grade gr room rm teacher mr mrs ms dr".split(" "));
+function matchSubjectName(name,course){if(typeof canvasSubjFor==="function")return canvasSubjFor(course||name);const words=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>1&&!GSTOP.has(w)&&!/\d/.test(w));const cw=words(name);let best="",bs=0;S.subjects.forEach(s=>{const sw=words(s.name),hit=sw.filter(w=>cw.includes(w)).length/Math.max(1,sw.length);if(hit>bs){bs=hit;best=s.id}});return bs>=.5?best:""}
 async function gradesFetch(){let r;
   try{r=await fetch(S.canvasHelper.trim()+"?what=grades",{redirect:"follow",cache:"no-store"})}catch(e){throw {msg:"Blocked: the browser couldn't read your helper's reply. Check the deployment's \"Who has access\" is set to Anyone, or turn off an ad blocker for this site.",code:"blocked"}}
   if(!r.ok)throw {msg:`Your helper answered HTTP ${r.status}${r.status>=500?" (the script crashed, check the FEED and TOKEN lines)":""}.`,code:"http"};
@@ -845,7 +846,7 @@ function gradesMerge(list){const g=G(),cs=g.courses,hid=g.hidden||[];let n=0;
   list.forEach(k=>{const cid=String(k.id),nm=String(k.name||"Course").trim();if(hid.includes(cid))return;
     let c=cs.find(x=>x.canvasId===cid);
     if(!c){c=cs.find(x=>!x.canvasId&&x.name.trim().toLowerCase()===nm.toLowerCase());if(c)c.canvasId=cid}
-    if(!c){c={id:uid(),name:nm.slice(0,80),subjectId:matchSubjectName(nm+" "+(k.code||"")),mode:"points",target:90,cats:[],items:[],canvasId:cid};cs.push(c);n++}
+    if(!c){c={id:uid(),name:nm.slice(0,80),subjectId:matchSubjectName(nm,nm),mode:"points",target:90,cats:[],items:[],canvasId:cid};cs.push(c);n++}
     c.canvas={score:k.score==null?null:+k.score,grade:k.grade?String(k.grade):"",period:k.period?String(k.period):"",full:!!k.groups,at:Date.now()};
     if(!Array.isArray(k.groups))return;
     c.mode=k.weighted&&k.groups.some(x=>+x.weight>0)?"weighted":"points";
