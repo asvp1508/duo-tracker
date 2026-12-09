@@ -178,6 +178,18 @@ button.newp.moved{background:var(--blue);color:#04121f}
 .sttip{position:fixed;z-index:70;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;padding:5px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .mchips{display:flex;flex-wrap:wrap;gap:6px}.mchips button{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:48px;padding:6px 12px;line-height:1.15;transition:transform .15s,background .2s}.mchips button small{font-size:11px;color:var(--mute);font-weight:700}.mchips button.on{background:var(--red);color:#03201c;border-color:var(--red)}.mchips button.on small{color:#03201c;opacity:.75}.mchips button:active{transform:scale(.96)}
 .mdesc{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:12px}.mring svg{width:44px;height:44px;transform:rotate(-90deg)}.mring circle{fill:none;stroke-width:5;stroke-linecap:round}.mring .t{stroke:var(--track)}.mring .f{stroke:var(--red);animation:arc .8s cubic-bezier(.2,.8,.2,1) both}.mring .b{stroke:var(--blue);opacity:.7}
+.ftask{border-color:color-mix(in srgb,var(--warn) 40%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--warn) 7%,var(--panel)),var(--panel) 60%)}
+.ftq{gap:8px;margin:14px 0 10px}.ftq button{min-height:40px;font-size:14px;padding:0 12px;transition:transform .15s}.ftq button small{color:var(--mute);font-weight:600;margin-left:4px}.ftq button.go small{color:inherit;opacity:.75}.ftq button:active{transform:scale(.96)}
+.ftadd{gap:8px}.ftadd input{width:118px}
+.ftgrid{position:relative;margin-top:14px}.ftticks{position:relative;height:16px;margin-left:64px;font-size:11px;color:var(--mute);font-weight:700}.ftticks span{position:absolute;transform:translateX(-50%)}.ftticks span:first-child{transform:none}.ftticks span:last-child{transform:translateX(-100%)}
+.ftrow{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}.ftn{font-size:13px;font-weight:800;text-align:right}
+.ftrack{position:relative;height:22px;border-radius:8px;background:var(--track)}.ftrack i{position:absolute;top:3px;bottom:3px;border-radius:6px;background:var(--red);transform-origin:left;animation:growX .6s calc(var(--i)*80ms) cubic-bezier(.2,.8,.2,1) both}.ftrack.b i{background:var(--blue)}
+.ftrack b{position:absolute;top:-4px;bottom:-4px;border-radius:8px;border:2px solid var(--ink);box-shadow:0 0 14px color-mix(in srgb,var(--ink) 35%,transparent);animation:fadeIn .5s .5s both}
+.ftrack.empty{display:flex;align-items:center;padding:0 10px;font-size:12px;color:var(--mute);background:repeating-linear-gradient(135deg,var(--track) 0 6px,color-mix(in srgb,var(--track) 70%,var(--panel)) 6px 12px)}
+.ftnow{position:absolute;top:14px;bottom:-4px;width:2px;margin-left:-1px;background:var(--warn);border-radius:1px;pointer-events:none}
+.ftbest{margin:10px 0 0 64px;font-size:15px}.ftbest b{font-weight:800}.ftlive{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:7px;animation:pres 1.6s infinite}
+.ftedit summary{cursor:pointer;font-size:13px;font-weight:700;list-style:none}.ftedit[open]{flex-basis:100%}.ftchip{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:2px 2px 2px 9px}.ftchip .x{min-height:26px;width:26px;padding:0}
+@media(max-width:600px){.ftrow{grid-template-columns:44px minmax(0,1fr)}.ftticks{margin-left:52px}.ftbest{margin-left:0}.ftnow{left:calc(52px + (100% - 52px) * var(--p))!important}}
 .gcz summary{cursor:pointer;list-style:none}.gcz summary::-webkit-details-marker{display:none}.gcz summary h2{margin:0 0 2px;font-size:1rem}.gcz[open] summary{margin-bottom:10px}
 .gtgt{justify-content:center;margin:6px 0 4px}.gtgt button{padding:7px 12px;font-size:14px}
 .gverdict{text-align:center;font-weight:600;margin:12px 0 6px;line-height:1.45}.gbig{display:block;font-size:2rem;font-weight:800;letter-spacing:-.02em;margin:2px 0;font-variant-numeric:tabular-nums;animation:rise .5s cubic-bezier(.2,.9,.3,1.2) both}
@@ -819,6 +831,37 @@ function gradesView(){
    <p class="mute" style="font-size:13px;margin:10px 0 0">Add assignments that haven't happened yet too (leave Actual empty). They're what the simulator plans around. Expected is your guess and only moves the Projected dial.</p>
   </section>`+gradesCanvasCard();
 };
+/* ---------- Free time + best time to talk ----------
+   S.free[day] = {w:[[fromMin,toMin],...], busy:true?}. Minutes from midnight; an end of 0 means midnight (1440).
+   Asked for once a day on Today (a nudge, never a blocker). The best window is the longest overlap that hasn't ended yet. */
+const FT_FROM=6*60,FT_TO=24*60;
+const hm=m=>{m=Math.round(m);const h=Math.floor(m/60)%24,mm=m%60,ap=h<12?"AM":"PM",h12=h%12||12;return h12+(mm?":"+pad(mm):"")+" "+ap};
+const hmRange=([a,b])=>{const x=hm(a),y=hm(b);return x.slice(-2)===y.slice(-2)?x.slice(0,-3)+"–"+y:x+" – "+y};
+const toMin=v=>{const m=String(v||"").match(/^(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null};
+const freeOf=(X,d)=>X&&X.free&&X.free[d]||null;
+const nowMin=()=>{const d=new Date();let m=d.getHours()*60+d.getMinutes();if(d.getHours()<dayStartH())m+=1440;return m};
+function overlaps(A,B){const out=[];(A||[]).forEach(([a1,a2])=>(B||[]).forEach(([b1,b2])=>{const s=Math.max(a1,b1),e=Math.min(a2,b2);if(e-s>=10)out.push([s,e])}));return out.sort((x,y)=>x[0]-y[0])}
+function bestTalk(A,B){const n=nowMin(),ov=overlaps(A,B).map(([s,e])=>[Math.max(s,n),e]).filter(([s,e])=>e-s>=10);if(!ov.length)return null;
+  const live=ov.find(([s])=>s<=n);return live&&live[1]-n>=20?{w:live,now:true}:{w:ov.slice().sort((a,b)=>(b[1]-b[0])-(a[1]-a[0])||a[0]-b[0])[0],now:false}}
+function ftBar(w,cls,ov){const span=FT_TO-FT_FROM,P=m=>((Math.max(FT_FROM,Math.min(FT_TO,m))-FT_FROM)/span*100).toFixed(2);
+  return `<div class="ftrack ${cls}">${(w||[]).map(([a,b],i)=>`<i style="left:${P(a)}%;width:${(P(b)-P(a)).toFixed(2)}%;--i:${i}" data-tip="${esc(hmRange([a,b]))}"></i>`).join("")}${ov?ov.map(([a,b])=>`<b style="left:${P(a)}%;width:${(P(b)-P(a)).toFixed(2)}%"></b>`).join(""):""}</div>`}
+function talkCard(where){if(peek)return "";const t=today(),mine=freeOf(S,t),ids=buddyIds(),y=freeOf(S,addDays(t,-1));
+  const presets=[["After school",[15*60,18*60]],["Evening",[19*60,22*60]],["Late night",[21*60,23*60+30]],["Lunch",[12*60,13*60]]];
+  const addForm=`<form class="row ftadd" data-form="freeAdd" autocomplete="off"><label class="row" style="gap:6px">From <input type="time" name="a" required step="900" aria-label="Free from"></label><label class="row" style="gap:6px">to <input type="time" name="b" required step="900" aria-label="Free until"></label><button class="go">Add</button></form>`;
+  if(!mine){if(where==="duo")return "";
+    return `<section class="card wide ftask"><div class="row" style="gap:6px 12px"><h2 class="grow" style="margin:0">When are you free today?</h2><span class="mute" style="font-size:13px">So the app can find you both a time to talk</span></div>
+    <div class="row ftq">${y&&(y.w||[]).length?`<button class="go" data-act="freeSame">Same as yesterday <small>${esc(y.w.map(hmRange).join(", "))}</small></button>`:""}${presets.map(([l,w],i)=>`<button data-act="freePreset" data-id="${i}">${esc(l)} <small>${esc(hmRange(w))}</small></button>`).join("")}<button data-act="freeBusy">Busy all day</button></div>${addForm}</section>`}
+  const others=ids.map(b=>{const B=buddies[b],theirs=freeOf(B,t),nm=esc(firstName(b));
+    if(!theirs)return {row:`<div class="ftrow"><span class="ftn">${nm}</span><div class="ftrack empty"><span>hasn't added today's free time yet</span></div></div>`,msg:`<p class="ftbest mute">Waiting on ${nm}. <button class="linkb" data-act="nudge" data-id="${esc(b)}" data-n="🕒 Add your free time for today so we can find a time to talk">Nudge ${nm}</button></p>`};
+    const ov=mine.busy||theirs.busy?[]:overlaps(mine.w,theirs.w),best=mine.busy||theirs.busy?null:bestTalk(mine.w,theirs.w);
+    const msg=mine.busy?`You marked today as busy.`:theirs.busy?`${nm} is busy all day today.`:best?`${best.now?`<span class="ftlive"></span>You're both free <b>right now</b>, until ${esc(hm(best.w[1]))}.`:`Best time to talk: <b>${esc(hmRange(best.w))}</b> <span class="mute">(${fmtDur((best.w[1]-best.w[0])*6e4)})</span>`}`:ov.length?`Your shared time today is over.`:`No overlap today. You're free ${esc(mine.w.map(hmRange).join(", "))}, ${nm} is free ${esc(theirs.w.map(hmRange).join(", "))}.`;
+    return {row:`<div class="ftrow"><span class="ftn">${nm}</span>${theirs.busy?`<div class="ftrack empty"><span>busy all day</span></div>`:ftBar(theirs.w,"b",ov)}</div>`,msg:`<p class="ftbest">${msg}</p>`}});
+  const n=nowMin(),nowP=((Math.max(FT_FROM,Math.min(FT_TO,n))-FT_FROM)/(FT_TO-FT_FROM)*100).toFixed(2);
+  const ticks=[6,9,12,15,18,21,24].map(h=>`<span style="left:${((h*60-FT_FROM)/(FT_TO-FT_FROM)*100).toFixed(2)}%">${h===12?"noon":h===24?"12a":(h%12)+(h<12?"a":"p")}</span>`).join("");
+  return `<section class="card wide ftcard"><div class="row" style="gap:8px"><h2 class="grow" style="margin:0">Time to talk</h2><details class="ftedit"><summary class="mute">Edit my free time</summary><div class="row" style="margin-top:8px;gap:6px">${mine.busy?"":(mine.w||[]).map((w,i)=>`<span class="tag ftchip">${esc(hmRange(w))}<button class="x" data-act="freeDel" data-id="${i}" aria-label="Remove">✕</button></span>`).join("")}<button data-act="freeBusy">${mine.busy?"Not busy after all":"Busy all day"}</button></div>${mine.busy?"":addForm}</details></div>
+   <div class="ftgrid"><div class="ftticks">${ticks}</div><div class="ftrow"><span class="ftn">You</span>${mine.busy?`<div class="ftrack empty"><span>busy all day</span></div>`:ftBar(mine.w,"m")}</div>${others.map(o=>o.row).join("")}${n>=FT_FROM&&n<=FT_TO?`<i class="ftnow" style="--p:${nowP/100};left:calc(64px + (100% - 64px) * ${nowP/100})"></i>`:""}</div>${others.map(o=>o.msg).join("")||`<p class="mute">Your duo shows up here once they sign in.</p>`}</section>`}
+function freeSet(fn){const t=today();change(()=>{S.free=S.free||{};const cur=S.free[t]&&!S.free[t].busy?S.free[t].w:[];let w=fn(cur.slice()).filter(x=>x[1]>x[0]).sort((x,y)=>x[0]-y[0]);const m=[];w.forEach(x=>{const l=m[m.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else m.push(x.slice())});S.free[t]=m.length?{w:m,at:Date.now()}:null;if(!S.free[t])delete S.free[t];freePrune()})}
+function freePrune(){const keep=addDays(today(),-14);Object.keys(S.free||{}).forEach(k=>{if(k<keep)delete S.free[k]})}
 /* ---------- Stats: progress across everything ----------
    Each metric gives a value per day (null = nothing logged). 7 days and 4 weeks show days; 12 weeks shows weekly daily-averages.
    Single-series columns in the theme accent, one baseline, hover for the exact number, "Show numbers" for a table. */
@@ -1389,7 +1432,7 @@ V.today=()=>{
    <div class="over"><span class="mute" style="font-weight:700">${parseD(today()).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</span><h1>${greet},<br><em>${esc(firstName(me))}.</em></h1><p style="margin:0;font-weight:600;max-width:40ch">${esc(sub)} ${S.skills.filter(s=>s.days[t]).length} of ${S.skills.length} skills done today.</p>
    <div class="chips"><div class="chip"><b>${fmtDur(studied)}</b><span>studied today</span></div><div class="chip"><b>🔥 ${topStreak(S)}</b><span>best streak</span></div><div class="chip"><b>${gymDays(S,7)}</b><span>gym days this week</span></div><div class="chip"><b>${heroCount(S)}</b><span>wins in 4 weeks</span></div></div></div>
    <div class="legend"><span><i style="background:var(--red)"></i>You</span>${buddyIds().map(b=>`<span><i style="background:var(--blue)"></i>${esc(firstName(b))}</span>`).join("")}<span class="desc">Each dot is a study session, workout, night of sleep, skill day or meal day from the last 4 weeks. Drag to spin.</span></div></section>
-  ${remindHTML(due,todoDue)}
+  ${talkCard("today")}${remindHTML(due,todoDue)}
   ${gitaHTML(gitaDay(t),"card")}
   <div class="dash"><div class="stack">
 
@@ -1419,7 +1462,7 @@ V.duo=()=>{
   const ids=buddyIds();
   if(!ids.length)return `<section class="card"><h2>Bring your friend in</h2><p>Send your friend this page's link. Once they sign in with their Google account and log anything, they show up here.</p><p class="mute">Only the Gmail accounts on the allowed list can sign in. Everything you log is visible to them, except Reflect, which stays private.</p></section>`;
   const rows=[["Study time",X=>studyMs(X,7)/36e5,v=>v.toFixed(1)+"h"],["Gym days",X=>gymDays(X,7),v=>v],["Avg sleep",X=>sleepAvg(X,7),v=>v?v.toFixed(1)+"h":"–"],["Skill check-ins",X=>skillChecks(X,7),v=>v],["Best streak now",topStreak,v=>"🔥 "+v],["To-dos done",X=>todosDone(X,7),v=>v],["Days on calorie target",X=>calDays(X,7),v=>v],["Days hit water goal",X=>waterDays(X,7),v=>v]];
-  return ids.map(b=>{const B=buddies[b];let a=0,c=0;rows.forEach(([,f])=>{const x=f(S),y=f(B);if(x>y)a++;else if(y>x)c++});
+  return talkCard("duo")+ids.map(b=>{const B=buddies[b];let a=0,c=0;rows.forEach(([,f])=>{const x=f(S),y=f(B);if(x>y)a++;else if(y>x)c++});
    const sMe=studyMs(S,7),sB=studyMs(B,7),wk=Math.max(sMe,sB,36e5);
    return `<section class="card wide"><div class="face"><div><span class="av">${initial(me)}</span><b>${esc(firstName(me))}</b><br><span class="mute">${S.timer?esc(timerLabel(S,S.timer))+" now":"Not tracking"}</span></div><div><div class="score">${a} : ${c}</div><span class="mute">categories won this week</span></div><div><button class="av b" data-act="peek" data-id="${esc(b)}" aria-label="See all of ${esc(firstName(b))}'s stuff" style="border:0;padding:0;min-height:0">${initial(b)}${pdot(b)}</button><b>${esc(firstName(b))}</b><br><span class="pres" data-pres="${esc(b)}"></span><br><span class="mute">${B.timer?esc(timerLabel(B,B.timer))+", "+fmtDur(Date.now()-B.timer.start):"Not tracking"}</span><br><button class="go seeall" data-act="peek" data-id="${esc(b)}">See all of ${esc(firstName(b))}'s stuff</button></div></div></section>
    <section class="card"><h2>Study this week</h2><div class="pair">${[[me,sMe,"m"],[b,sB,"b"+b.slice(0,4)]].map(([id,ms,k])=>`<div style="text-align:center">${dial(ms/wk,fmtDur(ms),firstName(id),k)}</div>`).join("")}</div></section>
@@ -1770,6 +1813,10 @@ const ACT={
   openEv:id=>{const e=find("events",id);if(!e)return;ui.notifOpen=false;ui.calSel=e.date;ui.calMonth=e.date.slice(0,7);tab="calendar";history.replaceState(null,"","#calendar");change(()=>{e.ack=true});scrollTo(0,0)},
   osNotify:(_,el)=>{if(!("Notification" in window))return;if(!el.checked){localStorage.setItem("duoTracker.osNotify","0");notifPanel();return}
     Notification.requestPermission().then(p=>{localStorage.setItem("duoTracker.osNotify",p==="granted"?"1":"0");notifPanel();toast(p==="granted"?"Pop-ups on for this device":"Your browser said no. You can allow it in the site settings (the icon left of the address).")})},
+  freePreset:i=>{const P=[[15*60,18*60],[19*60,22*60],[21*60,23*60+30],[12*60,13*60]][+i];freeSet(w=>w.concat([P]))},
+  freeSame:()=>{const y=freeOf(S,addDays(today(),-1));if(y)freeSet(()=>y.w.map(w=>w.slice()))},
+  freeBusy:()=>{const t=today(),cur=freeOf(S,t);change(()=>{S.free=S.free||{};if(cur&&cur.busy)delete S.free[t];else S.free[t]={w:[],busy:true,at:Date.now()};freePrune()})},
+  freeDel:i=>freeSet(w=>w.filter((_,k)=>k!==+i)),
   stRange:d=>{ui.stRange=+d;render()},
   gTarget:v=>change(()=>{G().courses.find(x=>x.id===ui.course).target=+v}),
   planCat:id=>change(()=>{const c=G().courses.find(x=>x.id===ui.course),k=c&&c.cats.find(x=>x.id===id);if(k)c.items.push({id:uid(),name:k.name,catId:k.id,max:100,exp:"",score:""})},"Added. Give it a guess in Expected if you like"),
@@ -1830,6 +1877,7 @@ const FORMS={
   sleepGoal:f=>change(()=>S.sleepGoal=+f.h||8,"Saved"),
   manual:f=>change(()=>{const st=parseD(f.date);st.setHours(12);S.time.push({id:uid(),cat:f.cat,subjectId:f.cat==="Study"?f.subjectId:"",start:st.getTime(),end:st.getTime()+f.min*6e4})},"Time added"),
   skill:f=>change(()=>S.skills.push({id:uid(),name:f.label.trim(),days:{}})),
+  freeAdd:f=>{let a=toMin(f.a),b=toMin(f.b);if(a==null||b==null)return;if(b===0)b=1440;if(b<a&&b<dayStartH()*60)b+=1440;if(b-a<15)return toast("Make it at least 15 minutes");freeSet(w=>w.concat([[a,b]]))},
   customM:f=>change(()=>{S.customM={f:Math.max(5,Math.min(180,+f.f||30)),b:Math.max(0,Math.min(60,+f.b||0))}},"Saved"),
   goal:f=>change(()=>S.goals.push({id:uid(),title:f.title.trim(),cur:+f.cur||0,target:+f.target,unit:f.unit.trim(),due:f.due})),
   settings:f=>change(()=>{S.unit=f.unit;S.studyGoal=Math.max(10,+f.sg||120);S.nick=f.nick.trim().slice(0,30)},"Saved"),
