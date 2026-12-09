@@ -137,6 +137,28 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .shorts{display:flex;flex-wrap:wrap;gap:10px}.shorts button{flex:1 0 84px}
 .shorts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;border-radius:14px;font-size:12px;padding:8px 4px;text-align:center;line-height:1.2}
 .shorts button svg{width:24px;height:24px;color:var(--red)}
+.bell{position:relative;width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line)}
+.bell svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bell b{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--warn);color:#1a1200;font-size:11px;line-height:19px;font-weight:800;display:none}
+.bell.on b{display:block;animation:pop .5s}.bell.on svg{animation:ring 1.4s .2s ease-in-out 2;transform-origin:50% 15%}
+@keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}75%{transform:rotate(2deg)}}
+.nscrim{position:fixed;inset:0;z-index:60;background:rgba(2,10,20,.45);animation:fadeIn .25s both}
+@keyframes fadeIn{from{opacity:0}}
+.npanel{position:fixed;z-index:61;top:12px;right:12px;bottom:12px;width:min(410px,calc(100vw - 24px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden}
+.npanel.in{animation:slideIn .38s cubic-bezier(.2,.9,.25,1) both}@keyframes slideIn{from{transform:translateX(30px);opacity:0}}
+.nhead{padding:16px 16px 8px 18px;gap:8px}.nhead h2{margin:0}.nhead button{padding:7px 11px;font-size:13px}
+.nlist{list-style:none;margin:0;padding:4px 10px 10px;overflow:auto;flex:1}.nlist li{animation:rise .45s calc(var(--i)*45ms) cubic-bezier(.2,.9,.3,1) both}
+.nitem{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-radius:14px;padding:12px 10px;font:inherit;color:inherit}
+.nitem:hover{background:var(--panel2)}.nitem b{display:block;font-size:15px}.nitem small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.nitem small.soon{color:var(--warn)}.nitem small b{display:inline;font-size:13px;color:var(--ink)}
+.ndot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--warn) 30%,transparent)}.ndot.moved{box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 35%,transparent)}
+.nwhen{flex:none;text-align:right;font-size:11px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.nempty{flex:1;display:grid;place-content:center;text-align:center;padding:20px 30px}.nempty svg{width:44px;height:44px;margin:0 auto 6px;fill:none;stroke:var(--mute);stroke-width:1.4}.nempty p{margin:4px 0}
+.nfoot{border-top:1px solid var(--line);padding:12px 18px;font-size:14px}.nfoot input{width:20px;height:20px;accent-color:var(--red)}
+.linkb{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;font:inherit;cursor:pointer}
+button.newp{display:inline-block;vertical-align:2px;margin-left:8px;min-height:0;height:18px;line-height:18px;padding:0 7px;border-radius:6px;border:0;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--warn);color:#1a1200;cursor:pointer;box-shadow:0 0 0 0 color-mix(in srgb,var(--warn) 60%,transparent);animation:newGlow 2.4s ease-out 2}
+button.newp.moved{background:var(--blue);color:#04121f}
+@keyframes newGlow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--warn) 55%,transparent)}70%,100%{box-shadow:0 0 0 8px transparent}}
+@media (max-width:600px){.npanel{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:82vh}@keyframes slideIn{from{transform:translateY(40px);opacity:0}}}
 .gcz summary{cursor:pointer;list-style:none}.gcz summary::-webkit-details-marker{display:none}.gcz summary h2{margin:0 0 2px;font-size:1rem}.gcz[open] summary{margin-bottom:10px}
 .gtgt{justify-content:center;margin:6px 0 4px}.gtgt button{padding:7px 12px;font-size:14px}
 .gverdict{text-align:center;font-weight:600;margin:12px 0 6px;line-height:1.45}.gbig{display:block;font-size:2rem;font-weight:800;letter-spacing:-.02em;margin:2px 0;font-variant-numeric:tabular-nums;animation:rise .5s cubic-bezier(.2,.9,.3,1.2) both}
@@ -359,7 +381,7 @@ main.peeking :disabled{cursor:default}
 </head>
 <body>
 <div class="app"><nav class="side" id="tabs" aria-label="Sections"></nav>
-<div><header class="top"><h1>Duo Tracker</h1><span class="mute" id="sync">Saved on this device</span><div id="timerPill" style="margin-left:auto"></div></header>
+<div><header class="top"><h1>Duo Tracker</h1><span class="mute" id="sync">Saved on this device</span><div id="timerPill" style="margin-left:auto"></div><button id="bell" class="bell" data-act="notif" aria-label="Notifications" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><b id="bellN"></b></button></header><div id="notif"></div>
 <main id="main"><section class="card">Loading…</section></main></div></div>
 <div id="toast"><span id="toastMsg"></span><button id="undo">Undo</button></div>
 <script>
@@ -677,9 +699,9 @@ const G=()=>(S.grades=S.grades||{courses:[]});
 const isNum=v=>v!==""&&v!=null&&!isNaN(+v);
 const done=it=>isNum(it.score);
 // Every graded thing in a course, including a category's "so far" average (a virtual item worth n assignments of 100).
-function gItems(c){const out=c.items.slice();if(c.mode!=="points")c.cats.forEach(k=>{if(isNum(k.avg))out.push({id:"avg:"+k.id,catId:k.id,max:100*Math.max(1,+k.n||1),score:+k.avg*Math.max(1,+k.n||1),virt:true})});return out}
+function gradeItems(c){const out=c.items.slice();if(c.mode!=="points")c.cats.forEach(k=>{if(isNum(k.avg))out.push({id:"avg:"+k.id,catId:k.id,max:100*Math.max(1,+k.n||1),score:+k.avg*Math.max(1,+k.n||1),virt:true})});return out}
 // Grade from a value function: val(it) gives points earned, or null to leave it out.
-function gradeBy(c,val){const its=gItems(c);
+function gradeBy(c,val){const its=gradeItems(c);
   if(c.mode==="points"){let e=0,m=0;its.forEach(it=>{const v=val(it);if(v!=null&&+it.max>0){e+=v;m+=+it.max}});return m?e/m*100:null}
   let tw=0,acc=0;c.cats.forEach(cat=>{let e=0,m=0;its.filter(it=>it.catId===cat.id).forEach(it=>{const v=val(it);if(v!=null&&+it.max>0){e+=v;m+=+it.max}});if(m){tw+=+cat.weight||0;acc+=(+cat.weight||0)*e/m*100}});
   return tw?acc/tw:null;
@@ -699,7 +721,7 @@ function needed(c,target){
 function neededRest(c,target){const rest=openItems(c).filter(it=>!isNum(it.exp));if(!rest.length)return null;
   const f=x=>gradeBy(c,it=>done(it)?+it.score:isNum(it.exp)?+it.exp:x/100*(+it.max||0)),a=f(0),b=f(100);return b===a?null:{p:(target-a)/(b-a)*100,n:rest.length}}
 // Weighted categories that hold nothing at all, so they're quietly left out of every number.
-const emptyCats=c=>c.mode==="points"?[]:c.cats.filter(k=>(+k.weight||0)>0&&!gItems(c).some(it=>it.catId===k.id&&+it.max>0));
+const emptyCats=c=>c.mode==="points"?[]:c.cats.filter(k=>(+k.weight||0)>0&&!gradeItems(c).some(it=>it.catId===k.id&&+it.max>0));
 const pct=v=>v==null?"–":v.toFixed(1)+"%";
 const LETTER_T=[["A",90],["B",80],["C",70]];
 const needTone=n=>n>100?"late":n>90?"warn":"ok";
@@ -741,7 +763,7 @@ function gradesView(){
    ${needCard(c,{cur,proj,tgt,need,open,lo,hi,rest,guessed,empt})}
    <div class="row" style="justify-content:center;margin-top:12px">${cvFull?"":`<button data-act="newSem">Start a new semester</button>`}<button data-act="delCourse" data-id="${esc(c.id)}">${c.canvasId?"Hide course":"Delete course"}</button></div></section>
   <section class="card">${c.mode==="points"?`<h2>Total points</h2><p class="mute">Your grade is points earned ÷ points possible.</p>${cvFull?`<p class="mute">Set by Canvas.</p>`:`<button data-act="courseMode" data-id="weighted">Switch to weighted categories</button>`}`:`<h2>Categories</h2><p class="mute" style="margin-top:-6px">Weights add up to ${wsum}%${wsum!==100?" (should be 100%; grades are scaled to what's there)":""}.</p>
-   <ul class="list gcats">${c.cats.map(k=>`<li data-cat="${esc(k.id)}"><span class="grow"><b>${esc(k.name)}</b><br><span class="mute">${pct((()=>{let e=0,m=0;gItems(c).filter(i=>i.catId===k.id&&done(i)&&+i.max>0).forEach(i=>{e+=+i.score;m+=+i.max});return m?e/m*100:null})())} so far</span></span>${k.canvasId?"":`<label class="gavg" title="Already know your average in this category? Type it, then add only what's left.">avg <input autocomplete="off" data-cf="avg" type="number" step="any" min="0" max="150" value="${esc(k.avg??"")}" placeholder="–" aria-label="${esc(k.name)} average so far">% over <input autocomplete="off" data-cf="n" type="number" step="1" min="1" max="99" value="${esc(k.n??"")}" placeholder="1" aria-label="How many assignments that average covers"></label>`}<b class="num gw">${+k.weight}%</b>${k.canvasId?"":`<button class="x" data-act="delCat" data-id="${esc(k.id)}" aria-label="Delete category">✕</button>`}</li>`).join("")||`<li class="mute">Add categories from your syllabus, like Tests 50%, Homework 30%.</li>`}</ul>
+   <ul class="list gcats">${c.cats.map(k=>`<li data-cat="${esc(k.id)}"><span class="grow"><b>${esc(k.name)}</b><br><span class="mute">${pct((()=>{let e=0,m=0;gradeItems(c).filter(i=>i.catId===k.id&&done(i)&&+i.max>0).forEach(i=>{e+=+i.score;m+=+i.max});return m?e/m*100:null})())} so far</span></span>${k.canvasId?"":`<label class="gavg" title="Already know your average in this category? Type it, then add only what's left.">avg <input autocomplete="off" data-cf="avg" type="number" step="any" min="0" max="150" value="${esc(k.avg??"")}" placeholder="–" aria-label="${esc(k.name)} average so far">% over <input autocomplete="off" data-cf="n" type="number" step="1" min="1" max="99" value="${esc(k.n??"")}" placeholder="1" aria-label="How many assignments that average covers"></label>`}<b class="num gw">${+k.weight}%</b>${k.canvasId?"":`<button class="x" data-act="delCat" data-id="${esc(k.id)}" aria-label="Delete category">✕</button>`}</li>`).join("")||`<li class="mute">Add categories from your syllabus, like Tests 50%, Homework 30%.</li>`}</ul>
    ${c.cats.length&&!cvFull?`<p class="mute" style="font-size:13px;margin:6px 0 0">Know a category's average from the teacher's site but not every score? Type it as <b>avg</b> (and how many assignments it covers), then add only the ones still coming.</p>`:""}
    ${cvFull?"":`<form class="row" data-form="cat" autocomplete="off" style="margin-top:8px"><input autocomplete="off" name="label" placeholder="e.g. Tests" required class="grow"><input autocomplete="off" name="w" type="number" min="0" max="100" step="any" placeholder="Weight %" required style="width:110px"><button class="go">Add</button></form>`}
    ${cvFull?`<p class="mute" style="margin-top:10px">Categories and weights come from Canvas.</p>`:`<button data-act="courseMode" data-id="points" style="margin-top:10px">Switch to total points</button>`}`}</section>
@@ -891,7 +913,7 @@ async function canvasImport(interactive){
   try{
     let items;if(direct)items=await canvasFetchDirect();else{const min=new Date(Date.now()-7*864e5).toISOString(),max=new Date(Date.now()+120*864e5).toISOString();
     items=[];let pageToken="";do{const j=await gCal(`/calendars/${encodeURIComponent(S.canvasCal)}/events?singleEvents=true&maxResults=250&timeMin=${encodeURIComponent(min)}&timeMax=${encodeURIComponent(max)}${pageToken?"&pageToken="+encodeURIComponent(pageToken):""}`);items=items.concat(j.items||[]);pageToken=j.nextPageToken||""}while(pageToken&&items.length<1500);}
-    let add=0,upd=0;
+    let add=0,upd=0;const first=!S.canvasLast,fresh=[]; // the very first sync brings in everything, so none of it counts as "new"
     change(()=>{
       items.forEach(ev=>{if(ev.status==="cancelled"||!ev.start)return;
         const title=String(ev.summary||"Untitled").slice(0,140),sd=ev.start.date||ev.start.dateTime;if(!sd)return;
@@ -900,14 +922,15 @@ async function canvasImport(interactive){
         let ex=S.events.find(e=>e.extId===ev.id);
         if(!ex){ex=S.events.find(e=>e.src==="canvas"&&e.title===clean&&Math.abs(parseD(e.date)-parseD(date))<=864e5*1.5&&!items.some(o=>o.id===e.extId));if(ex)ex.extId=ev.id}
         const course=canvasCourseOf(title);
-        if(ex){if(!ex.edited&&(ex.title!==clean||ex.date!==date||ex.time!==time)){ex.title=clean;ex.date=date;ex.time=time;upd++}
+        if(ex){if(!ex.edited&&(ex.title!==clean||ex.date!==date||ex.time!==time)){if(ex.date!==date&&first===false&&!ex.done){ex.movedFrom=ex.date;ex.movedAt=Date.now();ex.ack=false;fresh.push(ex)}ex.title=clean;ex.date=date;ex.time=time;upd++}
           if(course&&ex.course!==course){if(!ex.course&&ex.subjHand===undefined&&ex.subjectId&&ex.subjectId!==canvasOldGuess(title))ex.subjHand=true;ex.course=course}
           if(course&&!ex.subjHand){const id=canvasSubjFor(course);if((ex.subjectId||"")!==id){ex.subjectId=id;upd++}}}
-        else{S.events.push({id:uid(),extId:ev.id,src:"canvas",title:clean,course,date,time,type,w:guessW(clean,type),subjectId:canvasSubjFor(course),remind:type==="test"?3:1,done:false});add++}
+        else{const ne={id:uid(),extId:ev.id,src:"canvas",title:clean,course,date,time,type,w:guessW(clean,type),subjectId:canvasSubjFor(course),remind:type==="test"?3:1,done:false};if(!first&&daysUntil(date)>=0){ne.newAt=Date.now();fresh.push(ne)}S.events.push(ne);add++}
       });
       S.canvasLast=Date.now();
     });
     if(interactive||add||upd)toast(add||upd?`Canvas: ${add} new, ${upd} updated`:"Canvas is up to date");
+    if(fresh.length)osNotify(fresh.length===1?(fresh[0].movedAt&&!fresh[0].newAt?"Due date moved":"New on Canvas"):fresh.length+" Canvas updates",fresh.slice(0,4).map(e=>(e.movedAt&&!e.newAt?"Moved: ":"")+e.title+(e.course?" · "+e.course:"")).join("\n"),"canvas");
     canvasErr="";
   }catch(e){canvasErr=e.msg||("Couldn't import from Canvas"+(e&&e.message?": "+e.message:""));if(interactive){toast(canvasErr);render()}}
   finally{canvasBusy=false}
@@ -1156,7 +1179,7 @@ function evEditForm(e){const o=(v,l,cur)=>`<option value="${v}"${String(cur)===S
   <div class="row"><select name="type" class="grow" aria-label="Type">${o("test","Test",e.type)}${o("assignment","Assignment / due date",e.type)}${o("other","Other",e.type)}</select><select name="subjectId" class="grow" aria-label="Subject">${subjOpts(e.subjectId||"","No subject")}</select></div>
   <div class="row"><label class="row mute grow">Counts as <select name="w" class="grow">${Object.entries(WT).map(([k,l])=>o(k,l,wOf(e)||"minor")).join("")}</select></label><label class="row mute grow">Remind me <select name="remind" class="grow">${o(0,"on the day",e.remind??1)}${o(1,"1 day before",e.remind??1)}${o(3,"3 days before",e.remind??1)}${o(7,"a week before",e.remind??1)}</select></label></div>
   ${e.src==="canvas"?`<p class="mute" style="margin:0">From Canvas. Your changes stick, Canvas sync won't undo them.</p>`:""}<div class="row"><button class="go">Save</button><button type="button" data-act="evEditCancel">Cancel</button></div></form></li>`}
-function eventList(evs){return `<ul class="list">${evs.map(e=>{if(e.id===ui.evEdit&&!peek&&!e.colKey)return evEditForm(e);const s=subj(e.subjectId),n=daysUntil(e.date);return `<li><button class="chk${e.done?" on":""}" data-act="doneEv" data-id="${esc(e.id)}" aria-label="Mark done">${e.done?"✓":""}</button><span class="grow"><b style="${e.done?"text-decoration:line-through":""}">${esc(e.title)}</b><br><span class="mute">${niceDate(e.date)}${e.time?" "+esc(e.time):""} · ${whenTxt(n)}${s?" · "+esc(s.name):""}${e.type==="test"?" · test":""}</span></span>${wPick(e)}${peek||e.colKey?"":`<button data-act="evEdit" data-id="${esc(e.id)}">Edit</button>`}<button class="x" data-act="delEv" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`}).join("")||`<li class="mute">Nothing here.</li>`}</ul>`}
+function eventList(evs){return `<ul class="list">${evs.map(e=>{if(e.id===ui.evEdit&&!peek&&!e.colKey)return evEditForm(e);const s=subj(e.subjectId),n=daysUntil(e.date);return `<li><button class="chk${e.done?" on":""}" data-act="doneEv" data-id="${esc(e.id)}" aria-label="Mark done">${e.done?"✓":""}</button><span class="grow"><b style="${e.done?"text-decoration:line-through":""}">${esc(e.title)}</b>${newPill(e)}<br><span class="mute">${niceDate(e.date)}${e.time?" "+esc(e.time):""} · ${whenTxt(n)}${s?" · "+esc(s.name):""}${e.type==="test"?" · test":""}</span></span>${wPick(e)}${peek||e.colKey?"":`<button data-act="evEdit" data-id="${esc(e.id)}">Edit</button>`}<button class="x" data-act="delEv" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`}).join("")||`<li class="mute">Nothing here.</li>`}</ul>`}
 function groupedEvents(evs){const g={major:[],minor:[],practice:[],"":[]};evs.forEach(e=>g[wOf(e)].push(e));const lab={major:"Major",minor:"Minor",practice:"Practice","":"Other events"};
   const parts=Object.keys(g).filter(k=>g[k].length).map(k=>`<div class="wgrp">${k?`<span class="tag wsel w-${k}">${lab[k]}</span>`:`<b>${lab[k]}</b>`}<span class="mute">${g[k].length}</span></div>${eventList(g[k])}`);
   return parts.join("")||eventList([])}
@@ -1171,13 +1194,35 @@ function dial(frac,big,small,id){
   return `<svg class="dial" viewBox="0 0 200 200" role="img" aria-label="${esc(big)} ${esc(small)}"><defs><linearGradient id="g${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--red)"/></linearGradient><radialGradient id="r${id}"><stop offset="0" style="stop-color:var(--core)"/><stop offset="1" style="stop-color:var(--panel)"/></radialGradient></defs>${ticks}<circle cx="100" cy="100" r="${r}" fill="url(#r${id})" style="stroke:var(--track)" stroke-width="12"/>${f>0?"":"<!--"}<circle cx="100" cy="100" r="${r}" fill="none" stroke="url(#g${id})" stroke-width="12" class="arc" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 100 100)"/>${f>0?"":"-->"}<text x="100" y="100" text-anchor="middle" style="fill:var(--ink)" font-size="34" font-weight="800" font-family="Manrope,sans-serif">${esc(big)}</text><text x="100" y="124" text-anchor="middle" style="fill:var(--mute)" font-size="13" font-weight="600" font-family="Manrope,sans-serif">${esc(small)}</text></svg>`;
 }
 const HELLO_ART=`<svg viewBox="0 0 240 180" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><defs><linearGradient id="hp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sun1)"/><stop offset="1" style="stop-color:var(--sun2)"/></linearGradient><linearGradient id="hv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--hill)"/></linearGradient></defs><circle cx="170" cy="70" r="40" fill="url(#hp)"/><circle cx="182" cy="62" r="40" style="fill:var(--hi)" opacity=".55"/><g style="fill:var(--ink)"><circle cx="70" cy="30" r="1.6"/><circle cx="110" cy="18" r="1.2"/><circle cx="220" cy="24" r="1.5"/><circle cx="96" cy="70" r="1"/><circle cx="226" cy="110" r="1.1"/></g><path d="M0 180V150c30-18 60-24 90-14 24-26 66-30 92-8 22-6 44 0 58 14v38z" fill="url(#hv)" opacity=".9"/><path d="M40 180c20-20 52-28 80-20 26-16 60-14 84 4 14 0 26 6 36 16z" style="fill:var(--hi)"/><path d="M0 118c20-6 40 6 60 0s40-6 60 0 40 6 60 0 40-6 60 0" fill="none" style="stroke:var(--blue)" stroke-width="2" opacity=".35"/><path d="M10 104c16-5 32 5 48 0s32-5 48 0" fill="none" style="stroke:var(--sun1)" stroke-width="1.6" opacity=".35"/><rect x="150" y="128" width="34" height="24" rx="4" style="fill:var(--bg)"/><rect x="155" y="133" width="24" height="10" rx="2" style="fill:var(--red)"/><rect x="162" y="152" width="10" height="5" style="fill:var(--bg)"/></svg>`;
+/* ---------- Notifications: new + moved Canvas items ----------
+   e.newAt is set when a sync finds an item it has never seen (not on the first-ever sync). e.movedAt when Canvas changes a due date.
+   e.ack = you've looked at it (tapped it, edited, ticked it, or "Mark all seen"). S.notifSeen = last time the bell was opened (clears the badge). */
+const NEW_DAYS=5;
+const evFresh=e=>e.src==="canvas"&&!e.ack&&!e.done&&Math.max(e.newAt||0,e.movedAt||0)>Date.now()-NEW_DAYS*864e5;
+const freshList=()=>S.events.filter(evFresh).sort((a,b)=>Math.max(b.newAt||0,b.movedAt||0)-Math.max(a.newAt||0,a.movedAt||0));
+const unseenN=()=>freshList().filter(e=>Math.max(e.newAt||0,e.movedAt||0)>(S.notifSeen||0)).length;
+const newPill=e=>peek||!evFresh(e)?"":`<button class="newp${e.newAt&&e.newAt>=(e.movedAt||0)?"":" moved"}" data-act="ackEv" data-id="${esc(e.id)}" title="Mark as seen">${e.newAt&&e.newAt>=(e.movedAt||0)?"New":"Moved"}</button>`;
+const agoTxt=ms=>{const m=Math.round((Date.now()-ms)/6e4);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"};
+function bellPaint(){const b=document.getElementById("bell");if(!b)return;b.hidden=!me;if(!me)return;const n=unseenN(),bn=document.getElementById("bellN");bn.textContent=n?String(n):"";b.classList.toggle("on",!!n);b.setAttribute("aria-label",n?n+" new notifications":"Notifications")}
+function notifPanel(){const el=document.getElementById("notif");if(!el)return;if(!ui.notifOpen||!me){el.innerHTML="";return}
+  const L=freshList(),osOn=osNotifyOn();
+  el.innerHTML=`<div class="nscrim" data-act="notifClose"></div><aside class="npanel" role="dialog" aria-label="Notifications"><div class="row nhead"><h2 class="grow">What's new</h2>${L.length?`<button data-act="ackAll">Mark all seen</button>`:""}<button class="x" data-act="notifClose" aria-label="Close">✕</button></div>
+  ${L.length?`<ul class="nlist">${L.map((e,i)=>{const s=subj(e.subjectId),mv=!(e.newAt&&e.newAt>=(e.movedAt||0)),n=daysUntil(e.date);return `<li style="--i:${i}"><button class="nitem" data-act="openEv" data-id="${esc(e.id)}"><i class="ndot${mv?" moved":""}"${s?` style="background:${esc(s.color)}"`:""}></i><span class="grow"><b>${esc(e.title)}</b><small>${esc(e.course||(s?s.name:""))}</small><small class="${n<=1?"soon":""}">${mv?`Moved from ${niceDate(e.movedFrom)} to <b>${niceDate(e.date)}</b>`:`Due ${niceDate(e.date)}${e.time?" "+esc(e.time):""} · ${whenTxt(n)}`}</small></span><span class="nwhen">${mv?"Moved":"New"}<br>${agoTxt(Math.max(e.newAt||0,e.movedAt||0))}</span></button></li>`}).join("")}</ul>`
+   :`<div class="nempty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><p><b>You're all caught up.</b></p><p class="mute">New Canvas assignments and changed due dates show up here as soon as they sync${S.canvasLast?` (last checked ${agoTxt(S.canvasLast)})`:""}.</p></div>`}
+  ${helperOk(S.canvasHelper)||S.canvasCal?"":`<p class="mute" style="padding:0 18px">Canvas isn't connected yet. <button class="linkb" data-act="notifGo" data-id="calendar">Connect it on the Calendar tab</button>.</p>`}
+  <div class="nfoot"><label class="row" style="gap:10px;cursor:pointer"><input type="checkbox" data-act="osNotify"${osOn?" checked":""}${"Notification" in window?"":" disabled"}><span class="grow">Pop-up alerts on this device<br><span class="mute" style="font-size:12px">${"Notification" in window?(Notification.permission==="denied"?"Blocked in your browser settings for this site.":"Works while the app is open in a tab, even in the background."):"This browser can't show pop-ups."}</span></span></label></div></aside>`;
+  const p=el.querySelector(".npanel");if(p&&!reduce)p.classList.add("in")}
+const osNotifyOn=()=>{try{return "Notification" in window&&Notification.permission==="granted"&&localStorage.getItem("duoTracker.osNotify")==="1"}catch(e){return false}};
+let swReg=null;try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").then(r=>swReg=r).catch(()=>{})}catch(e){}
+function osNotify(title,body,tag){if(!osNotifyOn()||!document.hidden&&document.hasFocus())return;const o={body,tag:"duo-"+tag,icon:"icons/icon-192.png",badge:"icons/icon-192.png",renotify:true};
+  try{if(swReg&&swReg.showNotification)swReg.showNotification(title,o);else{const n=new Notification(title,o);n.onclick=()=>{focus();n.close()}}}catch(e){}}
 /* Heads-up card on Today: due/overdue items, most urgent first, no repeats. */
 const normT=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]+/g,"");
 function remindHTML(due,todoDue){
   const sname=(id,course)=>(id&&subj(id)?subj(id).name:"")||course||"";
   const items=[],seen=new Set();
   due.forEach(e=>{const sub=sname(e.subjectId,e.course),k=normT(e.title)+"|"+e.date+"|"+normT(sub);if(seen.has(k))return;seen.add(k);
-    items.push({k:"e:"+e.id,t:e.title,sub:[sub,e.type==="test"?"Test":e.type==="assignment"?"Assignment":"",e.time?"at "+e.time:""].filter(Boolean).join(" · "),n:daysUntil(e.date),tab:"calendar"})});
+    items.push({k:"e:"+e.id,nw:newPill(e),t:e.title,sub:[sub,e.type==="test"?"Test":e.type==="assignment"?"Assignment":"",e.time?"at "+e.time:""].filter(Boolean).join(" · "),n:daysUntil(e.date),tab:"calendar"})});
   const evT=S.events.filter(e=>!e.done).map(e=>({t:normT(e.title),d:e.date}));
   todoDue.forEach(x=>{const nt=normT(x.text);
     if(nt&&evT.some(e=>Math.abs(daysUntil(e.d)-daysUntil(x.due))<=1&&(e.t===nt||(nt.length>5&&(e.t.includes(nt)||nt.includes(e.t))))))return;
@@ -1191,7 +1236,7 @@ function remindHTML(due,todoDue){
   const SHOW=4,all=ui.remAll||items.length<=SHOW+1,list=all?items:items.slice(0,SHOW);
   const summ=[late?late+" overdue":"",nowN?nowN+" today":"",items.length-late-nowN?(items.length-late-nowN)+" coming up":""].filter(Boolean).join(" · ");
   return `<section class="card remind${late?" hot":""}"><div class="rh"><h2>Heads up</h2><span class="mute">${summ}</span><button data-act="remHide" data-id="${esc(sig)}" title="Hide until something new comes up">Hide for today</button></div>
-  <ul class="list">${list.map(i=>`<li><i class="rd ${cls(i.n)}"></i><a class="grow" href="#${i.tab}" data-tab="${i.tab}" style="color:inherit;text-decoration:none"><b>${esc(i.t)}</b>${i.sub?`<small>${esc(i.sub)}</small>`:""}</a><span class="when ${cls(i.n)}">${when(i.n)}</span></li>`).join("")}</ul>
+  <ul class="list">${list.map(i=>`<li><i class="rd ${cls(i.n)}"></i><a class="grow" href="#${i.tab}" data-tab="${i.tab}" style="color:inherit;text-decoration:none"><b>${esc(i.t)}</b>${i.nw||""}${i.sub?`<small>${esc(i.sub)}</small>`:""}</a><span class="when ${cls(i.n)}">${when(i.n)}</span></li>`).join("")}</ul>
   ${items.length>list.length?`<button class="more" data-act="remMore">Show ${items.length-list.length} more</button>`:all&&items.length>SHOW+1?`<button class="more" data-act="remMore">Show less</button>`:""}</section>`;
 }
 V.today=()=>{
@@ -1235,7 +1280,7 @@ V.today=()=>{
    <section><h2 style="margin-left:4px">Your day</h2><div class="tiles">
     <div class="tile"><h2>${icon("skills")}Daily skills</h2>${S.skills.slice(0,4).map(s=>`<button class="sw${s.days[t]?" on":""}" data-act="skill" data-id="${esc(s.id)}" role="switch" aria-checked="${!!s.days[t]}"><i></i><span class="grow">${esc(s.name)}</span><span class="mute">🔥${streak(s)}</span></button>`).join("")||`<p class="mute" style="margin:0">No skills yet.</p>`}<span class="foot">${S.skills.filter(s=>s.days[t]).length} / ${S.skills.length} done</span></div>
     <div class="tile"><h2>${icon("todo")}To-do</h2>${openTodos.slice(0,4).map(x=>`<button class="sw" data-act="todo" data-id="${esc(x.id)}" role="switch" aria-checked="false"><i></i><span class="grow">${subj(x.subjectId)?`<span class="dot" style="display:inline-block;width:9px;height:9px;margin-right:6px;vertical-align:middle;background:${esc(subj(x.subjectId).color)}"></span>`:""}${esc(x.text)}${x.due?` <span class="mute"${daysUntil(x.due)<0?' style="color:var(--red)"':""}>· ${daysUntil(x.due)<0?"overdue":whenTxt(daysUntil(x.due))}</span>`:""}</span></button>`).join("")||`<p class="mute" style="margin:0">All clear.</p>`}<span class="foot">${openTodos.length} open · ${todosDone(S,1)} done today</span></div>
-    <div class="tile"><h2>${icon("calendar")}Coming up</h2>${upcoming().slice(0,3).map(e=>`<div><b style="font-size:14px">${esc(e.title)}</b><br><span class="mute">${whenTxt(daysUntil(e.date))}</span></div>`).join("")||`<p class="mute" style="margin:0">Nothing due.</p>`}<span class="foot"><a href="#calendar">Open calendar</a></span></div>
+    <div class="tile"><h2>${icon("calendar")}Coming up</h2>${upcoming().slice(0,3).map(e=>`<div><b style="font-size:14px">${esc(e.title)}</b>${newPill(e)}<br><span class="mute">${whenTxt(daysUntil(e.date))}</span></div>`).join("")||`<p class="mute" style="margin:0">Nothing due.</p>`}<span class="foot"><a href="#calendar">Open calendar</a></span></div>
     <div class="tile"><h2>${icon("goals")}Goals</h2>${S.goals.slice(0,3).map(g=>`<div><div class="row" style="font-size:14px"><span class="grow">${esc(g.title)}</span><span class="mute num">${Math.round(Math.min(100,g.target?g.cur/g.target*100:0))}%</span></div><div class="bar"><i style="width:${Math.min(100,g.target?g.cur/g.target*100:0)}%"></i></div></div>`).join("")||`<p class="mute" style="margin:0">No goals yet.</p>`}<span class="foot">Gym ${gymDays(S,7)} day${gymDays(S,7)===1?"":"s"} this week</span></div>
    </div></section>
    <section class="card"><h2>Members</h2><div class="members">${[me,...buddyIds()].map(mem).join("")}<button class="mem" data-tab="duo"><span class="av add">+</span>Invite<small>Share the link</small></button></div></section>
@@ -1519,7 +1564,7 @@ function render(){
   if(pk)m.querySelectorAll(":scope>.card:not(.peekbar)").forEach(c=>{const h=c.querySelector("h2");if(h&&c.innerText.trim()===h.innerText.trim())c.style.display="none"});
   if(entering){[m,...m.querySelectorAll(".dash>.stack,.tiles,.cols,.shelf")].forEach(g=>[...g.children].forEach((k,i)=>k.style.setProperty("--i",Math.min(i,12))));try{countUp(m)}catch(e){}clearTimeout(render.t);render.t=setTimeout(()=>m.classList.remove("enter"),1600)}
   if(fk){const el=m.querySelector(`[data-item="${fk[0]}"] [data-f="${fk[1]}"]`);if(el)el.focus()}
-  presPaint();presSoon();chatBadge();if(tab==="chat"&&!pk)chatOpened();
+  presPaint();presSoon();chatBadge();bellPaint();notifPanel();if(tab==="chat"&&!pk)chatOpened();
   if(tab==="today"&&!pk){try{startHero()}catch(e){}}
   if(popAt){const el=m.querySelector(`[data-act="${popAt.act}"][data-id="${CSS.escape(popAt.id||"")}"]`);if(el){el.classList.add("pop")}popAt=null}
 }
@@ -1583,6 +1628,14 @@ const ACT={
   course:id=>{ui.course=id;render()},
   delCourse:id=>{const c=G().courses.find(x=>x.id===id);if(!c)return;if(c.canvasId){if(confirm("Hide this Canvas course? It won't come back on sync. (Show hidden courses, on this tab, brings it back.)"))change(()=>{const g=G();g.hidden=(g.hidden||[]).concat(c.canvasId);g.courses=g.courses.filter(x=>x.id!==id)},"Course hidden");return}if(confirm("Delete this course and its grades?"))change(()=>G().courses=G().courses.filter(c=>c.id!==id),"Course deleted")},
   gradesNow:()=>gradesSync(true),
+  notif:()=>{ui.notifOpen=!ui.notifOpen;if(ui.notifOpen){const n=unseenN();notifPanel();if(n)change(()=>{S.notifSeen=Date.now()})}else notifPanel()},
+  notifClose:()=>{ui.notifOpen=false;notifPanel()},
+  notifGo:t=>{ui.notifOpen=false;tab=t;history.replaceState(null,"","#"+t);render();scrollTo(0,0)},
+  ackEv:id=>{const e=find("events",id);if(e)change(()=>{e.ack=true})},
+  ackAll:()=>change(()=>{freshList().forEach(e=>e.ack=true);S.notifSeen=Date.now()},"All caught up"),
+  openEv:id=>{const e=find("events",id);if(!e)return;ui.notifOpen=false;ui.calSel=e.date;ui.calMonth=e.date.slice(0,7);tab="calendar";history.replaceState(null,"","#calendar");change(()=>{e.ack=true});scrollTo(0,0)},
+  osNotify:(_,el)=>{if(!("Notification" in window))return;if(!el.checked){localStorage.setItem("duoTracker.osNotify","0");notifPanel();return}
+    Notification.requestPermission().then(p=>{localStorage.setItem("duoTracker.osNotify",p==="granted"?"1":"0");notifPanel();toast(p==="granted"?"Pop-ups on for this device":"Your browser said no. You can allow it in the site settings (the icon left of the address).")})},
   gTarget:v=>change(()=>{G().courses.find(x=>x.id===ui.course).target=+v}),
   planCat:id=>change(()=>{const c=G().courses.find(x=>x.id===ui.course),k=c&&c.cats.find(x=>x.id===id);if(k)c.items.push({id:uid(),name:k.name,catId:k.id,max:100,exp:"",score:""})},"Added. Give it a guess in Expected if you like"),
   newSem:()=>{const c=G().courses.find(x=>x.id===ui.course);if(c&&confirm(`Start a new semester for ${c.name}? This clears its assignments and category averages but keeps the categories, weights and target. (Settings → Backups has today's copy if you change your mind.)`))change(()=>{c.items=c.items.filter(it=>it.canvasId);c.cats.forEach(k=>{delete k.avg;delete k.n})},"Fresh semester. Add assignments as they come")},
@@ -1619,7 +1672,7 @@ const FORMS={
   item:f=>change(()=>{const c=G().courses.find(x=>x.id===ui.course);c.items.push({id:uid(),name:f.label.trim(),catId:f.cat||"",max:+f.max||0,exp:f.exp===""?"":+f.exp,score:f.score===""?"":+f.score})}),
   target:f=>change(()=>{G().courses.find(x=>x.id===ui.course).target=+f.t||90}),
   subj:f=>change(()=>S.subjects.push({id:uid(),name:f.label.trim(),color:f.color})),
-  evEdit:f=>{ui.evEdit="";change(()=>{const e=find("events",f.id);if(!e)return;const t=f.title.trim()||e.title;if(e.src==="canvas"&&(t!==e.title||f.date!==e.date||(f.time||"")!==(e.time||"")))e.edited=true;let more=0;const ns=f.subjectId&&subj(f.subjectId)?f.subjectId:"";if(e.src==="canvas"&&e.course&&ns!==(e.subjectId||"")){if(!canvasMapped(e.course)){S.canvasMap[e.course]=ns;e.subjHand=false;more=canvasRetag(e.course)-1}else e.subjHand=ns!==canvasSubjFor(e.course)}
+  evEdit:f=>{ui.evEdit="";change(()=>{const e=find("events",f.id);if(!e)return;e.ack=true;const t=f.title.trim()||e.title;if(e.src==="canvas"&&(t!==e.title||f.date!==e.date||(f.time||"")!==(e.time||"")))e.edited=true;let more=0;const ns=f.subjectId&&subj(f.subjectId)?f.subjectId:"";if(e.src==="canvas"&&e.course&&ns!==(e.subjectId||"")){if(!canvasMapped(e.course)){S.canvasMap[e.course]=ns;e.subjHand=false;more=canvasRetag(e.course)-1}else e.subjHand=ns!==canvasSubjFor(e.course)}
     e.title=t;if(f.date)e.date=f.date;e.time=f.time||"";e.type=["test","assignment","other"].includes(f.type)?f.type:e.type;e.subjectId=ns;if(more)setTimeout(()=>toast(`Saved. ${more} other ${e.course} item${more>1?"s":""} moved to ${ns?subj(ns).name:"no subject"} too`,true),50);e.w=WT[f.w]&&e.type!=="other"?f.w:"";e.remind=+f.remind;ui.calSel=e.date},"Saved")},
   event:f=>change(()=>{S.events.push({id:uid(),title:f.title.trim(),date:f.date,time:f.time,type:f.type,w:WT[f.w]&&f.type!=="other"?f.w:"",subjectId:f.subjectId,remind:+f.remind,done:false});ui.calSel=f.date;ui.calMonth=f.date.slice(0,7)},"Added to calendar"),
   colSchool:f=>change(()=>{const cur=!!f.curious;CO().schools.push({id:uid(),name:f.name.trim(),type:f.type,status:cur?"Curious":"Researching",plan:f.plan||"",deadline:f.deadline||"",aidDeadline:"",why:"",check:cur?[]:DEFAULT_CHECK.map(t=>({id:uid(),text:t,done:false}))});syncCollegeEvents()}),
@@ -1646,6 +1699,7 @@ const FORMS={
   settings:f=>change(()=>{S.unit=f.unit;S.studyGoal=Math.max(10,+f.sg||120);S.nick=f.nick.trim().slice(0,30)},"Saved"),
   import:f=>{try{restoreFrom(JSON.parse(f.json),"the pasted backup")}catch(e){toast("That doesn't look like a backup")}}
 };
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ui.notifOpen){ui.notifOpen=false;notifPanel()}});
 document.addEventListener("input",e=>{if(e.target.dataset&&"whatif" in e.target.dataset){const c=G().courses.find(x=>x.id===ui.course),v=+e.target.value,g=c&&finishAt(c,v),m=document.getElementById("main"),set=(k,t)=>{const el=m.querySelector(`[data-wi="${k}"]`);if(el)el.textContent=t};set("p",v+"%");set("g",pct(g));set("l",letter(g));return}if(e.target.id==="chatIn"){ui.chatDraft=e.target.value;chatGrow(e.target);return}const f=e.target.dataset&&e.target.dataset.rf;if(f&&f!=="day"&&me)rfEdit(rfDay,f,e.target.value.slice(0,5000))});
 document.addEventListener("change",e=>{const wid=e.target.dataset&&e.target.dataset.w;if(!wid||peek)return;const v=e.target.value;if(!WT[v])return;setTimeout(()=>change(()=>{const x=find("events",wid);if(x)x.w=v},"Marked "+WT[v].toLowerCase()),0)});
 document.addEventListener("change",e=>{const c=e.target.dataset&&e.target.dataset.cmap;if(c==null||peek)return;const v=e.target.value&&subj(e.target.value)?e.target.value:"";setTimeout(()=>{let n=0;change(()=>{S.canvasMap[c]=v;n=canvasRetag(c)});toast(`${c} → ${v?subj(v).name:"no subject"}${n?` (${n} moved)`:""}`,true)},0)});
