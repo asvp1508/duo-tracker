@@ -453,6 +453,134 @@ main.peeking>.card:not(.peekbar){border-color:var(--blue)}
 main.peeking [data-form],main.peeking button.x,main.peeking details:has([data-form]){display:none!important}
 main.peeking :disabled{cursor:default}
 .seeall{margin-top:8px;min-height:36px;font-size:13px}
+/* Dharma: chariot game */
+.kqk{display:block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.kql{display:block;font-size:.8rem;font-weight:700;color:var(--mute);margin-bottom:6px}
+.kqhero{overflow:hidden}
+.kqtop{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.kqtop h2{margin:6px 0 0;font-size:1.45rem;letter-spacing:-.01em}
+.kqscore{display:flex;flex-direction:column;align-items:flex-end;text-align:right;min-width:150px}
+.kqscore .big{font-size:2.6rem;line-height:1;font-weight:800;color:var(--sun1)}
+.kqscore span{font-weight:700}.kqscore small{color:var(--mute);font-weight:600;margin-top:2px}.kqscore small.up{color:var(--ok)}
+.kqscene{margin:14px -6px 4px;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--panel2) 60%,transparent)}
+.kqscene svg{display:block;width:100%;height:auto}
+.kqtick path{stroke:var(--line);stroke-width:2}.kqtick.past path{stroke:var(--sun1);opacity:.7}.kqtick.now path{stroke:var(--sun1);stroke-width:4}
+.kqtick text{font:700 11px Manrope,sans-serif;fill:var(--mute);text-anchor:middle}
+.kqhorse .kqhg{stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;transform-box:fill-box;transform-origin:50% 90%}
+.kqhorse .hb{fill:color-mix(in srgb,var(--ink) 82%,transparent);stroke:none}.kqhorse .hm,.kqhorse .ht{stroke-width:3}
+.kqhorse .hl path{stroke-width:3;transform-box:fill-box;transform-origin:50% 0}
+.kqhorse.calm .hb{fill:var(--sun1)}.kqhorse.calm .kqhg{stroke:var(--sun1)}
+.kqhorse.wild .hb{fill:var(--late)}.kqhorse.wild .kqhg{stroke:var(--late);animation:kqrear 1.1s ease-in-out infinite}
+.kqhn{font:800 9px Manrope,sans-serif;fill:var(--mute);text-anchor:middle;letter-spacing:.04em;text-transform:uppercase}
+.kqhorse.wild .kqhn{fill:var(--late)}.kqhorse.calm .kqhn{fill:var(--ink)}
+.kqpole{stroke:#8a5d37;stroke-width:3}
+.kqbody{fill:#8a5d37;stroke:#5b3a20;stroke-width:2}.kqrim{fill:none;stroke:var(--sun1);stroke-width:3}
+.kqmast{stroke:#5b3a20;stroke-width:2.5}.kqflag{stroke:none}.kqflag.f0{fill:var(--sun1)}.kqflag.f1{fill:var(--red)}.kqflag.f2{fill:var(--blue)}
+.kqwheel circle{fill:none;stroke:var(--sun1);stroke-width:3.5}.kqwheel path{stroke:var(--sun1);stroke-width:2}.kqwheel .hub{fill:var(--sun1)}
+.kqwheel{animation:kqspin 3s linear infinite}.trot .kqwheel{animation-duration:1.6s}.fast .kqwheel{animation-duration:.8s}
+.kqdust circle{fill:var(--mute);opacity:0}.trot .kqdust circle,.fast .kqdust circle{animation:kqdust 1.2s ease-out infinite}
+.kqdust circle:nth-child(2){animation-delay:.2s}.kqdust circle:nth-child(3){animation-delay:.4s}.kqdust circle:nth-child(4){animation-delay:.6s}.kqdust circle:nth-child(5){animation-delay:.8s}
+.kqhorse.calm .l1,.kqhorse.calm .l3{animation:kqleg .7s ease-in-out infinite alternate}.kqhorse.calm .l2,.kqhorse.calm .l4{animation:kqleg .7s ease-in-out infinite alternate-reverse}
+.walk .kqhorse .hl path{animation-duration:1.4s!important}.fast .kqhorse .hl path{animation-duration:.35s!important}
+.kqhorse.calm .kqhg{animation:kqbob .7s ease-in-out infinite alternate}.fast .kqhorse.calm .kqhg{animation-duration:.35s}
+.kqhorse.h1 .kqhg,.kqhorse.h3 .kqhg{animation-delay:-.3s}
+@keyframes kqspin{to{transform:translate(36px,140px) rotate(360deg)}}
+.kqwheel{transform-origin:0 0}
+@keyframes kqleg{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+@keyframes kqbob{to{transform:translateY(-2px)}}
+@keyframes kqrear{0%,100%{transform:rotate(0)}40%{transform:rotate(-22deg) translateY(-3px)}60%{transform:rotate(-16deg)}}
+@keyframes kqdust{0%{opacity:.35;transform:translate(0,0)}100%{opacity:0;transform:translate(-18px,-8px) scale(1.6)}}
+@media (prefers-reduced-motion:reduce){.kqscene *{animation:none!important}}
+.kqwild{display:grid;gap:8px;margin:10px 0 4px}.kqwild>div{padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--late) 45%,var(--line));background:color-mix(in srgb,var(--late) 8%,transparent);gap:10px;flex-wrap:wrap}
+.kqsteps{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;counter-reset:s}
+.kqsteps li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);position:relative}
+.kqsteps li i{font-style:normal;font-weight:800;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--line);margin-bottom:4px}
+.kqsteps li b{font-size:.92rem}.kqsteps li small{color:var(--mute);font-weight:600;font-size:.75rem}
+.kqsteps li.ok i{background:var(--ok);color:#04210f}.kqsteps li.cur{border-color:var(--sun1);box-shadow:0 0 0 1px var(--sun1) inset}
+.kqnight{padding-top:14px}
+.kqbox{display:block}.kqbox.done{display:block}
+.kqsealed{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--sun1) 22%,transparent);color:var(--sun1);flex:none}.kqsealed svg{width:22px;height:22px}
+.kqhd{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.kqhd .kqk{color:var(--sun1)}
+.kqrule{color:var(--ink)}
+.kqq{margin-top:12px}
+.kqs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.kqs button{display:flex;flex-direction:column;align-items:center;gap:0;padding:8px 4px;min-height:58px;transition:transform .15s}
+.kqs button b{font-size:1.35rem;line-height:1.1}.kqs button small{font-size:.7rem;color:var(--mute);font-weight:700}
+.kqs button.on{background:var(--sun1);border-color:var(--sun1);color:#1d1300}.kqs button.on small{color:#1d1300;opacity:.75}
+.kqs button:active,.kqgs button:active,.kqh button:active{transform:scale(.94)}
+.kqgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kqgcol{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;border:1px solid var(--line)}
+.kqgcol small{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.kqgcol button{min-height:36px;font-size:.9rem;padding:4px 8px}
+.kqgcol.sa{--gc:var(--ok)}.kqgcol.ra{--gc:var(--sun2)}.kqgcol.ta{--gc:var(--blue)}
+.kqgcol button.on{background:var(--gc);border-color:var(--gc);color:#05141c}
+.kqg{font-weight:700}.kqg.sa{color:var(--ok)}.kqg.ra{color:var(--sun2)}.kqg.ta{color:var(--blue)}
+.kqxtra{gap:18px;flex-wrap:wrap;align-items:flex-start}
+.kqh{gap:8px;flex-wrap:wrap}.kqh button{min-height:38px}.kqh button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kqh label{display:inline-flex}.kqh label input,.kqpills input{position:absolute;opacity:0;pointer-events:none}
+.kqh label span,.kqpills label span{display:inline-flex;flex-direction:column;padding:8px 12px;border-radius:10px;border:1px solid var(--line);cursor:pointer;font-weight:700;font-size:.9rem}
+.kqh label input:checked+span,.kqpills label input:checked+span{border-color:var(--sun1);box-shadow:0 0 0 1px var(--sun1) inset;background:color-mix(in srgb,var(--sun1) 14%,transparent)}
+.kqh label input:focus-visible+span,.kqpills label input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.kqline{margin-top:14px;gap:8px}.kqbox button.go:disabled{opacity:.4;cursor:not-allowed}
+.kqin{animation:rise .45s calc(var(--i,0)*70ms) cubic-bezier(.2,.9,.3,1.1) both}
+.kqfine{font-size:.78rem;margin:10px 0 0}
+.kqback{margin:0 0 6px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--ok) 12%,transparent);font-weight:600}
+.kqmiss{margin-top:10px}
+.kqtoday{padding:16px 18px;border-color:color-mix(in srgb,var(--sun1) 40%,var(--line))}
+.kqbox.compact .kqhd{flex-direction:row;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:0}
+.kqfield{margin-top:14px}.kqfield:first-of-type{margin-top:4px}
+.kqbig{margin:2px 0;font-weight:700;font-size:1.02rem}
+.kqtag{display:inline-block;font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--line);vertical-align:2px;white-space:nowrap}
+.kqtag.kq-nk{background:color-mix(in srgb,var(--sun1) 25%,transparent)}.kqtag.kq-st{background:color-mix(in srgb,var(--blue) 25%,transparent)}.kqtag.kq-in{background:color-mix(in srgb,var(--late) 25%,transparent)}.kqtag.kq-sw{background:color-mix(in srgb,var(--ok) 25%,transparent)}.kqtag.kq-ok{background:color-mix(in srgb,var(--ok) 25%,transparent)}
+.kqideas,.kqex{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+.kqidea{min-height:30px;font-size:.8rem;padding:4px 10px;border-radius:999px;font-weight:600}
+.kqpills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}.kqpills label{position:relative}.kqpills label span small{font-weight:600;color:var(--mute);font-size:.72rem}
+.kqhp label span{padding:6px 10px;font-size:.82rem}
+.kqrf .row{gap:8px}
+.kqdots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
+.kqdots div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.kqdots i{font-style:normal;width:100%;aspect-ratio:1;max-width:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;border:1px solid var(--line);color:var(--mute)}
+.kqdots .on i{color:#05141c;border:0}.kqdots .on.sa i{background:var(--ok)}.kqdots .on.ra i{background:var(--sun2)}.kqdots .on.ta i{background:var(--blue)}
+.kqdots .fut i{opacity:.4;border-style:dashed}.kqdots .now i{box-shadow:0 0 0 2px var(--sun1)}
+.kqdots small{font-size:.7rem;color:var(--mute);font-weight:700}
+.kqpause{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:12px;border-radius:12px;border:1px solid var(--line)}
+.kqpause.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.kqtheir{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--panel2)}
+.kqquiet{margin-top:12px;padding:12px;border-radius:12px;border:1px dashed var(--line);display:grid;gap:8px;justify-items:start}
+.kqcall{display:block;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--sun1) 50%,var(--line));background:color-mix(in srgb,var(--sun1) 8%,transparent);margin-bottom:12px}
+.kqcallwrap .kqcall{margin:0;padding:16px 18px}.kqcall .kqk{color:var(--sun1);margin-bottom:4px}
+.kqvs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 1.6fr;gap:10px;margin-bottom:6px}
+.kqvs>div{padding:10px;border-radius:12px;background:var(--panel2);display:flex;flex-direction:column}
+.kqvs b{font-size:1.5rem}.kqvs span{font-weight:700;font-size:.82rem}.kqvs small{color:var(--mute);font-weight:600;font-size:.74rem}
+.kqgbar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 6px;gap:2px}.kqgbar i.sa{background:var(--ok)}.kqgbar i.ra{background:var(--sun2)}.kqgbar i.ta{background:var(--blue)}
+.kqdf textarea{width:100%;font:16px/1.5 Manrope,sans-serif;padding:10px 12px;margin-bottom:8px}
+.kqboss{margin-top:14px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(120deg,color-mix(in srgb,var(--bc) 18%,transparent),transparent 70%)}
+section.kqboss{margin-top:0}
+.kqboss>b{font-size:1.3rem}.b-kama{--bc:var(--sun2)}.b-krodha{--bc:var(--late)}.b-moha{--bc:var(--blue)}
+.kqtogether{margin:14px 0 0;font-size:.9rem;color:var(--mute)}.kqtogether b{color:var(--ink)}
+.kqdrop{margin:0}.kqdrop blockquote{margin:6px 0 0;font-size:1.12rem;font-weight:700;line-height:1.45;max-width:60ch}
+.kqbox.done .kqdrop{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.kqverse{border-left:3px solid var(--sun1)}
+.kqpgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kqpgrid>div{padding:12px;border-radius:12px;border:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.kqpgrid p{margin:0;font-size:.86rem;color:var(--mute)}.kqpgrid small{color:var(--mute);font-weight:700;font-size:.72rem;margin-top:auto}
+.kqrules{margin-top:12px}.kqrules summary{cursor:pointer;font-weight:700}.kqrules ul{margin:8px 0 0;padding-left:20px;color:var(--mute)}.kqrules li{margin:4px 0}
+.kqseason{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:4px}
+.kqseason div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.kqseason i{width:100%;height:10px;border-radius:4px;background:var(--line)}.kqseason i.on{background:var(--red)}.kqseason i.b.on{background:var(--blue)}
+.kqseason .fut i{opacity:.4}.kqseason .now small{color:var(--sun1)}.kqseason small{font-size:.65rem;color:var(--mute);font-weight:700}
+.kqkey{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--red);vertical-align:-1px}.kqkey.b{background:var(--blue)}
+.kqlegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 2px 0;font-size:.82rem}.kqlegend span{display:inline-flex;align-items:center;gap:6px}.kqlegend i{width:10px;height:10px;border-radius:50%;background:var(--line)}.kqlegend .calm i{background:var(--sun1)}.kqlegend .wild i{background:var(--late)}.kqlegend .wild b,.kqlegend .wild small{color:var(--late)}.kqlegend small{color:var(--mute);font-weight:600}
+.kqhorse.idle{opacity:.45}
+@media (max-width:720px){
+ .kqscore{align-items:flex-start;text-align:left;flex-direction:row;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.kqscore .big{font-size:2rem}
+ .kqsteps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kqgs{grid-template-columns:1fr}.kqgcol{flex-direction:row;flex-wrap:wrap;align-items:center}.kqgcol small{width:64px}.kqgcol button{flex:1}
+ .kqvs{grid-template-columns:repeat(2,minmax(0,1fr))}.kqvs .kqgm{grid-column:1/-1}
+ .kqpgrid{grid-template-columns:1fr 1fr}
+ .kqseason{grid-template-columns:repeat(9,minmax(0,1fr))}
+ .kqscene{margin:12px -10px 4px}
+}
 </style>
 </head>
 <body>
@@ -462,7 +590,7 @@ main.peeking :disabled{cursor:default}
 <div id="toast"><span id="toastMsg"></span><button id="undo">Undo</button></div>
 <script>
 {
-const TABS=[["today","Today"],["duo","Duo"],["chat","Chat"],["study","Study"],["calendar","Calendar"],["todo","To-do"],["food","Food"],["gym","Gym"],["sleep","Sleep"],["time","Time"],["skills","Skills"],["goals","Goals"],["stats","Stats"],["reflect","Reflect"],["grades","Grades"],["college","College"],["settings","Settings"]];
+const TABS=[["today","Today"],["duo","Duo"],["chat","Chat"],["dharma","Dharma"],["study","Study"],["calendar","Calendar"],["todo","To-do"],["food","Food"],["gym","Gym"],["sleep","Sleep"],["time","Time"],["skills","Skills"],["goals","Goals"],["stats","Stats"],["reflect","Reflect"],["grades","Grades"],["college","College"],["settings","Settings"]];
 const CATS=["Study","Class","Gym","Work","Sleep","Social","Phone / screens","Chores","Other"];
 const LOGS=["food","sets","time","sleep"];
 let KEY="duoTracker.v1";
@@ -1471,7 +1599,7 @@ function groupedEvents(evs,mode){mode=CAL_SORT[mode]?mode:"w";const byDate=(a,b)
   return ks.map(k=>{const sc=mode==="subject"?S.subjects.find(x=>x.name===k):null;return `<div class="wgrp">${sc?`<span class="dot" style="background:${esc(sc.color)}"></span>`:""}<b>${esc(k)}</b><span class="mute">${g.get(k).length}</span></div>${eventList(g.get(k))}`}).join("")||eventList([])}
 const upcoming=()=>S.events.filter(e=>!e.done&&daysUntil(e.date)>=0).sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1);
 function buddyStatus(id){const X=buddies[id];return `<li><span class="av" style="background:${COLORS[buddyIds().indexOf(id)%4]}">${esc(firstName(id).slice(0,1).toUpperCase())}</span><span class="grow"><b>${esc(nameOf(id))}</b><br><span class="mute">${X.timer?esc(timerLabel(X,X.timer))+" now, "+fmtDur(Date.now()-X.timer.start):"Studied "+fmtDur(studyMs(X,1))+" today"} · 🔥 ${topStreak(X)} · ${X.skills.filter(s=>s.days[today(X)]).length}/${X.skills.length} skills</span></span><button data-act="peek" data-id="${esc(id)}">See all</button>${chatOff()?"":`<button data-tab="chat">Text</button>`}<button data-act="nudge" data-id="${esc(id)}" data-n="👋 Get to work!">Nudge</button></li>`}
-const IC={stats:'<path d="M3 20h18"/><path d="M4 15l4.5-5 4 3.5L20 6"/><circle cx="20" cy="6" r="1.2"/>',day:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M10.5 13l-2 2 2 2M13.5 13l2 2-2 2"/>',chat:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/>',reflect:'<path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',college:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',today:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',duo:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.8.2 4.5 2 5 5"/>',study:'<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/>',calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/>',food:'<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.3-3.5 4-3.5 7.5V14H17"/>',gym:'<path d="M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12"/>',sleep:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',skills:'<path d="M12 3c1 3.5 5 5.4 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.3 1.6 1.1 2.6 2.3 2.8C11 8.4 11.2 5.4 12 3z"/>',grades:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',goals:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>',plus:'<path d="M12 5v14M5 12h14"/>',play:'<path d="M8 5.5v13l10.5-6.5z"/>',drop:'<path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/>',bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'};
+const IC={dharma:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M12 3.5v6.5M12 14v6.5M3.5 12H10M14 12h6.5M6 6l4.6 4.6M13.4 13.4L18 18M18 6l-4.6 4.6M10.6 13.4L6 18"/>',stats:'<path d="M3 20h18"/><path d="M4 15l4.5-5 4 3.5L20 6"/><circle cx="20" cy="6" r="1.2"/>',day:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M10.5 13l-2 2 2 2M13.5 13l2 2-2 2"/>',chat:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/>',reflect:'<path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',college:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',today:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',duo:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.8.2 4.5 2 5 5"/>',study:'<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/>',calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/>',food:'<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.3-3.5 4-3.5 7.5V14H17"/>',gym:'<path d="M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12"/>',sleep:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',skills:'<path d="M12 3c1 3.5 5 5.4 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.3 1.6 1.1 2.6 2.3 2.8C11 8.4 11.2 5.4 12 3z"/>',grades:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',goals:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>',plus:'<path d="M12 5v14M5 12h14"/>',play:'<path d="M8 5.5v13l10.5-6.5z"/>',drop:'<path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/>',bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'};
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||""}</svg>`;
 const initial=id=>esc((firstName(id)||"?").slice(0,1).toUpperCase());
 function dial(frac,big,small,id){
@@ -1546,7 +1674,7 @@ V.today=()=>{
    <div class="over"><span class="mute" style="font-weight:700">${parseD(today()).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</span><h1>${greet},<br><em>${esc(bdLive()&&bdShowHer()?BD.name:firstName(me))}.</em></h1><p style="margin:0;font-weight:600;max-width:40ch">${esc(sub)} ${S.skills.filter(s=>s.days[t]).length} of ${S.skills.length} skills done today.</p>
    <div class="chips"><div class="chip"><b>${fmtDur(studied)}</b><span>studied today</span></div><div class="chip"><b>🔥 ${topStreak(S)}</b><span>best streak</span></div><div class="chip"><b>${gymDays(S,7)}</b><span>gym days this week</span></div><div class="chip"><b>${heroCount(S)}</b><span>wins in 4 weeks</span></div></div></div>
    <div class="legend"><span><i style="background:var(--red)"></i>You</span>${buddyIds().map(b=>`<span><i style="background:var(--blue)"></i>${esc(firstName(b))}</span>`).join("")}<span class="desc">Each dot is a study session, workout, night of sleep, skill day or meal day from the last 4 weeks. Drag to spin.</span></div></section>
-  ${ckCard()}${talkCard("today")}${remindHTML(due,todoDue)}
+  ${ckCard()}${kqToday()}${talkCard("today")}${remindHTML(due,todoDue)}
   <div class="dash"><div class="stack">
 
    ${empty?`<section class="card"><h2>Set up in two minutes</h2><p style="margin:0">Add subjects in <a href="#study">Study</a>, tests and due dates in <a href="#calendar">Calendar</a>, and a daily skill or two in <a href="#skills">Skills</a>.</p></section>`:""}
@@ -2319,6 +2447,269 @@ document.addEventListener("change",e=>{const c=e.target.dataset&&e.target.datase
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.rf==="day"&&e.target.value){rfDay=e.target.value>today()?today():e.target.value;render()}});
 document.addEventListener("keydown",e=>{if(e.target.id==="chatIn"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.target.form.requestSubmit()}});
 document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.keep)ui.colOpen[d.dataset.keep]=d.open},true);
+/* ---------- Dharma: "Chariot", the co-op character game ----------
+   18-day seasons (the 18 days of Kurukshetra, the 18 chapters). Inside a season, a weekly loop: Sunday you name your
+   battlefield, Monday your duo (your Charioteer) gives you one rule from one of the four pillars, every night a 2-tap
+   check-in, Sunday a debrief and a boss (Kama, Krodha or Moha) you beat together on Monday.
+   The chariot is the picture: 5 horses (Focus, Speech, Cravings, Screens, Temper). Your reins impulse rides one horse.
+   Hold it and it runs calm; slip (and own it) and it goes wild until you hold again or your duo steadies it.
+   Extras: a daily effort bet your duo verifies, and "Pull the reins" invitations (no clock, silence costs nothing).
+   Lives in S.kq (shared with your duo like the rest of S; private thoughts belong in Reflect):
+   S.kq={wk:{<monday>:{area,reins,horse,give:{p,rule,at},self:{p,rule,at},deb:{f,held,at}}}, n:{<day>:{s,g,h,line,at}},
+     pz:{<day>:n}, pause:{start}, bet:{<day>:{t,done}}, ver:{<their day>:at}, calls:[{id,to,q,at}], ans:{<callId>:{line,at}},
+     steady:{<their day>:at}, boss:{<monday>:at}, nudged:{<uid>:<their last report day>}, skip:<day>}
+   Rules underneath the game: honesty never costs points (a 1-5 never changes them, a slip owned scores 0, never minus,
+   nothing ever subtracts, only a night you don't report breaks a streak); nobody's slip or silence costs the other
+   anything; your only scoreboard is your own last week. Separate from study/to-do points on purpose. */
+const KQ_P={
+ nk:{n:"Nishkama Karma",s:"Action, not results",v:["2.47","You have a right to your work, but never to its fruits."],how:"You score for doing and reporting, never for how it turned out. Your 1 to 5 never changes your points, and grades never count.",ex:["Start the hardest thing first, 25 minutes, before anything else","No checking grades this week. Just do the work.","Two focused hours a day. The result isn't your business."]},
+ st:{n:"Sthitaprajna",s:"A steady mind",v:["2.56","One whose mind is not shaken by sorrow, who does not crave pleasure, free of fear and anger, is called a sage of steady mind."],how:"When something sets you off, hit Pause and wait 10 minutes before you react. Each pause scores, up to 3 a day.",ex:["When something sets you off, hit Pause and wait 10 minutes before replying","No arguing over text. Talk in person or wait till morning.","One slow breath before answering anyone who annoys you"]},
+ in:{n:"Indriya Nigraha",s:"Hold the reins",v:["2.67","When the mind runs after the wandering senses, it carries away judgment, as the wind carries a boat off course."],how:"One impulse you hold back every day, riding one of the five horses. Held: +5 times your streak. Slipped and owned it: 0, never minus, and your streak lives.",ex:["Phone out of the bedroom after 11 PM","No YouTube or games until homework is done","No junk food after dinner"]},
+ sw:{n:"Swadharma",s:"Your own path",v:["3.35","Better your own path done imperfectly than another's path done well."],how:"Your only scoreboard is you, last week. This tab never ranks you against your duo.",ex:["Beat your own study hours from last week, nobody else's","No checking anyone's grades, stories or rankings this week","Make your own plan, not the one your friends picked"]}};
+const KQ_H=[["focus","Focus"],["speech","Speech"],["crave","Cravings"],["screen","Screens"],["temper","Temper"]];
+const KQ_AREAS=["Putting off hard work","Losing my temper","Overthinking results","Phone and scrolling","Comparing myself to others","Skipping the gym","Sleeping too late"];
+const KQ_REINS=[["Scrolling in bed","screen"],["Junk food","crave"],["Snapping back","temper"],["Switching tabs mid-work","focus"],["Talking trash","speech"]];
+const KQ_S=[[1,"Dropped it"],[2,"Barely"],[3,"Half"],[4,"Mostly"],[5,"Held it"]];
+const KQ_G=[["sa","Clear",["Steady","Focused","Calm"]],["ra","Restless",["Wired","Irritated","Anxious"]],["ta","Heavy",["Foggy","Lazy","Drained"]]];
+const KQ_PH=[[1,"Taming the horses","Days 1 to 6. Just show up every night and hold your one impulse."],[7,"Steady mind","Days 7 to 12. Pauses count double."],[13,"Kurukshetra finals","Days 13 to 18. Holding the reins counts double."]];
+const KQ_BOSS={kama:{n:"Kama",e:"craving and distraction",c:"No social media or games after 9 PM, both of you, all Monday."},krodha:{n:"Krodha",e:"anger and ego",c:"Wait 10 minutes before reacting to anything annoying, all Monday. Use Pause."},moha:{n:"Moha",e:"overthinking and self-doubt",c:"No checking grades or results on Monday. Do the work, report, done."}};
+const KQ_CALLS=["Effort or outcome? Reframe it in one line.","What's the next rep, right now?","What would Krishna tell you about this?"];
+/* coach-voice lines, one per season day; also shown after a rough night */
+const KQ_DROPS=[
+["2.47","You're mad at the scoreboard, not the play. Own the effort and run the next rep."],
+["2.3","This isn't you. Shake it off and stand up, the day isn't over."],
+["6.5","Nobody's coming to lift you. Good news: you're strong enough to do it yourself."],
+["2.14","Bad days come and go like weather. Don't make a decision in the rain."],
+["2.40","No real effort is ever wasted. Even a little today still counts."],
+["6.26","Your mind wandered. Fine. Bring it back, and again, and again. That's the whole drill."],
+["2.48","Win or lose, same face. Steady is a skill, and you're training it right now."],
+["2.63","Anger fogs the playbook. Pause first, then play."],
+["2.67","Your senses grab the wheel the second you stop holding it. Hands back on the reins."],
+["3.35","Their path isn't your path. Run your own race, even if it's messy."],
+["6.35","Yes, your mind is restless. Practice and letting go still work on it. Keep going."],
+["18.48","Every job has smoke on it. Don't quit your own work because it isn't perfect."],
+["6.17","Eat right, sleep right, work right. Balance beats hype every time."],
+["2.38","Treat the win and the loss the same, then go play. That's how you play free."],
+["5.10","Do the work and let it go. Like water off a lotus leaf, the result doesn't have to stick."],
+["6.6","Your mind is either your best teammate or your worst opponent. Today, you pick."],
+["4.42","Cut the doubt and get up. You already know what to do."],
+["11.33","The battle's already decided by the work you put in. Be the instrument. Go."]];
+const kqGuna=w=>(KQ_G.find(g=>g[2].includes(w))||[""])[0];
+const KQ_PAUSE=10*6e4;
+const kqOf=X=>{const k=X&&X.kq||{};return {wk:k.wk||{},n:k.n||{},pz:k.pz||{},bet:k.bet||{},ver:k.ver||{},calls:Array.isArray(k.calls)?k.calls:[],ans:k.ans||{},steady:k.steady||{},boss:k.boss||{},nudged:k.nudged||{},pause:k.pause||null,skip:k.skip||""}};
+const kqMe=()=>{S.kq=Object.assign({wk:{},n:{},pz:{},bet:{},ver:{},calls:[],ans:{},steady:{},boss:{},nudged:{}},S.kq||{});["wk","n","pz","bet","ver","ans","steady","boss","nudged"].forEach(k=>{if(!S.kq[k]||typeof S.kq[k]!=="object")S.kq[k]={}});if(!Array.isArray(S.kq.calls))S.kq.calls=[];return S.kq};
+const kqW=(K,w)=>K.wk[w]||{};
+const kqWeekOf=d=>{const g=parseD(d).getDay();return addDays(d,g===0?-6:1-g)};
+const kqDow=d=>parseD(d).getDay();
+const kqBud=()=>buddyIds()[0]||"";
+const kqBK=()=>{const b=kqBud();return b?kqOf(buddies[b]):null};
+const kqDiff=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
+const kqStreakAt=(K,d)=>{let n=0;while(K.n[d]){n++;d=addDays(d,-1)}return n};
+const kqStreak=(K,X)=>{const t=today(X);return kqStreakAt(K,K.n[t]?t:addDays(t,-1))};
+const kqMult=s=>s>=7?2:s>=3?1.5:1;
+const kqReinsOf=(K,w)=>{for(let i=0;i<8;i++){const x=kqW(K,addDays(w,-7*i));if(x.reins!=null)return {t:x.reins,h:x.horse||""}}return {t:"",h:""}};
+function kqRule(K,w,B){const own=kqW(K,w).self;if(own&&own.rule)return {...own,by:"self"};const g=B&&kqW(B,w).give;return g&&g.rule?{...g,by:"duo"}:null}
+const kqStarted=K=>Object.keys(K.wk).length>0||Object.keys(K.n).length>0;
+/* season: starts on the first day either of you played; 18 days each, then the next season begins */
+function kqSeason(d){d=d||today();const all=[kqOf(S),...buddyIds().map(b=>kqOf(buddies[b]))].flatMap(K=>Object.keys(K.n).concat(Object.keys(K.wk).filter(w=>K.wk[w].area).map(w=>addDays(w,-1)))).sort();
+  if(!all.length)return {on:false,num:1,day:1,start:d};const f=all[0]<=d?all[0]:d,k=kqDiff(f,d),num=Math.floor(k/18);return {on:true,num:num+1,day:k%18+1,start:addDays(f,num*18)}}
+const kqPhase=day=>KQ_PH.filter(p=>day>=p[0]).pop();
+const kqDayOfSeason=d=>kqSeason(d).day;
+function kqPts(K,w,B,upto){let p=0;for(let i=0;i<(upto??7);i++){const d=addDays(w,i),x=K.n[d],sd=kqStarted(K)?kqDayOfSeason(d):1;
+    if(x){p+=10;if(x.h===1)p+=5*kqMult(kqStreakAt(K,d))*(sd>=13?2:1)}
+    p+=5*(sd>=7&&sd<13?2:1)*Math.min(3,+K.pz[d]||0);
+    const bt=K.bet[d];if(bt&&bt.done){p+=10;if(B&&B.ver[d])p+=5}
+    if(B){if(Object.keys(K.ver).includes(d)&&B.bet[d])p+=5;if(K.steady[d])p+=5}
+    p+=5*Math.min(3,Object.values(K.ans).filter(a=>a&&a.at&&dayOf(a.at)===d).length)}
+  const W=kqW(K,w);if(W.area)p+=5;if(W.give&&W.give.rule)p+=5;if(W.deb&&W.deb.f)p+=10;if(K.boss[w])p+=10;return Math.round(p)}
+function kqTotal(K,B){const ws=new Set(Object.keys(K.wk));Object.keys(K.n).concat(Object.keys(K.pz),Object.keys(K.bet)).forEach(d=>ws.add(kqWeekOf(d)));let t=0;ws.forEach(w=>t+=kqPts(K,w,B));return t}
+const kqLastReport=K=>Object.keys(K.n).sort().pop()||"";
+const kqShort=d=>parseD(d).toLocaleDateString(undefined,{weekday:"short"});
+const kqTag=p=>KQ_P[p]?`<span class="kqtag kq-${p}">${esc(KQ_P[p].n)}</span>`:"";
+const kqDrop=d=>KQ_DROPS[(kqDayOfSeason(d)-1)%18];
+const kqDropHTML=(q,lbl)=>`<figure class="kqdrop"><span class="kqk">${esc(lbl||"Krishna, coach mode")} · Gita ${q[0]}</span><blockquote>${esc(q[1])}</blockquote></figure>`;
+/* horses: who rides which, and are they calm, wild or idle. A slip makes it wild until you hold it again or your duo steadies it. */
+function kqHorses(){const t=today(),out={};KQ_H.forEach(([k])=>out[k]={st:"idle",who:[]});
+  [[me,kqOf(S),kqBK()],...buddyIds().slice(0,1).map(b=>[b,kqOf(buddies[b]),kqOf(S)])].forEach(([id,K,O])=>{const r=kqReinsOf(K,kqWeekOf(t));if(!r.h||!out[r.h])return;const H=out[r.h];H.who.push(id);
+    const last=Object.keys(K.n).filter(d=>d>=addDays(t,-3)&&(K.n[d].h===0||K.n[d].h===1)).sort().pop(),x=last&&K.n[last];
+    const st=!x?"calm":x.h===1?"calm":(O&&O.steady[last])?"calm":"wild";if(st==="wild"){H.st="wild";H.slip=H.slip||{id,d:last}}else if(H.st!=="wild")H.st=x?"calm":"calm"});
+  return out}
+function kqBossFor(w){const ks=[kqOf(S),...buddyIds().slice(0,1).map(b=>kqOf(buddies[b]))],sc={kama:0,krodha:0,moha:0};
+  ks.forEach(K=>{const hr=kqReinsOf(K,w).h;for(let i=0;i<7;i++){const x=K.n[addDays(w,i)];if(!x)continue;
+    if(x.h===0)sc[hr==="temper"||hr==="speech"?"krodha":"kama"]+=2;if(["Wired","Irritated"].includes(x.g))sc.krodha++;if(["Lazy","Foggy"].includes(x.g))sc.kama++;if(["Anxious","Drained"].includes(x.g))sc.moha++;if(x.s<=2)sc.moha++}});
+  const order=["kama","krodha","moha"],rot=order[Math.abs(dayNum(w)/7|0)%3];return Object.entries(sc).sort((a,b)=>b[1]-a[1]||(a[0]===rot?-1:b[0]===rot?1:0))[0][0]}
+
+/* the chariot: 5 horses, a dharma-wheel chariot, flags for bosses beaten, moving along the 18 days */
+const KQ_HORSE=`<path class="hb" d="M10 20c0-6 6-9 16-9 6 0 10-2 13-6l3-3 5 1 3 3-1 3-5 1-3 5c0 6-3 9-8 10H18c-5 0-8-2-8-5z"/><path class="hm" d="M37 5c1 4 0 8-3 11"/><path class="ht" d="M11 18c-5 1-8 5-9 11 3-2 5-4 8-6"/><g class="hl"><path class="l1" d="M17 26l-3 12"/><path class="l2" d="M21 26l2 12"/><path class="l3" d="M33 25l-2 13"/><path class="l4" d="M37 24l4 13"/></g>`;
+function kqChariot(){const sn=kqSeason(),H=kqHorses(),t=today(),ids=[me,...buddyIds().slice(0,1)];
+  const mom=ids.reduce((a,id)=>{const K=id===me?kqOf(S):kqOf(buddies[id]);return a+[0,1,2].filter(i=>K.n[addDays(t,-i)]).length},0)/(3*ids.length);
+  const flags=Object.keys(kqOf(S).boss).filter(w=>w>=kqWeekOf(sn.start)&&w<=addDays(sn.start,18)).length;
+  const tx=40+(sn.day-1)/17*550,x=40+Math.max(6,tx-294),speed=mom>=.66?"fast":mom>=.33?"trot":"walk";
+  const hp=[[100,92],[162,88],[224,92],[132,116],[194,116]];
+  return `<div class="kqscene ${speed}" role="img" aria-label="Your chariot on day ${sn.day} of 18. ${KQ_H.map(([k,l])=>l+" "+H[k].st).join(", ")}.">
+  <svg viewBox="0 0 640 210" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="kqSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sun1);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sun1);stop-opacity:0"/></linearGradient></defs>
+   <rect width="640" height="160" fill="url(#kqSky)"/><circle cx="560" cy="56" r="26" style="fill:var(--sun1)" opacity=".55"/>
+   <path d="M0 120 Q120 96 240 112 T480 104 T640 110 V160 H0z" style="fill:var(--line)" opacity=".7"/>
+   <rect y="158" width="640" height="52" style="fill:var(--panel2)"/><path d="M0 158H640" style="stroke:var(--line)" stroke-width="2"/>
+   ${[...Array(18)].map((_,i)=>{const px=40+i/17*550;return `<g class="kqtick${i+1<sn.day?" past":i+1===sn.day?" now":""}"><path d="M${px} 176v${i%6===0?14:8}"/>${i%6===0||i===17?`<text x="${px}" y="202">${i+1}</text>`:""}</g>`}).join("")}
+   <g class="kqdust">${[0,1,2,3,4].map(i=>`<circle cx="${x-10-i*14}" cy="${152-i%2*4}" r="${5-i*.6}"/>`).join("")}</g>
+   <g transform="translate(${x-40} 0)"><g class="kqhorses">${KQ_H.map(([k,l],i)=>{const [hx,hy]=hp[i],st=H[k].st;return `<g class="kqhorse ${st} h${i}" transform="translate(${hx} ${hy}) scale(1.25)"><g class="kqhg">${KQ_HORSE}</g></g>`}).join("")}</g>
+    <path d="M60 136L120 128" class="kqpole"/>
+    <g class="kqcar"><path d="M10 104h52l-6 34H16z" class="kqbody"/><path d="M12 104c4-10 12-16 22-16" class="kqrim"/>
+     <path d="M24 104V48" class="kqmast"/>${[...Array(Math.min(flags,6))].map((_,i)=>`<path d="M24 ${50+i*9}l${18-i}  4-${18-i} 4" class="kqflag f${i%3}"/>`).join("")}${flags?"":`<path d="M24 50l16 4-16 4" class="kqflag f0" opacity=".35"/>`}
+     <g class="kqwheel" transform="translate(36 140)"><circle r="20"/>${[0,1,2,3,4,5,6,7].map(i=>`<path d="M0 0L${(20*Math.cos(i*Math.PI/4)).toFixed(1)} ${(20*Math.sin(i*Math.PI/4)).toFixed(1)}"/>`).join("")}<circle r="4" class="hub"/></g></g></g>
+  </svg></div><div class="kqlegend">${KQ_H.map(([k,l])=>{const h=H[k];return `<span class="${h.st}"><i></i><b>${l}</b><small>${h.st==="wild"?"wild":h.who.length?h.who.map(id=>id===me?"you":esc(firstName(id))).join(" + "):"no rider"}</small></span>`}).join("")}</div>`}
+
+/* the nightly check-in: rating, a word, reins (if you have one), effort bet (if you made one), one optional sentence */
+function kqBox(d,mode){const K=kqOf(S),t=today(),w=kqWeekOf(d),x=K.n[d],B=kqBK(),rule=kqRule(K,w,B),reins=kqReinsOf(K,w).t,bet=K.bet[d];
+  const dr=ui.kq&&ui.kq.d===d?ui.kq:null,compact=mode==="today",night=d===t?"Tonight":d===addDays(t,-1)?"Last night":niceDate(d);
+  if(x&&!dr){const rough=x.s<=2||x.h===0;return `<div class="kqbox done" data-kqbox="${d}" data-mode="${mode}"><div class="row" style="align-items:flex-start;gap:12px"><span class="kqsealed" aria-hidden="true">${icon("dharma")}</span><div class="grow"><b>${night}: reported</b><p class="mute" style="margin:2px 0 0">${x.s}/5 on your duty · <span class="kqg ${kqGuna(x.g)}">${esc(x.g)}</span>${x.h===1?" · held the reins":x.h===0?" · slipped, owned it":""}${bet&&bet.done?" · effort bet done":""}${x.line?` · “${esc(x.line)}”`:""}</p></div><button class="ghost" data-act="kqEdit" data-id="${d}">Edit</button></div>${rough&&!compact?kqDropHTML(kqDrop(d),"Rough one. Coach says"):""}</div>`}
+  const v=dr||{},can=v.s&&v.g,open=!compact||v.s;
+  const back=!x&&!dr&&d===t&&(()=>{const L=kqLastReport(K);return L&&L<addDays(t,-2)})();
+  return `<form class="kqbox${compact?" compact":""}" data-kqbox="${d}" data-mode="${mode}" data-form="kqNight" autocomplete="off"><input type="hidden" name="d" value="${d}">
+  <div class="kqhd"><span class="kqk">${night}'s check-in</span><span class="mute">${rule?`Your duty: <b class="kqrule">${esc(rule.rule)}</b>`:kqW(K,w).area?`Your battlefield: <b class="kqrule">${esc(kqW(K,w).area)}</b>`:"How did you hold up today?"}</span></div>
+  ${back?`<p class="kqback">Welcome back. Nothing to make up: your points are all still here, and a new streak starts tonight.</p>`:""}
+  <div class="kqq"><span class="kql">How well did you hold your duty?</span><div class="kqs" role="radiogroup" aria-label="How well you held your duty, 1 to 5">${KQ_S.map(([n,l])=>`<button type="button" role="radio" aria-checked="${v.s===n}" class="${v.s===n?"on":""}" data-act="kqS" data-id="${n}"><b>${n}</b><small>${l}</small></button>`).join("")}</div></div>
+  ${open?`<div class="kqq kqin"><span class="kql">Your state, in a word</span><div class="kqgs">${KQ_G.map(([k,l,ws])=>`<div class="kqgcol ${k}"><small>${l}</small>${ws.map(wd=>`<button type="button" aria-pressed="${v.g===wd}" class="${v.g===wd?"on":""}" data-act="kqG" data-id="${wd}">${wd}</button>`).join("")}</div>`).join("")}</div></div>
+  ${reins||(bet&&!bet.done)?`<div class="kqq kqin row kqxtra">${reins?`<div><span class="kql">Reins: <b>${esc(reins)}</b></span><div class="row kqh"><button type="button" class="${v.h===1?"on":""}" aria-pressed="${v.h===1}" data-act="kqH" data-id="1">Held it</button><button type="button" class="${v.h===0?"on":""}" aria-pressed="${v.h===0}" data-act="kqH" data-id="0">Slipped, owning it</button></div></div>`:""}
+   ${bet&&!bet.done?`<div><span class="kql">Effort bet: <b>${esc(bet.t)}</b></span><div class="row kqh"><button type="button" class="${v.bd?"on":""}" aria-pressed="${!!v.bd}" data-act="kqBD">Did it</button></div></div>`:""}</div>`:""}
+  <div class="row kqin kqline"><input name="line" maxlength="160" placeholder="One sentence on your day (optional)" value="${esc(v.line||"")}" data-kqline class="grow" aria-label="One sentence on your day"><button class="go"${can?"":" disabled"}>${x?"Update":"Done"}</button>${compact&&!x?`<button type="button" class="ghost" data-act="kqSkip" data-id="${d}">Not tonight</button>`:""}${x?`<button type="button" class="ghost" data-act="kqCancel">Cancel</button>`:""}</div>`
+  :`<div class="row kqin" style="justify-content:flex-end"><button type="button" class="ghost" data-act="kqSkip" data-id="${d}">Not tonight</button></div>`}
+  ${!compact?`<p class="mute kqfine">${esc(firstName(kqBud())||"Your duo")} sees this. Anything private goes in Reflect.</p>`:""}</form>`}
+function kqRedraw(el){const box=el&&el.closest("[data-kqbox]");if(!box){render();return}const n=document.createElement("div");n.innerHTML=kqBox(box.dataset.kqbox,box.dataset.mode);const f=n.firstElementChild;box.replaceWith(f);return f}
+/* On Today: only in the evening (8 PM until the day rolls over), or before noon if last night's is missing. Plus an open "Pull the reins" from your duo. */
+function kqToday(){if(peek)return "";const K=kqOf(S);if(!kqStarted(K))return "";const t=today(),h=new Date().getHours(),y=addDays(t,-1);
+  let d="";if((h>=20||h<dayStartH())&&!K.n[t]&&K.skip!==t)d=t;else if(h>=dayStartH()&&h<12&&!K.n[y]&&K.skip!==y&&kqLastReport(K)>=addDays(t,-7))d=y;
+  if(ui.kq&&ui.kq.d&&(ui.kq.d===t||ui.kq.d===y)&&ui.kq.today)d=ui.kq.d;
+  const calls=kqOpenCalls();
+  return (calls.length?`<section class="wide kqcallwrap">${kqCallHTML(calls[0])}</section>`:"")+(d?`<section class="card wide kqtoday">${kqBox(d,"today")}</section>`:"")}
+function kqOpenCalls(){const K=kqOf(S);return buddyIds().flatMap(b=>kqOf(buddies[b]).calls.filter(c=>c&&c.to===me&&Date.now()-c.at<36e5*24&&!K.ans[c.id]).map(c=>({...c,from:b})))}
+const kqCallHTML=c=>`<form class="kqcall" data-form="kqAns" autocomplete="off"><input type="hidden" name="id" value="${esc(c.id)}"><span class="kqk">🐎 ${esc(firstName(c.from))} pulled the reins · ${esc(fmtDur(Date.now()-c.at))} ago</span><b>${esc(c.q)}</b><div class="row" style="margin-top:8px"><input name="line" maxlength="160" required placeholder="One line back, whenever you're ready" class="grow" aria-label="Your answer"><button class="go">Send</button></div><p class="mute" style="margin:6px 0 0">No clock on this. Answering is +5; not answering costs nothing.</p></form>`;
+
+function kqWeekDots(K,w,X){const t=today(X);return `<div class="kqdots">${[...Array(7)].map((_,i)=>{const d=addDays(w,i),x=K.n[d],fut=d>t;return `<div class="${x?"on "+kqGuna(x.g):fut?"fut":""}${d===t?" now":""}" title="${esc(niceDate(d))}${x?": "+x.s+"/5, "+esc(x.g):""}"><i>${x?x.s:fut?"":"·"}</i><small>${kqShort(d).slice(0,2)}</small></div>`}).join("")}</div>`}
+function kqSteps(K,w,B){const t=today(),dw=kqDow(t),W=kqW(K,w),rule=kqRule(K,w,B),nights=[...Array(7)].filter((_,i)=>K.n[addDays(w,i)]).length;
+  const st=[["Battlefield","Sunday night",!!W.area],["Your rule",B?"Monday, from your Charioteer":"Monday",!!rule],["Nightly check-in",nights+" of 7 nights",!!K.n[t]],["Debrief + boss","Sunday",!!(W.deb&&W.deb.f)]];
+  const cur=!W.area?0:!rule?1:dw===0||dw===6?3:2;
+  return `<ol class="kqsteps">${st.map(([n,s,ok],i)=>`<li class="${ok?"ok":""}${i===cur?" cur":""}"><i>${ok?"✓":i+1}</i><b>${n}</b><small>${esc(s)}</small></li>`).join("")}</ol>`}
+const kqGuessP=a=>/temper|snap|angry|argu/i.test(a||"")?"st":/phone|scroll|junk|sleep|snooze|game/i.test(a||"")?"in":/compar/i.test(a||"")?"sw":"nk";
+function kqRuleForm(form,ph,p){const sel=KQ_P[p]?p:"nk";return `<form class="kqrf" data-form="${form}" autocomplete="off"><div class="kqpills" role="radiogroup" aria-label="Pillar">${Object.entries(KQ_P).map(([k,P])=>`<label class="kq-${k}"><input type="radio" name="p" value="${k}"${k===sel?" checked":""} data-kqp><span>${esc(P.n)}<small>${esc(P.s)}</small></span></label>`).join("")}</div>
+  <div class="kqex" data-kqex>${kqEx(sel)}</div><div class="row"><input name="rule" required maxlength="140" placeholder="${esc(ph)}" class="grow" aria-label="The rule"><button class="go">Set rule</button></div></form>`}
+const kqEx=p=>`<span class="mute">Ideas:</span> ${KQ_P[p].ex.map(e=>`<button type="button" class="kqidea" data-act="kqFill" data-id="${esc(e)}">${esc(e)}</button>`).join("")}`;
+function kqAreaForm(form,cur,lbl){return `<form class="row kqaf" data-form="${form}" autocomplete="off"><input name="area" required maxlength="80" value="${esc(cur||"")}" placeholder="${esc(lbl)}" class="grow" aria-label="${esc(lbl)}"><button class="go">Save</button></form><div class="kqideas">${KQ_AREAS.map(a=>`<button type="button" class="kqidea" data-act="kqFill" data-id="${esc(a)}">${esc(a)}</button>`).join("")}</div>`}
+
+V.dharma=()=>{const K=kqOf(S),t=today(),w=kqWeekOf(t),dw=kqDow(t),W=kqW(K,w),b=kqBud(),BX=b?buddies[b]:null,B=BX?kqOf(BX):null,bn=b?esc(firstName(b)):"",sn=kqSeason(),ph=kqPhase(sn.day),H=kqHorses();
+  const pts=kqPts(K,w,B),lastPts=kqPts(K,addDays(w,-7),B,kqDiff(w,t)+1),streak=kqStreak(K),rule=kqRule(K,w,B),rn=kqReinsOf(K,w),reins=rn.t,nxt=addDays(w,7);
+  const pz=K.pause,pzLeft=pz?Math.max(0,KQ_PAUSE-(Date.now()-pz.start)):0,bet=K.bet[t];
+  const lastW=addDays(w,-7),showDeb=dw===0||dw===6||((dw===1||dw===2)&&kqStarted(K)&&!(kqW(K,lastW).deb||{}).f&&(kqW(K,lastW).area||Object.keys(K.n).some(d=>kqWeekOf(d)===lastW))),dbw=dw===0||dw===6?w:lastW;
+  const calls=kqOpenCalls(),wild=KQ_H.map(([k,l])=>({k,l,...H[k]})).filter(h=>h.st==="wild");
+
+  const hero=`<section class="card wide kqhero"><div class="kqtop"><div class="grow"><span class="kqk">Chariot · ${sn.on?`Season ${sn.num} · day ${sn.day} of 18 · ${esc(ph[1])}`:"Season 1 starts when you name your battlefield"}</span>
+   <h2>${b?`You and ${bn} are each other's Charioteer.`:"Your own Charioteer, for now."}</h2><p class="mute" style="margin:4px 0 0;max-width:60ch">${sn.on?esc(ph[2])+" ":""}Five horses pull your chariot. Hold your reins and they run calm. Slip, own it, and yours goes wild until you hold again${b?` or ${bn} steadies it`:""}.</p></div>
+   <div class="kqscore"><b class="big">${pts}</b><span>this week</span><small class="${lastPts&&pts>=lastPts?"up":""}">${lastPts?(pts>=lastPts?"+"+(pts-lastPts):"-"+(lastPts-pts))+` on last week by ${dw===0?"Sunday":kqShort(t)}`:"Last week: none yet"}</small><small>🔥 ${streak} night${streak===1?"":"s"}${kqMult(streak)>1?` · ×${kqMult(streak)} reins`:""}</small></div></div>
+   ${kqChariot()}
+   ${wild.length?`<div class="kqwild">${wild.map(h=>h.slip&&h.slip.id!==me&&b?`<div class="row"><span class="grow"><b>${esc(h.l)} is running wild.</b> ${bn} slipped and owned it. Steady the horse for them?</span><button class="go" data-act="kqSteady" data-id="${esc(h.slip.d)}">Steady it · +5</button></div>`:`<div class="row"><span class="grow"><b>${esc(h.l)} is running wild.</b> Hold it tonight and it calms down${b?`, or ${bn} can steady it`:""}. No points lost.</span></div>`).join("")}</div>`:""}
+   ${kqSteps(K,w,B)}</section>`;
+
+  const night=!kqStarted(K)&&!calls.length?"":`<section class="card wide kqnight">${calls.map(kqCallHTML).join("")}${kqBox(ui.kq&&ui.kq.d&&ui.kq.d<=t&&ui.kq.d>=addDays(t,-1)?ui.kq.d:t,"tab")}${!K.n[addDays(t,-1)]&&!(ui.kq&&ui.kq.d===addDays(t,-1))&&kqStarted(K)?`<button class="ghost kqmiss" data-act="kqEdit" data-id="${addDays(t,-1)}">Missed last night? Report it</button>`:""}</section>`;
+
+  const mine=`<section class="card kqmine"><h2>Your week</h2>
+   <div class="kqfield"><span class="kql">Battlefield</span>${W.area&&!ui.kqArea?`<div class="row"><b class="grow">${esc(W.area)}</b><button class="ghost" data-act="kqArea">Change</button></div>`:kqAreaForm("kqArea",W.area,"Where's your character slipping?")}</div>
+   <div class="kqfield"><span class="kql">Your rule${rule?rule.by==="self"?" (you set it)":` from ${bn}`:""}</span>${rule?`<p class="kqbig">${kqTag(rule.p)} ${esc(rule.rule)}</p>`
+     :b&&!ui.kqSelf?`<p class="mute" style="margin:2px 0">${W.area?`Waiting on ${bn}. Rules usually come Monday.`:`Name your battlefield first so ${bn} knows what to work with.`}${dw===0||dw>=2?` <button class="ghost" data-act="kqSelf">Pick one yourself this week</button>`:""}</p>`
+     :kqRuleForm("kqSelf","Your rule for this week",kqGuessP(W.area))}</div>
+   <div class="kqfield"><span class="kql">Reins: one impulse to hold back daily</span>${reins&&!ui.kqReins?`<div class="row"><b class="grow">${esc(reins)}</b><span class="kqtag">${esc((KQ_H.find(h=>h[0]===rn.h)||["","no horse"])[1])}</span><button class="ghost" data-act="kqReinsE">Change</button></div>`
+     :`<form data-form="kqReins" autocomplete="off" class="kqrf"><div class="row"><input name="r" maxlength="60" value="${esc(reins)}" placeholder="e.g. Scrolling in bed" class="grow" aria-label="Impulse to hold back" required></div><div class="kqpills kqhp" role="radiogroup" aria-label="Which horse">${KQ_H.map(([k,l])=>`<label><input type="radio" name="h" value="${k}"${(rn.h||"screen")===k?" checked":""}><span>${l}</span></label>`).join("")}</div><div class="kqideas">${KQ_REINS.map(([a,h])=>`<button type="button" class="kqidea" data-act="kqFill" data-id="${esc(a)}" data-h="${h}">${esc(a)}</button>`).join("")}</div><button class="go">Save</button></form>`}</div>
+   <div class="kqfield"><span class="kql">Today's effort bet <span class="mute" style="font-weight:600">(optional, the process, never the result)</span></span>${bet&&!ui.kqBet?`<div class="row"><b class="grow">${esc(bet.t)}</b>${bet.done?`<span class="kqtag kq-ok">${B&&B.ver[t]?"Verified by "+bn:"Done"+(b?` · waiting on ${bn}`:"")}</span>`:`<button class="go" data-act="kqBetDone">Did it</button>`}<button class="ghost" data-act="kqBetE">Change</button></div>`
+     :`<form class="row" data-form="kqBet" autocomplete="off"><input name="t" maxlength="100" required value="${esc(bet&&bet.t||"")}" placeholder="e.g. Finish the calc set with my phone in another room" class="grow" aria-label="Today's effort bet"><button>Bet on it</button></form>`}</div>
+   ${kqWeekDots(K,w)}
+   <div class="kqpause${pz?" on":""}">${pz?`<div class="grow"><b>Paused. Don't react yet.</b><p class="mute" style="margin:2px 0 0">Breathe. Whatever it is will still be there in <span class="num" id="kqPz">${focusClock(pzLeft)}</span>.</p></div><button class="ghost" data-act="kqPauseX">Stop</button>`
+     :`<div class="grow"><b>Something set you off?</b><p class="mute" style="margin:2px 0 0">Hit pause, wait 10 minutes, then decide. ${+K.pz[t]||0} today${sn.day>=7&&sn.day<13?", counting double this phase":""}.</p></div><button class="go" data-act="kqPause">Pause</button><button class="ghost" data-act="kqPauseLog" title="Log a pause you already took">Log one</button>`}</div>
+   ${dw===0?`<div class="kqfield kqnext"><span class="kql">Next week's battlefield</span>${kqW(K,nxt).area&&!ui.kqNext?`<div class="row"><b class="grow">${esc(kqW(K,nxt).area)}</b><button class="ghost" data-act="kqNext">Change</button></div>`:kqAreaForm("kqNext",kqW(K,nxt).area,"Where's your character slipping next?")}</div>`:""}</section>`;
+
+  let duo="";if(b){const L=kqLastReport(B),yd=addDays(t,-1),missed=L?Math.max(0,kqDiff(L,yd)):0,nudged=K.nudged[b]&&K.nudged[b]===(L||"none");
+   const sunNext=dw===0&&kqW(B,nxt).area,giveW=sunNext&&!(kqW(K,nxt).give||{}).rule?nxt:w,gW=kqW(B,giveW),myGive=kqW(K,giveW).give;
+   const tn=B.n[t]||B.n[yd],tnd=B.n[t]?"Tonight":"Last night",tb=B.bet[t]||B.bet[yd],tbd=B.bet[t]?t:yd,callsToday=K.calls.filter(c=>c.to===b&&dayOf(c.at)===t),lastCall=K.calls.filter(c=>c.to===b).slice(-1)[0],lastAns=lastCall&&B.ans[lastCall.id];
+   duo=`<section class="card kqduo"><h2>Be ${bn}'s Charioteer</h2>
+   <div class="kqfield"><span class="kql">${bn}'s battlefield${giveW!==w?" next week":""}</span>${gW.area?`<b>${esc(gW.area)}</b>`:`<p class="mute" style="margin:2px 0">${bn} hasn't named one yet.</p>`}</div>
+   <div class="kqfield"><span class="kql">Their rule${giveW!==w?" for next week":""}</span>${gW.self&&gW.self.rule?`<p class="kqbig">${kqTag(gW.self.p)} ${esc(gW.self.rule)}</p><p class="mute" style="margin:0">${bn} set this one themselves.</p>`
+     :myGive&&myGive.rule&&!ui.kqGive?`<div class="row"><p class="kqbig grow">${kqTag(myGive.p)} ${esc(myGive.rule)}</p><button class="ghost" data-act="kqGiveE">Change</button></div>`
+     :kqRuleForm(giveW===w?"kqGive":"kqGiveN",`A rule for ${firstName(b)} this week`,myGive&&myGive.p||kqGuessP(gW.area))}</div>
+   ${kqStarted(B)?`${kqWeekDots(B,w,BX)}
+   ${tn?`<p class="kqtheir"><span class="kqk">${tnd}</span>${tn.s}/5 · <span class="kqg ${kqGuna(tn.g)}">${esc(tn.g)}</span>${tn.h===1?" · held the reins":tn.h===0?" · slipped, owned it":""}${tn.line?`<br>“${esc(tn.line)}”`:""}</p>`:""}
+   ${tb?`<div class="kqfield"><span class="kql">${bn}'s effort bet${tbd===t?"":" yesterday"}</span><div class="row"><b class="grow">${esc(tb.t)}</b>${tb.done?K.ver[tbd]?`<span class="kqtag kq-ok">You verified it</span>`:`<button class="go" data-act="kqVerify" data-id="${tbd}">Verify · +5 each</button>`:`<span class="mute">Not done yet</span>`}</div></div>`:""}
+   ${missed>=2?`<div class="kqquiet"><p style="margin:0"><b>Quiet since ${esc(kqShort(L))}.</b> ${missed>=7?`It's been a week. Your chariot runs fine on your nights alone, and theirs will be here when they're back.`:`That happens. Their missed nights cost you nothing.`}</p>${nudged?`<p class="mute" style="margin:6px 0 0">You've nudged once. Leave it with them now.</p>`:`<button data-act="kqNudge" data-id="${esc(b)}">Send one nudge</button>`}</div>`
+   :`<div class="kqfield"><span class="kql">Pull the reins <span class="mute" style="font-weight:600">${3-callsToday.length} of 3 left today</span></span>${lastCall&&dayOf(lastCall.at)===t?`<p class="mute" style="margin:2px 0 6px">You asked: “${esc(lastCall.q)}”${lastAns?`<br>${bn}: <b style="color:var(--ink)">“${esc(lastAns.line)}”</b>`:` ${bn} answers when they're ready.`}</p>`:`<p class="mute" style="margin:2px 0 6px">See ${bn} spiralling over a grade, scrolling, or losing it? Send an invitation to reframe. No timer, no penalty.</p>`}
+     ${callsToday.length<3?`<div class="kqideas">${KQ_CALLS.map(q=>`<button type="button" class="kqidea" data-act="kqCall" data-id="${esc(q)}">${esc(q)}</button>`).join("")}</div>`:""}</div>`}`
+   :`<p class="mute">${bn} hasn't started yet. Set their rule anyway and it's waiting when they open this tab.</p>`}</section>`}
+
+  let deb="";if(showDeb&&kqStarted(K)){const D=kqW(K,dbw).deb,cnt=[...Array(7)].map((_,i)=>K.n[addDays(dbw,i)]).filter(Boolean),pv=[...Array(7)].map((_,i)=>K.n[addDays(dbw,i-7)]).filter(Boolean);
+   const held=a=>a.filter(x=>x.h===1).length,pzs=wk=>[...Array(7)].reduce((a,_,i)=>a+(+K.pz[addDays(wk,i)]||0),0),avg=a=>a.length?(a.reduce((s,x)=>s+x.s,0)/a.length).toFixed(1):"–";
+   const gm=k=>cnt.filter(x=>kqGuna(x.g)===k).length,BD=b&&kqW(B,dbw).deb,bossK=kqBossFor(dbw),boss=KQ_BOSS[bossK],bw=addDays(dbw,7);
+   deb=`<section class="card wide kqdeb"><h2>Sunday debrief${dbw!==w?": last week":""}</h2>
+   <div class="kqvs">${[["Nights reported",cnt.length,pv.length],["Average duty",avg(cnt),avg(pv)],["Reins held",held(cnt),held(pv)],["Pauses",pzs(dbw),pzs(addDays(dbw,-7))]].map(([l,a,p])=>`<div><b>${a}</b><span>${l}</span><small>last week ${p}</small></div>`).join("")}
+   <div class="kqgm"><span>State this week</span><div class="kqgbar">${cnt.length?KQ_G.map(([k,l])=>gm(k)?`<i class="${k}" style="flex:${gm(k)}" title="${l}: ${gm(k)}"></i>`:"").join(""):`<i style="flex:1;background:var(--line)"></i>`}</div><small>${KQ_G.map(([k,l])=>`<span class="kqg ${k}">${l} ${gm(k)}</span>`).join(" ")}</small></div></div>
+   ${D&&D.f&&!ui.kqDeb?`<div class="kqfield"><span class="kql">Your friction moment</span><p style="margin:2px 0">“${esc(D.f)}”</p><p class="mute" style="margin:0">${esc({steady:"Stayed steady",wobbled:"Wobbled",lost:"Lost it, and owned it"}[D.held]||"")}</p><button class="ghost" data-act="kqDebE" style="margin-top:6px">Edit</button></div>`
+   :`<form data-form="kqDeb" autocomplete="off" class="kqdf"><input type="hidden" name="w" value="${dbw}"><label class="kql" for="kqF">One moment this week that set you off or tempted you. What happened, and what did you do?</label><textarea id="kqF" name="f" rows="3" maxlength="600" required>${esc(D&&D.f||"")}</textarea>
+    <div class="row kqh" role="radiogroup" aria-label="How you handled it">${[["steady","Stayed steady"],["wobbled","Wobbled"],["lost","Lost it"]].map(([k,l])=>`<label><input type="radio" name="held" value="${k}"${(D&&D.held||"")===k?" checked":""}><span>${l}</span></label>`).join("")}</div><p class="mute" style="margin:6px 0 0">Every answer scores the same. The point is seeing it.</p><button class="go" style="margin-top:8px">Save debrief</button></form>`}
+   ${BD&&BD.f?`<div class="kqfield"><span class="kql">${bn}'s friction moment</span><p style="margin:2px 0">“${esc(BD.f)}”</p></div>`:""}
+   <div class="kqboss b-${bossK}"><span class="kqk">This week's boss</span><b>${boss.n}</b><span class="mute"> · ${boss.e}</span><p style="margin:6px 0 0">Beat it together on Monday: ${esc(boss.c)}</p><p class="mute" style="margin:4px 0 0">Win and a ${boss.n} pennant goes up on your chariot.</p></div>
+   ${dw===0?`<p class="kqtogether"><b>Together this week?</b> Try “What would the Charioteer say?”: one of you brings a real dilemma, the other answers only the way Krishna would.</p>`:""}</section>`}
+
+  /* Monday: the boss challenge */
+  let bossC="";if(dw===1&&kqStarted(K)){const bk=kqBossFor(lastW),bo=KQ_BOSS[bk],mine=K.boss[w],their=B&&B.boss[w],quiet=B&&(kqLastReport(B)<addDays(t,-2));
+   bossC=`<section class="card wide kqboss b-${bk}"><span class="kqk">Boss fight · today only</span><h2 style="margin:2px 0 4px">${bo.n}, ${bo.e}</h2><p style="margin:0">${esc(bo.c)}</p>
+   <div class="row" style="margin-top:10px;gap:10px">${mine?`<span class="kqtag kq-ok">You did it</span>`:`<button class="go" data-act="kqBoss">I did it · +10</button>`}${b?their?`<span class="kqtag kq-ok">${bn} did it</span>`:`<span class="mute">${bn}: ${quiet?"away, so it's yours to beat":"not yet"}</span>`:""}${mine&&(!b||their||quiet)?`<b>Defeated. Pennant raised.</b>`:""}</div></section>`}
+
+  const sDays=[...Array(18)].map((_,i)=>{const d=addDays(sn.start,i),a=K.n[d],o=B&&B.n[d];return `<div class="${d===t?"now":d>t?"fut":""}" title="Day ${i+1}, ${esc(niceDate(d))}"><i class="${a?"on":""}"></i>${b?`<i class="b${o?" on":""}"></i>`:""}<small>${i+1}</small></div>`}).join("");
+  const pil=`<section class="card wide kqpil"><h2>The four pillars</h2><div class="kqpgrid">${Object.entries(KQ_P).map(([k,P])=>`<div class="kq-${k}"><span class="kqtag kq-${k}">${esc(P.s)}</span><b>${esc(P.n)}</b><p>${esc(P.how)}</p><small>Gita ${P.v[0]}</small></div>`).join("")}</div>
+   <details class="kqrules"><summary>How points work</summary><ul><li>+10 for each night you report, whatever number you give.</li><li>+5 × streak for each day you hold the reins (×1.5 from 3 nights in a row, ×2 from 7). Double in the finals.</li><li>+5 for each pause, up to 3 a day. Double in the Steady mind phase.</li><li>Effort bet: +10 when it's done, +5 more each when ${b?bn:"your duo"} verifies it.</li><li>+5 for answering a Pull the reins, +5 for steadying your duo's wild horse.</li><li>+5 for naming your battlefield, +5 for giving ${b?bn:"yourself"} a rule, +10 for the debrief, +10 for the Monday boss.</li><li>Nothing ever subtracts. Owning a slip costs nothing, and the only thing that breaks your streak is a night you don't report. Your duo's slips and quiet nights never cost you anything.</li><li>These points are separate from study and to-do points.</li></ul></details>
+   <h2 style="margin-top:18px">Season ${sn.num}</h2><div class="kqseason">${sDays}</div><p class="mute" style="margin:8px 0 0">${b?`<span class="kqkey"></span> you <span class="kqkey b"></span> ${bn} · `:""}All-time: ${kqTotal(K,B)} points.</p></section>`;
+  return hero+night+bossC+mine+duo+deb+`<section class="card wide kqverse">${kqDropHTML(kqDrop(t),"Day "+sn.day+" · Krishna, coach mode")}</section>`+pil};
+
+function kqSetW(w,fn){change(()=>{const K=kqMe();K.wk[w]=Object.assign({},K.wk[w]);fn(K.wk[w],K)})}
+function kqDraft(el){const box=el.closest("[data-kqbox]"),d=box.dataset.kqbox;if(!ui.kq||ui.kq.d!==d){const x=kqOf(S).n[d];ui.kq={d,...(x||{}),today:box.dataset.mode==="today"}}const ln=box.querySelector("[data-kqline]");if(ln)ui.kq.line=ln.value;return ui.kq}
+Object.assign(ACT,{
+  kqS:(n,el)=>{kqDraft(el).s=+n;kqRedraw(el)},
+  kqG:(g,el)=>{kqDraft(el).g=g;kqRedraw(el)},
+  kqH:(h,el)=>{const v=kqDraft(el);v.h=v.h===+h?undefined:+h;kqRedraw(el)},
+  kqBD:(_,el)=>{const v=kqDraft(el);v.bd=!v.bd;kqRedraw(el)},
+  kqEdit:d=>{const x=kqOf(S).n[d];ui.kq={d,...(x||{}),today:tab==="today"};render()},
+  kqCancel:()=>{ui.kq=null;render()},
+  kqSkip:d=>{ui.kq=null;change(()=>{kqMe().skip=d})},
+  kqFill:(txt,el)=>{const f=el.closest("form")||el.closest(".kqfield")?.querySelector("form"),inp=f&&f.querySelector("input[name=rule],input[name=area],input[name=r]");if(!inp)return;inp.value=txt;if(el.dataset.h){const r=f.querySelector(`input[name=h][value="${el.dataset.h}"]`);if(r)r.checked=true}inp.focus()},
+  kqArea:()=>{ui.kqArea=!ui.kqArea;render()},kqNext:()=>{ui.kqNext=!ui.kqNext;render()},kqReinsE:()=>{ui.kqReins=!ui.kqReins;render()},kqBetE:()=>{ui.kqBet=!ui.kqBet;render()},
+  kqSelf:()=>{ui.kqSelf=true;render()},kqGiveE:()=>{ui.kqGive=!ui.kqGive;render()},kqDebE:()=>{ui.kqDeb=true;render()},
+  kqPause:()=>change(()=>{kqMe().pause={start:Date.now()}}),
+  kqPauseX:()=>change(()=>{kqMe().pause=null},"Stopped. No harm done."),
+  kqPauseLog:(_,el)=>{burst(el);change(()=>{const K=kqMe(),t=today();K.pz[t]=(+K.pz[t]||0)+1},"Pause logged")},
+  kqBetDone:(_,el)=>{burst(el);change(()=>{const K=kqMe(),t=today();if(K.bet[t])K.bet[t]={...K.bet[t],done:Date.now()}},"Effort bet done · +10")},
+  kqVerify:(d,el)=>{burst(el,true);change(()=>{kqMe().ver[d]=Date.now()},"Verified · +5 each")},
+  kqSteady:(d,el)=>{burst(el,true);change(()=>{kqMe().steady[d]=Date.now()},"Horse steadied · +5")},
+  kqBoss:(_,el)=>{burst(el,true);change(()=>{kqMe().boss[kqWeekOf(today())]=Date.now()},"Boss challenge done · +10")},
+  kqCall:(q,el)=>{const b=kqBud();if(!b)return;const K=kqMe();if(K.calls.filter(c=>c.to===b&&dayOf(c.at)===today()).length>=3)return;burst(el);
+    change(()=>{K.calls=[...K.calls,{id:uid(),to:b,q,at:Date.now()}].slice(-30);S.nudges=[...S.nudges,{to:b,text:"🐎 Pulled the reins: "+q+" (Dharma tab)",at:Date.now()}].slice(-20)},"Sent to "+firstName(b)+". No clock on it.")},
+  kqNudge:(id,el)=>{const L=kqLastReport(kqOf(buddies[id]))||"none";burst(el);change(()=>{S.nudges=[...S.nudges,{to:id,text:"🪷 Your chariot's waiting. No catching up needed, just tonight's check-in.",at:Date.now()}].slice(-20);kqMe().nudged[id]=L});toast("Nudge sent to "+firstName(id))}
+});
+Object.assign(FORMS,{
+  kqNight:f=>{const v=ui.kq&&ui.kq.d===f.d?ui.kq:null;if(!v||!v.s||!v.g)return;const d=f.d,line=String(f.line||"").trim().slice(0,160),was=!!kqOf(S).n[d];
+    const el=document.querySelector(`[data-kqbox="${d}"] button.go`);if(el)burst(el,true);
+    change(()=>{const K=kqMe();K.n[d]={s:v.s,g:v.g,...(v.h===0||v.h===1?{h:v.h}:{}),...(line?{line}:{}),at:Date.now()};if(v.bd&&K.bet[d])K.bet[d]={...K.bet[d],done:Date.now()}});ui.kq=null;
+    const K=kqOf(S),st=kqStreakAt(K,d),bonus=(K.n[d].h===1?5*kqMult(st)*(kqDayOfSeason(d)>=13?2:1):0)+(v.bd?10:0);if(!was)toast(`Checked in · +${10+bonus}${st>1?` · 🔥 ${st} nights`:""}`);render()},
+  kqArea:f=>{ui.kqArea=false;kqSetW(kqWeekOf(today()),W=>{W.area=f.area.trim().slice(0,80)})},
+  kqNext:f=>{ui.kqNext=false;kqSetW(addDays(kqWeekOf(today()),7),W=>{W.area=f.area.trim().slice(0,80)})},
+  kqReins:f=>{ui.kqReins=false;kqSetW(kqWeekOf(today()),W=>{W.reins=String(f.r||"").trim().slice(0,60);W.horse=KQ_H.some(h=>h[0]===f.h)?f.h:""})},
+  kqBet:f=>{ui.kqBet=false;change(()=>{const K=kqMe(),t=today();K.bet[t]={t:String(f.t||"").trim().slice(0,100),...(K.bet[t]&&K.bet[t].done?{done:K.bet[t].done}:{})}},"Bet placed. "+(kqBud()?firstName(kqBud())+" verifies it.":""))},
+  kqSelf:f=>{ui.kqSelf=false;kqSetW(kqWeekOf(today()),W=>{W.self={p:KQ_P[f.p]?f.p:"nk",rule:f.rule.trim().slice(0,140),at:Date.now()}})},
+  kqGive:f=>{ui.kqGive=false;kqSetW(kqWeekOf(today()),W=>{W.give={p:KQ_P[f.p]?f.p:"nk",rule:f.rule.trim().slice(0,140),at:Date.now()}});toast("Rule sent to "+firstName(kqBud()))},
+  kqGiveN:f=>{ui.kqGive=false;kqSetW(addDays(kqWeekOf(today()),7),W=>{W.give={p:KQ_P[f.p]?f.p:"nk",rule:f.rule.trim().slice(0,140),at:Date.now()}});toast("Rule set for next week")},
+  kqDeb:f=>{ui.kqDeb=false;kqSetW(/^\d{4}-\d\d-\d\d$/.test(f.w)?f.w:kqWeekOf(today()),W=>{W.deb={f:String(f.f||"").trim().slice(0,600),held:["steady","wobbled","lost"].includes(f.held)?f.held:"",at:Date.now()}})},
+  kqAns:f=>{const line=String(f.line||"").trim().slice(0,160);if(!line)return;change(()=>{kqMe().ans[f.id]={line,at:Date.now()}},"Sent · +5")}
+});
+document.addEventListener("input",e=>{if(e.target.dataset&&"kqline" in e.target.dataset&&ui.kq)ui.kq.line=e.target.value});
+document.addEventListener("change",e=>{if(e.target.dataset&&"kqp" in e.target.dataset){const ex=e.target.closest("form").querySelector("[data-kqex]");if(ex)ex.innerHTML=kqEx(e.target.value)}});
+setInterval(()=>{const K=S.kq;if(!K||!K.pause||!me)return;const left=KQ_PAUSE-(Date.now()-K.pause.start),el=document.getElementById("kqPz");if(el)el.textContent=focusClock(Math.max(0,left));
+  if(left<=0){const t=today(),n=+(K.pz||{})[t]||0;change(()=>{const k=kqMe();k.pause=null;k.pz[t]=n+1},"Ten minutes. You held it.")}},1000);
+
 document.addEventListener("submit",e=>{const fm=e.target.closest("[data-form]");if(!fm)return;e.preventDefault();if(peek&&fm.closest("main"))return;FORMS[fm.dataset.form](Object.fromEntries(new FormData(fm)))});
 
 render();
@@ -2353,7 +2744,7 @@ render();
       },()=>{});
       fdb.collection("people").onSnapshot(snap=>{
         snap.docs.forEach(p=>{const d=p.data()||{};if(d.name)names[p.id]=d.name;try{presTake(p)}catch(e){}if(p.id===me||subs[p.id])return;
-          subs[p.id]=fdb.collection("people/"+p.id+"/parts").onSnapshot(ps=>{const ch=ps.docChanges(),c=ch.find(x=>x.doc.id==="chat");if(c){try{chatIn(p.id,c.type==="removed"?null:c.doc)}catch(e){}if(ch.length===1&&buddies[p.id])return}else if(!CHAT[p.id])CHAT[p.id]={m:[],read:0};const X=assemble(ps.docs);if(X){const fresh=!buddies[p.id];buddies[p.id]=X;takeDuoLogs();if(["today","duo"].includes(tab)||(fresh&&tab==="sleep"))render()}},()=>{});
+          subs[p.id]=fdb.collection("people/"+p.id+"/parts").onSnapshot(ps=>{const ch=ps.docChanges(),c=ch.find(x=>x.doc.id==="chat");if(c){try{chatIn(p.id,c.type==="removed"?null:c.doc)}catch(e){}if(ch.length===1&&buddies[p.id])return}else if(!CHAT[p.id])CHAT[p.id]={m:[],read:0};const X=assemble(ps.docs);if(X){const fresh=!buddies[p.id];buddies[p.id]=X;takeDuoLogs();if(["today","duo"].includes(tab)||(fresh&&tab==="sleep")||(tab==="dharma"&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))))render()}},()=>{});
         });
         presPaint();
       },()=>{});
