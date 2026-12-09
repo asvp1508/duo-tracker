@@ -176,6 +176,8 @@ button.newp.moved{background:var(--blue);color:#04121f}
 .stmeter{height:8px;border-radius:4px;background:var(--track);margin:6px 0 4px;overflow:hidden}.stmeter i{display:block;height:100%;border-radius:4px;background:var(--red);transform-origin:left;animation:growX .7s cubic-bezier(.2,.8,.2,1) both}
 .sthb{list-style:none;margin:0;padding:0;display:grid;gap:8px}.sthb li{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}.sthb i{height:12px;width:var(--w);border-radius:0 4px 4px 0;background:var(--red);transform-origin:left;animation:growX .6s calc(var(--i)*40ms) cubic-bezier(.2,.8,.2,1) both}
 .sttip{position:fixed;z-index:70;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;padding:5px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}.mchips button{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:48px;padding:6px 12px;line-height:1.15;transition:transform .15s,background .2s}.mchips button small{font-size:11px;color:var(--mute);font-weight:700}.mchips button.on{background:var(--red);color:#03201c;border-color:var(--red)}.mchips button.on small{color:#03201c;opacity:.75}.mchips button:active{transform:scale(.96)}
+.mdesc{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:12px}.mring svg{width:44px;height:44px;transform:rotate(-90deg)}.mring circle{fill:none;stroke-width:5;stroke-linecap:round}.mring .t{stroke:var(--track)}.mring .f{stroke:var(--red);animation:arc .8s cubic-bezier(.2,.8,.2,1) both}.mring .b{stroke:var(--blue);opacity:.7}
 .gcz summary{cursor:pointer;list-style:none}.gcz summary::-webkit-details-marker{display:none}.gcz summary h2{margin:0 0 2px;font-size:1rem}.gcz[open] summary{margin-bottom:10px}
 .gtgt{justify-content:center;margin:6px 0 4px}.gtgt button{padding:7px 12px;font-size:14px}
 .gverdict{text-align:center;font-weight:600;margin:12px 0 6px;line-height:1.45}.gbig{display:block;font-size:2rem;font-weight:800;letter-spacing:-.02em;margin:2px 0;font-variant-numeric:tabular-nums;animation:rise .5s cubic-bezier(.2,.9,.3,1.2) both}
@@ -371,6 +373,8 @@ details.school>summary::-webkit-details-marker{display:none}
 .focus .fnote{font-size:13px;color:rgba(255,255,255,.38);margin-bottom:22px;min-height:1.4em}
 .focus .fctl{display:flex;gap:10px;justify-content:center}
 .focus.paused .ftime{opacity:.5}
+.focus .fdots{display:flex;gap:7px;justify-content:center;align-items:center;margin:-10px 0 18px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.4);min-height:14px}.focus .fdots i{width:7px;height:7px;border-radius:50%;border:1px solid rgba(255,255,255,.45)}.focus .fdots i.on{background:#fff;border-color:#fff}.focus .fdots i.now{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.12)}.focus .fdots span{margin-left:6px}
+.focus.onbreak .ftime{color:#cfe9ff}.focus .fctl .go{background:#fff;color:#020306;border-color:#fff}
 .refl .lock{margin:4px 0 6px}
 .refl .rq{display:block;margin-top:16px;font-weight:700}
 .refl textarea{font:16px/1.55 Manrope,sans-serif;min-height:0;margin-top:6px;padding:10px 12px;resize:vertical}
@@ -568,7 +572,29 @@ function recs(){
   }).sort((a,b)=>b.score-a.score);
 }
 const timerLabel=(X,t)=>t.cat==="Study"&&subjOf(X,t.subjectId)?"Studying "+subjOf(X,t.subjectId).name:t.cat;
-function startTimer(cat,subjectId){if(S.timer)stopTimer(true);S.paused=null;S.timer={cat,subjectId:subjectId||"",start:Date.now()};save();render()}
+function startTimer(cat,subjectId,x){if(S.timer)stopTimer(true);S.paused=null;S.brk=null;S.timer={cat,subjectId:subjectId||"",start:Date.now()};if(cat==="Study"){S.timer.method=(x&&x.method)||S.studyMethod||"free";S.timer.round=(x&&x.round)||1}save();render()}
+/* ---------- study methods ----------
+   A method sets how long a focus block is (the lotus and Krishna are fully out exactly then) and the break after it.
+   Each focus block is its own time entry; breaks aren't logged. S.brk = {subjectId,method,round,start,dur} while on a break. */
+const METHODS=[
+ {id:"free",n:"Open",focus:45,brk:0,d:"No clock to beat. The lotus opens over 45 minutes and you stop when you're done."},
+ {id:"pomo",n:"Pomodoro",focus:25,brk:5,long:15,every:4,d:"25 minutes on, 5 off. Every 4th break is 15. Good for homework and memorising."},
+ {id:"5217",n:"52 / 17",focus:52,brk:17,d:"52 minutes of real focus, then 17 fully away. Good for reading and essays."},
+ {id:"deep",n:"Deep work",focus:90,brk:20,d:"One long 90 minute block for hard problem sets and test prep."},
+ {id:"sprint",n:"Sprint",focus:15,brk:3,d:"15 minutes. For when starting is the hard part."},
+ {id:"custom",n:"Custom",focus:0,brk:0,d:"Your own focus and break lengths."}];
+function methodOf(id){const m=METHODS.find(x=>x.id===id)||METHODS[0];if(m.id!=="custom")return m;const c=S.customM||{};return {...m,focus:Math.max(5,Math.min(180,+c.f||30)),brk:Math.max(0,Math.min(60,+c.b||5))}}
+const focusMs=t=>methodOf(t&&t.method).focus*6e4;
+let chimeCtx=null;function chime(up){try{chimeCtx=chimeCtx||new (window.AudioContext||window.webkitAudioContext)();const c=chimeCtx,t0=c.currentTime;(up?[523.25,659.25,783.99]:[783.99,659.25]).forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t0+i*.16);g.gain.linearRampToValueAtTime(.12,t0+i*.16+.02);g.gain.exponentialRampToValueAtTime(.001,t0+i*.16+1.1);o.connect(g).connect(c.destination);o.start(t0+i*.16);o.stop(t0+i*.16+1.2)})}catch(e){}}
+// Runs every second: ends a focus block on time and starts its break; rings when a break is over.
+function phaseCheck(){const t=S.timer;
+  if(t&&t.cat==="Study"&&t.method){const m=methodOf(t.method);if(m.brk&&elapsed()>=m.focus*6e4){const round=t.round||1,long=m.every&&round%m.every===0,end=t.start+m.focus*6e4-(t.acc||0);
+    S.time.push({id:uid(),cat:"Study",subjectId:t.subjectId,start:t.start,end:Math.min(Date.now(),end)});S.timer=null;
+    S.brk={subjectId:t.subjectId,method:t.method,round,start:Date.now(),dur:(long?m.long:m.brk)*6e4};save();render();chime(true);
+    osNotify("Round "+round+" done","Take a "+(long?m.long:m.brk)+" minute break. Krishna's fully out.","phase");focusTick();
+    const f=document.getElementById("focus");if(f)f.classList.add("bloomed")}}
+  if(S.brk&&!S.brk.rang&&Date.now()-S.brk.start>=S.brk.dur){S.brk.rang=true;save();chime(false);osNotify("Break's over","Ready for round "+(S.brk.round+1)+"?","phase");renderPill();focusTick()}}
+function nextRound(){const b=S.brk;if(!b)return;startTimer("Study",b.subjectId,{method:b.method,round:b.round+1});openFocus()}
 function stopTimer(silent,ask){if(!S.timer)return;const t=S.timer,ms=Date.now()-t.start;if(ms>3e4)S.time.push({id:uid(),cat:t.cat,subjectId:t.subjectId,start:t.start,end:Date.now()});S.timer=null;if(!silent){save();render();toast("Logged "+fmtDur(ms))}if((ask||!silent)&&t.cat==="Study")setTimeout(()=>askNote(t.subjectId),400)}
 
 /* ---------- people ---------- */
@@ -1137,22 +1163,28 @@ function startBloom(cv,opt){
 let focusOn=false;
 const elapsed=()=>S.timer?(S.timer.acc||0)+Date.now()-S.timer.start:S.paused?S.paused.acc:0;
 const focusClock=ms=>{const t=Math.max(0,Math.floor(ms/1e3)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,x=t%60;return (h?h+":"+pad(m):m)+":"+pad(x)};
-function focusInfo(){const t=S.timer||S.paused;if(!t)return null;const sub=t.cat==="Study"?subjOf(S,t.subjectId):null;return {t,name:sub?sub.name:t.cat,color:sub&&/^#[0-9a-f]{6}$/i.test(sub.color)?sub.color:"#8fb0ff"}}
+function focusInfo(){const t=S.timer||S.paused||(S.brk&&{...S.brk,cat:"Study"});if(!t)return null;const sub=t.cat==="Study"?subjOf(S,t.subjectId):null;return {t,name:sub?sub.name:t.cat,color:sub&&/^#[0-9a-f]{6}$/i.test(sub.color)?sub.color:"#8fb0ff"}}
 function openFocus(){const f=focusInfo();if(!f)return;closeFocus(true);focusOn=true;
   const el=document.createElement("div");el.className="focus";el.id="focus";el.setAttribute("role","dialog");el.setAttribute("aria-label","Study session");
   el.innerHTML=`<canvas id="focusCv" aria-hidden="true"></canvas><div class="ftop"><span>duo · focus</span><button class="fx" data-act="focusExit" aria-label="Leave full screen (timer keeps going)">✕</button></div>
   <div class="fbot"><div class="fsub">${esc(f.name)}</div><div class="ftime" id="focusTime">${focusClock(elapsed())}</div><div class="fnote" id="focusNote"></div>
-  <div class="fctl"><button data-act="focusPause" id="focusPause">${S.paused?"Resume":"Pause"}</button><button data-act="focusStop">Stop</button></div></div>`;
+  <div class="fdots" id="focusDots"></div><div class="fctl" id="focusCtl"></div></div>`;
   document.body.appendChild(el);document.body.style.overflow="hidden";
-  startBloom(el.querySelector("#focusCv"),{cy:.5,size:.17,stem:.55,pal:{core:"#fff1f6",mid:"#cdb6ff",tip:f.color},open:()=>.18+.82*Math.min(1,elapsed()/(45*6e4)),rise:()=>elapsed()/(45*6e4)});
+  startBloom(el.querySelector("#focusCv"),{cy:.5,size:.17,stem:.55,pal:{core:"#fff1f6",mid:"#cdb6ff",tip:f.color},open:()=>S.brk?1:.18+.82*Math.min(1,elapsed()/focusMs(S.timer||S.paused)),rise:()=>S.brk?1:elapsed()/focusMs(S.timer||S.paused)});
   focusTick()}
 function closeFocus(quiet){const el=document.getElementById("focus");if(el){cancelAnimationFrame(bloomRAF);el.remove()}document.body.style.overflow="";if(!quiet)focusOn=false}
-function focusTick(){const el=document.getElementById("focus");if(!el)return;const ms=elapsed();el.querySelector("#focusTime").textContent=focusClock(ms);
-  el.querySelector("#focusPause").textContent=S.paused?"Resume":"Pause";el.classList.toggle("paused",!!S.paused);
-  el.querySelector("#focusNote").textContent=S.paused?"Paused":ms<45*6e4?"The flower opens fully at 45 minutes":"Fully open. Nice work."}
-function pauseTimer(){if(!S.timer)return;const t=S.timer,acc=(t.acc||0)+Date.now()-t.start;stopTimer(true);S.paused={cat:t.cat,subjectId:t.subjectId,acc};save();render();focusTick()}
-function resumeTimer(){if(!S.paused)return;const p=S.paused;S.paused=null;startTimer(p.cat,p.subjectId);S.timer.acc=p.acc;save();focusTick()}
-function endSession(){const total=elapsed(),sid=(S.timer||S.paused||{}).subjectId,cat=(S.timer||S.paused||{}).cat;if(S.timer)stopTimer(true);S.paused=null;if(cat==="Study")setTimeout(()=>askNote(sid),400);save();closeFocus();render();toast("Session "+fmtDur(total))}
+function focusTick(){const el=document.getElementById("focus");if(!el)return;const q=s=>el.querySelector(s),b=S.brk,t=S.timer||S.paused,m=methodOf(b?b.method:t&&t.method),fm=m.focus*6e4,ms=elapsed(),timed=m.brk>0;
+  const ctl=b?(Date.now()-b.start>=b.dur?`<button class="go" data-act="nextRound">Start round ${b.round+1}</button><button data-act="focusStop">I'm done</button>`:`<button data-act="nextRound">Skip break</button><button data-act="focusStop">I'm done</button>`):`<button data-act="focusPause">${S.paused?"Resume":"Pause"}</button><button data-act="focusStop">Stop</button>`;
+  const key=(b?"b"+(Date.now()-b.start>=b.dur):"f")+!!S.paused;if(el.dataset.k!==key){q("#focusCtl").innerHTML=ctl;el.dataset.k=key}
+  el.classList.toggle("paused",!!S.paused);el.classList.toggle("onbreak",!!b);
+  const round=b?b.round:(t&&t.round)||1,cyc=m.every||0;
+  q("#focusDots").innerHTML=timed?(cyc?[...Array(cyc)].map((_,i)=>{const r=((round-1)%cyc)+1;return `<i class="${i+1<r||(b&&i+1===r)?"on":i+1===r?"now":""}"></i>`}).join(""):"")+`<span>${esc(m.n)} · round ${round}</span>`:"";
+  if(b){const left=b.dur-(Date.now()-b.start);q("#focusTime").textContent=left>0?focusClock(left):"+"+focusClock(-left);q("#focusNote").textContent=left>0?"Break. Get up, drink water, look at something far away.":"Break's over. Ready when you are."}
+  else if(timed){q("#focusTime").textContent=focusClock(Math.max(0,fm-ms));q("#focusNote").textContent=S.paused?"Paused":`Krishna is fully out at ${m.focus}:00, then a ${m.every&&round%m.every===0?m.long:m.brk} minute break`}
+  else{q("#focusTime").textContent=focusClock(ms);q("#focusNote").textContent=S.paused?"Paused":ms<fm?"The lotus opens fully at 45 minutes":"Fully open. Nice work."}}
+function pauseTimer(){if(!S.timer)return;const t=S.timer,acc=(t.acc||0)+Date.now()-t.start;stopTimer(true);S.paused={cat:t.cat,subjectId:t.subjectId,acc,method:t.method,round:t.round};save();render();focusTick()}
+function resumeTimer(){if(!S.paused)return;const p=S.paused;S.paused=null;startTimer(p.cat,p.subjectId,{method:p.method,round:p.round});S.timer.acc=p.acc;save();focusTick()}
+function endSession(){const b=S.brk,total=elapsed(),sid=(S.timer||S.paused||b||{}).subjectId,cat=b?"Study":(S.timer||S.paused||{}).cat;if(S.timer)stopTimer(true);S.paused=null;S.brk=null;if(b&&!total){if(cat==="Study")setTimeout(()=>askNote(sid),400);save();closeFocus();render();toast("Nice session. "+b.round+" round"+(b.round===1?"":"s")+" done");return}if(cat==="Study")setTimeout(()=>askNote(sid),400);save();closeFocus();render();toast("Session "+fmtDur(total))}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("focus"))closeFocus()});
 /* ---------- open book: a subject's journal ---------- */
 let bookState=null;
@@ -1390,9 +1422,13 @@ function shelf(){
   <svg class="decor" viewBox="0 0 230 200" aria-hidden="true"><rect x="40" y="6" width="120" height="96" rx="4" style="fill:var(--hi);stroke:#8a5d37" stroke-width="7"/><g style="fill:var(--sun1)"><circle cx="70" cy="34" r="2"/><circle cx="96" cy="50" r="2.4"/><circle cx="124" cy="30" r="1.8"/><circle cx="134" cy="70" r="2.2"/><circle cx="80" cy="76" r="1.6"/></g><path d="M70 34L96 50L124 30M96 50L134 70M96 50L80 76" style="stroke:var(--sun1)" stroke-width="1" opacity=".6" fill="none"/><path d="M178 200v-36h34v36z" fill="#7a4a2c"/><path d="M174 164h42l-4 8h-34z" fill="#9a6b43"/><path d="M195 164c-2-22-14-30-22-34 10 0 18 8 22 18 2-16 10-26 20-30-6 8-10 20-10 34" style="fill:var(--ok)" opacity=".85"/></svg>
   <div class="plank"></div><div class="lip"></div></section>`;
 }
+function methodCard(){const cur=S.studyMethod||"free",m=methodOf(cur),c=S.customM||{};
+  return `<section class="card wide smeth"><div class="row" style="gap:8px 14px"><h2 style="margin:0">How are you studying?</h2><div class="mchips" role="radiogroup" aria-label="Study method">${METHODS.map(x=>{const mm=methodOf(x.id);return `<button role="radio" aria-checked="${x.id===cur}" class="${x.id===cur?"on":""}" data-act="studyM" data-id="${x.id}"><b>${esc(x.n)}</b><small>${x.id==="free"?"open-ended":mm.focus+" / "+mm.brk}</small></button>`}).join("")}</div></div>
+  <div class="mdesc"><div class="mring" aria-hidden="true">${m.brk?`<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="t"/><circle cx="22" cy="22" r="18" class="f" style="stroke-dasharray:${(113.1*m.focus/(m.focus+m.brk)).toFixed(1)} 200"/><circle cx="22" cy="22" r="18" class="b" style="stroke-dasharray:0 ${(113.1*m.focus/(m.focus+m.brk)+2).toFixed(1)} ${(113.1*m.brk/(m.focus+m.brk)-4).toFixed(1)} 200"/></svg>`:`<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="t"/><circle cx="22" cy="22" r="18" class="f" style="stroke-dasharray:80 200"/></svg>`}</div><p class="grow" style="margin:0">${esc(m.d)}${m.brk?` <span class="mute">The lotus is fully open and Krishna fully out at ${m.focus} minutes.</span>`:""}</p>
+  ${cur==="custom"?`<form class="row" data-form="customM" autocomplete="off" style="gap:6px"><label class="row" style="gap:6px">Focus <input type="number" name="f" min="5" max="180" value="${esc(c.f||30)}" style="width:72px" aria-label="Focus minutes"></label><label class="row" style="gap:6px">Break <input type="number" name="b" min="0" max="60" value="${esc(c.b??5)}" style="width:64px" aria-label="Break minutes"></label><button>Save</button></form>`:""}</div></section>`}
 V.study=()=>{
   const r=recs(),mx=Math.max(1,...S.subjects.map(z=>timeIn(S,7,e=>e.cat==="Study"&&e.subjectId===z.id)));
-  return `${shelf()}<section class="card wide"><h2>What to study first</h2><p class="mute">Ranked by how soon tests and assignments are due (tests count most), minus how much you've already studied that subject this week.</p><ul class="list">${r.map((x,i)=>{const run=S.timer&&S.timer.cat==="Study"&&S.timer.subjectId===x.s.id;if(ui.editSubj===x.s.id)return `<li><form class="row grow" data-form="editSubj" autocomplete="off"><input type="hidden" name="id" value="${esc(x.s.id)}"><input autocomplete="off" name="label" value="${esc(x.s.name)}" required class="grow" aria-label="Subject name" id="editSubjName"><input type="color" name="color" value="${/^#[0-9a-f]{6}$/i.test(x.s.color)?x.s.color:"#2251d6"}" aria-label="Colour"><button class="go">Save</button><button type="button" data-act="cancelEdit">Cancel</button></form></li>`;return `<li><b class="num" style="width:1.5em">${i+1}</b><span class="dot" style="background:${esc(x.s.color)}"></span><span class="grow"><b>${esc(x.s.name)}</b><br><span class="mute">${esc(x.why)} · ${x.hrs.toFixed(1)}h this week</span></span>${run?`<button class="red" data-act="stop" data-live="study">Stop ${fmtClock(Date.now()-S.timer.start)}</button>`:`<button class="go" data-act="startStudy" data-id="${esc(x.s.id)}">Start</button>`}<button class="x" data-act="editSubj" data-id="${esc(x.s.id)}" aria-label="Edit subject">✎</button><button class="x" data-act="delSubj" data-id="${esc(x.s.id)}" aria-label="Delete subject">✕</button></li>`}).join("")||`<li class="mute">No subjects yet. Add your first one below.</li>`}</ul>
+  return `${methodCard()}${shelf()}<section class="card wide"><h2>What to study first</h2><p class="mute">Ranked by how soon tests and assignments are due (tests count most), minus how much you've already studied that subject this week.</p><ul class="list">${r.map((x,i)=>{const run=S.timer&&S.timer.cat==="Study"&&S.timer.subjectId===x.s.id;if(ui.editSubj===x.s.id)return `<li><form class="row grow" data-form="editSubj" autocomplete="off"><input type="hidden" name="id" value="${esc(x.s.id)}"><input autocomplete="off" name="label" value="${esc(x.s.name)}" required class="grow" aria-label="Subject name" id="editSubjName"><input type="color" name="color" value="${/^#[0-9a-f]{6}$/i.test(x.s.color)?x.s.color:"#2251d6"}" aria-label="Colour"><button class="go">Save</button><button type="button" data-act="cancelEdit">Cancel</button></form></li>`;return `<li><b class="num" style="width:1.5em">${i+1}</b><span class="dot" style="background:${esc(x.s.color)}"></span><span class="grow"><b>${esc(x.s.name)}</b><br><span class="mute">${esc(x.why)} · ${x.hrs.toFixed(1)}h this week</span></span>${run?`<button class="red" data-act="stop" data-live="study">Stop ${fmtClock(Date.now()-S.timer.start)}</button>`:`<button class="go" data-act="startStudy" data-id="${esc(x.s.id)}">Start</button>`}<button class="x" data-act="editSubj" data-id="${esc(x.s.id)}" aria-label="Edit subject">✎</button><button class="x" data-act="delSubj" data-id="${esc(x.s.id)}" aria-label="Delete subject">✕</button></li>`}).join("")||`<li class="mute">No subjects yet. Add your first one below.</li>`}</ul>
   <form autocomplete="off" class="row" data-form="subj" style="margin-top:12px"><input autocomplete="off" name="label" id="subjName" placeholder="New subject, e.g. Physics" required class="grow"><input type="color" name="color" value="#2251d6" aria-label="Colour"><button class="go">Add subject</button></form></section>
   <section class="card"><h2>This week by subject</h2>${S.subjects.map(s=>{const ms=timeIn(S,7,e=>e.cat==="Study"&&e.subjectId===s.id);return `<div style="margin:10px 0"><div class="row"><span class="grow">${esc(s.name)}</span><b class="num">${fmtDur(ms)}</b></div><div class="bar"><i style="width:${ms/mx*100}%;background:${esc(s.color)}"></i></div></div>`}).join("")||`<p class="mute">Start a timer to see this fill up.</p>`}</section>
   <section class="card"><h2>Recent sessions</h2><ul class="list">${S.time.filter(e=>e.cat==="Study").slice(-8).reverse().map(e=>`<li><span class="dot" style="background:${esc(subj(e.subjectId)?.color||"#888")}"></span><span class="grow">${esc(subj(e.subjectId)?.name||"Study")}<br><span class="mute">${niceDate(dayOf(e.start))}</span></span><b class="num">${fmtDur(entryMs(e))}</b><button class="x" data-act="delTime" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`).join("")||`<li class="mute">No sessions yet.</li>`}</ul></section>`;
@@ -1640,15 +1676,16 @@ function render(){
   if(tab==="today"&&!pk){try{startHero()}catch(e){}}
   if(popAt){const el=m.querySelector(`[data-act="${popAt.act}"][data-id="${CSS.escape(popAt.id||"")}"]`);if(el){el.classList.add("pop")}popAt=null}
 }
-function renderPill(){const t=S.timer||S.paused;document.getElementById("timerPill").innerHTML=t?`<div class="pill"><span>${S.paused?"Paused · ":""}${esc(timerLabel(S,t))} · <span class="num">${fmtClock(elapsed())}</span></span><button data-act="focus" aria-label="Full screen">Focus</button><button data-act="stop">Stop</button></div>`:""}
-const tick=setInterval(()=>{focusTick();if(!S.timer)return;renderPill();const ms=Date.now()-S.timer.start;document.querySelectorAll("[data-live]").forEach(el=>el.textContent=(el.dataset.live==="study"?"Stop ":"")+fmtClock(ms))},1000);
+function renderPill(){const t=S.timer||S.paused,b=S.brk;if(b&&!t){const left=b.dur-(Date.now()-b.start);document.getElementById("timerPill").innerHTML=`<div class="pill"><span>${left>0?"Break · <span class=\"num\">"+focusClock(left)+"</span> left":"Break's over"}</span><button data-act="nextRound">${left>0?"Skip break":"Round "+(b.round+1)}</button><button data-act="focusStop">Done</button></div>`;return}
+  const pm=t&&t.cat==="Study"&&t.method&&t.method!=="free"?methodOf(t.method):null;document.getElementById("timerPill").innerHTML=t?`<div class="pill"><span>${S.paused?"Paused · ":""}${esc(timerLabel(S,t))} · <span class="num">${pm&&pm.brk?focusClock(Math.max(0,pm.focus*6e4-elapsed()))+" left":fmtClock(elapsed())}</span></span><button data-act="focus" aria-label="Full screen">Focus</button><button data-act="stop">Stop</button></div>`:""}
+const tick=setInterval(()=>{try{phaseCheck()}catch(e){}focusTick();if(S.brk&&!S.timer)renderPill();if(!S.timer)return;renderPill();const ms=Date.now()-S.timer.start;document.querySelectorAll("[data-live]").forEach(el=>el.textContent=(el.dataset.live==="study"?"Stop ":"")+fmtClock(ms))},1000);
 
 /* ---------- actions ---------- */
 const foodKey=n=>String(n||"").trim().replace(/\s+/g," ").toLowerCase();
 const find=(arr,id)=>S[arr].find(x=>x.id===id);
 const del=(arr,id,msg)=>change(()=>{const it=S[arr].find(x=>x.id===id);if(it&&it.gid)S.gcalDel.push(it.gid);S[arr]=S[arr].filter(x=>x.id!==id)},msg);
 const ACT={
-  stop:()=>{if(S.paused&&!S.timer){endSession();return}stopTimer();closeFocus()},startStudy:id=>{startTimer("Study",id);openFocus()},focus:()=>openFocus(),focusExit:()=>closeFocus(),focusPause:()=>S.paused?resumeTimer():pauseTimer(),focusStop:()=>endSession(),startCat:c=>startTimer(c),
+  stop:()=>{if(S.paused&&!S.timer){endSession();return}stopTimer();closeFocus()},startStudy:id=>{startTimer("Study",id);openFocus()},nextRound:()=>nextRound(),studyM:id=>change(()=>{S.studyMethod=id}),focus:()=>openFocus(),focusExit:()=>closeFocus(),focusPause:()=>S.paused?resumeTimer():pauseTimer(),focusStop:()=>endSession(),startCat:c=>startTimer(c),
   delSubj:id=>del("subjects",id,"Subject deleted"),delEv:id=>del("events",id,"Removed"),delFood:id=>del("food",id,"Removed"),delSet:id=>del("sets",id,"Set removed"),delSkill:id=>del("skills",id,"Skill removed"),delGoal:id=>del("goals",id,"Goal removed"),delTodo:id=>del("todos",id,"Removed"),delSleep:id=>del("sleep",id,"Removed"),editSleep:id=>{const e=S.sleep.find(x=>x.id===id),F=document.getElementById("sleepForm");if(!e||!F)return;const E=F.elements;if(E.for)E.for.value="";E.bed.value=e.bed;E.wake.value=e.wake;E.date.value=e.date;E.q.value=String(e.q||3);F.scrollIntoView({behavior:"smooth",block:"center"});E.bed.focus()},delTime:id=>del("time",id,"Session removed"),
   evEdit:id=>{if(peek)return;ui.evEdit=id;render();const el=document.querySelector('[data-form="evEdit"] [name="title"]');if(el){el.scrollIntoView({block:"center"});el.focus()}},evEditCancel:()=>{ui.evEdit="";render()},doneEv:id=>change(()=>{const e=find("events",id);e.done=!e.done}),
   colYear:y=>change(()=>{CO().year=y},yrName(y)+" year set"),
@@ -1768,6 +1805,7 @@ const FORMS={
   sleepGoal:f=>change(()=>S.sleepGoal=+f.h||8,"Saved"),
   manual:f=>change(()=>{const st=parseD(f.date);st.setHours(12);S.time.push({id:uid(),cat:f.cat,subjectId:f.cat==="Study"?f.subjectId:"",start:st.getTime(),end:st.getTime()+f.min*6e4})},"Time added"),
   skill:f=>change(()=>S.skills.push({id:uid(),name:f.label.trim(),days:{}})),
+  customM:f=>change(()=>{S.customM={f:Math.max(5,Math.min(180,+f.f||30)),b:Math.max(0,Math.min(60,+f.b||0))}},"Saved"),
   goal:f=>change(()=>S.goals.push({id:uid(),title:f.title.trim(),cur:+f.cur||0,target:+f.target,unit:f.unit.trim(),due:f.due})),
   settings:f=>change(()=>{S.unit=f.unit;S.studyGoal=Math.max(10,+f.sg||120);S.nick=f.nick.trim().slice(0,30)},"Saved"),
   import:f=>{try{restoreFrom(JSON.parse(f.json),"the pasted backup")}catch(e){toast("That doesn't look like a backup")}}
