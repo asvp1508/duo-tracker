@@ -159,6 +159,23 @@ button.newp{display:inline-block;vertical-align:2px;margin-left:8px;min-height:0
 button.newp.moved{background:var(--blue);color:#04121f}
 @keyframes newGlow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--warn) 55%,transparent)}70%,100%{box-shadow:0 0 0 8px transparent}}
 @media (max-width:600px){.npanel{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:82vh}@keyframes slideIn{from{transform:translateY(40px);opacity:0}}}
+.seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}.seg button{min-height:34px;border:0;background:none;padding:0 12px;font-size:13px;color:var(--mute);border-radius:9px}.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.sthero{display:grid;gap:18px;align-items:center;margin-top:14px}@media(min-width:760px){.sthero{grid-template-columns:auto minmax(0,1fr)}}.stof{font-size:.45em;color:var(--mute);font-weight:700;letter-spacing:0}
+.stheat{display:grid;grid-template-columns:repeat(7,minmax(0,26px));gap:4px;justify-content:start}.stheat.wide{grid-template-columns:repeat(21,minmax(0,1fr));max-width:620px}
+@media(min-width:760px){.stheat{justify-content:end}.stheat.wide{grid-template-columns:repeat(42,minmax(0,1fr));max-width:none}}
+.stheat b,.stkey b{display:block;aspect-ratio:1;border-radius:5px;background:var(--track);animation:rise .4s calc(var(--i,0)*12ms) both}.stheat b.now{outline:2px solid var(--ink);outline-offset:1px}
+.sthd{font-size:10px;color:var(--mute);text-align:center;font-weight:700}
+.l1{background:color-mix(in srgb,var(--red) 28%,var(--track))!important}.l2{background:color-mix(in srgb,var(--red) 52%,var(--track))!important}.l3{background:color-mix(in srgb,var(--red) 76%,var(--track))!important}.l4{background:var(--red)!important}
+.stkey{display:flex;align-items:center;gap:4px;font-size:11px;margin-top:8px;justify-content:flex-end}.stkey b{width:12px;animation:none}.stkey span{margin:0 4px}
+.stcard{animation:rise .5s calc(var(--i)*50ms) cubic-bezier(.2,.9,.3,1) both}.sttop{gap:10px}.sttop h2{margin:0;font-size:1rem}.sti{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--panel2)}.sti svg{width:17px;height:17px}.stgo{font-size:13px;font-weight:700}
+.stnum{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:10px}.stnum .big{font-size:clamp(28px,4vw,38px);font-variant-numeric:normal}.stsub{margin:2px 0 8px;font-size:13px;min-height:1em}.stempty{margin:12px 0 4px}
+.stchart{display:block;width:100%;height:auto;overflow:visible}.stbase{stroke:var(--line);stroke-width:1}.stgoal{stroke:var(--mute);stroke-width:1;opacity:.6}.stax{fill:var(--mute);font-size:9px;font-weight:600}
+.stbar{fill:color-mix(in srgb,var(--red) 70%,var(--track));transform-box:fill-box;transform-origin:bottom;animation:growY .6s calc(var(--i)*14ms) cubic-bezier(.2,.8,.2,1) both}.stbar.cur{fill:var(--red)}.stnil{fill:var(--line)}
+.sthit{fill:transparent;cursor:default}.stchart:has(.sthit:hover) .stbar{opacity:.55}
+.sttbl{margin-top:6px;font-size:13px}.sttbl summary{cursor:pointer;color:var(--mute);font-weight:700}.sttbl table{width:100%;border-collapse:collapse;margin-top:6px}.sttbl td,.sttbl th{padding:4px 2px;border-top:1px solid var(--line);text-align:left}.sttbl .num{text-align:right}
+.stmeter{height:8px;border-radius:4px;background:var(--track);margin:6px 0 4px;overflow:hidden}.stmeter i{display:block;height:100%;border-radius:4px;background:var(--red);transform-origin:left;animation:growX .7s cubic-bezier(.2,.8,.2,1) both}
+.sthb{list-style:none;margin:0;padding:0;display:grid;gap:8px}.sthb li{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}.sthb i{height:12px;width:var(--w);border-radius:0 4px 4px 0;background:var(--red);transform-origin:left;animation:growX .6s calc(var(--i)*40ms) cubic-bezier(.2,.8,.2,1) both}
+.sttip{position:fixed;z-index:70;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;padding:5px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .gcz summary{cursor:pointer;list-style:none}.gcz summary::-webkit-details-marker{display:none}.gcz summary h2{margin:0 0 2px;font-size:1rem}.gcz[open] summary{margin-bottom:10px}
 .gtgt{justify-content:center;margin:6px 0 4px}.gtgt button{padding:7px 12px;font-size:14px}
 .gverdict{text-align:center;font-weight:600;margin:12px 0 6px;line-height:1.45}.gbig{display:block;font-size:2rem;font-weight:800;letter-spacing:-.02em;margin:2px 0;font-variant-numeric:tabular-nums;animation:rise .5s cubic-bezier(.2,.9,.3,1.2) both}
@@ -386,7 +403,7 @@ main.peeking :disabled{cursor:default}
 <div id="toast"><span id="toastMsg"></span><button id="undo">Undo</button></div>
 <script>
 {
-const TABS=[["today","Today"],["duo","Duo"],["chat","Chat"],["study","Study"],["calendar","Calendar"],["todo","To-do"],["food","Food"],["gym","Gym"],["sleep","Sleep"],["time","Time"],["skills","Skills"],["goals","Goals"],["reflect","Reflect"],["grades","Grades"],["college","College"],["settings","Settings"]];
+const TABS=[["today","Today"],["duo","Duo"],["chat","Chat"],["study","Study"],["calendar","Calendar"],["todo","To-do"],["food","Food"],["gym","Gym"],["sleep","Sleep"],["time","Time"],["skills","Skills"],["goals","Goals"],["stats","Stats"],["reflect","Reflect"],["grades","Grades"],["college","College"],["settings","Settings"]];
 const CATS=["Study","Class","Gym","Work","Sleep","Social","Phone / screens","Chores","Other"];
 const LOGS=["food","sets","time","sleep"];
 let KEY="duoTracker.v1";
@@ -776,6 +793,61 @@ function gradesView(){
    <p class="mute" style="font-size:13px;margin:10px 0 0">Add assignments that haven't happened yet too (leave Actual empty). They're what the simulator plans around. Expected is your guess and only moves the Projected dial.</p>
   </section>`+gradesCanvasCard();
 };
+/* ---------- Stats: progress across everything ----------
+   Each metric gives a value per day (null = nothing logged). 7 days and 4 weeks show days; 12 weeks shows weekly daily-averages.
+   Single-series columns in the theme accent, one baseline, hover for the exact number, "Show numbers" for a table. */
+function dayMs(X,d,filter){const a=dayBegin(d,X),b=dayBegin(addDays(d,1),X);return X.time.concat(X.timer?[X.timer]:[]).filter(e=>!filter||filter(e)).reduce((t,e)=>t+Math.max(0,Math.min(b,e.end||Date.now())-Math.max(a,e.start)),0)}
+const n1=v=>String(+v.toFixed(1));
+const STATS=[
+ {k:"study",n:"Study",fmt:v=>fmtDur(v*6e4),unit:"",tip:v=>fmtDur(v*6e4),v:(X,d)=>dayMs(X,d,e=>e.cat==="Study")/6e4,goal:X=>X.studyGoal||0,sum:"a day on average",ic:"study",tab:"study"},
+ {k:"sleep",n:"Sleep",fmt:v=>v.toFixed(1)+"h",unit:"",tip:v=>v.toFixed(1)+" hours",v:(X,d)=>{const e=X.sleep.find(x=>x.date===d);return e?sleepHrs(e):null},sparse:1,goal:X=>X.sleepGoal||8,sum:"a night",ic:"sleep",tab:"sleep"},
+ {k:"food",n:"Calories",fmt:v=>Math.round(v).toLocaleString(),unit:"kcal",tip:v=>Math.round(v).toLocaleString()+" kcal",v:(X,d)=>{const k=kcalOn(X,d);return k>0?k:null},sparse:1,goal:X=>X.foodGoal&&X.foodGoal.kcal||0,sum:"on days you logged",ic:"food",tab:"food",band:.1},
+ {k:"water",n:"Water",fmt:n1,unit:"glasses",tip:v=>n1(v)+" glasses",v:(X,d)=>X.water[d]||0,goal:X=>X.waterGoal||0,sum:"a day",ic:"drop",tab:"food"},
+ {k:"gym",n:"Gym",fmt:n1,unit:"sets",tip:v=>n1(v)+" sets",v:(X,d)=>X.sets.filter(x=>x.date===d).length,sum:"a day",ic:"gym",tab:"gym"},
+ {k:"todo",n:"To-dos done",fmt:n1,unit:"done",tip:v=>n1(v)+" done",v:(X,d)=>X.todos.filter(t=>t.done&&t.doneOn===d).length,sum:"a day",ic:"todo",tab:"todo"},
+ {k:"skills",n:"Skill check-ins",fmt:n1,unit:"",tip:v=>n1(v)+" check-ins",v:(X,d)=>X.skills.filter(sk=>sk.days[d]).length,sum:"a day",ic:"skills",tab:"skills"},
+ {k:"time",n:"Time tracked",fmt:v=>v.toFixed(1)+"h",unit:"",tip:v=>v.toFixed(1)+" hours",v:(X,d)=>dayMs(X,d)/36e5,sum:"a day",ic:"time",tab:"time"}];
+const ST_RANGES=[[7,"7 days"],[28,"4 weeks"],[84,"12 weeks"]];
+function stSeries(m,X,days,end){const out=[];for(let i=days-1;i>=0;i--){const d=addDays(end,-i);out.push({d,v:m.v(X,d)})}return out}
+const stMean=(arr,sparse)=>{const xs=sparse?arr.filter(x=>x.v!=null):arr;return xs.length?xs.reduce((a,x)=>a+(x.v||0),0)/xs.length:null};
+function stBuckets(ser,days,sparse){if(days<=28)return ser.map(x=>({from:x.d,v:x.v}));const out=[];for(let i=0;i<ser.length;i+=7){const w=ser.slice(i,i+7);out.push({from:w[0].d,to:w[w.length-1].d,v:stMean(w,sparse)})}return out}
+const shortD=d=>parseD(d).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+function stChart(m,bs,goal){
+  const W=320,H=128,T=14,B=20,L=2,R=2,ih=H-T-B,n=bs.length,slot=(W-L-R)/n,bw=Math.min(24,Math.max(2,slot-2)),max=Math.max(goal||0,...bs.map(b=>b.v||0))*1.08||1;
+  const y=v=>T+ih-(v/max)*ih,t=today();let bars="",hits="";
+  bs.forEach((b,i)=>{const x=L+i*slot+(slot-bw)/2,cur=b.to?b.from<=t&&t<=b.to:b.from===t;
+    const tip=`${b.to?shortD(b.from)+" – "+shortD(b.to):niceDate(b.from)}: ${b.v==null||b.v===0&&m.sparse?"nothing logged":m.tip(b.v)+(b.to?" a day":"")}`;
+    if(b.v>0){const h=Math.max(2,(b.v/max)*ih),r=Math.min(4,bw/2,h),x2=x+bw,yt=T+ih-h,yb=T+ih,f=v=>v.toFixed(1);
+      bars+=`<path class="stbar${cur?" cur":""}" style="--i:${i}" d="M${f(x)} ${yb}V${f(yt+r)}Q${f(x)} ${f(yt)} ${f(x+r)} ${f(yt)}H${f(x2-r)}Q${f(x2)} ${f(yt)} ${f(x2)} ${f(yt+r)}V${yb}Z"/>`}
+    else bars+=`<rect class="stnil" x="${x.toFixed(1)}" y="${T+ih-1.5}" width="${bw.toFixed(1)}" height="1.5" rx=".75"/>`;
+    hits+=`<rect class="sthit" x="${(L+i*slot).toFixed(1)}" y="0" width="${slot.toFixed(1)}" height="${H}" data-tip="${esc(tip)}"/>`});
+  const gl=goal?`<line class="stgoal" x1="${L}" x2="${W-R}" y1="${y(goal).toFixed(1)}" y2="${y(goal).toFixed(1)}"/><text class="stax" x="${L}" y="${(y(goal)-4).toFixed(1)}">goal ${esc(m.fmt(goal))}</text>`:"";
+  const f=bs[0],l=bs[n-1];
+  return `<svg class="stchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.n)} per ${f.to?"week":"day"}, ${esc(shortD(f.from))} to ${esc(shortD(l.to||l.from))}"><line class="stbase" x1="${L}" x2="${W-R}" y1="${T+ih}" y2="${T+ih}"/>${gl}${bars}<text class="stax" x="${L}" y="${H-5}">${esc(shortD(f.from))}</text><text class="stax" x="${W-R}" y="${H-5}" text-anchor="end">${l.to?"this week":l.from===today()?"today":esc(shortD(l.from))}</text>${hits}</svg>`}
+function statsView(){const X=S,days=ui.stRange||28,end=today(),t=end;
+  const head=`<div class="row"><h2 class="grow" style="margin:0;white-space:nowrap">Your progress</h2><div class="seg" role="group" aria-label="Range">${ST_RANGES.map(([d,l])=>`<button data-act="stRange" data-id="${d}" class="${d===days?"on":""}" aria-pressed="${d===days}">${l}</button>`).join("")}</div></div>`;
+  const areas=d=>STATS.filter(m=>m.v(X,d)>0).length;
+  const grid=[];for(let i=days-1;i>=0;i--){const d=addDays(end,-i);grid.push({d,a:areas(d)})}
+  const showed=grid.filter(g=>g.a>0).length;let prevShowed=0;for(let i=2*days-1;i>=days;i--)if(areas(addDays(end,-i))>0)prevShowed++;
+  const lvl=a=>a===0?0:a<=2?1:a<=4?2:a<=6?3:4,lead=days<=28?(parseD(grid[0].d).getDay()+6)%7:0;
+  const heat=`<div><div class="stheat${days>28?" wide":""}" role="img" aria-label="${showed} of ${days} days had something logged">${days<=28?["M","T","W","T","F","S","S"].map(x=>`<span class="sthd">${x}</span>`).join("")+"<i></i>".repeat(lead):""}${grid.map((g,i)=>`<b class="l${lvl(g.a)}${g.d===t?" now":""}" style="--i:${i}" data-tip="${esc(niceDate(g.d))}: ${g.a?g.a+" of "+STATS.length+" areas logged":"nothing logged"}"></b>`).join("")}</div>
+   <div class="stkey mute"><span>Fewer areas</span>${[0,1,2,3,4].map(l=>`<b class="l${l}"></b>`).join("")}<span>More</span></div></div>`;
+  const dShow=showed-prevShowed;
+  const hero=`<section class="card wide">${head}<div class="sthero"><div><div class="big">${showed}<span class="stof"> of ${days} days</span></div><p class="mute" style="margin:4px 0 0">you logged something${dShow?` · ${dShow>0?"▲":"▼"} ${Math.abs(dShow)} vs the ${days} days before`:` · same as the ${days} days before`}</p></div>${heat}</div></section>`;
+  const cards=STATS.map((m,ci)=>{const ser=stSeries(m,X,days,end),prev=stSeries(m,X,days,addDays(end,-days)),avg=stMean(ser,m.sparse),pavg=stMean(prev,m.sparse),logged=ser.filter(x=>x.v>0).length,goal=m.goal?m.goal(X):0,bs=stBuckets(ser,days,m.sparse);
+    const hit=goal?ser.filter(x=>x.v>0&&(m.band?Math.abs(x.v-goal)<=goal*m.band:x.v>=goal)).length:0;
+    const delta=avg!=null&&pavg?avg-pavg:null,big=avg!=null?m.fmt(avg):"";
+    const tbl=`<details class="sttbl"><summary>Show numbers</summary><table><thead><tr><th>${bs[0].to?"Week of":"Day"}</th><th class="num">${esc(m.n)}${bs[0].to?" (a day)":""}</th></tr></thead><tbody>${bs.slice().reverse().map(b=>`<tr><td>${esc(niceDate(b.from))}</td><td class="num">${b.v>0?esc(m.tip(b.v)):"–"}</td></tr>`).join("")}</tbody></table></details>`;
+    const sub=[delta!=null&&Math.abs(delta)>=(m.k==="food"?10:.05)?`${delta>0?"▲":"▼"} ${esc(m.fmt(Math.abs(delta)))} vs the ${days} days before`:"",m.sparse?`logged ${logged} of ${days} days`:"",goal?(m.band?`on target ${hit} of ${days} days`:`hit goal ${hit} of ${days} days`):""].filter(Boolean).join(" · ");
+    return `<section class="card stcard" style="--i:${ci}"><div class="row sttop"><span class="sti">${icon(m.ic)}</span><h2 class="grow">${esc(m.n)}</h2><a class="stgo" href="#${m.tab}" data-tab="${m.tab}">Open</a></div>
+     ${!logged?`<p class="mute stempty">Nothing logged in the last ${days} days yet.</p>`:`<div class="stnum"><span class="big">${esc(big)}</span><span class="mute">${m.unit?esc(m.unit)+" ":""}${esc(m.sum)}</span></div><p class="mute stsub">${sub}</p>`}
+     ${stChart(m,bs,goal)}${logged?tbl:""}</section>`}).join("");
+  const sk=X.skills.length?`<section class="card"><h2>Skill streaks</h2><ul class="list">${X.skills.map(k=>{const st=streak(k,X),b=best(k),n=Object.keys(k.days).filter(d=>inLast(d,days,X)).length;return `<li><span class="grow"><b>${esc(k.name)}</b><br><span class="mute">${n} of ${days} days</span></span><span class="num"><b>🔥 ${st}</b><br><span class="mute" style="font-size:12px">best ${b}</span></span></li>`}).join("")}</ul></section>`:"";
+  const gl=X.goals.length?`<section class="card"><h2>Goals</h2><ul class="list">${X.goals.map(g=>{const p=Math.max(0,Math.min(100,g.target?g.cur/g.target*100:0));return `<li style="display:block"><div class="row"><b class="grow">${esc(g.title)}</b><span class="num">${esc(g.cur)} / ${esc(g.target)} ${esc(g.unit||"")}</span></div><div class="stmeter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.toFixed(0)}" aria-label="${esc(g.title)}"><i style="width:${p.toFixed(1)}%"></i></div><span class="mute" style="font-size:12px">${p.toFixed(0)}%${g.due?" · due "+esc(niceDate(g.due)):""}</span></li>`}).join("")}</ul></section>`:"";
+  const tc={},from=dayBegin(addDays(end,-days+1),X);X.time.filter(e=>e.start>=from).forEach(e=>{tc[e.cat]=(tc[e.cat]||0)+entryMs(e)});const tl=Object.entries(tc).sort((a,b)=>b[1]-a[1]),tmax=tl.length?tl[0][1]:1;
+  const tb=tl.length?`<section class="card"><h2>Where your tracked time went</h2><ul class="sthb">${tl.map(([c,ms],i)=>`<li data-tip="${esc(c)}: ${esc(fmtDur(ms))}"><span>${esc(c)}</span><i style="--w:${(ms/tmax*100).toFixed(1)}%;--i:${i}"></i><b class="num">${esc(fmtDur(ms))}</b></li>`).join("")}</ul></section>`:"";
+  return hero+cards+tb+sk+gl;
+}
 /* ---------- College ---------- */
 const CO=()=>{const c=(S.college=S.college||{});["schools","essays","recs","tests","aid","acts","plan"].forEach(k=>c[k]=c[k]||[]);c.tl=c.tl||{};c.year=c.year||"";return c};
 const SCHOOL_STATUS=["Curious","Researching","Applying","Submitted","Accepted","Waitlisted","Deferred","Rejected","Committed"];
@@ -1173,7 +1245,7 @@ function askNote(subjectId){const x=S.time.filter(e=>e.cat==="Study"&&(e.subject
   el.addEventListener("submit",ev=>{ev.preventDefault();ev.stopPropagation();if(!inp)return el.remove();const v=inp.value.trim().slice(0,140);if(v){x.note=v;save();toast("Written in your notebook")}el.remove()});
   el.querySelector("[data-skip]").onclick=()=>el.remove();clearTimeout(askNote.t);askNote.t=setTimeout(()=>{if(!inp||document.activeElement!==inp)el.remove()},6e4)}
 /* ---------- views ---------- */
-const V={};V.grades=gradesView;V.college=collegeView;
+const V={};V.grades=gradesView;V.stats=statsView;V.college=collegeView;
 function evEditForm(e){const o=(v,l,cur)=>`<option value="${v}"${String(cur)===String(v)?" selected":""}>${l}</option>`;return `<li><form autocomplete="off" data-form="evEdit" style="display:grid;gap:8px;width:100%"><input type="hidden" name="id" value="${esc(e.id)}"><input autocomplete="off" name="title" value="${esc(e.title)}" required aria-label="Name">
   <div class="row"><input autocomplete="off" type="date" name="date" value="${esc(e.date)}" required class="grow" aria-label="Date"><input autocomplete="off" type="time" name="time" value="${esc(e.time||"")}" aria-label="Time"></div>
   <div class="row"><select name="type" class="grow" aria-label="Type">${o("test","Test",e.type)}${o("assignment","Assignment / due date",e.type)}${o("other","Other",e.type)}</select><select name="subjectId" class="grow" aria-label="Subject">${subjOpts(e.subjectId||"","No subject")}</select></div>
@@ -1185,7 +1257,7 @@ function groupedEvents(evs){const g={major:[],minor:[],practice:[],"":[]};evs.fo
   return parts.join("")||eventList([])}
 const upcoming=()=>S.events.filter(e=>!e.done&&daysUntil(e.date)>=0).sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1);
 function buddyStatus(id){const X=buddies[id];return `<li><span class="av" style="background:${COLORS[buddyIds().indexOf(id)%4]}">${esc(firstName(id).slice(0,1).toUpperCase())}</span><span class="grow"><b>${esc(nameOf(id))}</b><br><span class="mute">${X.timer?esc(timerLabel(X,X.timer))+" now, "+fmtDur(Date.now()-X.timer.start):"Studied "+fmtDur(studyMs(X,1))+" today"} · 🔥 ${topStreak(X)} · ${X.skills.filter(s=>s.days[today(X)]).length}/${X.skills.length} skills</span></span><button data-act="peek" data-id="${esc(id)}">See all</button>${chatOff()?"":`<button data-tab="chat">Text</button>`}<button data-act="nudge" data-id="${esc(id)}" data-n="👋 Get to work!">Nudge</button></li>`}
-const IC={chat:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/>',reflect:'<path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',college:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',today:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',duo:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.8.2 4.5 2 5 5"/>',study:'<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/>',calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/>',food:'<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.3-3.5 4-3.5 7.5V14H17"/>',gym:'<path d="M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12"/>',sleep:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',skills:'<path d="M12 3c1 3.5 5 5.4 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.3 1.6 1.1 2.6 2.3 2.8C11 8.4 11.2 5.4 12 3z"/>',grades:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',goals:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>',plus:'<path d="M12 5v14M5 12h14"/>',play:'<path d="M8 5.5v13l10.5-6.5z"/>',drop:'<path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/>',bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'};
+const IC={stats:'<path d="M3 20h18"/><path d="M4 15l4.5-5 4 3.5L20 6"/><circle cx="20" cy="6" r="1.2"/>',chat:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/>',reflect:'<path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',college:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',today:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',duo:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.8.2 4.5 2 5 5"/>',study:'<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/>',calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/>',food:'<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.3-3.5 4-3.5 7.5V14H17"/>',gym:'<path d="M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12"/>',sleep:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',skills:'<path d="M12 3c1 3.5 5 5.4 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.3 1.6 1.1 2.6 2.3 2.8C11 8.4 11.2 5.4 12 3z"/>',grades:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',goals:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>',plus:'<path d="M12 5v14M5 12h14"/>',play:'<path d="M8 5.5v13l10.5-6.5z"/>',drop:'<path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/>',bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'};
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||""}</svg>`;
 const initial=id=>esc((firstName(id)||"?").slice(0,1).toUpperCase());
 function dial(frac,big,small,id){
@@ -1636,6 +1708,7 @@ const ACT={
   openEv:id=>{const e=find("events",id);if(!e)return;ui.notifOpen=false;ui.calSel=e.date;ui.calMonth=e.date.slice(0,7);tab="calendar";history.replaceState(null,"","#calendar");change(()=>{e.ack=true});scrollTo(0,0)},
   osNotify:(_,el)=>{if(!("Notification" in window))return;if(!el.checked){localStorage.setItem("duoTracker.osNotify","0");notifPanel();return}
     Notification.requestPermission().then(p=>{localStorage.setItem("duoTracker.osNotify",p==="granted"?"1":"0");notifPanel();toast(p==="granted"?"Pop-ups on for this device":"Your browser said no. You can allow it in the site settings (the icon left of the address).")})},
+  stRange:d=>{ui.stRange=+d;render()},
   gTarget:v=>change(()=>{G().courses.find(x=>x.id===ui.course).target=+v}),
   planCat:id=>change(()=>{const c=G().courses.find(x=>x.id===ui.course),k=c&&c.cats.find(x=>x.id===id);if(k)c.items.push({id:uid(),name:k.name,catId:k.id,max:100,exp:"",score:""})},"Added. Give it a guess in Expected if you like"),
   newSem:()=>{const c=G().courses.find(x=>x.id===ui.course);if(c&&confirm(`Start a new semester for ${c.name}? This clears its assignments and category averages but keeps the categories, weights and target. (Settings → Backups has today's copy if you change your mind.)`))change(()=>{c.items=c.items.filter(it=>it.canvasId);c.cats.forEach(k=>{delete k.avg;delete k.n})},"Fresh semester. Add assignments as they come")},
@@ -1699,6 +1772,9 @@ const FORMS={
   settings:f=>change(()=>{S.unit=f.unit;S.studyGoal=Math.max(10,+f.sg||120);S.nick=f.nick.trim().slice(0,30)},"Saved"),
   import:f=>{try{restoreFrom(JSON.parse(f.json),"the pasted backup")}catch(e){toast("That doesn't look like a backup")}}
 };
+{const tip=document.createElement("div");tip.className="sttip";tip.hidden=true;document.body.appendChild(tip);
+ const show=e=>{const t=e.target.closest&&e.target.closest("[data-tip]");if(!t){tip.hidden=true;return}tip.textContent=t.dataset.tip;tip.hidden=false;const r=t.getBoundingClientRect(),x=e.clientX||r.left+r.width/2;tip.style.left=Math.max(70,Math.min(innerWidth-70,x))+"px";tip.style.top=(e.type==="focusin"?r.top:Math.min(r.top+8,e.clientY))+"px"};
+ document.addEventListener("pointermove",show);document.addEventListener("pointerdown",show);addEventListener("scroll",()=>tip.hidden=true,{passive:true})}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ui.notifOpen){ui.notifOpen=false;notifPanel()}});
 document.addEventListener("input",e=>{if(e.target.dataset&&"whatif" in e.target.dataset){const c=G().courses.find(x=>x.id===ui.course),v=+e.target.value,g=c&&finishAt(c,v),m=document.getElementById("main"),set=(k,t)=>{const el=m.querySelector(`[data-wi="${k}"]`);if(el)el.textContent=t};set("p",v+"%");set("g",pct(g));set("l",letter(g));return}if(e.target.id==="chatIn"){ui.chatDraft=e.target.value;chatGrow(e.target);return}const f=e.target.dataset&&e.target.dataset.rf;if(f&&f!=="day"&&me)rfEdit(rfDay,f,e.target.value.slice(0,5000))});
 document.addEventListener("change",e=>{const wid=e.target.dataset&&e.target.dataset.w;if(!wid||peek)return;const v=e.target.value;if(!WT[v])return;setTimeout(()=>change(()=>{const x=find("events",wid);if(x)x.w=v},"Marked "+WT[v].toLowerCase()),0)});
