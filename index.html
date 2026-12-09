@@ -1334,7 +1334,7 @@ let focusOn=false;
 const elapsed=()=>S.timer?(S.timer.acc||0)+Date.now()-S.timer.start:S.paused?S.paused.acc:0;
 const focusClock=ms=>{const t=Math.max(0,Math.floor(ms/1e3)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,x=t%60;return (h?h+":"+pad(m):m)+":"+pad(x)};
 function focusInfo(){const t=S.timer||S.paused||(S.brk&&{...S.brk,cat:"Study"});if(!t)return null;const sub=t.cat==="Study"?subjOf(S,t.subjectId):null;return {t,name:sub?sub.name:t.cat,color:sub&&/^#[0-9a-f]{6}$/i.test(sub.color)?sub.color:"#8fb0ff"}}
-function openFocus(){const f=focusInfo();if(!f)return;closeFocus(true);focusOn=true;
+function openFocus(){const f=focusInfo();if(!f)return;try{bdAmbStop()}catch(e){}closeFocus(true);focusOn=true;
   const el=document.createElement("div");el.className="focus";el.id="focus";el.setAttribute("role","dialog");el.setAttribute("aria-label","Study session");
   el.innerHTML=`<canvas id="focusCv" aria-hidden="true"></canvas><div class="ftop"><span>duo · focus</span><button class="fx" data-act="focusExit" aria-label="Leave full screen (timer keeps going)">✕</button></div>
   <div class="fbot"><div class="fsub">${esc(f.name)}</div><div class="ftime" id="focusTime">${focusClock(elapsed())}</div><div class="fnote" id="focusNote"></div>
@@ -1342,7 +1342,7 @@ function openFocus(){const f=focusInfo();if(!f)return;closeFocus(true);focusOn=t
   document.body.appendChild(el);document.body.style.overflow="hidden";
   startBloom(el.querySelector("#focusCv"),{cy:.5,size:.17,stem:.55,pal:{core:"#fff1f6",mid:"#cdb6ff",tip:f.color},open:()=>S.brk?1:.18+.82*Math.min(1,elapsed()/focusMs(S.timer||S.paused)),rise:()=>S.brk?1:elapsed()/focusMs(S.timer||S.paused)});
   focusTick()}
-function closeFocus(quiet){const el=document.getElementById("focus");if(el){cancelAnimationFrame(bloomRAF);el.remove()}document.body.style.overflow="";if(!quiet)focusOn=false}
+function closeFocus(quiet){const el=document.getElementById("focus");if(el){cancelAnimationFrame(bloomRAF);el.remove();setTimeout(()=>{try{bdCheck()}catch(e){}},0)}document.body.style.overflow="";if(!quiet)focusOn=false}
 function focusTick(){const el=document.getElementById("focus");if(!el)return;const q=s=>el.querySelector(s),b=S.brk,t=S.timer||S.paused,m=methodOf(b?b.method:t&&t.method),fm=m.focus*6e4,ms=elapsed(),timed=m.brk>0;
   const ctl=b?(Date.now()-b.start>=b.dur?`<button class="go" data-act="nextRound">Start round ${b.round+1}</button><button data-act="focusStop">I'm done</button>`:`<button data-act="nextRound">Skip break</button><button data-act="focusStop">I'm done</button>`):`<button data-act="focusPause">${S.paused?"Resume":"Pause"}</button><button data-act="focusStop">Stop</button>`;
   const key=(b?"b"+(Date.now()-b.start>=b.dur):"f")+!!S.paused;if(el.dataset.k!==key){q("#focusCtl").innerHTML=ctl;el.dataset.k=key}
@@ -1533,17 +1533,17 @@ V.today=()=>{
   const kc=kcalOn(S,t),w=S.water[t]||0,lastSleep=S.sleep.find(e=>e.date===t),studied=studyMs(S,1),goalMin=S.studyGoal||120;
   const next=upcoming()[0],openTodos=todoSort(S.todos.filter(x=>!x.done));
   const week=[...Array(7)].map((_,i)=>{const k=addDays(t,i-6),from=parseD(k).getTime(),to=from+864e5;return {k,v:S.time.concat(S.timer?[S.timer]:[]).filter(e=>e.cat==="Study"&&e.start>=from&&e.start<to).reduce((a,e)=>a+entryMs(e),0)/36e5}}),wmx=Math.max(goalMin/60,...week.map(x=>x.v),.5);
-  const hour=new Date().getHours(),greet=hour<dayStartH()?"Up late":hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";
+  const hour=new Date().getHours(),greet=bdLive()&&bdShowHer()?"Happy birthday":hour<dayStartH()?"Up late":hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";
   const sub=next?`${next.title} ${whenTxt(daysUntil(next.date))}.`:"No deadlines coming up.";
   const empty=!S.subjects.length&&!S.skills.length&&!S.events.length;
   const shorts=[[top?"startStudy":"", top?top.s.id:"", "play", top?"Study "+top.s.name:"Study"],["", "food","food","Log food"],["","gym","gym","Log a set"],["","sleep","sleep","Log sleep"],["","todo","todo","Add to-do"],["","reflect","reflect","Reflect"],["water","","drop","+1 water"]];
   const mem=id=>{const X=id===me?S:buddies[id],live=!!X.timer;return `<button class="mem" ${id===me?'data-tab="settings"':`data-act="peek" data-id="${esc(id)}"`}><span class="av${id===me?"":" b"}${live?" live":""}">${initial(id)}${id===me?"":pdot(id)}</span>${esc(id===me?"You":firstName(id))}${id===me?"":`<small class="pres" data-pres="${esc(id)}"></small>`}<small>${live?esc(timerLabel(X,X.timer)):"🔥 "+topStreak(X)+" · "+fmtDur(studyMs(X,1))}</small></button>`};
   const unread=chatOff()?0:chatUnread();
-  return `${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
+  return `${bdCard()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
   ${S.updated&&Date.now()-lsGet(".lastDownload",0)>14*864e5&&S.subjects.length+S.skills.length+S.food.length>3?`<div class="card row"><span class="grow">It's been a while since your last backup file.</span><button data-act="download">Download backup</button></div>`:""}
   ${S.gcalOn&&gPending()?`<div class="card row"><span class="grow">${gPending()} date${gPending()>1?"s":""} not in Google Calendar yet.</span><button class="go" data-act="gsync">Sync now</button></div>`:""}
   <section class="card hero" id="hero">${S.heroKrishna===false?"":`<img class="hero-k" src="img/krishna-lotus.webp" alt="" aria-hidden="true" decoding="async">`}<canvas id="heroCv" aria-hidden="true"></canvas><div class="tip" id="heroTip"></div>
-   <div class="over"><span class="mute" style="font-weight:700">${parseD(today()).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</span><h1>${greet},<br><em>${esc(firstName(me))}.</em></h1><p style="margin:0;font-weight:600;max-width:40ch">${esc(sub)} ${S.skills.filter(s=>s.days[t]).length} of ${S.skills.length} skills done today.</p>
+   <div class="over"><span class="mute" style="font-weight:700">${parseD(today()).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</span><h1>${greet},<br><em>${esc(bdLive()&&bdShowHer()?BD.name:firstName(me))}.</em></h1><p style="margin:0;font-weight:600;max-width:40ch">${esc(sub)} ${S.skills.filter(s=>s.days[t]).length} of ${S.skills.length} skills done today.</p>
    <div class="chips"><div class="chip"><b>${fmtDur(studied)}</b><span>studied today</span></div><div class="chip"><b>🔥 ${topStreak(S)}</b><span>best streak</span></div><div class="chip"><b>${gymDays(S,7)}</b><span>gym days this week</span></div><div class="chip"><b>${heroCount(S)}</b><span>wins in 4 weeks</span></div></div></div>
    <div class="legend"><span><i style="background:var(--red)"></i>You</span>${buddyIds().map(b=>`<span><i style="background:var(--blue)"></i>${esc(firstName(b))}</span>`).join("")}<span class="desc">Each dot is a study session, workout, night of sleep, skill day or meal day from the last 4 weeks. Drag to spin.</span></div></section>
   ${ckCard()}${talkCard("today")}${remindHTML(due,todoDue)}
@@ -1900,6 +1900,186 @@ V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="
 function gate(){return `<section class="card" style="max-width:440px;margin:8vh auto;text-align:center"><img src="icons/icon-192.png" alt="" width="104" height="104" style="display:block;margin:0 auto 4px;border-radius:24px"><h2 style="font-size:32px">Duo Tracker</h2><p class="mute">Study, gym, food, sleep and streaks, side by side with your friend.</p>${authReady?`<button class="red" data-act="signin" style="width:100%">Sign in with Google</button><p class="mute" id="authErr"></p>`:`<p class="mute">Loading…</p>`}</section>`}
 /* when "today" moves (your day rolled over, or your day-start setting loaded or changed), move pickers that were on the old today */
 function rollDay(){const t=today(),o=ui.dayAt;if(t===o)return;ui.dayAt=t;if(ui.foodDay===o)ui.foodDay=t;if(ui.calSel===o){ui.calSel=t;ui.calMonth=t.slice(0,7)}if(rfDay===o)rfDay=t}
+/* ---------- Dec 11: Dhiya's birthday ----------
+   Dormant every other day: no card, no setting, no tab, nothing drawn. It wakes from midnight Dec 11 New York time
+   until the viewer's own day rollover on Dec 12 (default 3 AM), checked against the web server's clock so a wrong device
+   clock can't set it off early. She gets a lamp to light; her duo gets told it's her day. */
+const BD={m:12,d:11,tz:"America/New_York",name:"Dhiya",her:"54a300efa4f0d55da6b2beaa2022c6d6de0f2301d889ab65918cf0be07c2cf01",
+  /* Arjun's note, sealed with a key only her own sign-in can make */
+  box2:"58X43q4u/GVaSqlbVCP6P0xvgcE8SJzASi5OuqyWZWi3REG+O3Lt/d3kXY6kGLuSBixuer2TNMXy3OX4WlpgT1dfvosXGP3qOtc1+PpEPZKEFy/ZYR+tBcsEET6ZbNt7ZMal4pR0J3ceUM7CtsOhafMwHidUH1A7+4JKgp2BpON7dtAQ1qNmau7pLnybHyQAeBuZplwo087GriBIcLN79XZzDSw//fwjrau5wPvwgcQooYHaqpiAkwPYmGa+7nkyOsxXUs+9yurX98/L5SMk+H891rOQCQD+ERyYJG/1/ElPqphTfUlUNun9nBqmjFgyyp0r0zih34N99w31kRQaqvP6JN2kK8x9ox8PlclJk1cr5oc2hKVAKtFGc9O+PdbnRrluMH31CaQroh1k6s4DFSiBF+Zbl816kZ+qduOMCx6Fzdp2NaM5Fp9cjxVaUWsMyI7CjxXcXl8M+S29oo34kLtP5YHToe3fIajiUnN7O68Icgg7qtLtmcnj+wtHTz7baHB/y+k0lt3OS0Fkvphb3MUZwlGQNYxmZccL7kaxbjoCVXGI0sklVczng2FATJ1KgjFU1LGQYAcUdcD23LqqNEU8k1j93bjf2JWaSsxAGeqxTy9CpPo1+7UoRkQy2qY8d3wK1gGtrHbfpPAScHXGH2OLKREOO1mCjv1B9ZpAeXNr5gYzdMiGQKxNak0EoKsWPFJ8jCXtNdDxyyjJgzX57+nT21QJG2Oe3zAqYPPFrOP1coVBUjbWNlgm41oxE/8p9bsITa5WYwCo8/LnM93GBJpPD1z0PDDKpAskVcm1eWyggLeY2QGBLeucqPAnEBNtaVi0+Q==", /* the same note sealed for Arjun's own sign-in, for his private rehearsal */
+  box:"76IlYpvUyLrLi/U3ap5Qw53xNQuSfDqYGmcgE9vBftsxcqkBerNEWg+ougJApMAmdDD8cny1tpfX9/sgBnSG9MnIqZEL5N4p3rfxlINwcAX+MBWnCk9fK3pU34Cg1fPaOxMxWy8B7H6+xHRkHZeK18ENsb7oTe4cBQYSWi2F/M62EwHF3LtYxsFoDU/hjUNbnHe8quxpiDuXTRl2BpM6HUo9XI045LmtNc0Nd0T9+tH3lkFzQ1ZL7YbsGdMUXvNQf46yms8n3fmrZMq3NsfT/ZpMWzsAgs3beNixK3/5bcf8NW2Ssx9SVQ60fMPJOwmxImspr3ryh5kk/3oMm5gu267zVGA0GMdn4GpEfsRSYFWTkDGNe8wS1elrfBX19fVi8HFRC8PmPqC+7Kj4RUgSn+OZgCPmgFiqzlevbEDWglXTwFp77G+5hHeHbdwYRXLhAAhr/pMs9geiwBV8VhqVgUA5BEXqo2YOzLKz7LnMNyFhwI6hZa+x9YOIoe2TrzjL+oueNxWic5/EgXApXqMpfVg3EdJO8wZZY7HxeiKXyDXt0ctM+Brs6H1lmQ9aWVNp1CpBW4vsMyk1LojxfxgUqSg2v+abVL0RIKJittIj+omL/L7tS4WmVXaiUw9Z3e6D5rfSzYRUwWssMN++tjwmGsJRaZzBRe94/9KZsaZ7Xsd7zCvCBcKagim52NqkfuuW4rsTlBr+SI7h/ciuhABFSLGXHijvfh0N5eLBe+7/rezI2oe7xvBK8a7qJB/kf6zFUtlS2qQoK7d01Y53kyyPM1KBMJuNCttsLUcYIglCh9JiLT452dzsYAvyHjMMwd4quEjVTw=="};
+let bdBoxNote="";
+async function bdOpenBox(email,box){try{const k=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("duo-bday|"+String(email||"").trim().toLowerCase())),key=await crypto.subtle.importKey("raw",k,"AES-GCM",false,["decrypt"]),b=Uint8Array.from(atob(box),c=>c.charCodeAt(0));
+  bdBoxNote=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},key,b.slice(12)))}catch(e){bdBoxNote=""}}
+let bdPrev=false,bdClockAt=0,bdSkew=0,bdReady=false,bdHer=null,bdWas=false,bdRAF=0,bdAmbRAF=0;
+const bdFmt=(()=>{try{return new Intl.DateTimeFormat("en-US",{timeZone:BD.tz,year:"numeric",month:"numeric",day:"numeric",hour:"numeric",hourCycle:"h23"})}catch(e){return null}})();
+function bdParts(ms){if(!bdFmt)return null;const o={};bdFmt.formatToParts(new Date(ms)).forEach(p=>o[p.type]=+p.value);return {y:o.year,m:o.month,d:o.day,h:o.hour%24}}
+function bdOn(){if(!bdReady||!me||bdHer===null)return false;const p=bdParts(Date.now()+bdSkew);if(!p)return false;
+  if(p.m===BD.m&&p.d===BD.d)return true;const nx=new Date(Date.UTC(p.y,BD.m-1,BD.d+1));return p.m===nx.getUTCMonth()+1&&p.d===nx.getUTCDate()&&p.h<dayStartH()}
+const bdYear=()=>{const p=bdParts(Date.now()+bdSkew);return p?(p.m===BD.m?p.y:p.y-1):0};
+/* trust only the server's clock: GitHub Pages stamps every reply with its own Date. No server time, no celebration. */
+async function bdClock(){if(bdReady||Date.now()-bdClockAt<60e3)return;bdClockAt=Date.now();try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000),t0=Date.now();
+  const r=await fetch(location.href.split("#")[0],{method:"HEAD",cache:"no-store",signal:ctl.signal});clearTimeout(to);
+  const sv=Date.parse(r.headers.get("date")||"");if(r.ok&&sv){bdSkew=sv+500-(t0+Date.now())/2;bdReady=true;bdCheck()}}catch(e){}}
+bdClock();
+/* the real day, for everyone; bdLive adds Arjun's private rehearsal (in memory only, never saved or synced, and impossible on her account) */
+const bdLive=()=>bdOn()||(bdPrev&&bdHer===false);
+const bdShowHer=()=>bdOn()?bdHer===true:bdLive();
+async function bdWho(email){const s=String(email||"").trim().toLowerCase();try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")===BD.her}}catch(e){}try{return bdSha(s)===BD.her}catch(e){return false}}
+const bdBud=()=>buddyIds()[0]||null;
+const bdNote=()=>{if(!bdOn())return bdPrev&&bdHer===false?bdBoxNote||(S.bdayNote&&S.bdayNote.text)||"":"";if(bdHer){const b=bdBud();return b&&buddies[b]&&buddies[b].bdayNote&&buddies[b].bdayNote.text||bdBoxNote}return S.bdayNote&&S.bdayNote.text||""};
+const bdFrom=()=>bdOn()?(bdHer?(bdBud()?firstName(bdBud()):"Arjun"):""):firstName(me);
+const bdSeenKey=()=>"duoTracker.bday."+bdYear()+"."+me;
+function bdCheck(){bdClock();const on=bdLive();if(on!==bdWas){bdWas=on;if(me&&!loading)render()}if(on)bdAmbient();else bdAmbStop();
+  if(bdOn()&&me&&!loading&&!peek&&!document.getElementById("focus")&&!document.getElementById("bday")&&!bdLs(bdSeenKey()))bdOpen()}
+const bdLs=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+setInterval(bdCheck,20e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)bdCheck()});
+
+function bdCSS(){if(document.getElementById("bdCss"))return;const s=document.createElement("style");s.id="bdCss";s.textContent=`
+.bday{position:fixed;inset:0;z-index:70;background:#05030a;color:#fff7ea;overflow:hidden;animation:fin .6s ease;font-family:inherit}
+.bday canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bday .bdtop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,236,200,.55);font-weight:700;z-index:2}
+.bday .bdx{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:999px;width:38px;height:38px;font-size:16px;cursor:pointer}
+.bday .bdprompt{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-weight:700;font-size:clamp(16px,2.4vw,20px);color:#ffe7bf;transition:opacity .6s;z-index:2;pointer-events:none}
+.bday .bdprompt small{display:block;font-weight:600;font-size:13px;color:rgba(255,231,191,.6);margin-top:6px}
+.bday .bdmsg{position:absolute;left:50%;transform:translateX(-50%);width:min(600px,92vw);bottom:14px;overflow:auto;overscroll-behavior:contain;padding-bottom:6px;text-align:center;z-index:2;opacity:0;transition:opacity 1.2s ease,transform 1.2s ease}
+.bday .bdmsg.in{opacity:1}
+.bday .bdeye{position:absolute;left:0;right:0;text-align:center;z-index:2;font-weight:700;letter-spacing:.32em;text-transform:uppercase;font-size:clamp(12px,1.8vw,15px);color:#ffd9a0;opacity:0;transition:opacity 1.4s ease}
+.bday .bdeye.in{opacity:1}
+.bday .bdnote{background:rgba(22,10,8,.72);border:1px solid rgba(255,214,150,.25);border-radius:18px;padding:16px 18px;font-size:clamp(15px,1.9vw,17px);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.bday .bdmsg{pointer-events:none}.bday .bdmsg.in>*{pointer-events:auto}
+.bday .bdnote i{display:block;text-align:right;margin-top:8px;color:#ffd9a0;font-style:normal;font-weight:700}
+.bday .bdline{font-size:clamp(15px,2.1vw,18px);font-weight:600;color:#ffe9c9;margin:0 0 12px}
+.bday .bdbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.bday .bdbtns button{border-radius:999px;padding:11px 20px;font-weight:800;font-size:15px;cursor:pointer;border:1px solid rgba(255,214,150,.35);background:rgba(255,255,255,.06);color:#fff3df}
+.bday .bdbtns button.go{background:linear-gradient(90deg,#ffb347,#ff7a59);border-color:transparent;color:#2a0f05}
+.bdcard{position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--sun2) 55%,var(--line))!important;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--sun2) 22%,var(--panel)),var(--panel) 60%)!important}
+.bdcard{flex-wrap:wrap}.bdcard .grow{min-width:min(220px,60vw)}.bdcard h2{margin:0 0 4px}.bdcard .bdlamp{font-size:34px;line-height:1;filter:drop-shadow(0 0 10px #ffb347)}
+.bdcard .bdq{white-space:pre-wrap;margin:8px 0 0;font-weight:600}
+#bdAmb{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
+.bdedit{position:fixed;inset:0;z-index:72;background:rgba(3,6,12,.72);display:grid;place-items:center;padding:16px}
+.bdedit form{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;width:min(520px,100%);display:grid;gap:10px}
+.bdedit textarea{min-height:170px;font:inherit}
+`;document.head.appendChild(s)}
+
+/* hand-drawn night: a clay diya, its flame, lanterns, fireworks, and the stars spelling her name */
+function bdScene(cv,her,hooks){
+  const ctx=cv.getContext("2d");if(!ctx)return ()=>{};const weak=(navigator.hardwareConcurrency||4)<=2||matchMedia("(max-width:700px)").matches;
+  const cs=getComputedStyle(document.documentElement),tv=n=>cs.getPropertyValue(n).trim();
+  const PAL=["#ffd36b","#ffb347","#ff7a59","#ff9ec4","#fff1d6",tv("--red")||"#2dd4bf",tv("--blue")||"#7cc4ff"].filter(c=>/^#[0-9a-f]{6}$/i.test(c));
+  const rgba=(hex,a)=>`rgba(${parseInt(hex.slice(1,3),16)},${parseInt(hex.slice(3,5),16)},${parseInt(hex.slice(5,7),16)},${a})`;
+  let W=0,H=0,dpr=Math.min(weak?1.25:1.75,devicePixelRatio||1);
+  const size=()=>{W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);name=null};
+  const R=Math.random;let name=null,lit=-1,t0=performance.now(),last=t0;
+  const stars=[...Array(weak?120:240)].map(()=>({x:R(),y:R()*.85,r:R()*1.2+.2,a:R()*.5+.15,tw:R()*6.3}));
+  const lanterns=[],rockets=[],sparks=[],paper=[],dots=[];
+  const st={lamp:0,lampY:.56,reveal:0,nextRocket:0,nextLantern:0,burstDone:false};
+  const lamp=()=>{const s=Math.min(W*.2,H*.13,110);return {s,x:W/2-s*.12,y:H*st.lampY}};
+  const wick=()=>{const L=lamp();return {x:L.x+L.s*1.16,y:L.y-L.s*.2}};
+  function light(){if(lit>=0)return;lit=performance.now();for(let i=0;i<(weak?10:16);i++){const w=wick();lanterns.push(newLantern(w.x,w.y-10,true))}hooks.lit&&hooks.lit()}
+  function newLantern(x,y,fromFlame){const s=5+R()*8;return {x,y,s,vx:fromFlame?(R()-.5)*1.6:(R()-.5)*.2,vy:-(.35+R()*.55)*(fromFlame?1.6:1),ph:R()*6.3,a:0,age:0,hue:R()<.25?"#ff9ec4":R()<.5?"#ffd36b":"#ffb347"}}
+  function rocket(){const x=W*(.12+R()*.76);rockets.push({x,y:H+10,vx:(R()-.5)*1.2,vy:-(H*.0105+R()*H*.004),ty:H*(.1+R()*.32),c:PAL[(R()*PAL.length)|0],trail:[]})}
+  function burst(x,y,c,n){const c2=PAL[(R()*PAL.length)|0];n=n||(weak?50:90);for(let i=0;i<n;i++){const a=i/n*Math.PI*2+R()*.1,v=1.4+R()*2.6;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,dec:.008+R()*.008,c:R()<.7?c:c2,tw:R()<.3})}}
+  function confetti(n){for(let i=0;i<n;i++){const left=i%2===0;paper.push({x:left?-10:W+10,y:H*(.55+R()*.35),vx:(left?1:-1)*(3+R()*6),vy:-(5+R()*6),rot:R()*6.3,vr:(R()-.5)*.25,fl:R()*6.3,vf:.08+R()*.14,w:6+R()*6,h:9+R()*8,c:PAL[(R()*PAL.length)|0]})}}
+  function buildName(){const fs=Math.min(W*.2,H*.16,180),off=document.createElement("canvas"),oc=off.getContext("2d");off.width=W;off.height=H;
+    oc.font=`800 ${fs}px Manrope, system-ui, sans-serif`;oc.textAlign="center";oc.textBaseline="middle";oc.fillStyle="#fff";oc.fillText(BD.name,W/2,H*(her?.27:.27));
+    const d=oc.getImageData(0,0,W,H).data,step=Math.max(3,Math.round(fs/(weak?20:28))),pts=[];for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step)if(d[(y*W+x)*4+3]>140)pts.push({x,y});
+    const w=wick();dots.length=0;pts.forEach((p,i)=>dots.push({tx:p.x+(R()-.5)*1.2,ty:p.y+(R()-.5)*1.2,sx:w.x,sy:w.y,x:w.x,y:w.y,d:R()*.9+(p.x/W)*.6,tw:R()*6.3,c:R()<.12?"#ff9ec4":R()<.3?"#ffd36b":"#fff3df"}));name=true}
+  function drawLamp(t,glow){const L=lamp(),{s,x,y}=L;
+    if(glow>0){const g=ctx.createRadialGradient(x+s*1.1,y-s*.6,0,x+s*1.1,y-s*.6,Math.max(W,H)*(.25+glow*.55));g.addColorStop(0,`rgba(255,190,110,${.30*glow})`);g.addColorStop(.35,`rgba(255,140,70,${.10*glow})`);g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+    ctx.save();ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(x+s*.1,y+s*.72,s*.9,s*.1,0,0,7);ctx.fill();
+    ctx.fillStyle="#6b2a12";ctx.beginPath();ctx.ellipse(x,y+s*.62,s*.34,s*.09,0,0,7);ctx.fill();
+    const b=ctx.createLinearGradient(0,y-s*.2,0,y+s*.65);b.addColorStop(0,"#d9773c");b.addColorStop(.55,"#a9441d");b.addColorStop(1,"#6e2611");ctx.fillStyle=b;
+    ctx.beginPath();ctx.moveTo(x-s,y);ctx.bezierCurveTo(x-s*.95,y+s*.48,x-s*.45,y+s*.62,x,y+s*.62);ctx.bezierCurveTo(x+s*.55,y+s*.62,x+s*.95,y+s*.3,x+s*1.22,y-s*.18);ctx.quadraticCurveTo(x+s*1.0,y+s*.02,x+s*.62,y+s*.04);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(255,210,150,.35)";ctx.lineWidth=Math.max(1,s*.025);ctx.beginPath();ctx.moveTo(x-s*.92,y+s*.18);ctx.bezierCurveTo(x-s*.6,y+s*.44,x+s*.3,y+s*.46,x+s*.86,y+s*.14);ctx.stroke();
+    ctx.fillStyle="#ffd36b";for(let i=0;i<9;i++){const k=i/8,px=x-s*.78+k*s*1.5,py=y+s*.3+Math.sin(k*Math.PI)*s*.13;ctx.globalAlpha=.75;ctx.beginPath();ctx.arc(px,py,s*.035,0,7);ctx.fill()}ctx.globalAlpha=1;
+    ctx.fillStyle="#e79a5f";ctx.beginPath();ctx.ellipse(x-s*.02,y,s*.98,s*.2,0,0,7);ctx.fill();
+    const o=ctx.createRadialGradient(x,y,0,x,y,s);o.addColorStop(0,glow>0?"#f7c15a":"#8a5a1c");o.addColorStop(1,"#5c3410");ctx.fillStyle=o;ctx.beginPath();ctx.ellipse(x-s*.02,y+s*.01,s*.86,s*.14,0,0,7);ctx.fill();
+    const w=wick();ctx.strokeStyle="#2a160a";ctx.lineWidth=Math.max(1.5,s*.04);ctx.lineCap="round";ctx.beginPath();ctx.moveTo(w.x-s*.16,w.y+s*.08);ctx.quadraticCurveTo(w.x-s*.04,w.y+s*.06,w.x,w.y);ctx.stroke();ctx.restore();
+    return w}
+  function drawFlame(t,k,w){if(k<=0)return;const s=lamp().s,fl=1+.07*Math.sin(t/90)+.05*Math.sin(t/37),fh=s*.95*k*fl,fw=s*.26*k,sw=Math.sin(t/260)*s*.06*k,x=w.x,y=w.y;
+    ctx.save();ctx.globalCompositeOperation="lighter";const g=ctx.createRadialGradient(x,y-fh*.45,0,x,y-fh*.45,fh*1.6);g.addColorStop(0,`rgba(255,200,120,${.55*k})`);g.addColorStop(1,"rgba(255,120,40,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-fh*.45,fh*1.6,0,7);ctx.fill();
+    const shape=(h,wd,c0,c1)=>{const f=ctx.createLinearGradient(0,y-h,0,y);f.addColorStop(0,c0);f.addColorStop(1,c1);ctx.fillStyle=f;ctx.beginPath();ctx.moveTo(x+sw,y-h);ctx.bezierCurveTo(x+wd+sw*.4,y-h*.48,x+wd*.85,y,x,y+wd*.15);ctx.bezierCurveTo(x-wd*.85,y,x-wd+sw*.4,y-h*.48,x+sw,y-h);ctx.fill()};
+    shape(fh,fw,"rgba(255,120,40,0)","rgba(255,150,50,.95)");shape(fh*.72,fw*.62,"rgba(255,220,120,.2)","rgba(255,240,190,1)");shape(fh*.38,fw*.34,"rgba(255,255,255,.6)","rgba(255,255,255,1)");
+    ctx.fillStyle="rgba(120,170,255,.55)";ctx.beginPath();ctx.ellipse(x,y-fw*.08,fw*.3,fw*.2,0,0,7);ctx.fill();ctx.restore()}
+  function frame(now){const t=now-t0,dt=Math.min(3,(now-last)/16.7);last=now;
+    const since=lit>=0?now-lit:-1,glow=since<0?0:Math.min(1,since/900);
+    if(since>0)if(since>1200)st.lampY+=((st.burstDone?.95:.8)-st.lampY)*Math.min(1,.02*dt);
+    ctx.globalCompositeOperation="source-over";ctx.fillStyle=since>1600?"rgba(5,3,12,.28)":"#05030a";ctx.fillRect(0,0,W,H);
+    const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"rgba(18,10,40,.35)");sky.addColorStop(1,`rgba(60,20,10,${.18+glow*.2})`);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    for(const s of stars){ctx.globalAlpha=s.a*(.6+.4*Math.sin(t/700+s.tw));ctx.fillStyle="#fff7e6";ctx.fillRect(s.x*W,s.y*H,s.r,s.r)}ctx.globalAlpha=1;
+    if(since<0){const k=.5+.5*Math.sin(t/500),w=wick();ctx.save();ctx.globalCompositeOperation="lighter";const g=ctx.createRadialGradient(w.x,w.y,0,w.x,w.y,26);g.addColorStop(0,`rgba(255,180,90,${.25+.25*k})`);g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(w.x,w.y,26,0,7);ctx.fill();ctx.restore()}
+    if(since>2400&&now>st.nextLantern&&lanterns.length<(weak?26:48)){lanterns.push(newLantern(W*(.05+R()*.9),H+20,false));st.nextLantern=now+260+R()*500}
+    ctx.save();ctx.globalCompositeOperation="lighter";
+    for(let i=lanterns.length-1;i>=0;i--){const l=lanterns[i];l.age+=dt;l.a=Math.min(1,l.a+.02*dt);l.vx*=.99;l.x+=(l.vx+Math.sin(t/900+l.ph)*.25)*dt;l.y+=l.vy*dt;if(l.vy<-.5)l.vy*=.995;if(l.y<-30){lanterns.splice(i,1);continue}
+      const g=ctx.createRadialGradient(l.x,l.y,0,l.x,l.y,l.s*3.2);g.addColorStop(0,rgba(l.hue,.5*l.a));g.addColorStop(1,rgba(l.hue,0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(l.x,l.y,l.s*3.2,0,7);ctx.fill();
+      ctx.fillStyle=rgba(l.hue,.85*l.a);ctx.beginPath();ctx.moveTo(l.x-l.s*.55,l.y-l.s*.7);ctx.lineTo(l.x+l.s*.55,l.y-l.s*.7);ctx.lineTo(l.x+l.s*.42,l.y+l.s*.7);ctx.lineTo(l.x-l.s*.42,l.y+l.s*.7);ctx.closePath();ctx.fill();
+      ctx.fillStyle=`rgba(255,250,230,${.9*l.a})`;ctx.beginPath();ctx.arc(l.x,l.y+l.s*.45,l.s*.18,0,7);ctx.fill()}
+    if(since>2600&&now>st.nextRocket){rocket();st.nextRocket=now+(weak?900:600)+R()*900}
+    for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy*=Math.pow(.985,dt);ctx.fillStyle=r.c;ctx.globalAlpha=.9;ctx.beginPath();ctx.arc(r.x,r.y,1.8,0,7);ctx.fill();
+      ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(r.x-r.vx*2,r.y-r.vy*2,1.2,0,7);ctx.fill();if(r.y<=r.ty||r.vy>-1.5){burst(r.x,r.y,r.c);rockets.splice(i,1)}}
+    for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.vx*=Math.pow(.97,dt);p.vy=p.vy*Math.pow(.97,dt)+.045*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=p.dec*dt;if(p.life<=0){sparks.splice(i,1);continue}
+      ctx.globalAlpha=Math.max(0,p.life)*(p.tw?.5+.5*Math.sin(t/40+i):1);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,1.6+p.life,0,7);ctx.fill()}
+    ctx.globalAlpha=1;ctx.restore();
+    if(since>3000){if(!name)buildName();const k=Math.min(1,(since-3000)/2600);
+      ctx.save();ctx.globalCompositeOperation="lighter";for(const d of dots){const e=Math.max(0,Math.min(1,(k*1.6-d.d*.6)));const ee=e<.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2;
+        d.x=d.sx+(d.tx-d.sx)*ee+Math.sin(d.tw+t/300)*(1-ee)*20;d.y=d.sy+(d.ty-d.sy)*ee-Math.sin(ee*Math.PI)*H*.12;if(e<=0)continue;
+        const tw=.65+.35*Math.sin(t/260+d.tw);ctx.globalAlpha=Math.min(1,e*2)*tw*.35;ctx.fillStyle=d.c;ctx.beginPath();ctx.arc(d.x,d.y,4.2,0,7);ctx.fill();ctx.globalAlpha=Math.min(1,e*2)*tw;ctx.beginPath();ctx.arc(d.x,d.y,1.5,0,7);ctx.fill()}
+      ctx.restore();if(!st.burstDone&&k>.75){st.burstDone=true;confetti(weak?70:140);burst(W*.25,H*.2,"#ffd36b",weak?40:70);burst(W*.75,H*.22,"#ff9ec4",weak?40:70);hooks.reveal&&hooks.reveal()}}
+    for(let i=paper.length-1;i>=0;i--){const p=paper[i];p.vx*=Math.pow(.985,dt);p.vy=Math.min(2.2,p.vy+.12*dt);p.x+=(p.vx+Math.sin(p.fl)*.6)*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;p.fl+=p.vf*dt;if(p.y>H+30){paper.splice(i,1);continue}
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(1,Math.cos(p.fl));ctx.fillStyle=p.c;ctx.globalAlpha=.6+.4*Math.abs(Math.cos(p.fl));ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()}
+    const w=drawLamp(t,glow);drawFlame(t,since<0?0:Math.min(1,since/500),w);
+  }
+  let alive=true;const ro=new ResizeObserver(()=>size());ro.observe(cv);size();
+  if(!her)setTimeout(()=>light(),700);
+  function loop(now){if(!alive||!cv.isConnected){ro.disconnect();return}bdRAF=requestAnimationFrame(loop);if(document.hidden)return;frame(now)}
+  if(reduce){lit=performance.now()-9000;st.lampY=.8;buildName();dots.forEach(d=>{d.d=0});const now=performance.now();last=now;for(let i=0;i<3;i++)frame(now);hooks.reveal&&hooks.reveal()}else bdRAF=requestAnimationFrame(loop);
+  cv.addEventListener("pointerdown",e=>{if(lit<0){light();return}const r=cv.getBoundingClientRect();if(!reduce)burst(e.clientX-r.left,e.clientY-r.top,PAL[(R()*PAL.length)|0],weak?36:60)});
+  return {light,stop:()=>{alive=false;cancelAnimationFrame(bdRAF);ro.disconnect()}};
+}
+
+function bdOpen(){if(document.getElementById("bday")||!bdLive())return;bdCSS();if(bdOn())try{localStorage.setItem(bdSeenKey(),"1")}catch(e){}
+  const her=bdShowHer(),el=document.createElement("div");el.className="bday";el.id="bday";el.setAttribute("role","dialog");el.setAttribute("aria-label",her?"Happy birthday":"It's "+BD.name+"'s birthday");
+  const b=bdBud(),nm=her?esc(BD.name):esc(b?firstName(b):BD.name);
+  el.innerHTML=`<canvas aria-hidden="true"></canvas><div class="bdtop"><span>December 11${bdOn()?"":" · rehearsal, only you can see this"}</span><button class="bdx" data-bd="close" aria-label="Close">✕</button></div>
+  ${her?`<div class="bdprompt" id="bdPrompt">Tap the lamp to light it<small>a little light for ${nm}</small></div>`:""}
+  <div class="bdeye" id="bdEye" style="top:calc(27% - min(20vw,16vh,180px)*.5 - 34px)">${her?"Happy birthday":"Today is the birthday of"}</div>
+  <div class="bdmsg" id="bdMsg" style="top:calc(27% + min(20vw,16vh,180px)*.6)"></div>`;
+  document.body.appendChild(el);document.body.style.overflow="hidden";
+  const fill=()=>{const m=el.querySelector("#bdMsg");if(!m)return;const note=bdNote();
+    m.innerHTML=her?`${note?`<div class="bdnote">${esc(note)}<i>— ${esc(bdFrom())}</i></div>`:`<p class="bdline">Wishing you the brightest year yet.<br>— ${esc(bdFrom())} &amp; your Duo app</p>`}<div class="bdbtns"><button class="go" data-bd="close">Open my day</button></div>`
+      :`<p class="bdline">It's her day. Go make it a good one.<br><small class="pres" data-pres="${esc(b||"")}" style="font-weight:600;opacity:.75"></small></p>${note||BD.box?`<p class="bdline" style="font-size:14px;opacity:.75">Your note is waiting for her behind the lamp.</p>`:""}<div class="bdbtns">${chatOff()?"":`<button class="go" data-bd="text">Text her</button>`}${note||BD.box?"":`<button data-bd="note">Leave her a note</button>`}<button data-bd="close">Open my day</button></div>`;presPaint()};
+  const sc=bdScene(el.querySelector("canvas"),her,{lit:()=>{const p=el.querySelector("#bdPrompt");if(p)p.style.opacity=0},reveal:()=>{fill();setTimeout(()=>{el.querySelector("#bdEye")?.classList.add("in");el.querySelector("#bdMsg")?.classList.add("in")},reduce?0:350)}});
+  el._sc=sc;el.addEventListener("click",e=>{const a=e.target.closest("[data-bd]");if(!a)return;const k=a.dataset.bd;if(k==="close")bdClose();else if(k==="text"){bdClose();tab="chat";history.replaceState(null,"","#chat");render()}else if(k==="note"){bdClose();bdEdit()}});
+  el._key=e=>{if(e.key==="Escape")bdClose();else if((e.key==="Enter"||e.key===" ")&&her&&e.target===document.body){e.preventDefault();sc.light()}};addEventListener("keydown",el._key);
+}
+function bdClose(){const el=document.getElementById("bday");if(!el)return;el._sc&&el._sc.stop();removeEventListener("keydown",el._key);el.remove();document.body.style.overflow="";bdAmbient()}
+function bdEdit(){if(bdHer||!me||document.getElementById("bdEdit"))return;bdCSS();const el=document.createElement("div");el.className="bdedit";el.id="bdEdit";
+  el.innerHTML=`<form autocomplete="off"><h2 style="margin:0">A note for ${esc(BD.name)}</h2><p class="mute" style="margin:0">Stays hidden until December 11. That day it shows inside her birthday surprise, signed from you. Only this page can see it.</p><textarea name="t" maxlength="1500" placeholder="Happy birthday...">${esc(S.bdayNote&&S.bdayNote.text||"")}</textarea><div class="row"><button class="go" type="submit">Save note</button><button type="button" data-bd="x">Close</button></div></form>`;
+  document.body.appendChild(el);const f=el.querySelector("form");f.t.focus();
+  el.addEventListener("click",e=>{if(e.target===el||e.target.closest('[data-bd="x"]')){el.remove();if(location.hash==="#bday-note")history.replaceState(null,"","#"+tab)}});
+  f.addEventListener("submit",e=>{e.preventDefault();const t=f.t.value.trim();el.remove();if(location.hash==="#bday-note")history.replaceState(null,"","#"+tab);change(()=>{S.bdayNote=t?{text:t,at:Date.now()}:null});toast(t?"Saved. She'll see it on December 11.":"Note removed")})}
+function bdHash(){if(!me||bdHer!==false||loading)return;if(location.hash==="#bday-note")bdEdit();else if(location.hash==="#bday-preview"){bdPrev=true;tab="today";history.replaceState(null,"","#today");peek=null;render();bdOpen()}}
+addEventListener("hashchange",bdHash);
+
+/* the rest of the day: a slow fall of gold and paper behind everything */
+function bdAmbient(){if(reduce||!bdLive()||document.getElementById("bday")||document.getElementById("focus")){bdAmbStop();return}if(document.getElementById("bdAmb"))return;
+  const cv=document.createElement("canvas");cv.id="bdAmb";cv.setAttribute("aria-hidden","true");document.body.appendChild(cv);const ctx=cv.getContext("2d");if(!ctx)return;
+  const weak=(navigator.hardwareConcurrency||4)<=2||matchMedia("(max-width:700px)").matches,R=Math.random,PAL=["#ffd36b","#ffb347","#ff7a59","#ff9ec4","#fff1d6"];
+  let W=0,H=0;const dpr=Math.min(1.5,devicePixelRatio||1),size=()=>{W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};size();addEventListener("resize",size);
+  const ps=[...Array(weak?14:26)].map(()=>({x:R()*innerWidth,y:R()*innerHeight,v:.25+R()*.45,fl:R()*6.3,vf:.03+R()*.05,rot:R()*6.3,w:4+R()*4,h:6+R()*6,c:PAL[(R()*PAL.length)|0],gold:R()<.35}));let last=0;
+  function loop(now){if(!cv.isConnected)return;bdAmbRAF=requestAnimationFrame(loop);if(document.hidden||now-last<33)return;last=now;ctx.clearRect(0,0,W,H);
+    for(const p of ps){p.y+=p.v;p.fl+=p.vf;p.rot+=.01;p.x+=Math.sin(p.fl)*.4;if(p.y>H+10){p.y=-10;p.x=R()*W}
+      if(p.gold){ctx.globalAlpha=.35+.25*Math.sin(p.fl*2);ctx.fillStyle="#ffd36b";ctx.beginPath();ctx.arc(p.x,p.y,1.6,0,7);ctx.fill()}
+      else{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(1,Math.cos(p.fl));ctx.globalAlpha=.32;ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()}}ctx.globalAlpha=1}
+  bdAmbRAF=requestAnimationFrame(loop)}
+function bdAmbStop(){cancelAnimationFrame(bdAmbRAF);document.getElementById("bdAmb")?.remove()}
+
+function bdCard(){if(!bdLive()||peek)return "";bdCSS();const note=bdNote(),b=bdBud();
+  const rh=bdOn()?"":`<div class="card row" style="border-style:dashed"><span class="grow"><b>Rehearsal.</b> This is what ${esc(BD.name)} sees on December 11. Only on your account, on this device, until you end it or reload. Nothing is saved or sent.</span><button class="go" data-act="bdEnd">End rehearsal</button></div>`;
+  if(bdShowHer())return rh+`<section class="card bdcard row" style="align-items:flex-start;gap:14px"><span class="bdlamp" aria-hidden="true">🪔</span><div class="grow"><h2>Happy birthday, ${esc(BD.name)}</h2>${note?`<p class="bdq">${esc(note)}</p><p class="mute" style="margin:4px 0 0">— ${esc(bdFrom())}</p>`:`<p class="mute" style="margin:2px 0 0">Your whole day is lit up. Take it easy on yourself today.</p>`}</div><button data-act="bdReplay">Light it again</button></section>`;
+  return `<section class="card bdcard row" style="align-items:flex-start;gap:14px"><span class="bdlamp" aria-hidden="true">🎂</span><div class="grow"><h2>It's ${esc(b?firstName(b):BD.name)}'s birthday</h2><p class="mute" style="margin:2px 0 0">Go make her day.${note||BD.box?" Your note is waiting for her.":""}${b?` <span class="pres" data-pres="${esc(b)}"></span>`:""}</p></div><div class="row" style="gap:8px">${chatOff()?"":`<button class="go" data-tab="chat">Text her</button>`}${note||BD.box?"":`<button data-act="bdNote">Leave a note</button>`}<button data-act="bdReplay">Replay</button></div></section>`}
+
 function render(){
   if(me)applyTheme(ui.themeDraft?"custom":S.theme||"ocean",ui.themeDraft);if(!peek)rollDay();if(me&&tab==="chat"&&chatOff()){tab="today";history.replaceState(null,"","#today")}
   if(me&&loading&&!db){document.getElementById("main").innerHTML=`<section class="card">Loading your data…</section>`;return}
@@ -1915,6 +2095,7 @@ function render(){
   presPaint();presSoon();chatBadge();bellPaint();notifPanel();if(tab==="chat"&&!pk)chatOpened();
   if(tab==="today"&&!pk){try{startHero()}catch(e){}}
   if(popAt){const el=m.querySelector(`[data-act="${popAt.act}"][data-id="${CSS.escape(popAt.id||"")}"]`);if(el){el.classList.add("pop")}popAt=null}
+  clearTimeout(render.bd);render.bd=setTimeout(()=>{try{bdCheck();bdHash()}catch(e){}},0);
 }
 function renderPill(){const t=S.timer||S.paused,b=S.brk;if(b&&!t){const left=b.dur-(Date.now()-b.start);document.getElementById("timerPill").innerHTML=`<div class="pill"><span>${left>0?"Break · <span class=\"num\">"+focusClock(left)+"</span> left":"Break's over"}</span><button data-act="nextRound">${left>0?"Skip break":"Round "+(b.round+1)}</button><button data-act="focusStop">Done</button></div>`;return}
   const pm=t&&t.cat==="Study"&&t.method&&t.method!=="free"?methodOf(t.method):null;document.getElementById("timerPill").innerHTML=t?`<div class="pill"><span>${S.paused?"Paused · ":""}${esc(timerLabel(S,t))} · <span class="num">${pm&&pm.brk?focusClock(Math.max(0,pm.focus*6e4-elapsed()))+" left":fmtClock(elapsed())}</span></span><button data-act="focus" aria-label="Full screen">Focus</button><button data-act="stop">Stop</button></div>`:""}
@@ -1962,6 +2143,7 @@ const ACT={
   ckToggle:(_,el)=>change(()=>{S.checkin={...(S.checkin||{}),off:!el.checked}}),
   ckWaterT:(_,el)=>change(()=>{S.checkin={...(S.checkin||{}),water:el.checked}}),
   nudge:(id,b)=>{S.nudges=[...S.nudges,{to:id,text:b.dataset.n,at:Date.now()}].slice(-20);save();burst(b);toast("Nudge sent to "+firstName(id))},
+  bdReplay:()=>{try{bdOpen()}catch(e){}},bdNote:()=>bdEdit(),bdEnd:()=>{bdPrev=false;bdClose();bdAmbStop();render()},
   water:()=>change(()=>{const d=today();S.water[d]=(S.water[d]||0)+1},"Water +1"),
   theme:k=>{ui.themeDraft=null;if(THEMES[k]||(k==="custom"&&S.customTheme))change(()=>S.theme=k)},
   tmOpen:()=>{const b=S.customTheme||{bg:getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||"#061626",acc:"#f472b6",acc2:"#38bdf8"};ui.themeDraft={...b};render();setTimeout(()=>document.querySelector(".tmaker")?.scrollIntoView({block:"nearest",behavior:"smooth"}),50)},
@@ -2094,9 +2276,9 @@ render();
   const fdb=firebase.firestore();try{fdb.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
   const subs={};
   firebase.auth().onAuthStateChanged(async u=>{
-    authReady=true;authUser=u;
+    authReady=true;authUser=u;bdPrev=false;bdHer=null;try{bdClose();bdAmbStop()}catch(e){}
     if(!u){me=null;render();return}
-    me=u.uid;KEY="duoTracker.v1."+me;rfLoad();
+    me=u.uid;KEY="duoTracker.v1."+me;rfLoad();bdHer=null;bdBoxNote="";bdWho(u.email).then(async v=>{await bdOpenBox(u.email,v?BD.box:BD.box2);if(me!==u.uid)return;bdHer=v;bdCheck();bdHash()});
     try{S=fix(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=blank()}
     names[me]=u.displayName||"";render();
     try{
