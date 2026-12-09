@@ -190,6 +190,14 @@ button.newp.moved{background:var(--blue);color:#04121f}
 .ftbest{margin:10px 0 0 64px;font-size:15px}.ftbest b{font-weight:800}.ftlive{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:7px;animation:pres 1.6s infinite}
 .ftedit summary{cursor:pointer;font-size:13px;font-weight:700;list-style:none}.ftedit[open]{flex-basis:100%}.ftchip{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:2px 2px 2px 9px}.ftchip .x{min-height:26px;width:26px;padding:0}
 @media(max-width:600px){.ftrow{grid-template-columns:44px minmax(0,1fr)}.ftticks{margin-left:52px}.ftbest{margin-left:0}.ftnow{left:calc(52px + (100% - 52px) * var(--p))!important}}
+.ckcard{padding:6px 18px;border-color:color-mix(in srgb,var(--red) 35%,var(--line))}
+.ckrow{display:flex;gap:14px;align-items:flex-start;padding:14px 0;animation:rise .5s calc(var(--i)*90ms) cubic-bezier(.2,.9,.3,1.1) both}.ckrow+.ckrow{border-top:1px solid var(--line)}
+.ckrow b{font-size:1.02rem}.ckrow p{margin:2px 0 10px}
+.ckic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--red) 18%,var(--panel2))}.ckic svg{width:20px;height:20px}.ckic.w{background:color-mix(in srgb,var(--blue) 20%,var(--panel2))}
+.ckq{gap:8px}.ckq button{min-height:40px;font-size:14px;transition:transform .15s}.ckq button:active{transform:scale(.95)}.ckq small{color:var(--mute);font-weight:600;margin-left:3px}.ckq .ghost{background:none}
+.ckglass svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.ckmeter{display:grid;grid-template-columns:repeat(4,12px);gap:5px;align-self:center}.ckmeter i{height:16px;border-radius:3px 3px 5px 5px;border:1.5px solid var(--line)}.ckmeter i.on{background:var(--blue);border-color:var(--blue)}.ckmeter i.due{border-color:var(--blue);border-style:dashed}
+@media(max-width:600px){.ckmeter{display:none}}
 .gcz summary{cursor:pointer;list-style:none}.gcz summary::-webkit-details-marker{display:none}.gcz summary h2{margin:0 0 2px;font-size:1rem}.gcz[open] summary{margin-bottom:10px}
 .gtgt{justify-content:center;margin:6px 0 4px}.gtgt button{padding:7px 12px;font-size:14px}
 .gverdict{text-align:center;font-weight:600;margin:12px 0 6px;line-height:1.45}.gbig{display:block;font-size:2rem;font-weight:800;letter-spacing:-.02em;margin:2px 0;font-variant-numeric:tabular-nums;animation:rise .5s cubic-bezier(.2,.9,.3,1.2) both}
@@ -682,7 +690,7 @@ async function gSync(interactive){
   finally{gBusy=false}
 }
 function canvasAuto(minGap){if(helperOk(S.canvasHelper)&&authUser&&!loading&&!document.hidden&&Date.now()-(S.canvasLast||0)>minGap)canvasImport(false)}
-setInterval(()=>{canvasAuto(5*6e4);gradesAuto(tab==="grades"?5*6e4:30*6e4)},30e3);document.addEventListener("visibilitychange",()=>{canvasAuto(60e3);gradesAuto(tab==="grades"?60e3:10*6e4)});
+setInterval(()=>{try{ckTick()}catch(e){}canvasAuto(5*6e4);gradesAuto(tab==="grades"?5*6e4:30*6e4)},30e3);document.addEventListener("visibilitychange",()=>{canvasAuto(60e3);gradesAuto(tab==="grades"?60e3:10*6e4)});
 function gradesAuto(minGap){if(helperOk(S.canvasHelper)&&S.gradesLast&&authUser&&!loading&&!peek&&!document.hidden&&Date.now()-(S.gradesLast||0)>minGap)gradesSync(false)}
 function gAuto(){if(S.canvasCal&&gTok&&Date.now()<gExp&&Date.now()-(S.canvasLast||0)>30*6e4)canvasImport(false);if(S.gcalOn&&gTok&&Date.now()<gExp&&gPending())gSync(false)}
 function gCard(){const n=gPending();return `<section class="card wide"><h2>Google Calendar</h2>${S.gcalOn?`<p>Tests, due dates and to-dos with a due date go into your Google Calendar with phone reminders, using the "Remind me" setting on each one. ${n?`<b>${n} waiting to sync.</b>`:"Everything's synced."}</p><div class="row"><button class="go" data-act="gsync">Sync now</button><button data-act="goff">Stop syncing</button></div><p class="mute">New dates sync on their own for about an hour after you hit Sync now. After that, hit it again.</p>`:`<p>Send your tests, due dates and to-dos to your Google Calendar so your phone actually reminds you.</p><button class="red" data-act="gsync">Connect Google Calendar</button>`}<p class="mute" id="gErr" style="color:var(--red)"></p></section>`}
@@ -861,7 +869,36 @@ function talkCard(where){if(peek)return "";const t=today(),mine=freeOf(S,t),ids=
   return `<section class="card wide ftcard"><div class="row" style="gap:8px"><h2 class="grow" style="margin:0">Time to talk</h2><details class="ftedit"><summary class="mute">Edit my free time</summary><div class="row" style="margin-top:8px;gap:6px">${mine.busy?"":(mine.w||[]).map((w,i)=>`<span class="tag ftchip">${esc(hmRange(w))}<button class="x" data-act="freeDel" data-id="${i}" aria-label="Remove">✕</button></span>`).join("")}<button data-act="freeBusy">${mine.busy?"Not busy after all":"Busy all day"}</button></div>${mine.busy?"":addForm}</details></div>
    <div class="ftgrid"><div class="ftticks">${ticks}</div><div class="ftrow"><span class="ftn">You</span>${mine.busy?`<div class="ftrack empty"><span>busy all day</span></div>`:ftBar(mine.w,"m")}</div>${others.map(o=>o.row).join("")}${n>=FT_FROM&&n<=FT_TO?`<i class="ftnow" style="--p:${nowP/100};left:calc(64px + (100% - 64px) * ${nowP/100})"></i>`:""}</div>${others.map(o=>o.msg).join("")||`<p class="mute">Your duo shows up here once they sign in.</p>`}</section>`}
 function freeSet(fn){const t=today();change(()=>{S.free=S.free||{};const cur=S.free[t]&&!S.free[t].busy?S.free[t].w:[];let w=fn(cur.slice()).filter(x=>x[1]>x[0]).sort((x,y)=>x[0]-y[0]);const m=[];w.forEach(x=>{const l=m[m.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else m.push(x.slice())});S.free[t]=m.length?{w:m,at:Date.now()}:null;if(!S.free[t])delete S.free[t];freePrune()})}
+function ckPrune(){const keep=addDays(today(),-3);Object.keys(S.ckSkip||{}).forEach(k=>{const d=k.split("|").find(x=>/^\d{4}-/.test(x));if(d&&d<keep)delete S.ckSkip[k]})}
 function freePrune(){const keep=addDays(today(),-14);Object.keys(S.free||{}).forEach(k=>{if(k<keep)delete S.free[k]})}
+/* ---------- Food + water check-ins ----------
+   No push server (free plan), so these are in-app: a card on Today when a meal time passes with nothing logged, or water falls
+   behind pace, plus an optional pop-up while the app is open in a tab. New food entries carry "at" so we know when you ate.
+   S.checkin={off,meals:[[name,"HH:MM"]],water:bool}; S.ckSkip={key:1} for "skipped"/"later". */
+const CK_MEALS=[["Breakfast","07:30"],["Lunch","12:30"],["Dinner","19:00"]];
+const ckCfg=()=>{const c=S.checkin||{};return {off:!!c.off,meals:Array.isArray(c.meals)&&c.meals.length?c.meals:CK_MEALS,water:c.water!==false}};
+function ckDue(){const c=ckCfg();if(c.off||peek)return [];const t=today(),n=nowMin(),out=[],skip=S.ckSkip||{};
+  const ms=c.meals.map(([nm,hh])=>[nm,toMin(hh)]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);
+  ms.forEach(([nm,m],i)=>{const until=i<ms.length-1?ms[i+1][1]:m+4*60,key=t+"|"+nm;if(n<m||n>=until||skip[key])return;
+    const from=parseD(t).getTime()+(m-90)*6e4;if(S.food.some(f=>f.date===t&&f.at&&f.at>=from))return;out.push({k:"meal",key,nm,m})});
+  if(c.water){const g=S.waterGoal||8,w=S.water[t]||0,a=9*60,b=21*60,pace=Math.floor(g*Math.max(0,Math.min(1,(n-a)/(b-a)))),snooze=skip["water|"+t]||0;
+    if(n>=a+60&&w<pace-1&&Date.now()>snooze)out.push({k:"water",key:"water|"+t,w,g,pace})}
+  return out}
+let ckSeen=new Set();
+function ckTick(){if(!me||loading)return;const d=ckDue(),fresh=d.filter(x=>!ckSeen.has(x.key+(x.k==="water"?x.pace:"")));if(!fresh.length)return;
+  fresh.forEach(x=>ckSeen.add(x.key+(x.k==="water"?x.pace:"")));
+  const x=fresh[0];osNotify(x.k==="meal"?x.nm+" check-in":"Water check",x.k==="meal"?"What did you have? Tap to log it in a second.":`You're at ${x.w} of ${x.g} glasses. About ${x.pace} by now.`,"ck");
+  const ae=document.activeElement;if(tab==="today"&&!document.getElementById("focus")&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))render()}
+function ckCard(){const d=ckDue();if(!d.length)return "";
+  const hid=new Set(S.foodHide||[]),recent=[...new Map(S.food.slice().reverse().map(f=>[foodKey(f.name),f])).entries()].filter(([k])=>k&&!hid.has(k)).map(e=>e[1]).slice(0,5);
+  return `<section class="card wide ckcard">${d.map((x,i)=>x.k==="meal"?`<div class="ckrow" style="--i:${i}"><span class="ckic">${icon("food")}</span><div class="grow"><b>${esc(x.nm)} check-in</b><p class="mute">It's past ${esc(hm(x.m))} and nothing's logged yet. What did you have?</p>
+    <div class="row ckq">${recent.map(f=>`<button data-act="ckFood" data-id="${esc(f.id)}">${esc(f.name)} <small>${+f.kcal}</small></button>`).join("")}<button class="go" data-act="ckLog">Log something else</button><button class="ghost" data-act="ckSkip" data-id="${esc(x.key)}">Skipped it</button></div></div></div>`
+   :`<div class="ckrow" style="--i:${i}"><span class="ckic w">${icon("drop")}</span><div class="grow"><b>Water check</b><p class="mute">${x.w} of ${x.g} glasses so far. You'd be around ${x.pace} by now.</p><div class="row ckq"><button class="go ckglass" data-act="ckWater">${icon("drop")} +1 glass</button><button class="ghost" data-act="ckLater" data-id="${esc(x.key)}">Later</button></div></div><div class="ckmeter" aria-hidden="true">${[...Array(x.g)].map((_,k)=>`<i class="${k<x.w?"on":k<x.pace?"due":""}"></i>`).join("")}</div></div>`).join("")}</section>`}
+function ckSettings(){const c=ckCfg();return `<section class="card"><h2>Check-ins</h2><p class="mute" style="margin-top:-6px">A nudge on Today when a meal time passes with nothing logged, and when water falls behind. Pop-ups too if you turn them on (works while the app is open in a tab).</p>
+  <label class="row" style="gap:10px;margin:8px 0"><input type="checkbox" data-act="ckToggle"${c.off?"":" checked"} style="width:20px;height:20px;accent-color:var(--red)"><span class="grow">Meal and water check-ins</span></label>
+  ${c.off?"":`<form class="row" data-form="ckMeals" autocomplete="off" style="gap:8px">${c.meals.map(([nm,hh],i)=>`<label class="row" style="gap:6px"><span class="mute" style="min-width:66px">${esc(nm)}</span><input type="time" name="m${i}" value="${esc(hh)}" step="300" aria-label="${esc(nm)} time"></label>`).join("")}<button>Save times</button></form>
+  <label class="row" style="gap:10px;margin:10px 0 0"><input type="checkbox" data-act="ckWaterT"${c.water?" checked":""} style="width:20px;height:20px;accent-color:var(--red)"><span class="grow">Water reminders (9 AM to 9 PM, only when you're behind)</span></label>
+  <label class="row" style="gap:10px;margin:10px 0 0"><input type="checkbox" data-act="osNotify"${osNotifyOn()?" checked":""}${"Notification" in window?"":" disabled"} style="width:20px;height:20px;accent-color:var(--red)"><span class="grow">Pop-up alerts on this device</span></label>`}</section>`}
 /* ---------- Stats: progress across everything ----------
    Each metric gives a value per day (null = nothing logged). 7 days and 4 weeks show days; 12 weeks shows weekly daily-averages.
    Single-series columns in the theme accent, one baseline, hover for the exact number, "Show numbers" for a table. */
@@ -1432,7 +1469,7 @@ V.today=()=>{
    <div class="over"><span class="mute" style="font-weight:700">${parseD(today()).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</span><h1>${greet},<br><em>${esc(firstName(me))}.</em></h1><p style="margin:0;font-weight:600;max-width:40ch">${esc(sub)} ${S.skills.filter(s=>s.days[t]).length} of ${S.skills.length} skills done today.</p>
    <div class="chips"><div class="chip"><b>${fmtDur(studied)}</b><span>studied today</span></div><div class="chip"><b>🔥 ${topStreak(S)}</b><span>best streak</span></div><div class="chip"><b>${gymDays(S,7)}</b><span>gym days this week</span></div><div class="chip"><b>${heroCount(S)}</b><span>wins in 4 weeks</span></div></div></div>
    <div class="legend"><span><i style="background:var(--red)"></i>You</span>${buddyIds().map(b=>`<span><i style="background:var(--blue)"></i>${esc(firstName(b))}</span>`).join("")}<span class="desc">Each dot is a study session, workout, night of sleep, skill day or meal day from the last 4 weeks. Drag to spin.</span></div></section>
-  ${talkCard("today")}${remindHTML(due,todoDue)}
+  ${ckCard()}${talkCard("today")}${remindHTML(due,todoDue)}
   ${gitaHTML(gitaDay(t),"card")}
   <div class="dash"><div class="stack">
 
@@ -1541,7 +1578,7 @@ V.food=()=>{
   <div class="row"><input autocomplete="off" name="kcal" type="number" min="0" placeholder="kcal" required style="width:90px"><input autocomplete="off" name="p" type="number" min="0" placeholder="Protein g" style="width:110px"><input autocomplete="off" name="c" type="number" min="0" placeholder="Carbs g" style="width:100px"><input autocomplete="off" name="f" type="number" min="0" placeholder="Fat g" style="width:90px"></div><button class="go">Add</button></form>
   ${recent.length?`<div class="row" style="margin:14px 0 4px"><span class="mute grow">Quick add again${ui.foodEdit?": tap ✕ to remove a food from this list":""}</span><button data-act="foodEdit" aria-pressed="${!!ui.foodEdit}">${ui.foodEdit?"Done":"Edit list"}</button></div><div class="row">${recent.map(f=>ui.foodEdit?`<button data-act="hideFood" data-id="${esc(f.id)}" aria-label="Remove ${esc(f.name)} from quick add">${esc(f.name)} · ${+f.kcal} ✕</button>`:`<button data-act="reFood" data-id="${esc(f.id)}">${esc(f.name)} · ${+f.kcal}</button>`).join("")}</div>${ui.foodEdit?`<p class="mute">Removing only takes it off this list. Meals you already logged stay in your history.</p>`:""}`:""}
   <details style="margin-top:14px"><summary>Daily targets</summary><form autocomplete="off" class="row" data-form="foodGoal" style="margin-top:8px"><label>kcal <input autocomplete="off" name="kcal" type="number" value="${S.foodGoal.kcal}" style="width:100px"></label><label>Protein g <input autocomplete="off" name="p" type="number" value="${S.foodGoal.p}" style="width:90px"></label><label>Water glasses <input autocomplete="off" name="w" type="number" value="${S.waterGoal}" style="width:70px"></label><button>Save</button></form></details></section>
-  <section class="card wide"><h2>Last 7 days</h2><div class="cols">${wk.map(x=>`<div><span class="num">${x.v||""}</span><b class="${x.v>S.foodGoal.kcal?"over":""}" style="height:${x.v/mx*100}%"></b>${parseD(x.k).toLocaleDateString(undefined,{weekday:"short"})}</div>`).join("")}</div><p class="mute">Dark bars went over your ${S.foodGoal.kcal} kcal target.</p></section>`;
+  <section class="card wide"><h2>Last 7 days</h2><div class="cols">${wk.map(x=>`<div><span class="num">${x.v||""}</span><b class="${x.v>S.foodGoal.kcal?"over":""}" style="height:${x.v/mx*100}%"></b>${parseD(x.k).toLocaleDateString(undefined,{weekday:"short"})}</div>`).join("")}</div><p class="mute">Dark bars went over your ${S.foodGoal.kcal} kcal target.</p></section>${ckSettings()}`;
 };
 V.gym=()=>{
   const exs=[...new Set(S.sets.map(s=>s.ex))];if(!exs.includes(ui.gymEx))ui.gymEx=exs[0]||"";
@@ -1779,7 +1816,14 @@ const ACT={
   foodDay:n=>{ui.foodDay=addDays(ui.foodDay,+n);render()},
   foodEdit:()=>{ui.foodEdit=!ui.foodEdit;render()},
   hideFood:id=>{const f=find("food",id);if(f)change(()=>{const k=foodKey(f.name);S.foodHide=[...new Set([...(S.foodHide||[]),k])].slice(-300)},"Removed "+f.name+" from quick add")},
-  reFood:id=>change(()=>{const f=find("food",id);S.food.push({...f,id:uid(),date:ui.foodDay})},"Added"),
+  reFood:id=>change(()=>{const f=find("food",id);S.food.push({...f,id:uid(),date:ui.foodDay,at:Date.now()})},"Added"),
+  ckFood:(id,b)=>{const f=find("food",id);if(!f)return;burst(b);change(()=>{S.food.push({...f,id:uid(),date:today(),at:Date.now()})},"Logged "+f.name)},
+  ckLog:()=>{ui.foodDay=today();tab="food";history.replaceState(null,"","#food");render();scrollTo(0,0);setTimeout(()=>{const el=document.querySelector('[data-form="food"] [name="label"]');if(el)el.focus()},60)},
+  ckSkip:k=>change(()=>{S.ckSkip=S.ckSkip||{};S.ckSkip[k]=1;ckPrune()}),
+  ckLater:k=>change(()=>{S.ckSkip=S.ckSkip||{};S.ckSkip[k]=Date.now()+90*6e4;ckPrune()},"I'll check again in a bit"),
+  ckWater:(_,b)=>{burst(b);change(()=>{const d=today();S.water[d]=(S.water[d]||0)+1},"Water +1")},
+  ckToggle:(_,el)=>change(()=>{S.checkin={...(S.checkin||{}),off:!el.checked}}),
+  ckWaterT:(_,el)=>change(()=>{S.checkin={...(S.checkin||{}),water:el.checked}}),
   nudge:(id,b)=>{S.nudges=[...S.nudges,{to:id,text:b.dataset.n,at:Date.now()}].slice(-20);save();burst(b);toast("Nudge sent to "+firstName(id))},
   water:()=>change(()=>{const d=today();S.water[d]=(S.water[d]||0)+1},"Water +1"),
   theme:k=>{if(THEMES[k])change(()=>S.theme=k)},
@@ -1869,7 +1913,7 @@ const FORMS={
   canvasHelper:f=>{const u=String(f.url||"").trim();if(!helperOk(u))return toast("That doesn't look like the Web app URL. It should start with https://script.google.com/macros/s/ and end with /exec");change(()=>{S.canvasHelper=u;S.canvasLast=0});canvasImport(true)},
   todo:f=>change(()=>S.todos.push({id:uid(),text:f.text.trim(),due:f.due,subjectId:f.subjectId||"",pri:!!f.pri,done:false,doneOn:""})),
   todoEdit:f=>{ui.todoEdit="";change(()=>{const x=find("todos",f.id);if(!x)return;x.text=f.text.trim()||x.text;x.pri=!!f.pri;if("subjectId" in f)x.subjectId=f.subjectId||"";if(x.due!==f.due){if(!f.due&&x.gid){S.gcalDel.push(x.gid);x.gid="";x.gsig=""}x.due=f.due}},"To-do updated")},
-  food:f=>change(()=>{const name=f.label.trim().replace(/\s+/g," "),k=foodKey(name);if(S.foodHide&&S.foodHide.includes(k))S.foodHide=S.foodHide.filter(x=>x!==k);S.food.push({id:uid(),date:ui.foodDay,name,kcal:+f.kcal,p:+f.p||0,c:+f.c||0,f:+f.f||0})}),
+  food:f=>change(()=>{const name=f.label.trim().replace(/\s+/g," "),k=foodKey(name);if(S.foodHide&&S.foodHide.includes(k))S.foodHide=S.foodHide.filter(x=>x!==k);S.food.push({id:uid(),date:ui.foodDay,name,kcal:+f.kcal,p:+f.p||0,c:+f.c||0,f:+f.f||0,at:Date.now()})}),
   foodGoal:f=>change(()=>{S.foodGoal={kcal:+f.kcal||2000,p:+f.p||0};S.waterGoal=Math.max(1,+f.w||8)},"Targets saved"),
   set:f=>{ui.gymEx=f.ex.trim();change(()=>S.sets.push({id:uid(),date:f.date||today(),ex:f.ex.trim(),w:+f.w,r:+f.r}),"Set logged")},
   sleep:f=>{const d=f.date||today();if(f.for&&buddies[f.for]){change(()=>S.duoLogs=[...(S.duoLogs||[]),{id:uid(),to:f.for,kind:"sleep",date:d,bed:f.bed,wake:f.wake,q:+f.q,at:Date.now()}].slice(-20),"Saved. It goes into "+firstName(f.for)+"'s sleep log next time they open the app");return}
@@ -1878,6 +1922,7 @@ const FORMS={
   manual:f=>change(()=>{const st=parseD(f.date);st.setHours(12);S.time.push({id:uid(),cat:f.cat,subjectId:f.cat==="Study"?f.subjectId:"",start:st.getTime(),end:st.getTime()+f.min*6e4})},"Time added"),
   skill:f=>change(()=>S.skills.push({id:uid(),name:f.label.trim(),days:{}})),
   freeAdd:f=>{let a=toMin(f.a),b=toMin(f.b);if(a==null||b==null)return;if(b===0)b=1440;if(b<a&&b<dayStartH()*60)b+=1440;if(b-a<15)return toast("Make it at least 15 minutes");freeSet(w=>w.concat([[a,b]]))},
+  ckMeals:f=>change(()=>{const c=ckCfg();S.checkin={...(S.checkin||{}),meals:c.meals.map(([nm,hh],i)=>[nm,f["m"+i]||hh])}},"Check-in times saved"),
   customM:f=>change(()=>{S.customM={f:Math.max(5,Math.min(180,+f.f||30)),b:Math.max(0,Math.min(60,+f.b||0))}},"Saved"),
   goal:f=>change(()=>S.goals.push({id:uid(),title:f.title.trim(),cur:+f.cur||0,target:+f.target,unit:f.unit.trim(),due:f.due})),
   settings:f=>change(()=>{S.unit=f.unit;S.studyGoal=Math.max(10,+f.sg||120);S.nick=f.nick.trim().slice(0,30)},"Saved"),
