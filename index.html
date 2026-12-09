@@ -1255,7 +1255,7 @@ function canvasCard(){
 
 let bloomRAF=0;
 /* Arjun's Krishna-in-the-lotus picture (dark background already faded to black at the edges, drawn additively); its lotus centre is at (480,554), lotus 886px wide */
-const KRISHNA={src:"img/krishna-rise.webp",cx:480,cy:554,lotus:886};let krishnaImg=null;
+const KRISHNA={src:"img/krishna-lotus.webp",cx:480,cy:554,lotus:886};let krishnaImg=null;
 function startBloom(cv,opt){
   cancelAnimationFrame(bloomRAF);if(!cv)return;const ctx=cv.getContext("2d");if(!ctx)return;const box=cv.parentElement;
   const openF=typeof opt.open==="function"?opt.open:()=>opt.open??1,P=opt.pal||{core:"#fff1f6",mid:"#cdb6ff",tip:"#8fb0ff"};
@@ -1294,42 +1294,17 @@ function startBloom(cv,opt){
       return {p,tx:cx+x3*l,ty:cy-y2*l,z:z2,face:Math.abs(Math.sin(th))}});
     proj.sort((A,B)=>A.z-B.z);
     let figDone=!riseF;
-    for(const q of proj){if(!figDone&&q.z>=0){figDone=true;deity(cx,cy,R,t)}const front=(q.z+1)/2;petal(cx,cy,q.tx,q.ty,q.p.wid*(.55+.45*q.face),(.5+.5*front)*(1-.13*q.p.li),t,q.p.ph,.06+.08*q.p.li/5)}
-    if(!figDone)deity(cx,cy,R,t);
+    for(const q of proj){if(!figDone&&q.z>=0){figDone=true;deity(cx,cy,R)}const front=(q.z+1)/2;petal(cx,cy,q.tx,q.ty,q.p.wid*(.55+.45*q.face),(.5+.5*front)*(1-.13*q.p.li),t,q.p.ph,.06+.08*q.p.li/5)}
+    if(!figDone)deity(cx,cy,R);
     const cg=ctx.createRadialGradient(cx,cy-R*.08,0,cx,cy-R*.08,R*.22);cg.addColorStop(0,rgba(P.core,.32));cg.addColorStop(1,rgba(P.core,0));ctx.fillStyle=cg;ctx.beginPath();ctx.arc(cx,cy-R*.08,R*.22,0,7);ctx.fill();
     if(!reduce&&t>nextDrift){nextDrift=t+2600+Math.random()*3200;const a=Math.random()*6.28;drift.push({x:cx+Math.cos(a)*R*.8,y:cy+Math.sin(a)*R*.35-R*.2,vx:(Math.cos(a)*.18+.08)*(Math.random()+.5),vy:-.05-Math.random()*.12,rot:a,vr:(Math.random()-.5)*.004,life:0,len:R*(.18+Math.random()*.12)})}
     for(let k=drift.length-1;k>=0;k--){const d=drift[k];d.life+=16;d.x+=d.vx;d.y+=d.vy+Math.sin(d.life/900)*.15;d.rot+=d.vr;const al=Math.min(1,d.life/1200)*Math.max(0,1-d.life/14000);if(al<=0&&d.life>2000){drift.splice(k,1);continue}petal(d.x,d.y,d.x+Math.cos(d.rot)*d.len,d.y+Math.sin(d.rot)*d.len*.7,.45,al*1.6,t,k,.1)}
     ctx.globalCompositeOperation="source-over";
   }
   // Krishna rising out of the lotus: small and dim in the bud at the start, full size and fully lit when the bloom completes
-  // Krishna rising out of the lotus. He's one painted image, so depth comes from drawing it as thin horizontal strips in real perspective:
-  // he starts sunk below the rim and leaning back (foreshortened, lit from the glow below), and stands up to face you as the bloom completes.
-  const off=document.createElement("canvas"),oc=off.getContext("2d");
-  function deity(cx,cy,R,t){const im=krishnaImg;if(!im||!im.complete||!im.naturalWidth||!oc)return;
-    const r=Math.max(0,Math.min(1,riseF())),e=1-Math.pow(1-r,2.2),sc=R*2.3/KRISHNA.lotus*(.8+.2*e)*(W<700?1.2:1);
-    const iw=im.naturalWidth,ih=im.naturalHeight,px=KRISHNA.cx,py=KRISHNA.cy,ow=Math.ceil(iw*sc),oh=Math.ceil(ih*sc);
-    if(off.width!==ow||off.height!==oh){off.width=ow;off.height=oh}else oc.clearRect(0,0,ow,oh);
-    const sway=reduce?0:Math.sin(t/3600)*.02,pitch=(1-e)*1.05+sway*e,sink=(1-e)*py*.5,Dp=py*2.4,N=weak?60:140,band=py*.2;
-    // the lotus part of the painting (below his base) stays flat
-    oc.globalCompositeOperation="source-over";oc.globalAlpha=1;oc.drawImage(im,0,py,iw,ih-py,0,py*sc,ow,(ih-py)*sc);
-    {const fg=oc.createLinearGradient(0,py*sc,0,(py+40)*sc);fg.addColorStop(0,`rgba(0,0,0,${.85*(1-e)+.15})`);fg.addColorStop(1,"rgba(0,0,0,0)");oc.globalCompositeOperation="destination-out";oc.fillStyle=fg;oc.fillRect(0,py*sc-1,ow,40*sc+1);oc.globalCompositeOperation="source-over"}
-    const P=h=>{const Y=h*Math.cos(pitch)-sink,Z=h*Math.sin(pitch),f=Dp/(Dp+Z);return {y:py-Y*f,f,Y}};
-    for(let i=0;i<N;i++){const h0=py*i/N,h1=py*(i+1)/N,a=P(h0),b=P(h1);if(a.Y<=0&&b.Y<=0)continue;
-      const f=(a.f+b.f)/2,w=iw*f,x0=px-px*f;
-      const yt=Math.round(b.y*sc),yb=Math.round(Math.min(a.y,py)*sc);if(yb<=yt)continue;oc.globalAlpha=1;oc.drawImage(im,0,py-h1,iw,h1-h0,x0*sc,yt,w*sc,yb-yt)}
-    // soft edge where he comes up out of the flower (only while he's still rising)
-    {const k=Math.min(1,(1-e)*3);if(k>0){const bg=oc.createLinearGradient(0,(py-band)*sc,0,py*sc);bg.addColorStop(0,"rgba(0,0,0,0)");bg.addColorStop(1,`rgba(0,0,0,${k})`);oc.globalCompositeOperation="destination-out";oc.fillStyle=bg;oc.fillRect(0,(py-band)*sc,ow,band*sc);oc.globalCompositeOperation="source-over"}}
-    // while he leans back, the painting's own wide petals squash into streaks, so fade the far sides until he's upright
-    if(e<1){oc.globalAlpha=1;oc.globalCompositeOperation="destination-out";const k=(1-e)*.95,sg=oc.createLinearGradient(0,0,ow,0);sg.addColorStop(0,`rgba(0,0,0,${k})`);sg.addColorStop(.3,"rgba(0,0,0,0)");sg.addColorStop(.7,"rgba(0,0,0,0)");sg.addColorStop(1,`rgba(0,0,0,${k})`);oc.fillStyle=sg;oc.fillRect(0,0,ow,py*sc+40*sc)}
-    // light from the open flower below: warm at his base, shadowed up top while he still leans away
-    oc.globalAlpha=1;oc.globalCompositeOperation="source-atop";const lg=oc.createLinearGradient(0,py*sc,0,0);
-    lg.addColorStop(0,`rgba(255,236,214,${.22+.1*(1-e)})`);lg.addColorStop(.45,"rgba(255,236,214,0)");lg.addColorStop(1,`rgba(8,6,30,${.55*(1-e)})`);oc.fillStyle=lg;oc.fillRect(0,0,ow,oh);
-    oc.globalCompositeOperation="source-over";
-    const ox=cx-px*sc+mx*10*e,oy=cy-R*.12-py*sc+my*6*e+(reduce?0:Math.sin(t/2300)*R*.008*e);
-    // soft halo behind him, then the figure itself drawn solid so the petals in front really sit in front
-    const hg=ctx.createRadialGradient(cx,oy+py*sc*.45,0,cx,oy+py*sc*.45,R*1.1);hg.addColorStop(0,rgba(P.mid,.16*e));hg.addColorStop(1,rgba(P.mid,0));
-    ctx.globalCompositeOperation="lighter";ctx.fillStyle=hg;ctx.beginPath();ctx.arc(cx,oy+py*sc*.45,R*1.1,0,7);ctx.fill();
-    ctx.globalCompositeOperation="source-over";ctx.globalAlpha=.15+.85*Math.min(1,e*1.3);ctx.drawImage(off,ox,oy);ctx.globalAlpha=1;ctx.globalCompositeOperation="lighter"}
+  function deity(cx,cy,R){const im=krishnaImg;if(!im||!im.complete||!im.naturalWidth)return;
+    const r=Math.max(0,Math.min(1,riseF())),e=Math.sin(r*Math.PI/2),sc=R*2.3/KRISHNA.lotus*(.45+.55*e)*(W<700?1.2:1);
+    ctx.globalCompositeOperation="lighter";ctx.globalAlpha=.1+.8*e;ctx.drawImage(im,cx-KRISHNA.cx*sc,cy-R*.12-KRISHNA.cy*sc,im.naturalWidth*sc,im.naturalHeight*sc);ctx.globalAlpha=1}
   function loop(t){if(!cv.isConnected){ro.disconnect();io.disconnect();return}bloomRAF=requestAnimationFrame(loop);if(!visible||document.hidden)return;if(weak&&t-last<32)return;last=t;draw(t)}
   if(reduce)draw(0);else bloomRAF=requestAnimationFrame(loop);
 }
