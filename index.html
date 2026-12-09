@@ -291,6 +291,8 @@ details.school>summary::-webkit-details-marker{display:none}
 .bx{position:absolute;top:-14px;right:-10px;z-index:2;width:40px;min-height:40px;border-radius:50%;padding:0;background:#111;color:#fff;border:1px solid rgba(255,255,255,.3)}
 .notebar{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:58;width:min(560px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 18px 40px rgba(0,0,0,.4);animation:fin .25s}
 .notebar label{display:block;font-weight:700;margin-bottom:8px}
+.gita{margin:0}.gita .gk{display:block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}.gita blockquote{margin:0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:1.08rem;line-height:1.5;color:var(--ink);max-width:62ch}
+.gita.card{padding:16px 20px;border-left:3px solid var(--sun1)}.gita.after{padding:2px 2px 12px;margin-bottom:12px;border-bottom:1px solid var(--line)}.gita.after blockquote{font-size:1.02rem}
 @media(max-width:760px){.pg{padding:20px 18px 30px}.pgstats{grid-template-columns:repeat(2,1fr)}.notebar{bottom:84px}}
 /* full-screen study */
 .focus{position:fixed;inset:0;z-index:60;background:#020306;color:#fff;overflow:hidden;animation:fin .7s ease}
@@ -504,7 +506,7 @@ function recs(){
 }
 const timerLabel=(X,t)=>t.cat==="Study"&&subjOf(X,t.subjectId)?"Studying "+subjOf(X,t.subjectId).name:t.cat;
 function startTimer(cat,subjectId){if(S.timer)stopTimer(true);S.paused=null;S.timer={cat,subjectId:subjectId||"",start:Date.now()};save();render()}
-function stopTimer(silent,ask){if(!S.timer)return;const t=S.timer,ms=Date.now()-t.start;if(ms>3e4)S.time.push({id:uid(),cat:t.cat,subjectId:t.subjectId,start:t.start,end:Date.now()});S.timer=null;if(!silent){save();render();toast("Logged "+fmtDur(ms))}if((ask||!silent)&&t.cat==="Study"&&t.subjectId)setTimeout(()=>askNote(t.subjectId),400)}
+function stopTimer(silent,ask){if(!S.timer)return;const t=S.timer,ms=Date.now()-t.start;if(ms>3e4)S.time.push({id:uid(),cat:t.cat,subjectId:t.subjectId,start:t.start,end:Date.now()});S.timer=null;if(!silent){save();render();toast("Logged "+fmtDur(ms))}if((ask||!silent)&&t.cat==="Study")setTimeout(()=>askNote(t.subjectId),400)}
 
 /* ---------- people ---------- */
 const COLORS=["#2251d6","#d98a00","#7a4cc2","#1f8a4c"];
@@ -991,7 +993,7 @@ function focusTick(){const el=document.getElementById("focus");if(!el)return;con
   el.querySelector("#focusNote").textContent=S.paused?"Paused":ms<45*6e4?"The flower opens fully at 45 minutes":"Fully open. Nice work."}
 function pauseTimer(){if(!S.timer)return;const t=S.timer,acc=(t.acc||0)+Date.now()-t.start;stopTimer(true);S.paused={cat:t.cat,subjectId:t.subjectId,acc};save();render();focusTick()}
 function resumeTimer(){if(!S.paused)return;const p=S.paused;S.paused=null;startTimer(p.cat,p.subjectId);S.timer.acc=p.acc;save();focusTick()}
-function endSession(){const total=elapsed(),sid=(S.timer||S.paused||{}).subjectId,cat=(S.timer||S.paused||{}).cat;if(S.timer)stopTimer(true);S.paused=null;if(cat==="Study"&&sid)setTimeout(()=>askNote(sid),400);save();closeFocus();render();toast("Session "+fmtDur(total))}
+function endSession(){const total=elapsed(),sid=(S.timer||S.paused||{}).subjectId,cat=(S.timer||S.paused||{}).cat;if(S.timer)stopTimer(true);S.paused=null;if(cat==="Study")setTimeout(()=>askNote(sid),400);save();closeFocus();render();toast("Session "+fmtDur(total))}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("focus"))closeFocus()});
 /* ---------- open book: a subject's journal ---------- */
 let bookState=null;
@@ -1022,13 +1024,67 @@ function drawBook(dir){if(!bookState)return;const s=subjOf(S,bookState.id);if(!s
    <div class="bnav"><button data-act="bookTurn" data-id="-1"${k===0?" disabled":""} aria-label="Previous page">‹</button><span>${k+1} / ${max+1}</span><button data-act="bookTurn" data-id="1"${k===max?" disabled":""} aria-label="Next page">›</button>${S.timer&&S.timer.subjectId===s.id?"":`<button class="go" data-act="startStudy" data-id="${esc(s.id)}">Study ${esc(s.name)}</button>`}</div></div>`}
 document.addEventListener("keydown",e=>{if(!bookState)return;if(e.key==="Escape"){if(e.target.blur)e.target.blur();closeBook();return}if(e.target.closest&&e.target.closest("input"))return;if(e.key==="ArrowRight"){bookState.k++;drawBook(1)}if(e.key==="ArrowLeft"&&bookState.k>0){bookState.k--;drawBook(-1)}});
 document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.note;if(!id)return;const x=S.time.find(t=>t.id===id);if(x){x.note=e.target.value.trim().slice(0,140);save();toast("Note saved")}});
+/* Krishna's words from the Bhagavad Gita (chapter.verse), in plain English. One verse a day on Today, and one after each study session */
+const GITA=[
+["2.3","Do not give in to this weakness, Arjuna. It does not become you. Shake off this small faintness of heart and stand up."],
+["2.14","Heat and cold, pleasure and pain come from the senses meeting their objects. They come and go and do not last. Learn to endure them."],
+["2.20","The self is never born and never dies. It did not come into being and will not cease to be. It is not slain when the body is slain."],
+["2.22","As a person throws off worn-out clothes and puts on new ones, the self casts off worn-out bodies and takes on new ones."],
+["2.23","Weapons cannot cut it, fire cannot burn it, water cannot wet it, and wind cannot dry it."],
+["2.38","Treat pleasure and pain, gain and loss, victory and defeat alike. Then get ready for the battle, and you will do no wrong."],
+["2.40","On this path no effort is ever lost and no step goes backward. Even a little of this practice protects you from great fear."],
+["2.41","A resolved mind is single-pointed. The thoughts of the undecided branch out endlessly."],
+["2.47","You have a right to your work, but never to its fruits. Do not let the reward be your motive, and do not cling to doing nothing."],
+["2.48","Do your work steady in yoga, letting go of attachment, the same in success and failure. That evenness of mind is called yoga."],
+["2.50","Yoga is skill in action."],
+["2.56","One whose mind is not shaken by sorrow, who does not crave pleasure, who is free of attachment, fear and anger, is called a sage of steady mind."],
+["2.63","From anger comes confusion, from confusion a lost memory, from a lost memory the ruin of reason, and with reason gone, one is lost."],
+["2.67","When the mind runs after the wandering senses, it carries away one's judgment, as the wind carries a boat off course on the water."],
+["2.70","As rivers flow into the ocean, which stays full and still, so desires flow into the one who finds peace, not into the one who chases them."],
+["3.8","Do the work in front of you. Action is better than inaction. Without action you could not even keep your body going."],
+["3.19","So without attachment, always do the work that has to be done. By working without attachment, one reaches the highest."],
+["3.21","Whatever a great person does, others follow. Whatever standard they set, the world goes by it."],
+["3.35","Better your own path done imperfectly than another's path done well."],
+["4.38","Nothing in this world purifies like knowledge. One who is perfected in yoga finds it within the self in time."],
+["4.39","One who has faith, who is devoted to it and has mastered the senses, gains knowledge, and with knowledge soon finds supreme peace."],
+["4.40","The one who doubts everything finds happiness neither in this world nor the next."],
+["4.42","Cut the doubt in your heart with the sword of knowledge. Rise, Arjuna, and stand firm in yoga."],
+["5.10","One who acts without attachment, offering the work to something higher, is not stained, as a lotus leaf is untouched by water."],
+["5.22","Pleasures born of contact are sources of sorrow. They have a beginning and an end. The wise do not take delight in them."],
+["6.5","Lift yourself up by your own self. Do not let yourself sink. You alone are your own friend, and you alone can be your own enemy."],
+["6.6","For one who has conquered the mind, the mind is the best friend. For one who has not, the mind works like an enemy."],
+["6.16","Yoga is not for one who eats too much or too little, nor for one who sleeps too much or too little, Arjuna."],
+["6.17","For one who is balanced in eating and rest, in effort at work, in sleeping and waking, yoga takes away all sorrow."],
+["6.19","Like a lamp in a windless place that does not flicker: that is the mind of one who has learned to focus."],
+["6.26","Wherever the restless, unsteady mind wanders, bring it back again and again and settle it."],
+["6.35","No doubt the mind is restless and hard to hold. But with steady practice and letting go, Arjuna, it can be held."],
+["6.40","No one who does good ever comes to a bad end, my friend."],
+["9.22","To those who think of me alone and are always devoted, I bring what they lack and protect what they have."],
+["9.26","Whoever offers me with love a leaf, a flower, a fruit or a little water, I accept it, offered from a pure heart."],
+["10.20","I am the self that lives in the heart of every being. I am their beginning, their middle and their end."],
+["11.33","So stand up and win glory. They have already been defeated by me. Be only the instrument, Arjuna."],
+["12.13","One who hates no being, who is friendly and kind to all, free of 'mine' and of ego, the same in pain and pleasure, and forgiving, is dear to me."],
+["12.15","One who does not disturb the world, and whom the world does not disturb, free from excitement, anger, fear and worry, is dear to me."],
+["16.21","Three gates lead to ruin: desire, anger and greed. So let all three go."],
+["17.15","Words that cause no distress, that are true, kind and helpful, and the regular practice of study: this is discipline of speech."],
+["17.16","A calm mind, gentleness, quiet, self-control and a pure heart: this is discipline of the mind."],
+["18.48","Do not give up the work that is yours, even if it has flaws. Every undertaking is clouded by some fault, as fire is by smoke."],
+["18.58","With your mind on me, you will cross every obstacle by my grace."],
+["18.63","I have shared with you this wisdom. Think it over fully, then do as you choose."]];
+const gitaOrder=(()=>{let s=108;const r=()=>(s=(s*16807)%2147483647)/2147483647,o=GITA.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o})();
+const dayNum=k=>{const[y,m,d]=String(k).split("-").map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+/* day verse walks a fixed shuffle one step a day, so it never repeats two days running; session verses take the next steps after it, so they never match the day's verse */
+const gitaPos=k=>((dayNum(k)%GITA.length)+GITA.length)%GITA.length;
+const gitaDay=k=>GITA[gitaOrder[gitaPos(k||today())]];
+const gitaFor=x=>{const k=dayOf(x.start),n=S.time.filter(e=>e.cat==="Study"&&dayOf(e.start)===k).sort((a,b)=>a.start-b.start).findIndex(e=>e.id===x.id);return GITA[gitaOrder[(gitaPos(k)+1+Math.max(0,n)%(GITA.length-1))%GITA.length]]};
+const gitaHTML=(q,cls)=>`<figure class="gita ${cls||""}"><span class="gk">Krishna · Bhagavad Gita ${q[0]}</span><blockquote>${esc(q[1])}</blockquote></figure>`;
 /* note prompt after a study session */
-function askNote(subjectId){const x=S.time.filter(e=>e.cat==="Study"&&e.subjectId===subjectId&&e.end&&Date.now()-e.end<15*6e4).sort((a,b)=>b.end-a.end)[0];if(!x)return;const s=subjOf(S,subjectId);
+function askNote(subjectId){const x=S.time.filter(e=>e.cat==="Study"&&(e.subjectId||"")===(subjectId||"")&&e.end&&Date.now()-e.end<15*6e4).sort((a,b)=>b.end-a.end)[0];if(!x)return;const s=subjectId&&subjOf(S,subjectId),q=gitaFor(x);
   document.getElementById("notebar")?.remove();const el=document.createElement("form");el.id="notebar";el.className="notebar";el.autocomplete="off";
-  el.innerHTML=`<label>For your ${esc(s?s.name:"")} notebook: what did you cover?</label><div class="row"><input autocomplete="off" name="n" maxlength="140" placeholder="e.g. Ch 6 practice, normal distributions" class="grow"><button class="go">Save</button><button type="button" data-skip>Skip</button></div>`;
-  document.body.appendChild(el);const inp=el.querySelector("input");setTimeout(()=>inp.focus(),50);
-  el.addEventListener("submit",ev=>{ev.preventDefault();ev.stopPropagation();const v=inp.value.trim().slice(0,140);if(v){x.note=v;save();toast("Written in your notebook")}el.remove()});
-  el.querySelector("[data-skip]").onclick=()=>el.remove();clearTimeout(askNote.t);askNote.t=setTimeout(()=>{if(document.activeElement!==inp)el.remove()},45e3)}
+  el.innerHTML=gitaHTML(q,"after")+(s?`<label>For your ${esc(s.name)} notebook: what did you cover?</label><div class="row"><input autocomplete="off" name="n" maxlength="140" placeholder="e.g. Ch 6 practice, normal distributions" class="grow"><button class="go">Save</button><button type="button" data-skip>Skip</button></div>`:`<div class="row" style="justify-content:flex-end"><button type="button" data-skip>Close</button></div>`);
+  document.body.appendChild(el);const inp=el.querySelector("input");if(inp)setTimeout(()=>inp.focus(),50);
+  el.addEventListener("submit",ev=>{ev.preventDefault();ev.stopPropagation();if(!inp)return el.remove();const v=inp.value.trim().slice(0,140);if(v){x.note=v;save();toast("Written in your notebook")}el.remove()});
+  el.querySelector("[data-skip]").onclick=()=>el.remove();clearTimeout(askNote.t);askNote.t=setTimeout(()=>{if(!inp||document.activeElement!==inp)el.remove()},6e4)}
 /* ---------- views ---------- */
 const V={};V.grades=gradesView;V.college=collegeView;
 function evEditForm(e){const o=(v,l,cur)=>`<option value="${v}"${String(cur)===String(v)?" selected":""}>${l}</option>`;return `<li><form autocomplete="off" data-form="evEdit" style="display:grid;gap:8px;width:100%"><input type="hidden" name="id" value="${esc(e.id)}"><input autocomplete="off" name="title" value="${esc(e.title)}" required aria-label="Name">
@@ -1073,6 +1129,7 @@ V.today=()=>{
    <div class="over"><span class="mute" style="font-weight:700">${parseD(today()).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</span><h1>${greet},<br><em>${esc(firstName(me))}.</em></h1><p style="margin:0;font-weight:600;max-width:40ch">${esc(sub)} ${S.skills.filter(s=>s.days[t]).length} of ${S.skills.length} skills done today.</p>
    <div class="chips"><div class="chip"><b>${fmtDur(studied)}</b><span>studied today</span></div><div class="chip"><b>🔥 ${topStreak(S)}</b><span>best streak</span></div><div class="chip"><b>${gymDays(S,7)}</b><span>gym days this week</span></div><div class="chip"><b>${heroCount(S)}</b><span>wins in 4 weeks</span></div></div></div>
    <div class="legend"><span><i style="background:var(--red)"></i>You</span>${buddyIds().map(b=>`<span><i style="background:var(--blue)"></i>${esc(firstName(b))}</span>`).join("")}<span class="desc">Each dot is a study session, workout, night of sleep, skill day or meal day from the last 4 weeks. Drag to spin.</span></div></section>
+  ${gitaHTML(gitaDay(t),"card")}
   <div class="dash"><div class="stack">
 
    ${empty?`<section class="card"><h2>Set up in two minutes</h2><p style="margin:0">Add subjects in <a href="#study">Study</a>, tests and due dates in <a href="#calendar">Calendar</a>, and a daily skill or two in <a href="#skills">Skills</a>.</p></section>`:""}
