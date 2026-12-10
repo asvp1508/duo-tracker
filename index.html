@@ -1763,10 +1763,14 @@ function remindHTML(due,todoDue){
 }
 /* Auto "catch up" banner (2026-12-10): on every tab while sleep nights or water days are missing.
    Computed from your own data only, so it clears the moment you log. No dismiss on purpose. */
+const APP_START="2026-12-06";
+/* Your first day in the app: earliest day you logged anything, never before the app existed. */
+function firstDay(){const ds=[...S.sleep.map(e=>e.date),...Object.keys(S.water||{}).filter(k=>S.water[k]>0),...S.food.map(f=>f.date),...S.sets.map(x=>x.date),...S.time.map(e=>e.start&&dk(new Date(e.start)))].filter(d=>/^\d{4}-\d\d-\d\d$/.test(d||"")).sort();
+  return ds.length&&ds[0]>APP_START?ds[0]:APP_START}
 function catchUp(){
-  const ct=calToday(),h=new Date().getHours(),t=today();
-  const nights=[...Array(7)].map((_,i)=>addDays(ct,-i)).filter((d,i)=>(i>0||h>=10)&&!S.sleep.some(e=>e.date===d)).reverse();
-  const water=[...Array(4)].map((_,i)=>addDays(t,-i)).filter((d,i)=>(i>0||h>=16)&&!(S.water[d]>0)).reverse();
+  const ct=calToday(),h=new Date().getHours(),t=today(),f0=firstDay();
+  const nights=[...Array(7)].map((_,i)=>addDays(ct,-i)).filter((d,i)=>d>=f0&&(i>0||h>=10)&&!S.sleep.some(e=>e.date===d)).reverse();
+  const water=[...Array(4)].map((_,i)=>addDays(t,-i)).filter((d,i)=>d>=f0&&(i>0||h>=16)&&!(S.water[d]>0)).reverse();
   return {nights,water}}
 const cuD=d=>parseD(d).toLocaleDateString(undefined,{weekday:"short",month:"numeric",day:"numeric"});
 function catchUpBanner(){if(!me||loading)return "";const {nights,water}=catchUp();if(!nights.length&&!water.length)return "";
