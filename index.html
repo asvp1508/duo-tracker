@@ -304,6 +304,9 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
 .hero{position:relative;overflow:hidden;padding:0;min-height:clamp(340px,46vw,440px);background:radial-gradient(ellipse 70% 80% at 72% 50%,color-mix(in srgb,var(--g1) 22%,transparent),transparent 70%),var(--bg);border-color:var(--line)}
 /* Today's Krishna: the same renderer as study mode (upright, in the lotus, front petals over him, warm uplight), just quiet */
 .hero canvas.hero-k{position:absolute;inset:0;width:100%;height:100%;opacity:.6;mix-blend-mode:screen;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 34% 62% at 64% 50%,#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 34% 62% at 64% 50%,#000 45%,transparent 100%);animation:kfloat 9s ease-in-out infinite}
+.hero .kart.hero-k{-webkit-mask-image:radial-gradient(ellipse 34% 62% at 64% 50%,#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 34% 62% at 64% 50%,#000 45%,transparent 100%);mix-blend-mode:screen}
+.hero .kart.hero-k.on{opacity:.6}
+:root[style*="color-scheme: light"] .hero .kart.hero-k.on{mix-blend-mode:normal;opacity:.4;filter:saturate(.8)}
 @keyframes kfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 :root[style*="color-scheme: light"] .hero .hero-k{mix-blend-mode:normal;opacity:.4;filter:saturate(.8)}
 @media(max-width:700px){.hero .hero-k{display:none}}
@@ -467,6 +470,10 @@ details.school.st-Accepted,details.school.st-Committed{border-left:4px solid var
 .focus{position:fixed;inset:0;z-index:60;background:#020306;color:#fff;overflow:hidden;animation:fin .7s ease}
 @keyframes fin{from{opacity:0}to{opacity:1}}
 .focus canvas{position:absolute;inset:0;width:100%;height:100%}
+.kart{position:absolute;inset:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .8s ease}.kart.on{opacity:1}
+.kart img{position:absolute;max-width:none;will-change:opacity;mix-blend-mode:plus-lighter;user-select:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent),linear-gradient(180deg,transparent,#000 var(--mt,7%),#000 84%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent),linear-gradient(180deg,transparent,#000 var(--mt,7%),#000 84%,transparent);mask-composite:intersect}
 .focus .ftop{position:absolute;top:18px;left:26px;right:18px;display:flex;align-items:center;justify-content:space-between;font-size:13px;letter-spacing:.04em;color:rgba(255,255,255,.45);z-index:1}
 .focus button{font-family:inherit;font-weight:500;font-size:15px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:99px;min-height:44px;padding:0 24px;box-shadow:none}
 .focus button:hover{background:rgba(255,255,255,.07)}
@@ -1456,15 +1463,17 @@ function canvasCard(){
 }
 
 let bloomRAF=0;
-/* Arjun's Krishna-in-the-lotus art: four stages from his sheet (bud, opening, forming, emerging) then his finished piece as the full form.
-   All five are cut to the same frame (834x560 units, lotus base at 417,480, lotus about 770 wide) with soft edges, so they crossfade in place.
-   On load each is "unscreened" (black becomes transparent, light stays) so it sits on any background, light themes included. */
-const KART={src:["img/k-stage1.webp","img/k-stage2.webp","img/k-stage3.webp","img/k-stage4.webp","img/k-full.webp"],w:834,h:560,bx:417,by:480,lotus:770},kArt=[];
-function kArtGet(i,cb){let a=kArt[i];if(!a){a=kArt[i]={ready:false,cbs:[]};const im=new Image();im.decoding="async";
-  im.onload=()=>{let c=im;try{const cv=document.createElement("canvas");cv.width=im.naturalWidth;cv.height=im.naturalHeight;const x=cv.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);
-    const d=x.getImageData(0,0,cv.width,cv.height),D=d.data;for(let j=0;j<D.length;j+=4){const al=D[j+3]/255,m=Math.max(D[j],D[j+1],D[j+2]);if(!m){D[j+3]=0;continue}const k=255/m;D[j]*=k;D[j+1]*=k;D[j+2]*=k;D[j+3]=m*al}
-    x.putImageData(d,0,0);c=cv}catch(e){}a.img=c;a.ready=true;a.cbs.splice(0).forEach(f=>f())};im.src=KART.src[i]}
-  if(cb&&!a.ready)a.cbs.push(cb);return a.ready?a.img:null}
+/* Arjun's Krishna-in-the-lotus art. Stages 1-4 are his stage sheet cut panel by panel at their own resolution (no resizing,
+   no colour or contrast change), stage 5 is his finished piece. They're shown as real <img> layers, not drawn on the canvas,
+   so the browser draws them at full device sharpness and crossfades them on the GPU. Each entry: size, the lotus base point
+   (bx,by) in its own pixels, and u = its pixels per "lotus unit" (an open lotus is 770 units wide), so they line up. */
+const KART=[{src:"img/k-stage1.webp",mt:"22%",w:536,h:361,bx:273,by:290,u:.717},{src:"img/k-stage2.webp",mt:"22%",w:540,h:361,bx:268,by:290,u:.717},
+  {src:"img/k-stage3.webp",mt:"22%",w:578,h:361,bx:293,by:298,u:.717},{src:"img/k-stage4.webp",w:830,h:568,bx:408,by:486,u:1.026},
+  {src:"img/k-full.webp",w:1500,h:1049,bx:737,by:957,u:1.906},{src:"img/k-hero.webp",w:1000,h:699,bx:491,by:638,u:1.271}];
+// Light themes: turn the picture's black into transparency so it doesn't sit on the page as a dark box (Today only)
+function unscreen(src,cb){const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext("2d");x.drawImage(im,0,0);
+  const d=x.getImageData(0,0,c.width,c.height),D=d.data;for(let j=0;j<D.length;j+=4){const m=Math.max(D[j],D[j+1],D[j+2]);if(!m){D[j+3]=0;continue}const k=255/m;D[j]*=k;D[j+1]*=k;D[j+2]*=k;D[j+3]=m}
+  x.putImageData(d,0,0);c.toBlob(b=>cb(b?URL.createObjectURL(b):src),"image/webp",.92)}catch(e){cb(src)}};im.onerror=()=>cb(src);im.src=src}
 function startBloom(cv,opt){
   if(!opt.keep)cancelAnimationFrame(bloomRAF);if(!cv)return;const ctx=cv.getContext("2d");if(!ctx)return;const box=cv.parentElement;
   const openF=typeof opt.open==="function"?opt.open:()=>opt.open??1,P=opt.pal||{core:"#fff1f6",mid:"#cdb6ff",tip:"#8fb0ff"};
@@ -1474,8 +1483,16 @@ function startBloom(cv,opt){
   const stars=opt.stars===false?[]:[...Array(weak?160:300)].map(()=>({x:rnd(),y:rnd(),r:rnd()*1.1+.2,a:rnd()*.6+.15,tw:rnd()*6.28,sp:.4+rnd()*1.2,z:rnd()}));
   const layers=[{n:10,len:1,th:1.32,wid:.5},{n:9,len:.9,th:1.08,wid:.5},{n:8,len:.78,th:.84,wid:.48},{n:7,len:.64,th:.6,wid:.46},{n:6,len:.5,th:.38,wid:.44},{n:5,len:.36,th:.2,wid:.42}];
   const petals=[];layers.forEach((L,li)=>{for(let i=0;i<L.n;i++)petals.push({li,a:(i/L.n)*Math.PI*2+li*.41+(rnd()-.5)*.14,len:L.len*(.9+rnd()*.2),th:L.th+(rnd()-.5)*.1,wid:L.wid*(.88+rnd()*.24),ph:rnd()*6.28})});
-  const riseF=typeof opt.rise==="function"?opt.rise:null;const artIdx=riseF?(opt.fullOnly?[4]:[0,1,2,3,4]):[];let artIn=0;artIdx.forEach(i=>kArtGet(i,()=>{if(reduce&&cv.isConnected)draw(0)}));
-  const drift=[];let W=0,H=0,dpr=Math.min(1.5,devicePixelRatio||1),last=0,nextDrift=0,visible=true,mx=0,my=0;
+  const riseF=typeof opt.rise==="function"?opt.rise:null;let artBox=null,artOn=false;const artImgs=[],artOp=[];
+  if(cv._raf)cancelAnimationFrame(cv._raf);if(cv._kart)cv._kart.remove();
+  if(riseF){artBox=cv._kart=document.createElement("div");artBox.className="kart"+(opt.artClass?" "+opt.artClass:"");artBox.setAttribute("aria-hidden","true");cv.after(artBox)}
+  // only the stage on screen and the next one are fetched; later ones load as the session gets there
+  const artImg=i=>{if(artImgs[i])return artImgs[i];const k=KART[i],im=new Image();im.decoding="async";if(k.mt)im.style.setProperty("--mt",k.mt);im.alt="";im.draggable=false;im.style.opacity=0;artOp[i]=0;
+    im.onload=()=>{if(reduce&&cv.isConnected)draw(0)};
+    if(opt.artClass&&document.documentElement.style.colorScheme==="light")unscreen(k.src,u=>{im.src=u});else im.src=k.src;
+    artBox.appendChild(im);artImgs[i]=im;return im};
+  const ready=im=>im&&im.complete&&im.naturalWidth>0;let artKey="";
+  const drift=[];let W=0,H=0,dpr=riseF?1:Math.min(1.5,devicePixelRatio||1),last=0,nextDrift=0,visible=true,mx=0,my=0;
   const size=()=>{W=box.clientWidth;H=box.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};
   const ro=new ResizeObserver(()=>{size();if(reduce)draw(0)});ro.observe(box);size();
   const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting});io.observe(box);
@@ -1513,25 +1530,27 @@ function startBloom(cv,opt){
   // Each stage holds for most of its share of the session, then crossfades into the next over the last 40% of it.
   const ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
   function art(cx,cy,R,t){const r=Math.max(0,Math.min(1,riseF()));let i,b;
-    if(opt.fullOnly||r>=1){i=4;b=0}else{const p=r*4;i=Math.min(3,Math.floor(p));b=ss((p-i-.6)/.4)}
-    let A=kArtGet(i);const B=b>0?kArtGet(i+1):null;
-    if(!A&&B){A=B;b=0}if(!A)return false;
-    if(!artIn)artIn=t||1;const fin=reduce?1:Math.min(1,(t-artIn)/800);
-    const L=R*2.3*(W<700?1.2:1),s=L/KART.lotus*(reduce?1:1+Math.sin(t/2800)*.006),dw=KART.w*s,dh=KART.h*s;
-    const bx=cx+mx*R*.07,by=cy+R*.1+my*R*.035,x0=bx-KART.bx*s,y0=by-KART.by*s;
+    if(opt.fullOnly){i=5;b=0}else if(r>=1){i=4;b=0}else{const p=r*4;i=Math.min(3,Math.floor(p));b=ss((p-i-.6)/.4)}
+    const A=artImg(i);if(!opt.fullOnly&&i<4)artImg(i+1);if(!ready(A))return false;
+    const B=b>0&&i<4?artImg(i+1):null;if(B&&!ready(B))b=0;
+    const L=R*2.3*(W<700?1.2:1),s=L/770,bx=cx,by=cy+R*.1,key=Math.round(bx)+","+Math.round(by)+","+s.toFixed(4);
+    if(key!==artKey){artKey=key;artImgs.forEach((im,j)=>{if(!im)return;const k=KART[j],f=s/k.u;
+      im.style.width=k.w*f+"px";im.style.height=k.h*f+"px";im.style.left=bx-k.bx*f+"px";im.style.top=by-k.by*f+"px"})}
+    // the crossfade only touches opacity, which the browser composites without redrawing the pictures
+    artImgs.forEach((im,j)=>{if(!im)return;const o=j===i?1-b:(B&&j===i+1)?b:0;if(Math.abs(o-artOp[j])>.004||(o===0)!==(artOp[j]===0)){artOp[j]=o;im.style.opacity=o.toFixed(3)}});
+    artBox.style.transform=`translate3d(${(mx*R*.07).toFixed(1)}px,${(my*R*.035).toFixed(1)}px,0)`;
+    if(!artOn){artOn=true;artBox.classList.add("on")}
     // soft halo behind him, brighter as he comes up
-    const hg=ctx.createRadialGradient(bx,by-R*.6,0,bx,by-R*.6,R*1.3);hg.addColorStop(0,rgba(P.mid,(.05+.12*r)*fin));hg.addColorStop(1,rgba(P.mid,0));
+    const hg=ctx.createRadialGradient(bx,by-R*.6,0,bx,by-R*.6,R*1.3);hg.addColorStop(0,rgba(P.mid,.05+.12*r));hg.addColorStop(1,rgba(P.mid,0));
     ctx.globalCompositeOperation="lighter";ctx.fillStyle=hg;ctx.beginPath();ctx.arc(bx,by-R*.6,R*1.3,0,7);ctx.fill();
-    ctx.globalCompositeOperation="source-over";ctx.globalAlpha=fin;ctx.drawImage(A,x0,y0,dw,dh);
-    if(B&&b>0){ctx.globalAlpha=fin*b;ctx.drawImage(B,x0,y0,dw,dh)}ctx.globalAlpha=1;
     ctx.globalCompositeOperation="source-over";return true}
-  function loop(t){if(!cv.isConnected){ro.disconnect();io.disconnect();return}const id=requestAnimationFrame(loop);if(opt.keep)cv._raf=id;else bloomRAF=id;if(!visible||document.hidden)return;if((weak||opt.keep)&&t-last<32)return;last=t;draw(t)}
+  function loop(t){if(!cv.isConnected){ro.disconnect();io.disconnect();if(artBox)artBox.remove();return}const id=requestAnimationFrame(loop);if(opt.keep)cv._raf=id;else bloomRAF=id;if(!visible||document.hidden)return;if((weak||opt.keep||riseF)&&t-last<32)return;last=t;draw(t)}
   if(reduce)draw(0);else{const id=requestAnimationFrame(loop);if(opt.keep)cv._raf=id;else bloomRAF=id}
 }
 
 // Today's hero Krishna: fully risen, lotus open, no stars or drifting petals (the constellation is the sky there)
 function startHeroK(){const cv=document.getElementById("heroK");if(!cv||matchMedia("(max-width:700px)").matches)return;
-  startBloom(cv,{keep:true,stars:false,drift:false,cx:.64,cy:.74,size:.3,hmax:.44,stem:.3,pal:{core:"#fff1f6",mid:"#cdb6ff",tip:"#8fb0ff"},open:()=>.72,rise:()=>1,fullOnly:true})}
+  startBloom(cv,{keep:true,stars:false,drift:false,cx:.64,cy:.74,size:.3,hmax:.44,stem:.3,pal:{core:"#fff1f6",mid:"#cdb6ff",tip:"#8fb0ff"},open:()=>.72,rise:()=>1,fullOnly:true,artClass:"hero-k"})}
 /* ---------- full-screen study (focus) ---------- */
 let focusOn=false;
 const elapsed=()=>S.timer?(S.timer.acc||0)+Date.now()-S.timer.start:S.paused?S.paused.acc:0;
