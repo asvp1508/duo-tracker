@@ -92,6 +92,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .alert.b{background:var(--blue);color:var(--on)}
 .nbig{grid-column:1/-1;background:var(--late,var(--red));color:var(--on);border-radius:18px;padding:16px 20px;box-shadow:0 10px 30px rgba(0,0,0,.35);border:3px solid var(--on);animation:nbPulse 1.6s ease-in-out 3}
 /* catch-up tiers: soft (afternoon, a quiet card), warn (evening), late (night = the full banner above) */
+.care{grid-column:1/-1;position:relative;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 16%,var(--panel)),var(--panel) 70%);border:1px solid color-mix(in srgb,var(--blue) 40%,var(--line))}
+.care-h{display:flex;gap:12px;align-items:center}.care-h small{display:block;font-size:12px}.care-k{font-size:26px;line-height:1}
+.care-h button{background:transparent;border:1px solid var(--line);color:var(--mute);min-height:32px;font-size:13px}
+.care-x{white-space:pre-wrap;font-size:19px;line-height:1.5;margin:12px 0 4px;font-weight:600}
+.care-send li small{display:block}.care-send textarea{font:inherit;font-size:16px}
+.care-g{margin:12px 0 0;color:var(--mute);font-size:14px}
 .nbig.soft,.nbig.warn{animation:none;box-shadow:none;color:var(--ink);position:relative;overflow:hidden}
 .nbig.soft{background:var(--panel);border:1px solid var(--line);padding:12px 16px 12px 20px}
 .nbig.soft::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--warn)}
@@ -672,7 +678,7 @@ const niceDate=s=>parseD(s).toLocaleDateString(undefined,{weekday:"short",month:
 const whenTxt=n=>n===0?"today":n===1?"tomorrow":n<0?(-n)+"d ago":"in "+n+" days";
 const inLast=(date,days,X)=>{const n=daysUntil(date,X);return n<=0&&n>-days};
 
-const blank=()=>({subjects:[],events:[],todos:[],food:[],sets:[],moves:[],time:[],sleep:[],skills:[],goals:[],water:{},nudges:[],seenNudge:0,duoLogs:[],gotDuo:[],studyGoal:120,dayStart:3,gcalOn:false,gcalDel:[],canvasMap:{},
+const blank=()=>({subjects:[],events:[],todos:[],food:[],sets:[],moves:[],time:[],sleep:[],skills:[],goals:[],water:{},nudges:[],seenNudge:0,care:[],duoLogs:[],gotDuo:[],studyGoal:120,dayStart:3,gcalOn:false,gcalDel:[],canvasMap:{},
   foodGoal:{kcal:2400,p:150},waterGoal:8,sleepGoal:8,unit:"kg",nick:"",timer:null,paused:null,updated:0});
 const fix=x=>Object.assign(blank(),x||{});
 let S=blank(),authUser=null,authReady=false,loading=true;
@@ -1147,7 +1153,7 @@ function freePrune(){const keep=addDays(today(),-14);Object.keys(S.free||{}).for
    S.checkin={off,meals:[[name,"HH:MM"]],water:bool}; S.ckSkip={key:1} for "skipped"/"later". */
 const CK_MEALS=[["Breakfast","07:30"],["Lunch","12:30"],["Dinner","19:00"]];
 const ckCfg=()=>{const c=S.checkin||{};return {off:!!c.off,meals:Array.isArray(c.meals)&&c.meals.length?c.meals:CK_MEALS,water:c.water!==false}};
-function ckDue(){const c=ckCfg();if(c.off||peek)return [];const cuW=cuShown().water.length>0;const t=today(),n=nowMin(),out=[],skip=S.ckSkip||{};
+function ckDue(){const c=ckCfg();if(c.off||peek||gentle())return [];const cuW=cuShown().water.length>0;const t=today(),n=nowMin(),out=[],skip=S.ckSkip||{};
   const ms=c.meals.map(([nm,hh])=>[nm,toMin(hh)]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);
   ms.forEach(([nm,m],i)=>{const until=i<ms.length-1?ms[i+1][1]:m+4*60,key=t+"|"+nm;if(n<m||n>=until||skip[key])return;
     const from=parseD(t).getTime()+(m-90)*6e4;if(S.food.some(f=>f.date===t&&f.at&&f.at>=from))return;out.push({k:"meal",key,nm,m})});
@@ -1780,14 +1786,32 @@ function remindHTML(due,todoDue){
   items.sort((a,b)=>a.n-b.n);
   const sig=items.map(i=>i.k).sort().join(","),hid=lsGet(".remHide",null);
   if(hid&&hid.d===today()&&hid.sig===sig)return "";
-  const late=items.filter(i=>i.n<0).length,nowN=items.filter(i=>i.n===0).length,cls=n=>n<0?"late":n===0?"now":"";
-  const when=n=>n<0?(n===-1?"1 day late":(-n)+" days late"):n===0?"Today":n===1?"Tomorrow":"In "+n+" days";
+  const soft=gentle(),late=soft?0:items.filter(i=>i.n<0).length,nowN=items.filter(i=>i.n===0).length,cls=n=>soft?"":n<0?"late":n===0?"now":"";
+  const when=n=>n<0?(soft?"Earlier":n===-1?"1 day late":(-n)+" days late"):n===0?"Today":n===1?"Tomorrow":"In "+n+" days";
   const SHOW=4,all=ui.remAll||items.length<=SHOW+1,list=all?items:items.slice(0,SHOW);
   const summ=[late?late+" overdue":"",nowN?nowN+" today":"",items.length-late-nowN?(items.length-late-nowN)+" coming up":""].filter(Boolean).join(" · ");
-  return `<section class="card remind${late?" hot":""}"><div class="rh"><h2>Heads up</h2><span class="mute">${summ}</span><button data-act="remHide" data-id="${esc(sig)}" title="Hide until something new comes up">Hide for today</button></div>
+  return `<section class="card remind${late?" hot":""}"><div class="rh"><h2>${soft?"When you're ready":"Heads up"}</h2><span class="mute">${soft?"No rush today":summ}</span><button data-act="remHide" data-id="${esc(sig)}" title="Hide until something new comes up">Hide for today</button></div>
   <ul class="list">${list.map(i=>`<li><i class="rd ${cls(i.n)}"></i><a class="grow" href="#${i.tab}" data-tab="${i.tab}" style="color:inherit;text-decoration:none"><b>${esc(i.t)}</b>${i.nw||""}${i.sub?`<small>${esc(i.sub)}</small>`:""}</a><span class="when ${cls(i.n)}">${when(i.n)}</span></li>`).join("")}</ul>
   ${items.length>list.length?`<button class="more" data-act="remMore">Show ${items.length-list.length} more</button>`:all&&items.length>SHOW+1?`<button class="more" data-act="remMore">Show less</button>`:""}</section>`;
 }
+/* Note for your duo (2026-12-10): you write a note, optionally with a "gentle day". It lives in YOUR doc (S.care),
+   like nudges, and shows on their Today, in your words, for the rest of the day you sent it.
+   A gentle day only quiets the app's own nagging on their side (no Catch up, no check-in prompts, Heads up loses its red).
+   Nothing here reads or guesses anything from anyone's data. */
+const careIn=()=>{if(!me||peek)return [];const t=today();return buddyIds().flatMap(id=>(buddies[id].care||[]).filter(c=>c&&c.to===me&&typeof c.text==="string"&&dayOf(+c.at)===t).map(c=>({...c,from:id}))).sort((a,b)=>a.at-b.at)};
+const gentle=()=>careIn().some(c=>c.gentle);
+const careOut=b=>(S.care||[]).filter(c=>c.to===b&&dayOf(c.at,buddies[b])===today(buddies[b]));
+function careCard(){const all=careIn(),hid=lsGet(".careHide",0),list=all.filter(c=>c.at>hid);if(!list.length)return "";
+  const tm=ms=>new Date(ms).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}),g=all.some(c=>c.gentle);
+  return `<section class="card care"><div class="care-h"><span class="care-k">🪷</span><span class="grow"><b>From ${esc(firstName(list[list.length-1].from))}</b><small class="mute">${list.length>1?"Today":"Left for you at "+esc(tm(list[0].at))}</small></span><button data-act="careHide" data-id="${list[list.length-1].at}" title="Put it away">Close</button></div>
+  ${list.filter(c=>c.text.trim()).map(c=>`<p class="care-x">${esc(c.text)}</p>${list.length>1?`<small class="mute">${esc(tm(c.at))}</small>`:""}`).join("")}
+  ${g?`<p class="care-g">${esc(firstName(list[list.length-1].from))} turned on a gentle day for you. The app won't nag you about anything today. Take it easy.</p>`:""}</section>`}
+function careSend(b){const out=careOut(b),on=out.some(c=>c.gentle),n=firstName(b);
+  return `<section class="card wide care-send"><h2>Leave something for ${esc(n)}</h2><p class="mute" style="margin-top:-6px">Shows at the top of ${esc(n)}'s Today, in your words, until ${esc(n)}'s day ends.</p>
+  ${out.length?`<ul class="list">${out.map(c=>`<li><span class="grow">${c.text.trim()?`“${esc(c.text)}”`:`<span class="mute">(gentle day only)</span>`}<small>Sent ${esc(new Date(c.at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}))}${c.gentle?" · gentle day":""}</small></span><button data-act="careDel" data-id="${esc(c.id)}">Take back</button></li>`).join("")}</ul>`:""}
+  <form data-form="care" autocomplete="off" style="display:grid;gap:8px;margin-top:8px"><input type="hidden" name="to" value="${esc(b)}"><textarea name="text" rows="3" maxlength="600" placeholder="Write ${esc(n)} something..." style="width:100%;resize:vertical"></textarea>
+  <div class="row"><label class="grow" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="gentle"${on?" checked":""}> Gentle day: no Catch up or reminders nagging ${esc(n)} today</label><button class="go">Leave it</button></div></form>
+  ${on?`<div class="row" style="margin-top:6px"><span class="grow mute">Gentle day is on for ${esc(n)} until ${esc(n)}'s day ends.</span><button data-act="careOff" data-id="${esc(b)}">Turn it off</button></div>`:""}</section>`}
 /* Auto "catch up" banner (2026-12-10): on every tab while sleep nights or water days are missing.
    Computed from your own data only, so it clears the moment you log. No dismiss on purpose. */
 const APP_START="2026-12-06";
@@ -1805,7 +1829,7 @@ const cuD=d=>parseD(d).toLocaleDateString(undefined,{weekday:"short",month:"nume
    Before noon: nothing. Noon-6 PM: a quiet card on Today, Sleep and Food only. 6-9 PM: warn-coloured, every tab.
    9 PM until the day rolls over (3 AM): the full late-coloured banner, every tab. */
 function cuLevel(){const n=nowMin();return n<12*60?"":n<18*60?"soft":n<21*60?"warn":"late"}
-function cuShown(){if(!me||loading||peek)return {nights:[],water:[],lv:""};const lv=cuLevel(),c=catchUp();
+function cuShown(){if(!me||loading||peek||gentle())return {nights:[],water:[],lv:""};const lv=cuLevel(),c=catchUp();
   if(!lv||(lv==="soft"&&!["today","sleep","food"].includes(tab))||(!c.nights.length&&!c.water.length))return {nights:[],water:[],lv:""};return {...c,lv}}
 function catchUpBanner(){const {nights,water,lv}=cuShown();if(!lv)return "";
   const parts=[];if(nights.length)parts.push(`${nights.length} night${nights.length>1?"s":""} of sleep`);if(water.length)parts.push(`water for ${water.length} day${water.length>1?"s":""}`);
@@ -1827,7 +1851,7 @@ V.today=()=>{
   const shorts=[[top?"startStudy":"", top?top.s.id:"", "play", top?"Study "+top.s.name:"Study"],["", "food","food","Log food"],["","gym","gym","Log a set"],["","sleep","sleep","Log sleep"],["","todo","todo","Add to-do"],["","reflect","reflect","Reflect"],["water","","drop","+1 water"]];
   const mem=id=>{const X=id===me?S:buddies[id],live=!!X.timer;return `<button class="mem" ${id===me?'data-tab="settings"':`data-act="peek" data-id="${esc(id)}"`}><span class="av${id===me?"":" b"}${live?" live":""}">${initial(id)}${id===me?"":pdot(id)}</span>${esc(id===me?"You":firstName(id))}${id===me?"":`<small class="pres" data-pres="${esc(id)}"></small>`}<small>${live?esc(timerLabel(X,X.timer)):"🔥 "+topStreak(X)+" · "+fmtDur(studyMs(X,1))}</small></button>`};
   const unread=chatOff()||myLock()?0:chatUnread();
-  return `${bdCard()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
+  return `${bdCard()}${careCard()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
   ${S.updated&&Date.now()-lsGet(".lastDownload",0)>14*864e5&&S.subjects.length+S.skills.length+S.food.length>3?`<div class="card row"><span class="grow">It's been a while since your last backup file.</span><button data-act="download">Download backup</button></div>`:""}
   ${S.gcalOn&&gPending()?`<div class="card row"><span class="grow">${gPending()} date${gPending()>1?"s":""} not in Google Calendar yet.</span><button class="go" data-act="gsync">Sync now</button></div>`:""}
   <section class="card hero" id="hero">${S.heroKrishna===false?"":`<canvas class="hero-k" id="heroK" aria-hidden="true"></canvas>`}<canvas id="heroCv" aria-hidden="true"></canvas><div class="tip" id="heroTip"></div>
@@ -1872,7 +1896,7 @@ V.duo=()=>{
   const rows=[["Study on assignments",X=>workMs(X)/36e5,v=>v.toFixed(1)+"h"],["To-dos: % of plan",X=>{const p=planScore(X);return p.pct==null?-1:p.pct},v=>v<0?"–":Math.round(v*100)+"%"],["Gym days",X=>gymDays(X,7),v=>v],["Avg sleep",X=>sleepAvg(X,7),v=>v?v.toFixed(1)+"h":"–"],["Skill check-ins",X=>skillChecks(X,7),v=>v],["Best streak now",topStreak,v=>"🔥 "+v],["Days on calorie target",X=>calDays(X,7),v=>v],["Days hit water goal",X=>waterDays(X,7),v=>v]];
   return talkCard("duo")+ids.map(b=>{const B=buddies[b];let a=0,c=0;rows.forEach(([,f])=>{const x=f(S),y=f(B);if(x>y)a++;else if(y>x)c++});
    const sMe=studyMs(S,7),sB=studyMs(B,7),wk=Math.max(sMe,sB,36e5);
-   return `<section class="card wide"><div class="face"><div><span class="av">${initial(me)}</span><b>${esc(firstName(me))}</b><br><span class="mute">${S.timer?esc(timerLabel(S,S.timer))+" now":"Not tracking"}</span></div><div><div class="score">${a} : ${c}</div><span class="mute">categories won this week</span>${rulesStart(S)>addDays(today(),-6)?`<br><span class="mute" style="font-size:12px">New rules since ${esc(niceDate(RULES_FROM))}</span>`:""}</div><div><button class="av b" data-act="peek" data-id="${esc(b)}" aria-label="See all of ${esc(firstName(b))}'s stuff" style="border:0;padding:0;min-height:0">${initial(b)}${pdot(b)}</button><b>${esc(firstName(b))}</b><br><span class="pres" data-pres="${esc(b)}"></span><br><span class="mute">${B.timer?esc(timerLabel(B,B.timer))+", "+fmtDur(Date.now()-B.timer.start):"Not tracking"}</span><br><button class="go seeall" data-act="peek" data-id="${esc(b)}">See all of ${esc(firstName(b))}'s stuff</button> ${callBtn(b)}</div></div>${rulesBox()}</section>
+   return `${careSend(b)}<section class="card wide"><div class="face"><div><span class="av">${initial(me)}</span><b>${esc(firstName(me))}</b><br><span class="mute">${S.timer?esc(timerLabel(S,S.timer))+" now":"Not tracking"}</span></div><div><div class="score">${a} : ${c}</div><span class="mute">categories won this week</span>${rulesStart(S)>addDays(today(),-6)?`<br><span class="mute" style="font-size:12px">New rules since ${esc(niceDate(RULES_FROM))}</span>`:""}</div><div><button class="av b" data-act="peek" data-id="${esc(b)}" aria-label="See all of ${esc(firstName(b))}'s stuff" style="border:0;padding:0;min-height:0">${initial(b)}${pdot(b)}</button><b>${esc(firstName(b))}</b><br><span class="pres" data-pres="${esc(b)}"></span><br><span class="mute">${B.timer?esc(timerLabel(B,B.timer))+", "+fmtDur(Date.now()-B.timer.start):"Not tracking"}</span><br><button class="go seeall" data-act="peek" data-id="${esc(b)}">See all of ${esc(firstName(b))}'s stuff</button> ${callBtn(b)}</div></div>${rulesBox()}</section>
    <section class="card"><h2>Study this week</h2><p class="mute" style="margin-top:-6px">All study. Only time on assignments scores.</p><div class="pair">${[[me,sMe,"m"],[b,sB,"b"+b.slice(0,4)]].map(([id,ms,k])=>`<div style="text-align:center">${dial(ms/wk,fmtDur(ms),firstName(id),k)}</div>`).join("")}</div></section>
    <section class="card"><h2>Head to head</h2><p class="mute" style="margin-top:-6px">Last 7 days. <span style="color:var(--red)">■</span> ${esc(firstName(me))} <span style="color:var(--blue)">■</span> ${esc(firstName(b))}</p><div class="duel">${rows.map(([l,f,fmt])=>{const x=f(S),y=f(B),mx=Math.max(x,y)||1;return `<div class="l"><span class="num${x>y?" win":""}" style="color:var(--red)">${fmt(x)}</span><span class="mute">${l}</span><span class="num${y>x?" win":""}" style="color:var(--blue)">${fmt(y)}</span></div><div class="bar o me"><i style="width:${Math.max(0,x)/mx*100}%"></i></div><div class="bar b"><i style="width:${Math.max(0,y)/mx*100}%"></i></div>`}).join("")}</div></section>
    <section class="card wide"><h2>Send ${esc(firstName(b))} a nudge</h2><div class="shorts">${[["bell","👋 Get to work!"],["skills","🔥 Nice streak"],["study","📚 Study session?"],["gym","💪 Gym today?"],["sleep","😴 Go to sleep"]].map(([ic,t])=>`<button data-act="nudge" data-id="${esc(b)}" data-n="${esc(t)}">${icon(ic)}${esc(t.slice(t.indexOf(" ")+1))}</button>`).join("")}</div></section>
@@ -2667,6 +2691,9 @@ const ACT={
   seen:()=>change(()=>S.seenNudge=Date.now()),
   cuSleep:d=>{ui.sleepPre=d;peek=null;tab="sleep";history.replaceState(null,"","#sleep");render();scrollTo(0,0);const f=document.getElementById("sleepForm");if(f)f.querySelector("[name=bed]").focus()},
   cuWater:d=>{ui.foodDay=d;peek=null;tab="food";history.replaceState(null,"","#food");render();scrollTo(0,0)},
+  careHide:at=>{lsSet(".careHide",+at);render()},
+  careDel:id=>change(()=>{S.care=(S.care||[]).filter(c=>c.id!==id)},"Taken back"),
+  careOff:b=>change(()=>{S.care=(S.care||[]).map(c=>c.to===b?{...c,gentle:false}:c)},"Gentle day off for "+firstName(b)),
   remHide:sig=>{lsSet(".remHide",{d:today(),sig});render()},
   remMore:()=>{ui.remAll=!ui.remAll;render()},
   copy:async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast("Backup copied")}catch(e){toast("Couldn't copy. Try again.")}},
@@ -2679,6 +2706,8 @@ document.addEventListener("mouseover",e=>{const sp=e.target.closest(".spine:not(
 document.addEventListener("change",e=>{const cf=e.target.dataset&&e.target.dataset.col;if(cf){const[coll,id,f]=cf.split(":"),it=(CO()[coll]||[]).find(x=>x.id===id);if(it){const v=e.target.value;setTimeout(()=>change(()=>{it[f]=v;if(coll==="recs"&&f==="status"&&v!=="To ask"&&!it.asked)it.asked=today();syncCollegeEvents()}),0)}return}const gc=e.target.dataset&&e.target.dataset.cf&&e.target.closest("[data-cat]");if(gc){const c=G().courses.find(x=>x.id===ui.course),k=c&&c.cats.find(x=>x.id===gc.dataset.cat);if(k){const f=e.target.dataset.cf,v=e.target.value;setTimeout(()=>change(()=>{if(v==="")delete k[f];else k[f]=+v}),0)}return}const tr=e.target.closest("[data-item]");if(tr&&e.target.dataset.f){const c=G().courses.find(x=>x.id===ui.course),it=c&&c.items.find(i=>i.id===tr.dataset.item);if(it){const f=e.target.dataset.f,v=e.target.value;setTimeout(()=>change(()=>{it[f]=f==="catId"?v:(v===""?"":+v)}),0)}return}if(e.target.id==="restoreFile"&&e.target.files[0]){const fr=new FileReader();fr.onload=()=>{try{restoreFrom(JSON.parse(fr.result),"the backup file")}catch(x){toast("That file isn't a Duo Tracker backup")}};fr.readAsText(e.target.files[0]);e.target.value="";return}if(e.target.dataset.act==="gymEx"){ui.gymEx=e.target.value;render()}if(e.target.dataset.act==="peekDate"&&peek&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){ui.peekDay=e.target.value;render()}if(e.target.dataset.act==="relMode"){ui.relMode=ui.relMode||{};ui.relMode[e.target.dataset.id]=e.target.value;render()}if(e.target.dataset.act==="calSort"){const v=e.target.value;if(CAL_SORT[v]){if(peek){ui.peekCalSort=v;render()}else change(()=>S.calSort=v)}}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){tab=h;render();scrollTo(0,0)}});
 const FORMS={
+  care:f=>{const b=f.to,t=String(f.text||"").trim().slice(0,600),g=!!f.gentle;if(!buddies[b]||(!t&&!g))return toast("Write something first");
+    change(()=>{S.care=[...(S.care||[]).filter(c=>Date.now()-c.at<2*864e5),{id:uid(),to:b,text:t,gentle:g,at:Date.now()}].slice(-10)},"Left for "+firstName(b)+". It's on their Today now")},
   chat:f=>{let u=!!f.u;if(u){const bl=buddyIds().map(id=>[id,mgLock(buddies[id],id)]).filter(x=>x[1]);if(bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)){toast("You've used all "+IMP_MAX+" Important tags for this study session. Sent as a normal message.");u=false}}
     if(chatSend(f.x||"",{u,r:ui.reply})){const ci=document.getElementById("chatImp");if(ci)ci.checked=false;if(u&&tab==="chat")setTimeout(render,0);typingSend(false);ui.chatDraft="";ui.reply=null;chatRePaint();const el=document.getElementById("chatIn");if(el){el.value="";chatGrow(el);el.focus()}}},
   editSubj:f=>{ui.editSubj="";change(()=>{const x=find("subjects",f.id);if(x){x.name=f.label.trim().slice(0,60)||x.name;x.color=f.color}},"Subject updated")},
