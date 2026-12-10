@@ -125,7 +125,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .typing{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute);min-height:0;height:0;overflow:hidden;transition:height .2s}.typing.on{height:22px}
 .tdots{display:inline-flex;gap:3px;padding:6px 9px;border-radius:12px;background:var(--panel2)}.tdots i{width:6px;height:6px;border-radius:50%;background:var(--mute);animation:tdot 1.2s infinite}.tdots i:nth-child(2){animation-delay:.15s}.tdots i:nth-child(3){animation-delay:.3s}
 @keyframes tdot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
-.pres{font-size:12px;font-weight:600;color:var(--mute)}.pres.on{color:var(--ok)}.pres:empty{display:none}
+.pres{font-size:12px;font-weight:600;color:var(--mute)}.pres.on{color:var(--ok)}.pres.on.refl{color:var(--blue)}.pres:empty{display:none}
+.pdot.on.refl{background:var(--blue);animation:none}
+.reflnote{font-size:13px;font-weight:600;color:var(--blue);padding:2px 4px;margin:-4px 0 10px}.reflnote[hidden]{display:none}
 .who{display:flex;align-items:center;gap:10px}
 .side button{position:relative}.nbadge{position:absolute;top:4px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:var(--on);font:800 11px/18px Manrope,sans-serif;padding:0 5px;text-align:center}.nbadge:empty{display:none}
 .chat{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}.chathead .av+.av{margin-left:-14px;border:2px solid var(--panel)}
@@ -1855,7 +1857,7 @@ V.today=()=>{
     <div class="tile"><h2>${icon("calendar")}Coming up</h2>${upcoming().slice(0,3).map(e=>`<div><b style="font-size:14px">${esc(e.title)}</b>${newPill(e)}<br><span class="mute">${whenTxt(daysUntil(e.date))}</span></div>`).join("")||`<p class="mute" style="margin:0">Nothing due.</p>`}<span class="foot"><a href="#calendar">Open calendar</a></span></div>
     <div class="tile"><h2>${icon("goals")}Goals</h2>${S.goals.slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)).slice(0,3).map(g=>`<div><div class="row" style="font-size:14px"><span class="grow">${esc(g.title)}</span><span class="mute num">${Math.round(Math.min(100,g.target?g.cur/g.target*100:0))}%</span></div><div class="bar"><i style="width:${Math.min(100,g.target?g.cur/g.target*100:0)}%"></i></div></div>`).join("")||`<p class="mute" style="margin:0">No goals yet.</p>`}<span class="foot">Gym ${gymDays(S,7)} day${gymDays(S,7)===1?"":"s"} this week</span></div>
    </div></section>
-   <section class="card"><h2>Members</h2><div class="members">${[me,...buddyIds()].map(mem).join("")}<button class="mem" data-tab="duo"><span class="av add">+</span>Invite<small>Share the link</small></button></div></section>
+   <section class="card"><h2>Members</h2><p class="reflnote" data-refl hidden></p><div class="members">${[me,...buddyIds()].map(mem).join("")}<button class="mem" data-tab="duo"><span class="av add">+</span>Invite<small>Share the link</small></button></div></section>
   </div></div>`;
 };
 function rulesBox(){const fresh=rulesStart(S)>addDays(today(),-6);return `<details class="rules" id="rules"${ui.rulesOpen?" open":""}><summary>How points work</summary>
@@ -2026,7 +2028,7 @@ V.reflect=()=>{
   const snip=e=>{const s=[e.went,e.change,e.text].map(v=>String(v||"").trim()).find(Boolean)||"";return s.length>90?s.slice(0,90)+"…":s};
   const ta=(f,q,ph,rows)=>`<label class="rq">${q}<textarea data-f="${f}" data-rf="${f}" rows="${rows}" maxlength="5000" placeholder="${ph}">${esc(x[f]||"")}</textarea></label>`;
   return `<section class="card wide refl" data-item="refl"><div class="row"><h2 class="grow" style="margin:0">${rfDay===t?"Today":esc(niceDate(rfDay))}</h2><button data-act="rfDay" data-id="-1" aria-label="Day before">‹</button><input type="date" data-rf="day" value="${rfDay}" max="${t}" aria-label="Pick a day"><button data-act="rfDay" data-id="1" aria-label="Day after"${rfDay>=t?" disabled":""}>›</button></div>
-  <p class="mute lock">🔒 Just for you. This never shows in Duo, and ${esc(bud)} can't open it.</p>
+  <p class="mute lock">🔒 Just for you. This never shows in Duo, and ${esc(bud)} can't open it. While you're on this page ${esc(bud)} only sees that you're reflecting, never what you write.</p>
   <span class="rq">How are you feeling?</span><div class="moods" role="group" aria-label="Mood">${MOODS.map(([v,e,l])=>`<button type="button" data-act="rfMood" data-id="${v}" aria-pressed="${x.mood===v}" class="${x.mood===v?"on":""}"><span aria-hidden="true">${e}</span>${l}</button>`).join("")}</div>
   ${ta("went","How did the day go?","What happened, what felt good, what didn't",3)}
   ${ta("change","One thing to do differently tomorrow","Keep it small",2)}
@@ -2038,16 +2040,19 @@ V.reflect=()=>{
 /* ---------- presence: is your duo on the app right now? ----------
    Stored as people/<uid>.seen {on,tab,at} in your own profile doc, so the existing rules cover it.
    Writes only while you're active: one every ~45s, plus one when you switch tabs or leave. Nothing while away.
-   Reflect is never named: on that tab you only show as "Online". */
+   Reflect is never named as a tab. Instead seen.act="reflect" says you're on it right now, so your duo sees
+   "Reflecting right now". Only that flag goes out: no text, no mood, no length, no day. The entries themselves
+   stay in people/<uid>/private, which only you can read. */
 const PRES={},HB=45e3,STALE=150e3,IDLE=5*6e4;let presAt=0,presSent="",presT=null,lastAct=Date.now(),skew=0;
 function presTab(){if(focusOn)return "Study focus";return tab==="reflect"?"":(TABS.find(t=>t[0]===tab)||[])[1]||""}
+const presAct=()=>!focusOn&&tab==="reflect"&&!peek?"reflect":"";
 function presActive(){return document.visibilityState==="visible"&&(Date.now()-lastAct<IDLE||!!S.timer)}
 function presWrite(force){
-  if(!db||!me)return;const on=presActive(),t=on?presTab():"",sig=on+"|"+t;
+  if(!db||!me)return;const on=presActive(),t=on?presTab():"",act=on?presAct():"",sig=on+"|"+t+"|"+act;
   if(!on&&presSent.startsWith("false"))return;
   if(!force&&sig===presSent&&Date.now()-presAt<HB-3e3)return;
   presAt=Date.now();presSent=sig;
-  db.doc("people/"+me).set({seen:{on,tab:t,at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).catch(()=>{});
+  db.doc("people/"+me).set({seen:{on,tab:t,act,at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).catch(()=>{});
 }
 function presSoon(){clearTimeout(presT);presT=setTimeout(()=>presWrite(),1500)}
 /* typing: people/<uid>.typing {at} while your message box has text (refreshed every ~4s, removed on send/clear/leave).
@@ -2065,24 +2070,25 @@ function presTake(doc){
   const x=d.seen;if(!x||!x.at||!x.at.toMillis)return;
   const at=x.at.toMillis();
   if(doc.id===me){if(!doc.metadata.hasPendingWrites&&presAt&&Math.abs(at-presAt)<6e5)skew=at-presAt;return}
-  PRES[doc.id]={on:!!x.on,tab:String(x.tab||""),at};
+  PRES[doc.id]={on:!!x.on,tab:String(x.tab||""),act:x.act==="reflect"?"reflect":"",at};
 }
 function presInfo(id){
   const x=PRES[id];if(!x)return null;const ago=Date.now()+skew-x.at;
-  if(x.on&&ago<STALE)return {on:1,txt:"Online now"+(x.tab?" · on "+x.tab:"")};
+  if(x.on&&ago<STALE)return x.act==="reflect"?{on:1,refl:1,txt:"Reflecting now"}:{on:1,txt:"Online now"+(x.tab?" · on "+x.tab:"")};
   const m=Math.max(1,Math.round(ago/6e4)),d=new Date(x.at-skew);
   const txt=m<60?m+" min ago":dk(d)===calToday()?"today at "+d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):dk(d)===addDays(calToday(),-1)?"yesterday at "+d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):niceDate(dk(d));
   return {on:0,txt:"Last seen "+txt};
 }
 function presPaint(){
-  document.querySelectorAll("[data-pres]").forEach(el=>{const id=el.dataset.pres,ty=typingNow(id),p=presInfo(id);el.textContent=ty?"typing…":p?p.txt:"";el.classList.toggle("on",ty||!!(p&&p.on))});typingPaint();
-  document.querySelectorAll("[data-pdot]").forEach(el=>{const p=presInfo(el.dataset.pdot);el.className="pdot"+(p?p.on?" on":" off":"");el.title=p?p.txt:""});
+  document.querySelectorAll("[data-pres]").forEach(el=>{const id=el.dataset.pres,ty=typingNow(id),p=presInfo(id);el.textContent=ty?"typing…":p?p.txt:"";el.classList.toggle("on",ty||!!(p&&p.on));el.classList.toggle("refl",!ty&&!!(p&&p.refl))});typingPaint();
+  document.querySelectorAll("[data-pdot]").forEach(el=>{const p=presInfo(el.dataset.pdot);el.className="pdot"+(p?p.on?" on":" off":"")+(p&&p.refl?" refl":"");el.title=p?p.txt:""});
+  document.querySelectorAll("[data-refl]").forEach(el=>{const who=buddyIds().filter(id=>{const p=presInfo(id);return p&&p.refl});el.hidden=!who.length;el.textContent=who.length?"🪷 "+who.map(firstName).join(" & ")+(who.length>1?" are":" is")+" reflecting right now":""});
 }
 const pdot=id=>`<i class="pdot" data-pdot="${esc(id)}" aria-hidden="true"></i>`;
 setInterval(()=>{presWrite();presPaint();if(me&&!peek){const lk=!!myLock();if(lk!==!!ui.wasLk){ui.wasLk=lk;chatBadge();impPop();if(tab==="chat")render()}}const ae=document.activeElement;const cuL=cuLevel();if(ui.cuLv===undefined)ui.cuLv=cuL;if(me&&!peek&&!loading&&(today()!==ui.dayAt||cuL!==ui.cuLv)&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))&&!document.getElementById("focus")){ui.cuLv=cuL;render()}},15e3);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")lastAct=Date.now();presWrite();chatMarkRead()});
 document.addEventListener("focusout",e=>{if(e.target.id==="chatIn")typingSend(false)});
-addEventListener("pagehide",()=>{if(db&&me){presSent="false|";db.doc("people/"+me).set({seen:{on:false,tab:"",at:firebase.firestore.FieldValue.serverTimestamp()},...(typSent?{typing:firebase.firestore.FieldValue.delete()}:{})},{merge:true}).catch(()=>{})}});
+addEventListener("pagehide",()=>{if(db&&me){presSent="false|";db.doc("people/"+me).set({seen:{on:false,tab:"",act:"",at:firebase.firestore.FieldValue.serverTimestamp()},...(typSent?{typing:firebase.firestore.FieldValue.delete()}:{})},{merge:true}).catch(()=>{})}});
 ["pointerdown","keydown","wheel","touchstart"].forEach(ev=>addEventListener(ev,()=>{const was=Date.now()-lastAct>=IDLE;lastAct=Date.now();if(was)presWrite()},{passive:true,capture:true}));
 /* ---------- chat: text your duo ----------
    Your messages live in your own doc people/<uid>/parts/chat {json:"[]", m:[{id,t,x}], read}, so the existing rules cover it
