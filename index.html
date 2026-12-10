@@ -168,6 +168,20 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .msg.sys{align-self:center;max-width:90%}.msg.sys .bub{background:transparent;border:1px dashed var(--line);color:var(--mute);font-size:13px}
 .bub .urg{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--late);color:#fff;border-radius:5px;padding:0 5px;margin-right:6px}
 .bub a{color:inherit;text-decoration:underline}
+.brow{display:flex;align-items:center;gap:4px;max-width:100%;transition:transform .15s}.msg.me .brow{flex-direction:row-reverse}.brow.drag{transition:none}
+.rbtn{min-height:0;width:30px;height:30px;padding:0;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--mute);opacity:0;pointer-events:none;transition:opacity .12s}
+.rbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.msg:hover .rbtn,.msg.sel .rbtn,.rbtn:focus-visible{opacity:1;pointer-events:auto}
+.rq{display:block;width:100%;min-height:0;text-align:left;font:600 13px/1.35 Manrope,sans-serif;white-space:normal;background:color-mix(in srgb,var(--ink) 9%,transparent);color:inherit;border:0;border-left:3px solid var(--blue);border-radius:8px;padding:5px 9px;margin:1px 0 6px;cursor:pointer}
+.msg.me .rq{background:rgba(0,0,0,.16);border-left-color:var(--on)}
+.rq b{display:block;font-size:12px;font-weight:800}.rq span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;opacity:.85}
+.msg.flash .bub{animation:rqflash 1.6s ease}@keyframes rqflash{0%,40%{box-shadow:0 0 0 3px var(--blue)}100%{box-shadow:0 0 0 0 transparent}}
+.rbar{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:12px;padding:6px 6px 6px 12px;font-size:13.5px}
+.rbar .grow{min-width:0}.rbar b{display:block;font-size:12.5px;color:var(--blue)}.rbar span.s{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+.rbar button{min-height:34px;width:34px;padding:0;border-radius:50%}
+.chat:has(.rbar) .chatlog{height:clamp(240px,calc(100dvh - 396px),660px)}
+@media(max-width:700px){.chat:has(.rbar) .chatlog{height:calc(100dvh - 384px)}.rbar{padding:4px 4px 4px 10px}}
+@media (hover:none){.msg:hover .rbtn{opacity:0;pointer-events:none}.msg.sel .rbtn{opacity:1;pointer-events:auto}}
 .lockban{background:var(--hi);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13.5px;margin:0 0 8px}
 .callwrap{position:relative;display:inline-block}.callmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;min-width:250px;box-shadow:0 14px 40px rgba(0,0,0,.4);display:grid;gap:4px;text-align:left}.callmenu button,.callmenu a{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px;border-radius:10px;color:var(--ink);font-weight:700;text-decoration:none;font-size:15px}.callmenu button:hover,.callmenu a:hover{background:var(--panel2)}.callmenu small{display:block;font-weight:500;color:var(--mute);font-size:12.5px}.callmenu .off{opacity:.55;pointer-events:none}
 .fgoal{margin:8px auto 0;display:inline-flex;gap:10px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px 6px 4px 14px;font-size:14px;color:#fff}.fgoal button{min-height:32px;border-radius:999px;font-size:13px;padding:0 12px}
@@ -2034,7 +2048,7 @@ function chatMarkRead(){
 function chatSend(text,o){
   text=String(text).trim().slice(0,1000);if(!text)return false;
   if(!db||!me||!chatReady){toast("Chat is still connecting, try again in a second");return false}
-  const msg={id:uid()+uid().slice(0,4),t:Date.now(),x:text,...(o&&o.u?{u:1}:{}),...(o&&o.s?{s:1}:{})},mine=CHAT[me]||(CHAT[me]={m:[],read:0});
+  const msg={id:uid()+uid().slice(0,4),t:Date.now(),x:text,...(o&&o.u?{u:1}:{}),...(o&&o.s?{s:1}:{}),...(o&&o.r&&o.r.id?{r:{id:String(o.r.id).slice(0,40),f:String(o.r.from||"").slice(0,128),x:String(o.r.x||"").slice(0,140)}}:{})},mine=CHAT[me]||(CHAT[me]={m:[],read:0});
   if(mine.server&&mine.m.length>=CHAT_MAX){mine.m=mine.m.concat(msg).slice(-(CHAT_MAX-200));chatRef().set({json:"[]",m:mine.m},{merge:true}).catch(chatFail)}
   else{mine.m=mine.m.concat(msg);chatRef().set({json:"[]",m:firebase.firestore.FieldValue.arrayUnion(msg)},{merge:true}).catch(chatFail)}
   mine.pending=true;chatPaint(true);return true;
@@ -2043,17 +2057,31 @@ function chatFail(e){toast(e&&e.code==="permission-denied"?"Couldn't send: this 
 function chatWipe(){if(db&&me)chatRef().set({json:"[]",m:[],read:(CHAT[me]||{}).read||0}).catch(()=>{})}
 const chatText=t=>esc(t).replace(/https:\/\/meet\.google\.com\/[a-z0-9-]{3,40}(?![\w-])/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 const chatTime=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+const RE_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+const chatWhoIs=id=>id===me?"You":firstName(id)||"Them";
+const clip=(t,n)=>{t=String(t||"").replace(/\s+/g," ").trim();return t.length>n?t.slice(0,n-1)+"…":t};
+function chatQuote(r,byId){
+  if(!r||typeof r!=="object"||typeof r.id!=="string")return "";
+  const o=byId[r.id],who=o?o.from:typeof r.f==="string"?r.f:"",txt=o?o.x:r.x;
+  return `<button type="button" class="rq" data-act="chatJump" data-id="${esc(r.id)}" aria-label="Go to the message this replies to"><b>${esc(who?chatWhoIs(who):"Message")}</b><span>${esc(clip(txt||"Original message",140))}</span></button>`;
+}
+function chatReBar(){
+  const r=ui.reply;if(!r)return "";
+  return `<div class="rbar"><span class="grow"><b>Replying to ${esc(r.from===me?"yourself":firstName(r.from))}</b><span class="s">${esc(clip(r.x,120))}</span></span><button type="button" data-act="chatReplyX" aria-label="Cancel reply" title="Cancel reply">✕</button></div>`;
+}
+function chatRePaint(){const el=document.getElementById("chatRe");if(el)el.innerHTML=chatReBar()}
 function chatHTML(){
   if(!buddyIds().length)return `<p class="mute chatempty">Once your duo signs in, you can text each other here.</p>`;
   const all=chatAll();if(!all.length)return `<p class="mute chatempty">${chatReady?"No messages yet. Say hi 👋":"Loading messages…"}</p>`;
   const list=ui.chatMore?all:all.slice(-CHAT_SHOW),multi=buddyIds().length>1;
   const lastMine=[...all].reverse().find(x=>x.from===me),seen=lastMine&&buddyIds().some(b=>CHAT[b]&&CHAT[b].read>=lastMine.t);
+  const byId={};all.forEach(x=>{byId[x.id]=x});
   let out=all.length>list.length?`<button class="chatmore" data-act="chatMore">Show ${all.length-list.length} earlier</button>`:"",day="",prev=null;
   list.forEach(x=>{
     const d=dk(new Date(x.t));if(d!==day){day=d;prev=null;out+=`<div class="chatday">${d===calToday()?"Today":d===addDays(calToday(),-1)?"Yesterday":esc(niceDate(d))}</div>`}
     const mine=x.from===me,join=prev&&prev.from===x.from&&x.t-prev.t<3e5;
     if(x.s){out+=`<div class="msg sys"><span class="bub">${esc(mine?"You":firstName(x.from))} ${chatText(x.x)}</span><small class="mt">${chatTime(x.t)}</small></div>`;prev=null;return}
-    out+=`<div class="msg${mine?" me":""}${join?" join":""}">${!mine&&multi&&!join?`<small class="who2">${esc(firstName(x.from))}</small>`:""}<span class="bub">${x.u?`<span class="urg">Urgent</span>`:""}${chatText(x.x)}</span><small class="mt">${chatTime(x.t)}${mine&&x===lastMine?(CHAT[me]&&CHAT[me].pending?" · Sending…":seen?" · Seen":""):""}</small></div>`;
+    out+=`<div class="msg${mine?" me":""}${join?" join":""}" data-mid="${esc(x.id)}">${!mine&&multi&&!join?`<small class="who2">${esc(firstName(x.from))}</small>`:""}<div class="brow"><span class="bub">${chatQuote(x.r,byId)}${x.u?`<span class="urg">Urgent</span>`:""}${chatText(x.x)}</span><button type="button" class="rbtn" data-act="chatReply" data-id="${esc(x.id)}" aria-label="Reply" title="Reply">${RE_IC}</button></div><small class="mt">${chatTime(x.t)}${mine&&x===lastMine?(CHAT[me]&&CHAT[me].pending?" · Sending…":seen?" · Seen":""):""}</small></div>`;
     prev=x;
   });
   return out;
@@ -2063,6 +2091,19 @@ function chatPaint(bottom){
   const near=el.scrollHeight-el.scrollTop-el.clientHeight<120;el.innerHTML=chatHTML();
   if(bottom||near)el.scrollTop=el.scrollHeight;chatMarkRead();
 }
+function chatJump(id){
+  const log=document.getElementById("chatLog");if(!log)return;const sel=`[data-mid="${CSS.escape(id)}"]`;let el=log.querySelector(sel);
+  if(!el&&!ui.chatMore&&chatAll().some(m=>m.id===id)){ui.chatMore=true;log.innerHTML=chatHTML();el=log.querySelector(sel)}
+  if(!el){toast("That message isn't here anymore");return}
+  el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1700);
+}
+/* tap a bubble to show its reply button; swipe a bubble right to reply (phone) */
+document.addEventListener("click",e=>{const b=e.target.closest(".chatlog .msg:not(.sys) .bub");if(!b||e.target.closest("a,button"))return;if(String(getSelection()||""))return;const m=b.closest(".msg"),on=m.classList.contains("sel");document.querySelectorAll(".msg.sel").forEach(x=>x.classList.remove("sel"));if(!on)m.classList.add("sel")});
+{let sw=null;
+document.addEventListener("touchstart",e=>{const m=e.target.closest&&e.target.closest(".chatlog .msg:not(.sys)");if(!m||e.touches.length!==1){sw=null;return}const t=e.touches[0];sw={m,row:m.querySelector(".brow"),x:t.clientX,y:t.clientY,dx:0,on:null}},{passive:true});
+document.addEventListener("touchmove",e=>{if(!sw||!sw.row)return;const t=e.touches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;if(sw.on===null&&(Math.abs(dx)>8||Math.abs(dy)>8))sw.on=dx>0&&Math.abs(dx)>Math.abs(dy)*1.5;if(!sw.on)return;sw.dx=Math.max(0,Math.min(dx,90));sw.row.classList.add("drag");sw.row.style.transform=`translateX(${sw.dx}px)`},{passive:true});
+const end=()=>{if(!sw)return;const s=sw;sw=null;if(s.row){s.row.classList.remove("drag");s.row.style.transform=""}if(s.on&&s.dx>=60){ACT.chatReply(s.m.dataset.mid);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}};
+document.addEventListener("touchend",end,{passive:true});document.addEventListener("touchcancel",end,{passive:true})}
 function chatGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight+2,140)+"px"}
 function chatOpened(){const el=document.getElementById("chatLog");if(el)el.scrollTop=el.scrollHeight;const i=document.getElementById("chatIn");if(i&&i.value)chatGrow(i);chatMarkRead()}
 V.chat=()=>{
@@ -2074,8 +2115,9 @@ V.chat=()=>{
   <div class="chatlog" id="chatLog" role="log" aria-live="polite" aria-label="Messages">${chatHTML()}</div>
   <div class="typing" id="chatTyping" aria-live="polite"></div>
   ${bl.map(([id,l])=>`<div class="lockban">🔒 <b>${esc(firstName(id))}</b> is working on a micro goal (“${esc(l.text)}”), so their chat's locked till about ${chatTime(l.until)}. Your messages wait for them. Tick <b>Urgent</b> to break through, or call.</div>`).join("")}
+  <div id="chatRe">${chatReBar()}</div>
   <form autocomplete="off" class="chatbar" data-form="chat"><textarea id="chatIn" name="x" data-f="x" rows="1" maxlength="1000" placeholder="Message ${esc(b.length?firstName(first):"your duo")}" aria-label="Message"${b.length?"":" disabled"}>${esc(ui.chatDraft||"")}</textarea>${bl.length?`<label class="row mute" style="gap:6px;font-size:13px;font-weight:700"><input type="checkbox" name="u" style="min-height:auto;width:18px;height:18px">Urgent</label>`:""}<button class="go"${b.length?"":" disabled"}>Send</button></form>
-  <p class="mute chatfoot">Only you and ${esc(chatWho())} can read this. Enter sends, Shift+Enter for a new line.</p></section>`;
+  <p class="mute chatfoot">Only you and ${esc(chatWho())} can read this. Enter sends, Shift+Enter for a new line. Hover a message and hit ↩ to reply to it.</p></section>`;
 };
 /* ---------- calls: no voice from a static site, so hand off to the phone dialler or Google Meet ---------- */
 const MEET_RE=/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/;
@@ -2134,7 +2176,7 @@ function themeMaker(){const d=ui.themeDraft;if(!d)return "";const T=customTheme(
   ${cr<2.2||ci<4.5?`<p class="tm-warn">Heads up: ${cr<2.2?"the main accent is hard to see on this background":"text may be hard to read on this background"}. Try a ${T.dark?"brighter":"darker"} colour.</p>`:""}
   <div class="row" style="margin-top:10px"><button class="go" data-act="tmSave">Use my theme</button><button data-act="tmCancel">Cancel</button></div></div>`}
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&(S.theme||"ocean")===k)).join("")}${S.customTheme?themeTile("custom",customTheme(S.customTheme),!ui.themeDraft&&S.theme==="custom"):""}<button class="tile tm-new" data-act="tmOpen"><b>${S.customTheme?"Edit my theme":"Make your own"}</b><span style="display:flex;gap:4px">${["#f472b6","#facc15","#4ade80","#38bdf8","#a78bfa"].map(c=>`<i style="width:18px;height:18px;border-radius:50%;background:${c}"></i>`).join("")}</span><span class="mute" style="font-size:12px">Colour palette</span></button></div>${themeMaker()}</section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Nickname your buddy sees if your name doesn't load<br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: picker-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<p class="mute">App version: reply-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 <section class="card"><h2>Home page</h2><p class="mute" style="margin-top:-6px">A soft Krishna and lotus glow behind the dots on Today.</p><button data-act="heroK" aria-pressed="${S.heroKrishna!==false}">${S.heroKrishna===false?"Show Krishna on Today":"Hide Krishna on Today"}</button></section><section class="card"><h2>Chat</h2><p class="mute" style="margin-top:-6px">${chatOff()?"Chat is hidden: no tab, no popups, no unread count. Messages still arrive and wait for you.":"Hide the Chat tab, popups and unread count while you focus. Messages still arrive, and you'll see them all when you turn it back on."}</p><div class="row"><button class="${chatOff()?"go":""}" data-act="chatHide" aria-pressed="${chatOff()}">${chatOff()?"Show Chat again":"Hide Chat"}</button></div><p class="mute">Just for you. ${esc(chatWho())} can still text you.</p></section>
 <section class="card"><h2>Micro goals</h2><p class="mute" style="margin-top:-6px">When you start studying you can set one small goal. Chat stays locked till you tick it off.</p><button class="${S.mgOn?"go":""}" data-act="mgToggle" aria-pressed="${!!S.mgOn}">${S.mgOn?"On · turn off":"Turn on"}</button>
  <details class="rules"><summary>When does it unlock?</summary><ol><li>You tick the goal off.</li><li>You hit <b>Unlock anyway</b>. ${esc(capW())} gets a message saying you did.</li><li>You pause, go on a break or stop the timer.</li><li>The focus block runs out (plus 10 minutes), and never more than 2 hours after you set the goal. So a session you forget to stop, or the app closing, can't keep it locked.</li><li>${esc(capW())} sends something marked urgent, or calls.</li></ol><p class="mute" style="font-size:13px">No goal, no lock. It never locks outside a study session. Just for you: ${esc(capW())} turns theirs on for themselves. Calls always work.</p></details></section>
@@ -2463,6 +2505,9 @@ const ACT={
   dayStart:h=>{h=+h;if(Number.isInteger(h)&&h>=0&&h<=6)change(()=>S.dayStart=h,"Your day now starts at "+hourTxt(h))},
   download:()=>downloadBackup(),
   peek:id=>{if(!buddies[id])return;if(!peek||peek.id!==id){ui.peekDay="";ui.foodPeek=""}peek={id,tab:(peek&&peek.tab)||"day"};tab="duo";history.replaceState(null,"","#duo");render();scrollTo(0,0)},
+  chatReply:id=>{const x=chatAll().find(m=>m.id===id);if(!x||x.s)return;ui.reply={id:x.id,from:x.from,x:clip(x.x,140)};chatRePaint();document.querySelectorAll(".msg.sel").forEach(m=>m.classList.remove("sel"));const i=document.getElementById("chatIn");if(i)i.focus({preventScroll:true})},
+  chatReplyX:()=>{ui.reply=null;chatRePaint();const i=document.getElementById("chatIn");if(i)i.focus({preventScroll:true})},
+  chatJump:id=>chatJump(id),
   chatMore:()=>{ui.chatMore=true;const el=document.getElementById("chatLog");if(el){const h=el.scrollHeight;el.innerHTML=chatHTML();el.scrollTop=el.scrollHeight-h}},
   peekDay:n=>{if(!peek||!buddies[peek.id])return;const t=today(buddies[peek.id]),d=+n===0?t:addDays(ui.peekDay&&ui.peekDay<=t?ui.peekDay:t,+n);if(d<=t){ui.peekDay=d;render()}},
   peekGo:d=>{if(peek&&/^\d{4}-\d{2}-\d{2}$/.test(d)){ui.peekDay=d;render()}},
@@ -2525,7 +2570,7 @@ document.addEventListener("mouseover",e=>{const sp=e.target.closest(".spine:not(
 document.addEventListener("change",e=>{const cf=e.target.dataset&&e.target.dataset.col;if(cf){const[coll,id,f]=cf.split(":"),it=(CO()[coll]||[]).find(x=>x.id===id);if(it){const v=e.target.value;setTimeout(()=>change(()=>{it[f]=v;if(coll==="recs"&&f==="status"&&v!=="To ask"&&!it.asked)it.asked=today();syncCollegeEvents()}),0)}return}const gc=e.target.dataset&&e.target.dataset.cf&&e.target.closest("[data-cat]");if(gc){const c=G().courses.find(x=>x.id===ui.course),k=c&&c.cats.find(x=>x.id===gc.dataset.cat);if(k){const f=e.target.dataset.cf,v=e.target.value;setTimeout(()=>change(()=>{if(v==="")delete k[f];else k[f]=+v}),0)}return}const tr=e.target.closest("[data-item]");if(tr&&e.target.dataset.f){const c=G().courses.find(x=>x.id===ui.course),it=c&&c.items.find(i=>i.id===tr.dataset.item);if(it){const f=e.target.dataset.f,v=e.target.value;setTimeout(()=>change(()=>{it[f]=f==="catId"?v:(v===""?"":+v)}),0)}return}if(e.target.id==="restoreFile"&&e.target.files[0]){const fr=new FileReader();fr.onload=()=>{try{restoreFrom(JSON.parse(fr.result),"the backup file")}catch(x){toast("That file isn't a Duo Tracker backup")}};fr.readAsText(e.target.files[0]);e.target.value="";return}if(e.target.dataset.act==="gymEx"){ui.gymEx=e.target.value;render()}if(e.target.dataset.act==="peekDate"&&peek&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){ui.peekDay=e.target.value;render()}if(e.target.dataset.act==="relMode"){ui.relMode=ui.relMode||{};ui.relMode[e.target.dataset.id]=e.target.value;render()}if(e.target.dataset.act==="calSort"){const v=e.target.value;if(CAL_SORT[v]){if(peek){ui.peekCalSort=v;render()}else change(()=>S.calSort=v)}}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){tab=h;render();scrollTo(0,0)}});
 const FORMS={
-  chat:f=>{if(chatSend(f.x||"",{u:!!f.u})){typingSend(false);ui.chatDraft="";const el=document.getElementById("chatIn");if(el){el.value="";chatGrow(el);el.focus()}}},
+  chat:f=>{if(chatSend(f.x||"",{u:!!f.u,r:ui.reply})){typingSend(false);ui.chatDraft="";ui.reply=null;chatRePaint();const el=document.getElementById("chatIn");if(el){el.value="";chatGrow(el);el.focus()}}},
   editSubj:f=>{ui.editSubj="";change(()=>{const x=find("subjects",f.id);if(x){x.name=f.label.trim().slice(0,60)||x.name;x.color=f.color}},"Subject updated")},
   course:f=>change(()=>{const sub=S.subjects.find(s=>s.name.toLowerCase()===f.label.trim().toLowerCase());const c={id:uid(),name:f.label.trim(),subjectId:sub?sub.id:"",mode:f.mode,target:90,cats:f.mode==="weighted"?[]:[],items:[]};G().courses.push(c);ui.course=c.id}),
   cat:f=>change(()=>{const c=G().courses.find(x=>x.id===ui.course);c.cats.push({id:uid(),name:f.label.trim(),weight:+f.w||0})}),
@@ -2575,7 +2620,7 @@ document.addEventListener("change",e=>{const sid=e.target.dataset&&e.target.data
 document.addEventListener("change",e=>{const wid=e.target.dataset&&e.target.dataset.w;if(!wid||peek)return;const v=e.target.value;if(!WT[v])return;setTimeout(()=>change(()=>{const x=find("events",wid);if(x)x.w=v},"Marked "+WT[v].toLowerCase()),0)});
 document.addEventListener("change",e=>{const c=e.target.dataset&&e.target.dataset.cmap;if(c==null||peek)return;const v=e.target.value&&subj(e.target.value)?e.target.value:"";setTimeout(()=>{let n=0;change(()=>{S.canvasMap[c]=v;n=canvasRetag(c)});toast(`${c} → ${v?subj(v).name:"no subject"}${n?` (${n} moved)`:""}`,true)},0)});
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.rf==="day"&&e.target.value){rfDay=e.target.value>today()?today():e.target.value;render()}});
-document.addEventListener("keydown",e=>{if(e.target.id==="chatIn"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.target.form.requestSubmit()}});
+document.addEventListener("keydown",e=>{if(e.target.id==="chatIn"&&e.key==="Escape"&&ui.reply){e.preventDefault();ACT.chatReplyX();return}if(e.target.id==="chatIn"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.target.form.requestSubmit()}});
 document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.keep)ui.colOpen[d.dataset.keep]=d.open},true);
 /* ---------- Dharma: "Chariot", the co-op character game ----------
    18-day seasons (the 18 days of Kurukshetra, the 18 chapters). Inside a season, a weekly loop: Sunday you name your
