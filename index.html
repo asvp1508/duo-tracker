@@ -1496,7 +1496,7 @@ function startBloom(cv,opt){
   const size=()=>{W=box.clientWidth;H=box.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};
   const ro=new ResizeObserver(()=>{size();if(reduce)draw(0)});ro.observe(box);size();
   const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting});io.observe(box);
-  box.addEventListener("pointermove",e=>{const r=box.getBoundingClientRect();mx=(e.clientX-r.left)/r.width-.5;my=(e.clientY-r.top)/r.height-.5});
+  // no cursor parallax: Arjun wants the art and stars to sit still (mx/my stay 0)
   function petal(x,y,tx,ty,wid,alpha,t,ph,curl){
     const dx=tx-x,dy=ty-y,L=Math.hypot(dx,dy)||1,ux=-dy/L,uy=dx/L,Wd=wid*L,ex=dx/L,ey=dy/L;
     const flut=Math.sin(t/1100+ph)*.05*L,cu=(curl||0)*L;
