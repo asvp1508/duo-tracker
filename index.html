@@ -90,6 +90,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .chk.on{background:var(--ok);border-color:var(--ok);color:var(--on)}
 .alert{background:var(--red);color:var(--on);border-radius:14px;padding:12px 16px;font-weight:700}
 .alert.b{background:var(--blue);color:var(--on)}
+.nbig{grid-column:1/-1;background:var(--late,var(--red));color:var(--on);border-radius:18px;padding:16px 20px;box-shadow:0 10px 30px rgba(0,0,0,.35);border:3px solid var(--on);animation:nbPulse 1.6s ease-in-out 3}
+.nbig .nhead{font-size:21px;font-weight:800;line-height:1.25}.nbig .nsub{margin:4px 0 12px;font-weight:600;opacity:.92}
+.nbig .nbtns{display:flex;gap:8px;flex-wrap:wrap}.nbig .nbtns button{background:var(--on);color:var(--late,var(--red));border:0;font-weight:800;min-height:42px}
+@keyframes nbPulse{50%{transform:scale(1.012)}}
 .alert button{background:transparent;color:inherit;border-color:currentColor;min-height:36px;margin-left:8px}
 .remind{position:relative;overflow:hidden;padding:14px 18px 10px}
 .remind::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--warn)}.remind.hot::before{background:var(--late)}
@@ -1728,6 +1732,18 @@ function remindHTML(due,todoDue){
   <ul class="list">${list.map(i=>`<li><i class="rd ${cls(i.n)}"></i><a class="grow" href="#${i.tab}" data-tab="${i.tab}" style="color:inherit;text-decoration:none"><b>${esc(i.t)}</b>${i.nw||""}${i.sub?`<small>${esc(i.sub)}</small>`:""}</a><span class="when ${cls(i.n)}">${when(i.n)}</span></li>`).join("")}</ul>
   ${items.length>list.length?`<button class="more" data-act="remMore">Show ${items.length-list.length} more</button>`:all&&items.length>SHOW+1?`<button class="more" data-act="remMore">Show less</button>`:""}</section>`;
 }
+/* Auto "catch up" banner (2026-12-10): on every tab while sleep nights or water days are missing.
+   Computed from your own data only, so it clears the moment you log. No dismiss on purpose. */
+function catchUp(){
+  const ct=calToday(),h=new Date().getHours(),t=today();
+  const nights=[...Array(7)].map((_,i)=>addDays(ct,-i)).filter((d,i)=>(i>0||h>=10)&&!S.sleep.some(e=>e.date===d)).reverse();
+  const water=[...Array(4)].map((_,i)=>addDays(t,-i)).filter((d,i)=>(i>0||h>=16)&&!(S.water[d]>0)).reverse();
+  return {nights,water}}
+const cuD=d=>parseD(d).toLocaleDateString(undefined,{weekday:"short",month:"numeric",day:"numeric"});
+function catchUpBanner(){if(!me||loading)return "";const {nights,water}=catchUp();if(!nights.length&&!water.length)return "";
+  const parts=[];if(nights.length)parts.push(`${nights.length} night${nights.length>1?"s":""} of sleep`);if(water.length)parts.push(`water for ${water.length} day${water.length>1?"s":""}`);
+  const lst=a=>a.length>4?a.slice(0,4).map(cuD).join(", ")+" +"+(a.length-4):a.map(cuD).join(", ");
+  return `<section class="nbig" role="alert"><div class="nhead">⚠️ Catch up: you're missing ${parts.join(" and ")}</div><div class="nsub">${nights.length?`Sleep: ${esc(lst(nights))}. `:""}${water.length?`Water: ${esc(lst(water))}.`:""} This stays here until it's logged.</div><div class="nbtns">${nights.length?`<button data-act="cuSleep" data-id="${nights[0]}">Log sleep (${esc(cuD(nights[0]))})</button>`:""}${water.length?`<button data-act="cuWater" data-id="${water[0]}">Log water (${esc(cuD(water[0]))})</button>`:""}</div></section>`}
 V.today=()=>{
   const t=today(),r=recs(),top=r.find(x=>x.score>0)||r[0];
   const due=S.events.filter(e=>!e.done&&daysUntil(e.date)>=0&&daysUntil(e.date)<=(e.remind??2));
@@ -1913,7 +1929,7 @@ V.sleep=()=>{
   const wk=[...Array(14)].map((_,i)=>{const k=addDays(today(),i-13),e=S.sleep.find(s=>s.date===k);return {k,v:e?sleepHrs(e):0}}),mx=Math.max(S.sleepGoal*1.25,...wk.map(x=>x.v));
   const avg=sleepAvg(S,7);
   return `<section class="card"><h2>Log a night</h2><form autocomplete="off" data-form="sleep" id="sleepForm" style="display:grid;gap:8px">${buddyIds().length?`<label>Who slept<br><select name="for" style="width:100%"><option value="">Me</option>${buddyIds().map(b=>`<option value="${esc(b)}">${esc(firstName(b))} (fills it in for them)</option>`).join("")}</select></label>`:""}<div class="row"><label class="grow">Went to bed<br><input autocomplete="off" type="time" name="bed" value="23:30" required style="width:100%"></label><label class="grow">Woke up<br><input autocomplete="off" type="time" name="wake" value="07:30" required style="width:100%"></label></div>
-  <div class="row"><label class="grow">Morning of<br><input autocomplete="off" type="date" name="date" value="${calToday()}" max="${calToday()}" style="width:100%"></label><label class="grow">How rested?<br><select name="q" style="width:100%"><option value="1">1, wrecked</option><option value="2">2</option><option value="3" selected>3, okay</option><option value="4">4</option><option value="5">5, great</option></select></label></div><button class="go">Save</button><p class="mute" style="margin:0;font-size:13px">Missed a night? Change "Morning of" to that day. Saving over a day replaces it.</p></form>
+  <div class="row"><label class="grow">Morning of<br><input autocomplete="off" type="date" name="date" value="${ui.sleepPre?(catchUp().nights[0]||calToday()):calToday()}" max="${calToday()}" style="width:100%"></label><label class="grow">How rested?<br><select name="q" style="width:100%"><option value="1">1, wrecked</option><option value="2">2</option><option value="3" selected>3, okay</option><option value="4">4</option><option value="5">5, great</option></select></label></div><button class="go">Save</button><p class="mute" style="margin:0;font-size:13px">Missed a night? Change "Morning of" to that day. Saving over a day replaces it.</p></form>
   <details style="margin-top:12px"><summary>Sleep target</summary><form autocomplete="off" class="row" data-form="sleepGoal" style="margin-top:8px"><input autocomplete="off" type="number" name="h" step="0.5" value="${S.sleepGoal}" style="width:90px" aria-label="Hours"> hours <button>Save</button></form></details></section>
   <section class="card"><h2>This week</h2><p class="big">${avg?avg.toFixed(1)+"h":"–"}</p><p class="mute">Average per night over the last 7 days. Target ${S.sleepGoal}h.</p>
   <div class="cols">${wk.map(x=>`<div><b class="${x.v&&x.v<S.sleepGoal-0.5?"over":""}" style="height:${x.v/mx*100}%"></b>${parseD(x.k).toLocaleDateString(undefined,{weekday:"narrow"})}</div>`).join("")}</div><p class="mute">Last 14 nights. Dark bars were more than 30 minutes short of your target.</p></section>
@@ -2429,7 +2445,7 @@ function render(){
   document.getElementById("tabs").style.display="";document.getElementById("tabs").innerHTML=TABS.filter(([k])=>k!=="chat"||!chatOff()).map(([k,n])=>`<button data-tab="${k}" class="${k===tab?"on":""}"${k===tab?' aria-current="page"':""}>${icon(k)}${n}${k==="chat"?'<b class="nbadge" id="chatBadge"></b>':""}</button>`).join("");
   const ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.f&&ae.closest("[data-item]")?[ae.closest("[data-item]").dataset.item,ae.dataset.f]:null;
   const m=document.getElementById("main"),entering=lastTab!==tab;lastTab=tab;if(peek&&(tab!=="duo"||!buddies[peek.id]))peek=null;
-  const pk=!!peek;m.className=(["skills","goals","todo","today"].includes(pk?peek.tab:tab)?"":"two")+(entering?" enter":"")+(pk?" peeking":"");m.innerHTML=pk?peekView():V[tab]();renderPill();{const gp=document.getElementById("goalPins");if(gp)gp.innerHTML=goalPinsHTML()}
+  const pk=!!peek;m.className=(["skills","goals","todo","today"].includes(pk?peek.tab:tab)?"":"two")+(entering?" enter":"")+(pk?" peeking":"");m.innerHTML=pk?peekView():catchUpBanner()+V[tab]();renderPill();{const gp=document.getElementById("goalPins");if(gp)gp.innerHTML=goalPinsHTML()}
   if(pk)m.querySelectorAll("button,input,select,textarea").forEach(el=>{if(!el.closest(".peekbar")&&!(PEEK_NAV.has(el.dataset.act)&&!el.hasAttribute("data-off")))el.disabled=true});
   if(pk)m.querySelectorAll(":scope>.card:not(.peekbar)").forEach(c=>{const h=c.querySelector("h2");if(h&&c.innerText.trim()===h.innerText.trim())c.style.display="none"});
   if(entering){[m,...m.querySelectorAll(".dash>.stack,.tiles,.cols,.shelf")].forEach(g=>[...g.children].forEach((k,i)=>k.style.setProperty("--i",Math.min(i,12))));try{countUp(m)}catch(e){}clearTimeout(render.t);render.t=setTimeout(()=>m.classList.remove("enter"),1600)}
@@ -2558,6 +2574,8 @@ const ACT={
   copyCanvasGs:(id,b)=>{const done=()=>toast("Script copied. Paste it into script.google.com");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(CANVAS_GS).then(done,()=>prompt("Copy this script:",CANVAS_GS));else prompt("Copy this script:",CANVAS_GS)},
   canvasOff:()=>change(()=>{S.canvasCal="";canvasCals=null},"Canvas disconnected. Imported items stay."),
   seen:()=>change(()=>S.seenNudge=Date.now()),
+  cuSleep:d=>{ui.sleepPre=d;peek=null;tab="sleep";history.replaceState(null,"","#sleep");render();scrollTo(0,0);const f=document.getElementById("sleepForm");if(f)f.querySelector("[name=bed]").focus()},
+  cuWater:d=>{ui.foodDay=d;peek=null;tab="food";history.replaceState(null,"","#food");render();scrollTo(0,0)},
   remHide:sig=>{lsSet(".remHide",{d:today(),sig});render()},
   remMore:()=>{ui.remAll=!ui.remAll;render()},
   copy:async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast("Backup copied")}catch(e){toast("Couldn't copy. Try again.")}},
