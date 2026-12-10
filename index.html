@@ -91,7 +91,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .alert{background:var(--red);color:var(--on);border-radius:14px;padding:12px 16px;font-weight:700}
 .alert.b{background:var(--blue);color:var(--on)}
 .nbig{grid-column:1/-1;background:var(--late,var(--red));color:var(--on);border-radius:18px;padding:16px 20px;box-shadow:0 10px 30px rgba(0,0,0,.35);border:3px solid var(--on);animation:nbPulse 1.6s ease-in-out 3}
-.nbig .nhead{font-size:21px;font-weight:800;line-height:1.25}.nbig .nsub{margin:4px 0 12px;font-weight:600;opacity:.92}
+/* catch-up tiers: soft (afternoon, a quiet card), warn (evening), late (night = the full banner above) */
+.nbig.soft,.nbig.warn{animation:none;box-shadow:none;color:var(--ink);position:relative;overflow:hidden}
+.nbig.soft{background:var(--panel);border:1px solid var(--line);padding:12px 16px 12px 20px}
+.nbig.soft::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--warn)}
+.nbig.soft .nhead{font-size:15px;font-weight:700}.nbig.soft .nsub{color:var(--mute);opacity:1;font-weight:500;font-size:14px;margin:2px 0 8px}
+.nbig.soft .nbtns button{background:transparent;color:var(--ink);border:1px solid var(--warn);min-height:34px;font-weight:700;font-size:14px}
+.nbig.warn{background:color-mix(in srgb,var(--warn) 14%,var(--panel));border:2px solid var(--warn)}
+.nbig.warn .nhead{font-size:19px}.nbig.warn .nsub{opacity:.85}
+.nbig.warn .nbtns button{background:var(--warn);color:#1a1200;min-height:38px}
+.nbig .nhead{font-size:21px;font-weight:800;line-height:1.25;padding:0}.nbig .nsub{margin:4px 0 12px;font-weight:600;opacity:.92}
 .nbig .nbtns{display:flex;gap:8px;flex-wrap:wrap}.nbig .nbtns button{background:var(--on);color:var(--late,var(--red));border:0;font-weight:800;min-height:42px}
 @keyframes nbPulse{50%{transform:scale(1.012)}}
 .alert button{background:transparent;color:inherit;border-color:currentColor;min-height:36px;margin-left:8px}
@@ -788,10 +797,10 @@ const todosDone=(X,d)=>X.todos.filter(t=>t.done&&t.doneOn&&inLast(t.doneOn,d,X))
    Duo points = categories won over the last 7 days. Two categories changed on RULES_FROM; days before it aren't scored for them
    (old days were logged under the old rules, so they're left out instead of being re-scored).
    To-dos: your plan for a day = to-dos due that day. Score = done ÷ planned, pooled over the days that count.
-   A day counts only with 3+ planned. To-dos added and ticked within 10 minutes count neither way. Pushing a to-do off a day
+   Any day with at least one planned to-do counts (the 3+ minimum was dropped 2026-12-10: a light day of 2/2 should score). To-dos added and ticked within 10 minutes count neither way. Pushing a to-do off a day
    it was already planned for (or deleting it) still counts it as missed for that day.
    Study: only study time logged against a to-do that's linked to an assignment or test (entry.ev). */
-const RULES_FROM="2026-12-10",PLAN_MIN=3,QUICK_MS=10*6e4;
+const RULES_FROM="2026-12-10",PLAN_MIN=1,QUICK_MS=10*6e4;
 const rulesStart=X=>{const w=addDays(today(X),-6);return w>RULES_FROM?w:RULES_FROM};
 const rulesDays=X=>{const t=today(X),a=[];for(let d=rulesStart(X);d<=t;d=addDays(d,1))a.push(d);return a};
 const planOf=t=>[t.due].concat(Array.isArray(t.miss)?t.miss:[]).filter(Boolean);
@@ -1129,11 +1138,11 @@ function freePrune(){const keep=addDays(today(),-14);Object.keys(S.free||{}).for
    S.checkin={off,meals:[[name,"HH:MM"]],water:bool}; S.ckSkip={key:1} for "skipped"/"later". */
 const CK_MEALS=[["Breakfast","07:30"],["Lunch","12:30"],["Dinner","19:00"]];
 const ckCfg=()=>{const c=S.checkin||{};return {off:!!c.off,meals:Array.isArray(c.meals)&&c.meals.length?c.meals:CK_MEALS,water:c.water!==false}};
-function ckDue(){const c=ckCfg();if(c.off||peek)return [];const t=today(),n=nowMin(),out=[],skip=S.ckSkip||{};
+function ckDue(){const c=ckCfg();if(c.off||peek)return [];const cuW=cuShown().water.length>0;const t=today(),n=nowMin(),out=[],skip=S.ckSkip||{};
   const ms=c.meals.map(([nm,hh])=>[nm,toMin(hh)]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);
   ms.forEach(([nm,m],i)=>{const until=i<ms.length-1?ms[i+1][1]:m+4*60,key=t+"|"+nm;if(n<m||n>=until||skip[key])return;
     const from=parseD(t).getTime()+(m-90)*6e4;if(S.food.some(f=>f.date===t&&f.at&&f.at>=from))return;out.push({k:"meal",key,nm,m})});
-  if(c.water){const g=S.waterGoal||8,w=S.water[t]||0,a=9*60,b=21*60,pace=Math.floor(g*Math.max(0,Math.min(1,(n-a)/(b-a)))),snooze=skip["water|"+t]||0;
+  if(c.water&&!cuW){const g=S.waterGoal||8,w=S.water[t]||0,a=9*60,b=21*60,pace=Math.floor(g*Math.max(0,Math.min(1,(n-a)/(b-a)))),snooze=skip["water|"+t]||0;
     if(n>=a+60&&w<pace-1&&Date.now()>snooze)out.push({k:"water",key:"water|"+t,w,g,pace})}
   return out}
 let ckSeen=new Set();
@@ -1774,10 +1783,18 @@ function catchUp(){
   const water=[...Array(4)].map((_,i)=>addDays(t,-i)).filter((d,i)=>d>f0&&(i>0||h>=16)&&!(S.water[d]>0)).reverse();
   return {nights,water}}
 const cuD=d=>parseD(d).toLocaleDateString(undefined,{weekday:"short",month:"numeric",day:"numeric"});
-function catchUpBanner(){if(!me||loading)return "";const {nights,water}=catchUp();if(!nights.length&&!water.length)return "";
+/* How loud Catch up is (2026-12-10, Arjun: "not right away in the morning, towards the night it shud hit").
+   Before noon: nothing. Noon-6 PM: a quiet card on Today, Sleep and Food only. 6-9 PM: warn-coloured, every tab.
+   9 PM until the day rolls over (3 AM): the full late-coloured banner, every tab. */
+function cuLevel(){const n=nowMin();return n<12*60?"":n<18*60?"soft":n<21*60?"warn":"late"}
+function cuShown(){if(!me||loading||peek)return {nights:[],water:[],lv:""};const lv=cuLevel(),c=catchUp();
+  if(!lv||(lv==="soft"&&!["today","sleep","food"].includes(tab))||(!c.nights.length&&!c.water.length))return {nights:[],water:[],lv:""};return {...c,lv}}
+function catchUpBanner(){const {nights,water,lv}=cuShown();if(!lv)return "";
   const parts=[];if(nights.length)parts.push(`${nights.length} night${nights.length>1?"s":""} of sleep`);if(water.length)parts.push(`water for ${water.length} day${water.length>1?"s":""}`);
   const lst=a=>a.length>4?a.slice(0,4).map(cuD).join(", ")+" +"+(a.length-4):a.map(cuD).join(", ");
-  return `<section class="nbig" role="alert"><div class="nhead">⚠️ Catch up: you're missing ${parts.join(" and ")}</div><div class="nsub">${nights.length?`Sleep: ${esc(lst(nights))}. `:""}${water.length?`Water: ${esc(lst(water))}.`:""} This stays here until it's logged.</div><div class="nbtns">${nights.length?`<button data-act="cuSleep" data-id="${nights[0]}">Log sleep (${esc(cuD(nights[0]))})</button>`:""}${water.length?`<button data-act="cuWater" data-id="${water[0]}">Log water (${esc(cuD(water[0]))})</button>`:""}</div></section>`}
+  const head=lv==="soft"?`Catch up when you get a sec: ${parts.join(" and ")}`:lv==="warn"?`Catch up tonight: ${parts.join(" and ")} still missing`:`⚠️ Catch up: you're missing ${parts.join(" and ")}`,
+   tail=lv==="soft"?"Takes a minute.":lv==="warn"?"Log it before bed.":"This stays here until it's logged.";
+  return `<section class="nbig ${lv==="late"?"late":lv}"${lv==="late"?' role="alert"':' role="status"'}><div class="nhead">${head}</div><div class="nsub">${nights.length?`Sleep: ${esc(lst(nights))}. `:""}${water.length?`Water: ${esc(lst(water))}.`:""} ${tail}</div><div class="nbtns">${nights.length?`<button data-act="cuSleep" data-id="${nights[0]}">Log sleep (${esc(cuD(nights[0]))})</button>`:""}${water.length?`<button data-act="cuWater" data-id="${water[0]}">Log water (${esc(cuD(water[0]))})</button>`:""}</div></section>`}
 V.today=()=>{
   const t=today(),r=recs(),top=r.find(x=>x.score>0)||r[0];
   const due=S.events.filter(e=>!e.done&&daysUntil(e.date)>=0&&daysUntil(e.date)<=(e.remind??2));
@@ -1828,7 +1845,7 @@ V.today=()=>{
 function rulesBox(){const fresh=rulesStart(S)>addDays(today(),-6);return `<details class="rules" id="rules"${ui.rulesOpen?" open":""}><summary>How points work</summary>
  <p style="margin:8px 0 0;font-size:14px">8 categories, last 7 days (a day starts at 3 AM). Whoever's ahead in a category gets its point. Ties get nothing.</p><ol>
  <li><b>Study on assignments.</b> Hours studied on a to-do that's linked to a Canvas assignment or test. Link one in To-do, then hit ▶ Study on it (or pick it when you start a timer). Other study still shows in your totals but doesn't score.</li>
- <li><b>To-dos: % of plan.</b> Your plan for a day is the to-dos due that day. Score is done ÷ planned over the week. A day needs ${PLAN_MIN}+ planned to count, so one easy task can't win it. Days you plan nothing don't count against you, but a week with no counting days shows – and loses to anyone who planned. Adding and ticking a to-do within 10 minutes doesn't count either way. Moving or deleting an unfinished one off a day that's already started still counts as missed. Finishing early counts.</li>
+ <li><b>To-dos: % of plan.</b> Your plan for a day is the to-dos due that day. Score is done ÷ planned over the week. Any day with at least one to-do planned counts, so a light day with 2 planned and both done is 100%. Days you plan nothing don't count against you, but a week with no counting days shows – and loses to anyone who planned. Adding and ticking a to-do within 10 minutes doesn't count either way. Moving or deleting an unfinished one off a day that's already started still counts as missed. Finishing early counts.</li>
  <li><b>Gym days.</b> Days with a lift, cardio, yoga, stretching or sport logged.</li><li><b>Avg sleep.</b> Average hours over the nights you logged.</li><li><b>Skill check-ins.</b> Every daily skill ticked.</li><li><b>Best streak now.</b> Your longest running skill streak.</li><li><b>Days on calorie target.</b> Within 10% of your calorie goal.</li><li><b>Days hit water goal.</b></li></ol>
  <p class="mute" style="font-size:13px;margin:8px 0 0">The first two changed on ${esc(niceDate(RULES_FROM))}. Days before that were logged under the old rules (raw study hours, to-dos ticked), so they're left out of those two instead of being re-scored.${fresh?" That's why this week only counts from then.":""}</p></details>`}
 V.duo=()=>{
@@ -1905,7 +1922,7 @@ function evOpts(sel,sid){const L=evPickList(sel,sid),sn=sid&&subj(sid);return `<
 function evSelect(sel,lab,sid){if(!evPickList(sel).length)return "";return `<select name="ev" aria-label="${lab||"Which assignment or test this is for"}" class="evsel">${evOpts(sel,sid)}</select>`}
 function todoMeta(x){const s=subj(x.subjectId),late=!x.done&&x.due&&daysUntil(x.due)<0,ev=evOf(S,x.ev);if(!s&&!x.due&&!ev)return "";return `<br><span class="mute">${ev?`<span class="tag evtag" title="Study time on this counts for points">📎 ${esc(String(ev.title).slice(0,48))}</span> `:""}${s?`<span class="dot" style="display:inline-block;width:9px;height:9px;vertical-align:middle;margin-right:4px;background:${esc(s.color)}"></span>${esc(s.name)}`:""}${s&&x.due?" · ":""}${x.due?`<span${late?' style="color:var(--red)"':""}>Due ${whenTxt(daysUntil(x.due))}</span>`:""}</span>`}
 function planLine(){const t=today(),x=planDay(S,t),pc=x.p?Math.round(x.n/x.p*100):0;
-  return `<div class="planline"><div class="row"><span class="grow"><b>Today's plan</b> <span class="mute">· to-dos due today</span></span><b class="num">${x.p?`${x.n} of ${x.p} done · ${pc}%`:"Nothing due today"}</b></div>${x.p?`<div class="bar"><i style="width:${pc}%"></i></div>`:""}<p class="mute" style="margin:6px 0 0;font-size:13px">${x.p>=PLAN_MIN?"Counts for points.":x.p?`Plan ${PLAN_MIN} or more for today to count for points.`:`Give to-dos today's date to plan your day. ${PLAN_MIN}+ counts for points.`} <button class="linkb" data-act="rulesOpen">How points work</button></p></div>`}
+  return `<div class="planline"><div class="row"><span class="grow"><b>Today's plan</b> <span class="mute">· to-dos due today</span></span><b class="num">${x.p?`${x.n} of ${x.p} done · ${pc}%`:"Nothing due today"}</b></div>${x.p?`<div class="bar"><i style="width:${pc}%"></i></div>`:""}<p class="mute" style="margin:6px 0 0;font-size:13px">${x.p?"Counts for points.":"Give to-dos today's date to plan your day. Any day with a plan counts for points."} <button class="linkb" data-act="rulesOpen">How points work</button></p></div>`}
 function todoSort(list){return list.map((x,i)=>[x,i]).sort(([a,i],[b,j])=>(a.due?0:1)-(b.due?0:1)||(a.due&&b.due&&a.due!==b.due?(a.due<b.due?-1:1):0)||(b.pri?1:0)-(a.pri?1:0)||i-j).map(([x])=>x)}
 function todoGroup(x){if(!x.due)return "No due date";const n=daysUntil(x.due);return n<0?"Overdue":n===0?"Due today":n===1?"Due tomorrow":n<=7?"This week":"Later"}
 function todoFilter(list){const f=ui.todoSubj;if(!f)return list;return list.filter(x=>f==="none"?!subj(x.subjectId):x.subjectId===f)}
@@ -2046,7 +2063,7 @@ function presPaint(){
   document.querySelectorAll("[data-pdot]").forEach(el=>{const p=presInfo(el.dataset.pdot);el.className="pdot"+(p?p.on?" on":" off":"");el.title=p?p.txt:""});
 }
 const pdot=id=>`<i class="pdot" data-pdot="${esc(id)}" aria-hidden="true"></i>`;
-setInterval(()=>{presWrite();presPaint();if(me&&!peek){const lk=!!myLock();if(lk!==!!ui.wasLk){ui.wasLk=lk;chatBadge();impPop();if(tab==="chat")render()}}const ae=document.activeElement;if(me&&!peek&&!loading&&today()!==ui.dayAt&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))&&!document.getElementById("focus"))render()},15e3);
+setInterval(()=>{presWrite();presPaint();if(me&&!peek){const lk=!!myLock();if(lk!==!!ui.wasLk){ui.wasLk=lk;chatBadge();impPop();if(tab==="chat")render()}}const ae=document.activeElement;const cuL=cuLevel();if(ui.cuLv===undefined)ui.cuLv=cuL;if(me&&!peek&&!loading&&(today()!==ui.dayAt||cuL!==ui.cuLv)&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))&&!document.getElementById("focus")){ui.cuLv=cuL;render()}},15e3);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")lastAct=Date.now();presWrite();chatMarkRead()});
 document.addEventListener("focusout",e=>{if(e.target.id==="chatIn")typingSend(false)});
 addEventListener("pagehide",()=>{if(db&&me){presSent="false|";db.doc("people/"+me).set({seen:{on:false,tab:"",at:firebase.firestore.FieldValue.serverTimestamp()},...(typSent?{typing:firebase.firestore.FieldValue.delete()}:{})},{merge:true}).catch(()=>{})}});
