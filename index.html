@@ -186,6 +186,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .chat:has(.rbar) .chatlog{height:clamp(240px,calc(100dvh - 396px),660px)}
 @media(max-width:700px){.chat:has(.rbar) .chatlog{height:calc(100dvh - 384px)}.rbar{padding:4px 4px 4px 10px}}
 @media (hover:none){.msg:hover .rbtn{opacity:0;pointer-events:none}.msg.sel .rbtn{opacity:1;pointer-events:auto}}
+.imppin{display:flex;flex-direction:column;gap:8px;margin:12px 0 0}.impm,.imppop{background:color-mix(in srgb,var(--late) 14%,var(--panel));border:1.5px solid var(--late);border-radius:14px;padding:10px 14px;text-align:left}
+.imph{font-size:12.5px;font-weight:800;letter-spacing:.02em;color:var(--late);display:flex;gap:8px;align-items:baseline}.imph small{margin-left:auto;font-weight:600;color:var(--mute)}.impx{font-size:15.5px;margin-top:3px;overflow-wrap:anywhere}.impx a{color:inherit}
+.imppop{position:absolute;left:50%;top:max(18px,env(safe-area-inset-top));transform:translateX(-50%);width:min(440px,calc(100% - 28px));z-index:5;background:rgba(18,22,34,.94);color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:imp .35s ease-out}.imppop .imph small,.imppop .mute{color:rgba(255,255,255,.65)}.imppop .row{margin-top:10px;gap:8px}.imppop button{min-height:36px}
+@keyframes imp{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
+.impbtn{display:inline-flex;align-items:center;cursor:pointer;flex:none}.impbtn input{position:absolute;opacity:0;width:1px;height:1px}.impbtn span{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:0 10px;min-height:38px;font-size:13px;color:var(--mute)}.impbtn input:checked+span{background:var(--late);border-color:var(--late);color:#fff}.impbtn input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}.impbtn.off{opacity:.45;cursor:not-allowed}
+.mgchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mgchip{min-height:32px;border-radius:999px;font-size:12.5px;padding:0 11px;font-weight:600}.mgchip.on{background:var(--red);color:var(--on);border-color:var(--red)}
 .lockban{background:var(--hi);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13.5px;margin:0 0 8px}
 .callwrap{position:relative;display:inline-block}.callmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;min-width:250px;box-shadow:0 14px 40px rgba(0,0,0,.4);display:grid;gap:4px;text-align:left}.callmenu button,.callmenu a{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px;border-radius:10px;color:var(--ink);font-weight:700;text-decoration:none;font-size:15px}.callmenu button:hover,.callmenu a:hover{background:var(--panel2)}.callmenu small{display:block;font-weight:500;color:var(--mute);font-size:12.5px}.callmenu .off{opacity:.55;pointer-events:none}
 .fgoal{margin:8px auto 0;display:inline-flex;gap:10px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px 6px 4px 14px;font-size:14px;color:#fff}.fgoal button{min-height:32px;border-radius:999px;font-size:13px;padding:0 12px}
@@ -1534,7 +1540,7 @@ function openFocus(){const f=focusInfo();if(!f)return;try{bdAmbStop()}catch(e){}
   startBloom(el.querySelector("#focusCv"),{cy:.5,size:.17,stem:.55,pal:{core:"#fff1f6",mid:"#cdb6ff",tip:f.color},open:()=>S.brk?1:.18+.82*Math.min(1,elapsed()/focusMs(S.timer||S.paused)),rise:()=>S.brk?1:elapsed()/focusMs(S.timer||S.paused)});
   focusTick()}
 function closeFocus(quiet){const el=document.getElementById("focus");if(el){cancelAnimationFrame(bloomRAF);el.remove();setTimeout(()=>{try{bdCheck()}catch(e){}},0)}document.body.style.overflow="";if(!quiet)focusOn=false}
-function focusTick(){const el=document.getElementById("focus");if(!el)return;const q=s=>el.querySelector(s),b=S.brk,t=S.timer||S.paused,m=methodOf(b?b.method:t&&t.method),fm=m.focus*6e4,ms=elapsed(),timed=m.brk>0;
+function focusTick(){const el=document.getElementById("focus");if(!el)return;impPop();const q=s=>el.querySelector(s),b=S.brk,t=S.timer||S.paused,m=methodOf(b?b.method:t&&t.method),fm=m.focus*6e4,ms=elapsed(),timed=m.brk>0;
   const ctl=b?(Date.now()-b.start>=b.dur?`<button class="go" data-act="nextRound">Start round ${b.round+1}</button><button data-act="focusStop">I'm done</button>`:`<button data-act="nextRound">Skip break</button><button data-act="focusStop">I'm done</button>`):`<button data-act="focusPause">${S.paused?"Resume":"Pause"}</button><button data-act="focusStop">Stop</button>`;
   const key=(b?"b"+(Date.now()-b.start>=b.dur):"f")+!!S.paused;if(el.dataset.k!==key){q("#focusCtl").innerHTML=ctl;el.dataset.k=key}
   el.classList.toggle("paused",!!S.paused);el.classList.toggle("onbreak",!!b);
@@ -1544,6 +1550,25 @@ function focusTick(){const el=document.getElementById("focus");if(!el)return;con
   if(b){const left=b.dur-(Date.now()-b.start);q("#focusTime").textContent=left>0?focusClock(left):"+"+focusClock(-left);q("#focusNote").textContent=left>0?"Break. Get up, drink water, look at something far away.":"Break's over. Ready when you are."}
   else if(timed){q("#focusTime").textContent=focusClock(Math.max(0,fm-ms));q("#focusNote").textContent=S.paused?"Paused":`Krishna is fully out at ${m.focus}:00, then a ${m.every&&round%m.every===0?m.long:m.brk} minute break`}
   else{q("#focusTime").textContent=focusClock(ms);q("#focusNote").textContent=S.paused?"Paused":ms<fm?"The lotus opens fully at 45 minutes":"Fully open. Nice work."}}
+/* Micro goal ideas: the app proposes a small, concrete first step from the assignment (and subject) the session is for.
+   First idea is the default; the person can swap to another idea or type their own. */
+function mgIdeas(t,subjectId){
+  const e=t&&evOf(S,t.ev),sid=subjectId||(t&&todoSubj(t))||"",sn=((subjOf(S,sid)||{}).name||"").toLowerCase();
+  const raw=String((e&&e.title)||(t&&t.text)||"").replace(/\s+/g," ").trim(),all=(raw+" "+((t&&t.text)||"")+" "+sn).toLowerCase(),nm=raw.length>34?raw.slice(0,34).replace(/\s+\S*$/,"")+"…":raw,on=nm?" · "+nm:"";
+  const has=r=>r.test(all),I=[];
+  const nums=raw.match(/(?:pages?|pp\.?|problems?|questions?|#|qs?)\s*(\d+)\s*[-–to]+\s*(\d+)/i);
+  if(nums){const a=+nums[1],b=+nums[2];if(b>a&&b-a<400){const span=b-a+1,step=/page|pp/i.test(nums[0])?Math.min(span,10):Math.min(span,5);I.push((/page|pp/i.test(nums[0])?"Read pages ":"Finish #")+a+(/page|pp/i.test(nums[0])?" to ":"–")+(a+step-1)+on)}}
+  if(e&&e.type==="test"||has(/\b(test|quiz|exam|midterm|final|unit review)\b/))I.push("Make 10 flashcards"+on,"Do 10 practice questions"+on,"Rewrite one page of notes from memory");
+  if(has(/\b(essay|paper|draft|write|writing|paragraph|thesis|dbq|leq|saq|argument|response|reflection|letter|story|poem)\b/))I.push("Write the intro paragraph"+on,"Outline 3 main points"+on,"Write 200 words"+on);
+  if(has(/\b(discussion|post|forum|reply)\b/))I.push("Write the first draft of the post"+on);
+  if(has(/\b(lab)\b/))I.push("Fill in the data table"+on,"Write the procedure section"+on);
+  if(has(/\b(project|presentation|slides?|poster|video)\b/))I.push("Make 3 slides"+on,"Finish one section"+on);
+  if(has(/\b(vocab|vocabulary|words|spanish|french|latin|chinese|german|language)\b/))I.push("Learn 10 new words"+on);
+  if(has(/\b(problems?|worksheet|homework|hw|practice|set|exercises?|math|algebra|geometry|calc|calculus|stats|statistics|physics|chem|chemistry|equations?|mcq|frq)\b/))I.push("Finish 3 problems"+on,"Finish 5 problems"+on,"Check answers to the first 5");
+  if(has(/\b(read|reading|chapter|ch\.\s*\d|novel|book|article|pages?|annotat)/))I.push("Read 10 pages"+on,"Annotate one section"+on);
+  if(has(/\b(notes|cornell|outline|study guide)\b/))I.push("Finish one page of notes"+on);
+  I.push(nm?"Finish the first part of "+nm:"Finish one small piece without stopping","Work 20 minutes straight, no phone");
+  return [...new Set(I.map(x=>x.slice(0,120)))].slice(0,5)}
 /* Starting a study session: pick which assignment to-do it's for (that's what scores), and set a micro goal if you've turned those on. */
 function studyStart(subjectId,todoId){
   if(peek)return;document.getElementById("startSheet")?.remove();
@@ -1553,12 +1578,16 @@ function studyStart(subjectId,todoId){
   if(!S.mgOn&&(todoId||!L.length)){go(pre,"");return}
   const sn=subjOf(S,subjectId),el=document.createElement("div");el.className="sheet";el.id="startSheet";
   el.innerHTML=`<form autocomplete="off"><h2>Start ${esc(sn?sn.name:"studying")}</h2>${L.length?`<p class="mute" style="margin:0 0 6px">What's this session for? Time on an assignment counts for points.</p>${L.map(t=>{const e=evOf(S,t.ev);return `<label class="opt"><input type="radio" name="w" value="${esc(t.id)}"${t.id===pre?" checked":""}><span><b>${esc(t.text)}</b><br><span class="mute" style="font-size:13px">📎 ${esc(evLabel(e))}</span></span></label>`}).join("")}<label class="opt"><input type="radio" name="w" value=""${pre?"":" checked"}><span><b>Just studying</b><br><span class="mute" style="font-size:13px">Still logged, but doesn't count for points</span></span></label>`:`<p class="mute" style="margin:0 0 6px">${sn&&linked.length?`No ${esc(sn.name)} to-dos are linked to an assignment yet. In To-do, give one this subject and pick its assignment so study time on it counts for points.`:"Tip: in To-do, link a to-do to an assignment and study time on it counts for points."}</p>`}
-  ${S.mgOn?`<label style="display:block;margin-top:12px"><b>Micro goal</b> <span class="mute">(optional)</span><br><input name="mg" maxlength="120" placeholder="e.g. finish problems 1 to 10" style="width:100%;margin-top:6px"></label><p class="mute" style="font-size:13px;margin:6px 0 0">Chat stays locked till you tick it off, ${MG_CAP_TXT}. Leave it blank for no lock.</p>`:""}
+  ${S.mgOn?`<div style="margin-top:12px"><b>Micro goal</b> <span class="mute">· picked for you from the assignment</span><input name="mg" maxlength="120" style="width:100%;margin-top:6px" aria-label="Micro goal"><div class="mgchips" id="mgChips"></div></div><p class="mute" style="font-size:13px;margin:6px 0 0">Chat stays locked till you tick it off, ${MG_CAP_TXT}. Tap another idea, edit it, or clear it for no lock.</p>`:""}
   <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" data-x>Cancel</button><button class="go">Start</button></div></form>`;
   document.body.appendChild(el);const f=el.querySelector("form"),close=()=>{el.remove();removeEventListener("keydown",esc1)},esc1=e=>{if(e.key==="Escape")close()};addEventListener("keydown",esc1);
   el.addEventListener("click",e=>{if(e.target===el||e.target.closest("[data-x]"))close()});
   f.addEventListener("submit",e=>{e.preventDefault();e.stopPropagation();const w=(f.querySelector('input[name="w"]:checked')||{}).value||"",mg=f.mg?f.mg.value.trim():"";close();go(w,mg)});
-  setTimeout(()=>{const i=f.mg||f.querySelector("input:checked")||f.querySelector("button.go");if(i)i.focus()},30)}
+  if(f.mg){let typed=false,ideas=[];const fill=()=>{const w=(f.querySelector('input[name="w"]:checked')||{}).value||"";ideas=mgIdeas(w&&find("todos",w),subjectId);if(!typed)f.mg.value=ideas[0]||"";paint()},
+    paint=()=>{const c=el.querySelector("#mgChips");if(c)c.innerHTML=ideas.map((x,i)=>`<button type="button" class="mgchip${x===f.mg.value?" on":""}" data-i="${i}" title="${esc(x)}">${esc(x.split(" · ")[0])}</button>`).join("")};
+    f.mg.addEventListener("input",()=>{typed=true;paint()});f.addEventListener("change",e=>{if(e.target.name==="w")fill()});
+    el.querySelector("#mgChips").addEventListener("click",e=>{const b=e.target.closest(".mgchip");if(!b)return;f.mg.value=ideas[+b.dataset.i]||"";typed=false;paint()});fill()}
+  setTimeout(()=>{const i=f.querySelector("button.go");if(i)i.focus()},30)}
 function pauseTimer(){if(!S.timer)return;const t=S.timer,acc=(t.acc||0)+Date.now()-t.start;stopTimer(true);S.paused={cat:t.cat,subjectId:t.subjectId,acc,method:t.method,round:t.round};save();render();focusTick()}
 function resumeTimer(){if(!S.paused)return;const p=S.paused;S.paused=null;startTimer(p.cat,p.subjectId,{method:p.method,round:p.round});S.timer.acc=p.acc;save();focusTick()}
 function endSession(){const b=S.brk,total=elapsed(),sid=(S.timer||S.paused||b||{}).subjectId,cat=b?"Study":(S.timer||S.paused||{}).cat;if(S.timer)stopTimer(true);S.paused=null;S.brk=null;S.sess=null;if(b&&!total){if(cat==="Study")setTimeout(()=>askNote(sid),400);save();closeFocus();render();toast("Nice session. "+b.round+" round"+(b.round===1?"":"s")+" done");return}if(cat==="Study")setTimeout(()=>askNote(sid),400);save();closeFocus();render();toast("Session "+fmtDur(total))}
@@ -1757,7 +1786,7 @@ V.today=()=>{
   const empty=!S.subjects.length&&!S.skills.length&&!S.events.length;
   const shorts=[[top?"startStudy":"", top?top.s.id:"", "play", top?"Study "+top.s.name:"Study"],["", "food","food","Log food"],["","gym","gym","Log a set"],["","sleep","sleep","Log sleep"],["","todo","todo","Add to-do"],["","reflect","reflect","Reflect"],["water","","drop","+1 water"]];
   const mem=id=>{const X=id===me?S:buddies[id],live=!!X.timer;return `<button class="mem" ${id===me?'data-tab="settings"':`data-act="peek" data-id="${esc(id)}"`}><span class="av${id===me?"":" b"}${live?" live":""}">${initial(id)}${id===me?"":pdot(id)}</span>${esc(id===me?"You":firstName(id))}${id===me?"":`<small class="pres" data-pres="${esc(id)}"></small>`}<small>${live?esc(timerLabel(X,X.timer)):"🔥 "+topStreak(X)+" · "+fmtDur(studyMs(X,1))}</small></button>`};
-  const unread=chatOff()?0:chatUnread();
+  const unread=chatOff()||myLock()?0:chatUnread();
   return `${bdCard()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
   ${S.updated&&Date.now()-lsGet(".lastDownload",0)>14*864e5&&S.subjects.length+S.skills.length+S.food.length>3?`<div class="card row"><span class="grow">It's been a while since your last backup file.</span><button data-act="download">Download backup</button></div>`:""}
   ${S.gcalOn&&gPending()?`<div class="card row"><span class="grow">${gPending()} date${gPending()>1?"s":""} not in Google Calendar yet.</span><button class="go" data-act="gsync">Sync now</button></div>`:""}
@@ -2012,7 +2041,7 @@ function presPaint(){
   document.querySelectorAll("[data-pdot]").forEach(el=>{const p=presInfo(el.dataset.pdot);el.className="pdot"+(p?p.on?" on":" off":"");el.title=p?p.txt:""});
 }
 const pdot=id=>`<i class="pdot" data-pdot="${esc(id)}" aria-hidden="true"></i>`;
-setInterval(()=>{presWrite();presPaint();const ae=document.activeElement;if(me&&!peek&&!loading&&today()!==ui.dayAt&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))&&!document.getElementById("focus"))render()},15e3);
+setInterval(()=>{presWrite();presPaint();if(me&&!peek){const lk=!!myLock();if(lk!==!!ui.wasLk){ui.wasLk=lk;chatBadge();impPop();if(tab==="chat")render()}}const ae=document.activeElement;if(me&&!peek&&!loading&&today()!==ui.dayAt&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))&&!document.getElementById("focus"))render()},15e3);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")lastAct=Date.now();presWrite();chatMarkRead()});
 document.addEventListener("focusout",e=>{if(e.target.id==="chatIn")typingSend(false)});
 addEventListener("pagehide",()=>{if(db&&me){presSent="false|";db.doc("people/"+me).set({seen:{on:false,tab:"",at:firebase.firestore.FieldValue.serverTimestamp()},...(typSent?{typing:firebase.firestore.FieldValue.delete()}:{})},{merge:true}).catch(()=>{})}});
@@ -2029,24 +2058,41 @@ function chatListen(){chatRef().onSnapshot({includeMetadataChanges:true},d=>{con
 function chatIn(id,doc){
   const old=CHAT[id];chatTake(id,doc);
   if(old&&chatReady&&(tab!=="chat"||document.visibilityState!=="visible")){const top=Math.max(0,...old.m.map(x=>+x.t)),r=(CHAT[me]||{}).read||0,nw=CHAT[id].m.filter(x=>+x.t>top&&+x.t>r);
-    const lx=nw[nw.length-1];if(nw.length&&!chatOff()&&(tab!=="chat"||lx.u))toast(myLock()?"💬 "+firstName(id)+" sent a message. It's waiting for when you finish your goal.":(lx.u?"🚨 Urgent from ":"💬 ")+firstName(id)+": "+(lx.x.length>80?lx.x.slice(0,80)+"…":lx.x))}
-  if(old&&chatReady&&old.locked&&!myLock()&&S.sess&&S.sess.mg&&!S.sess.mg.done&&!S.sess.mg.off&&CHAT[id].m.some(x=>x.u&&+x.t>S.sess.mg.at)){toast("🚨 Urgent message from "+firstName(id)+". Chat's unlocked.");if(tab==="chat")render()}
-  CHAT[id].locked=!!myLock();
-  chatPaint();if(tab==="today"&&!peek&&old&&chatUnread())render();
+    const lk=myLock(),sh=lk?nw.filter(x=>impFor(lk).some(m=>m.id===x.id)):nw,lx=sh[sh.length-1];
+    if(lx&&!chatOff()&&(tab!=="chat"||lx.u)&&!(lk&&focusOn))toast((lx.u?"❗ Important from ":"💬 ")+firstName(id)+": "+(lx.x.length>80?lx.x.slice(0,80)+"…":lx.x))}
+  if(old&&chatReady&&myLock()&&tab==="chat"&&!peek&&CHAT[id].m.length!==old.m.length)render();
+  impPop();
+  chatPaint();if(tab==="today"&&!peek&&old&&chatUnread()&&!myLock())render();
 }
 const chatOff=()=>!!S.chatOff;
 /* ---------- micro goals: opt-in chat lock ----------
    Off unless you turn it on in Settings (each person for themselves). It only ever locks during a study session you
    started with a micro goal, while the timer is running. It opens when: you tick the goal off, you hit Unlock anyway
-   (your duo gets told), you pause / go on break / stop, the focus block runs out (+10 min), 2 hours after the goal was set,
-   or your duo sends something urgent (calls count as urgent). Calls work while locked. */
+   (your duo gets told), you pause / go on break / stop, the focus block runs out (+10 min), or 2 hours after the goal was set.
+   While locked: no chat, no unread count anywhere, no message toasts. Messages your duo tags Important (u:1, calls too) still
+   break through: pinned on the lock card and popped up over the study screen. They don't open the chat, and a sender gets
+   IMP_MAX of them per locked session so the tag can't become a way around the lock. */
+const IMP_MAX=3;
+const impSeenKey=()=>"duoTracker.imp."+me;
+function impSeen(){try{return JSON.parse(localStorage.getItem(impSeenKey())||"[]")}catch(e){return []}}
+function impAck(ids){const a=[...new Set(impSeen().concat(ids))].slice(-200);try{localStorage.setItem(impSeenKey(),JSON.stringify(a))}catch(e){}}
+// important messages to me since my current lock started (newest last, at most IMP_MAX per sender)
+function impFor(lk){if(!lk)return [];const a=[];for(const id of buddyIds()){const c=CHAT[id];if(!c)continue;c.m.filter(x=>x.u&&+x.t>lk.at).slice(0,IMP_MAX).forEach(x=>a.push({...x,from:id}))}return a.sort((p,q)=>p.t-q.t)}
+// how many Important tags I've used on a buddy's current lock
+const impUsed=(id,l)=>l?((CHAT[me]||{m:[]}).m.filter(x=>x.u&&!x.s&&+x.t>l.at).length):0;
+function impPop(){
+  const old=document.getElementById("impPop"),lk=myLock(),seen=new Set(impSeen()),x=impFor(lk).filter(m=>!seen.has(m.id)).pop();
+  if(!x||!focusOn){if(old)old.remove();return}
+  if(old&&old.dataset.id===x.id)return;if(old)old.remove();
+  const f=document.getElementById("focus");if(!f)return;const el=document.createElement("div");el.className="imppop";el.id="impPop";el.dataset.id=x.id;el.setAttribute("role","alert");
+  el.innerHTML=`<div class="imph">❗ Important from ${esc(firstName(x.from))}<small>${chatTime(x.t)}</small></div><div class="impx">${chatText(x.x)}</div><div class="row"><span class="grow mute" style="font-size:12.5px">The rest of chat stays locked</span><button class="go" data-act="impOk" data-id="${esc(x.id)}">Got it</button></div>`;
+  f.appendChild(el);try{chime(false)}catch(e){}try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}
 const MG_MAX=120*6e4,MG_CAP_TXT="or till this focus block runs out (2 hours at most)";
 function focusMinOf(X,t){if(t&&t.method==="custom"){const c=X.customM||{};return Math.max(5,Math.min(180,+c.f||30))}return (METHODS.find(m=>m.id===(t&&t.method))||METHODS[0]).focus}
 function mgLock(X,id){if(!X||!X.mgOn||X.chatOff)return null;const g=X.sess&&X.sess.mg,t=X.timer;
   if(!g||!g.text||g.done||g.off||!t||t.cat!=="Study"||!(+g.at>0))return null;
   const until=Math.min(g.at+MG_MAX,t.start-(t.acc||0)+(focusMinOf(X,t)+10)*6e4);if(Date.now()>=until)return null;
-  // anything urgent sent to them after the goal was set opens it
-  const from=id===me?buddyIds():[me];if(from.some(b=>CHAT[b]&&CHAT[b].m.some(x=>x.u&&+x.t>g.at)))return null;
+  // important messages break through on their own (pinned + popup) but never open the rest of the chat
   return {text:g.text,until,at:g.at}}
 const myLock=()=>mgLock(S,me);
 const chatLockKey={};
@@ -2054,7 +2100,7 @@ const capW=()=>{const w=chatWho();return w.charAt(0).toUpperCase()+w.slice(1)};
 const chatWho=()=>buddyIds().map(firstName).filter(Boolean).join(" & ")||"your duo";
 function chatAll(){const a=[];for(const id in CHAT)if(id===me||buddies[id])CHAT[id].m.forEach(x=>a.push({...x,from:id}));return a.sort((p,q)=>p.t-q.t||(p.id<q.id?-1:1))}
 function chatUnread(){if(!chatReady||!CHAT[me])return 0;const r=CHAT[me].read||0;let n=0;for(const id in CHAT)if(id!==me&&buddies[id])n+=CHAT[id].m.filter(x=>+x.t>r).length;return n}
-function chatBadge(){const n=chatOff()?0:chatUnread(),b=document.getElementById("chatBadge");if(b)b.textContent=n?(n>99?"99+":String(n)):"";document.title=(n?"("+n+") ":"")+"Duo Tracker"}
+function chatBadge(){const n=chatOff()||myLock()?0:chatUnread(),b=document.getElementById("chatBadge");if(b)b.textContent=n?(n>99?"99+":String(n)):"";document.title=(n?"("+n+") ":"")+"Duo Tracker"}
 function chatMarkRead(){
   if(tab!=="chat"||peek||document.visibilityState!=="visible"||!db||!me||!chatReady||!CHAT[me])return;
   let t=0;for(const id in CHAT)if(id!==me)CHAT[id].m.forEach(x=>{if(+x.t>t)t=+x.t});
@@ -2097,7 +2143,7 @@ function chatHTML(){
     const d=dk(new Date(x.t));if(d!==day){day=d;prev=null;out+=`<div class="chatday">${d===calToday()?"Today":d===addDays(calToday(),-1)?"Yesterday":esc(niceDate(d))}</div>`}
     const mine=x.from===me,join=prev&&prev.from===x.from&&x.t-prev.t<3e5;
     if(x.s){out+=`<div class="msg sys"><span class="bub">${esc(mine?"You":firstName(x.from))} ${chatText(x.x)}</span><small class="mt">${chatTime(x.t)}</small></div>`;prev=null;return}
-    out+=`<div class="msg${mine?" me":""}${join?" join":""}" data-mid="${esc(x.id)}">${!mine&&multi&&!join?`<small class="who2">${esc(firstName(x.from))}</small>`:""}<div class="brow"><span class="bub">${chatQuote(x.r,byId)}${x.u?`<span class="urg">Urgent</span>`:""}${chatText(x.x)}</span><button type="button" class="rbtn" data-act="chatReply" data-id="${esc(x.id)}" aria-label="Reply" title="Reply">${RE_IC}</button></div><small class="mt">${chatTime(x.t)}${mine&&x===lastMine?(CHAT[me]&&CHAT[me].pending?" · Sending…":seen?" · Seen":""):""}</small></div>`;
+    out+=`<div class="msg${mine?" me":""}${join?" join":""}" data-mid="${esc(x.id)}">${!mine&&multi&&!join?`<small class="who2">${esc(firstName(x.from))}</small>`:""}<div class="brow"><span class="bub">${chatQuote(x.r,byId)}${x.u?`<span class="urg">❗ Important</span>`:""}${chatText(x.x)}</span><button type="button" class="rbtn" data-act="chatReply" data-id="${esc(x.id)}" aria-label="Reply" title="Reply">${RE_IC}</button></div><small class="mt">${chatTime(x.t)}${mine&&x===lastMine?(CHAT[me]&&CHAT[me].pending?" · Sending…":seen?" · Seen":""):""}</small></div>`;
     prev=x;
   });
   return out;
@@ -2125,14 +2171,14 @@ function chatOpened(){const el=document.getElementById("chatLog");if(el)el.scrol
 V.chat=()=>{
   const b=buddyIds(),first=b[0]||"",lk=myLock(),bl=b.map(id=>[id,mgLock(buddies[id],id)]).filter(x=>x[1]);
   const head=`<div class="row chathead">${b.length?b.map(id=>`<span class="av b">${initial(id)}${pdot(id)}</span>`).join(""):`<span class="av b">?</span>`}<span class="grow"><b>${esc(chatWho())}</b><br><span class="pres" data-pres="${esc(first)}"></span></span>${first?callBtn(first):""}</div>`;
-  if(lk){const n=chatUnread();return `<section class="card wide chat" data-item="chat">${head}<div class="lockcard"><div class="lk">🔒</div><p class="mute" style="margin:10px 0 0">Chat's locked till you finish</p><p class="goal">${esc(lk.text)}</p><p class="mute" style="margin:0">Opens by itself at ${chatTime(lk.until)}, or straight away if ${esc(chatWho())} sends something urgent or calls.${n?`<br><b style="color:var(--ink)">${n} new message${n===1?"":"s"} waiting.</b>`:""}</p>
+  if(lk){const imp=impFor(lk);return `<section class="card wide chat" data-item="chat">${head}${imp.length?`<div class="imppin">${imp.slice().reverse().map(x=>`<div class="impm"><div class="imph">❗ Important from ${esc(firstName(x.from))}<small>${chatTime(x.t)}</small></div><div class="impx">${x.s?esc(firstName(x.from))+" ":""}${chatText(x.x)}</div></div>`).join("")}</div>`:""}<div class="lockcard"><div class="lk">🔒</div><p class="mute" style="margin:10px 0 0">Chat's locked till you finish</p><p class="goal">${esc(lk.text)}</p><p class="mute" style="margin:0">Opens by itself at ${chatTime(lk.until)}. Anything ${esc(chatWho())} tags Important shows up here and on your study screen.</p>
    <div class="row"><button class="go" data-act="mgDone">✓ I finished it</button><button data-act="mgOff">Unlock anyway</button></div><p class="mute" style="font-size:12.5px;margin-top:10px">Unlock anyway opens chat now and tells ${esc(chatWho())} you did. Calls always work.</p></div></section>`}
   return `<section class="card wide chat" data-item="chat">${head}
   <div class="chatlog" id="chatLog" role="log" aria-live="polite" aria-label="Messages">${chatHTML()}</div>
   <div class="typing" id="chatTyping" aria-live="polite"></div>
-  ${bl.map(([id,l])=>`<div class="lockban">🔒 <b>${esc(firstName(id))}</b> is working on a micro goal (“${esc(l.text)}”), so their chat's locked till about ${chatTime(l.until)}. Your messages wait for them. Tick <b>Urgent</b> to break through, or call.</div>`).join("")}
+  ${bl.map(([id,l])=>`<div class="lockban">🔒 <b>${esc(firstName(id))}</b> is working on a micro goal (“${esc(l.text)}”), so their chat's locked till about ${chatTime(l.until)}. Your messages wait for them. Tag <b>❗ Important</b> to break through (${Math.max(0,IMP_MAX-impUsed(id,l))} of ${IMP_MAX} left), or call.</div>`).join("")}
   <div id="chatRe">${chatReBar()}</div>
-  <form autocomplete="off" class="chatbar" data-form="chat"><textarea id="chatIn" name="x" data-f="x" rows="1" maxlength="1000" placeholder="Message ${esc(b.length?firstName(first):"your duo")}" aria-label="Message"${b.length?"":" disabled"}>${esc(ui.chatDraft||"")}</textarea>${bl.length?`<label class="row mute" style="gap:6px;font-size:13px;font-weight:700"><input type="checkbox" name="u" style="min-height:auto;width:18px;height:18px">Urgent</label>`:""}<button class="go"${b.length?"":" disabled"}>Send</button></form>
+  <form autocomplete="off" class="chatbar" data-form="chat"><textarea id="chatIn" name="x" data-f="x" rows="1" maxlength="1000" placeholder="Message ${esc(b.length?firstName(first):"your duo")}" aria-label="Message"${b.length?"":" disabled"}>${esc(ui.chatDraft||"")}</textarea>${b.length?`<label class="impbtn${bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)?" off":""}" title="Mark important: it breaks through ${esc(chatWho())}'s study lock"><input type="checkbox" name="u" id="chatImp"${bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)?" disabled":""}><span>❗<b>Important</b></span></label>`:""}<button class="go"${b.length?"":" disabled"}>Send</button></form>
   <p class="mute chatfoot">Only you and ${esc(chatWho())} can read this. Enter sends, Shift+Enter for a new line. Hover a message and hit ↩ to reply to it.</p></section>`;
 };
 /* ---------- calls: no voice from a static site, so hand off to the phone dialler or Google Meet ---------- */
@@ -2192,10 +2238,10 @@ function themeMaker(){const d=ui.themeDraft;if(!d)return "";const T=customTheme(
   ${cr<2.2||ci<4.5?`<p class="tm-warn">Heads up: ${cr<2.2?"the main accent is hard to see on this background":"text may be hard to read on this background"}. Try a ${T.dark?"brighter":"darker"} colour.</p>`:""}
   <div class="row" style="margin-top:10px"><button class="go" data-act="tmSave">Use my theme</button><button data-act="tmCancel">Cancel</button></div></div>`}
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&(S.theme||"ocean")===k)).join("")}${S.customTheme?themeTile("custom",customTheme(S.customTheme),!ui.themeDraft&&S.theme==="custom"):""}<button class="tile tm-new" data-act="tmOpen"><b>${S.customTheme?"Edit my theme":"Make your own"}</b><span style="display:flex;gap:4px">${["#f472b6","#facc15","#4ade80","#38bdf8","#a78bfa"].map(c=>`<i style="width:18px;height:18px;border-radius:50%;background:${c}"></i>`).join("")}</span><span class="mute" style="font-size:12px">Colour palette</span></button></div>${themeMaker()}</section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Nickname your buddy sees if your name doesn't load<br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: reply-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<p class="mute">App version: lock-2 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 <section class="card"><h2>Home page</h2><p class="mute" style="margin-top:-6px">A soft Krishna and lotus glow behind the dots on Today.</p><button data-act="heroK" aria-pressed="${S.heroKrishna!==false}">${S.heroKrishna===false?"Show Krishna on Today":"Hide Krishna on Today"}</button></section><section class="card"><h2>Chat</h2><p class="mute" style="margin-top:-6px">${chatOff()?"Chat is hidden: no tab, no popups, no unread count. Messages still arrive and wait for you.":"Hide the Chat tab, popups and unread count while you focus. Messages still arrive, and you'll see them all when you turn it back on."}</p><div class="row"><button class="${chatOff()?"go":""}" data-act="chatHide" aria-pressed="${chatOff()}">${chatOff()?"Show Chat again":"Hide Chat"}</button></div><p class="mute">Just for you. ${esc(chatWho())} can still text you.</p></section>
-<section class="card"><h2>Micro goals</h2><p class="mute" style="margin-top:-6px">When you start studying you can set one small goal. Chat stays locked till you tick it off.</p><button class="${S.mgOn?"go":""}" data-act="mgToggle" aria-pressed="${!!S.mgOn}">${S.mgOn?"On · turn off":"Turn on"}</button>
- <details class="rules"><summary>When does it unlock?</summary><ol><li>You tick the goal off.</li><li>You hit <b>Unlock anyway</b>. ${esc(capW())} gets a message saying you did.</li><li>You pause, go on a break or stop the timer.</li><li>The focus block runs out (plus 10 minutes), and never more than 2 hours after you set the goal. So a session you forget to stop, or the app closing, can't keep it locked.</li><li>${esc(capW())} sends something marked urgent, or calls.</li></ol><p class="mute" style="font-size:13px">No goal, no lock. It never locks outside a study session. Just for you: ${esc(capW())} turns theirs on for themselves. Calls always work.</p></details></section>
+<section class="card"><h2>Micro goals</h2><p class="mute" style="margin-top:-6px">When you start studying, the app picks one small goal from your assignment. Chat and its unread count stay hidden till you tick it off.</p><button class="${S.mgOn?"go":""}" data-act="mgToggle" aria-pressed="${!!S.mgOn}">${S.mgOn?"On · turn off":"Turn on"}</button>
+ <details class="rules"><summary>When does it unlock?</summary><ol><li>You tick the goal off.</li><li>You hit <b>Unlock anyway</b>. ${esc(capW())} gets a message saying you did.</li><li>You pause, go on a break or stop the timer.</li><li>The focus block runs out (plus 10 minutes), and never more than 2 hours after you set the goal. So a session you forget to stop, or the app closing, can't keep it locked.</li></ol><p class="mute" style="font-size:13px">While it's locked you won't see chat or the unread count. The app suggests the goal from the assignment you're studying for; you can swap or edit it. If ${esc(capW())} tags a message <b>❗ Important</b> (or calls), that one message pops up on your study screen and sits pinned on the lock, but the rest of chat stays locked. They get ${IMP_MAX} Important tags per session.</p><p class="mute" style="font-size:13px">No goal, no lock. It never locks outside a study session. Just for you: ${esc(capW())} turns theirs on for themselves. Calls always work.</p></details></section>
 <section class="card"><h2>Calls</h2><p class="mute" style="margin-top:-6px">The 📞 Call button in Chat and Duo opens your phone's dialler or a Google Meet. The app itself doesn't carry voice.</p><form autocomplete="off" data-form="calls" style="display:grid;gap:10px"><label>My phone number <span class="mute">(only ${esc(chatWho())} sees it)</span><br><input name="phone" type="tel" inputmode="tel" value="${esc(S.phone||"")}" placeholder="e.g. +1 555 123 4567"></label><label>Our Google Meet room <span class="mute">(optional)</span><br><input name="meet" value="${esc(S.meet||"")}" placeholder="meet.google.com/abc-defg-hij"></label><p class="mute" style="margin:0;font-size:13px">To make one: open meet.google.com, New meeting → Create a meeting for later, copy the link. It works forever, so you only do this once. Either of you can save it.</p><button class="go">Save</button></form></section>
 <section class="card"><h2>My day starts at</h2><p class="mute" style="margin-top:-6px">Up late? Anything you do before this time counts for the day before, so your streaks, study time, food and to-dos keep going until you sleep. Sleep still uses the morning you woke up.</p><div class="row">${[0,1,2,3,4,5,6].map(h=>`<button class="${dayStartH()===h?"go":""}" data-act="dayStart" data-id="${h}" aria-pressed="${dayStartH()===h}">${hourTxt(h)}</button>`).join("")}</div><p class="mute">Just for you. Your buddy has their own, and their stats on Duo follow their setting.</p></section>
 <section class="card"><h2>College</h2><p class="mute" style="margin-top:-6px">Sets up the College tab for your year. Your College stuff stays on your own screen, it isn't shown in Duo.</p><div class="row">${["9","10","11","12"].map(y=>`<button class="${CO().year===y?"go":""}" data-act="colYear" data-id="${y}">${yrName(y)}</button>`).join("")}</div></section>
@@ -2515,6 +2561,7 @@ const ACT={
     if(mt)chatSend("started a Google Meet call 📞 Join: "+mt,{u:1,s:1});else{chatSend("is starting a Google Meet call 📞 Link coming in a sec.",{u:1,s:1});toast("Copy the Meet link and send it here. Save it in Settings → Calls so next time is one tap.")}render()},
   mgDone:()=>{const g=S.sess&&S.sess.mg;if(!g)return;change(()=>{g.done=Date.now()});chatSend("finished a micro goal ✅ “"+g.text+"”",{s:1});toast("Goal done. Chat's open.");try{burst(document.querySelector("[data-act=mgDone]")||document.querySelector(".chat"),true)}catch(e){}},
   mgOff:()=>{const g=S.sess&&S.sess.mg;if(!g)return;change(()=>{g.off=Date.now();S.mgOverrides=(S.mgOverrides||0)+1});chatSend("unlocked chat before finishing a micro goal 🔓 “"+g.text+"”",{s:1});toast("Chat unlocked. "+chatWho()+" can see you did.")},
+  impOk:id=>{impAck([id]);impPop()},
   mgToggle:()=>change(()=>{S.mgOn=!S.mgOn},S.mgOn?"Micro goals off":"Micro goals on. Set one when you start studying."),
   rulesOpen:()=>{ui.rulesOpen=true;peek=null;tab="duo";history.replaceState(null,"","#duo");render();setTimeout(()=>document.getElementById("rules")?.scrollIntoView({behavior:"smooth",block:"center"}),60)},
   chatHide:()=>change(()=>S.chatOff=!S.chatOff,S.chatOff?"Chat is back":"Chat hidden. Messages still come in."),
@@ -2588,7 +2635,8 @@ document.addEventListener("mouseover",e=>{const sp=e.target.closest(".spine:not(
 document.addEventListener("change",e=>{const cf=e.target.dataset&&e.target.dataset.col;if(cf){const[coll,id,f]=cf.split(":"),it=(CO()[coll]||[]).find(x=>x.id===id);if(it){const v=e.target.value;setTimeout(()=>change(()=>{it[f]=v;if(coll==="recs"&&f==="status"&&v!=="To ask"&&!it.asked)it.asked=today();syncCollegeEvents()}),0)}return}const gc=e.target.dataset&&e.target.dataset.cf&&e.target.closest("[data-cat]");if(gc){const c=G().courses.find(x=>x.id===ui.course),k=c&&c.cats.find(x=>x.id===gc.dataset.cat);if(k){const f=e.target.dataset.cf,v=e.target.value;setTimeout(()=>change(()=>{if(v==="")delete k[f];else k[f]=+v}),0)}return}const tr=e.target.closest("[data-item]");if(tr&&e.target.dataset.f){const c=G().courses.find(x=>x.id===ui.course),it=c&&c.items.find(i=>i.id===tr.dataset.item);if(it){const f=e.target.dataset.f,v=e.target.value;setTimeout(()=>change(()=>{it[f]=f==="catId"?v:(v===""?"":+v)}),0)}return}if(e.target.id==="restoreFile"&&e.target.files[0]){const fr=new FileReader();fr.onload=()=>{try{restoreFrom(JSON.parse(fr.result),"the backup file")}catch(x){toast("That file isn't a Duo Tracker backup")}};fr.readAsText(e.target.files[0]);e.target.value="";return}if(e.target.dataset.act==="gymEx"){ui.gymEx=e.target.value;render()}if(e.target.dataset.act==="peekDate"&&peek&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){ui.peekDay=e.target.value;render()}if(e.target.dataset.act==="relMode"){ui.relMode=ui.relMode||{};ui.relMode[e.target.dataset.id]=e.target.value;render()}if(e.target.dataset.act==="calSort"){const v=e.target.value;if(CAL_SORT[v]){if(peek){ui.peekCalSort=v;render()}else change(()=>S.calSort=v)}}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){tab=h;render();scrollTo(0,0)}});
 const FORMS={
-  chat:f=>{if(chatSend(f.x||"",{u:!!f.u,r:ui.reply})){typingSend(false);ui.chatDraft="";ui.reply=null;chatRePaint();const el=document.getElementById("chatIn");if(el){el.value="";chatGrow(el);el.focus()}}},
+  chat:f=>{let u=!!f.u;if(u){const bl=buddyIds().map(id=>[id,mgLock(buddies[id],id)]).filter(x=>x[1]);if(bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)){toast("You've used all "+IMP_MAX+" Important tags for this study session. Sent as a normal message.");u=false}}
+    if(chatSend(f.x||"",{u,r:ui.reply})){const ci=document.getElementById("chatImp");if(ci)ci.checked=false;if(u&&tab==="chat")setTimeout(render,0);typingSend(false);ui.chatDraft="";ui.reply=null;chatRePaint();const el=document.getElementById("chatIn");if(el){el.value="";chatGrow(el);el.focus()}}},
   editSubj:f=>{ui.editSubj="";change(()=>{const x=find("subjects",f.id);if(x){x.name=f.label.trim().slice(0,60)||x.name;x.color=f.color}},"Subject updated")},
   course:f=>change(()=>{const sub=S.subjects.find(s=>s.name.toLowerCase()===f.label.trim().toLowerCase());const c={id:uid(),name:f.label.trim(),subjectId:sub?sub.id:"",mode:f.mode,target:90,cats:f.mode==="weighted"?[]:[],items:[]};G().courses.push(c);ui.course=c.id}),
   cat:f=>change(()=>{const c=G().courses.find(x=>x.id===ui.course);c.cats.push({id:uid(),name:f.label.trim(),weight:+f.w||0})}),
