@@ -2402,10 +2402,10 @@ let bdBoxNote="";
 async function bdOpenBox(email,box){try{const k=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("duo-bday|"+String(email||"").trim().toLowerCase())),key=await crypto.subtle.importKey("raw",k,"AES-GCM",false,["decrypt"]),b=Uint8Array.from(atob(box),c=>c.charCodeAt(0));
   bdBoxNote=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},key,b.slice(12)))}catch(e){bdBoxNote=""}}
 let bdPrev=false,bdClockAt=0,bdSkew=0,bdReady=false,bdHer=null,bdWas=false,bdRAF=0,bdAmbRAF=0;
-const bdFmt=(()=>{try{return new Intl.DateTimeFormat("en-US",{timeZone:BD.tz,year:"numeric",month:"numeric",day:"numeric",hour:"numeric",hourCycle:"h23"})}catch(e){return null}})();
-function bdParts(ms){if(!bdFmt)return null;const o={};bdFmt.formatToParts(new Date(ms)).forEach(p=>o[p.type]=+p.value);return {y:o.year,m:o.month,d:o.day,h:o.hour%24}}
+const bdFmt=(()=>{try{return new Intl.DateTimeFormat("en-US",{timeZone:BD.tz,year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",hourCycle:"h23"})}catch(e){return null}})();
+function bdParts(ms){if(!bdFmt)return null;const o={};bdFmt.formatToParts(new Date(ms)).forEach(p=>o[p.type]=+p.value);return {y:o.year,m:o.month,d:o.day,h:o.hour%24,mi:o.minute}}
 function bdOn(){if(!bdReady||!me||bdHer===null)return false;const p=bdParts(Date.now()+bdSkew);if(!p)return false;
-  if(p.m===BD.m&&p.d===BD.d)return true;const nx=new Date(Date.UTC(p.y,BD.m-1,BD.d+1));return p.m===nx.getUTCMonth()+1&&p.d===nx.getUTCDate()&&p.h<dayStartH()}
+  if(p.m===BD.m&&p.d===BD.d)return true;if(p.m===BD.m&&p.d===BD.d-1&&p.h===23&&p.mi>=59)return true; /* starts at 11:59 PM the night before */const nx=new Date(Date.UTC(p.y,BD.m-1,BD.d+1));return p.m===nx.getUTCMonth()+1&&p.d===nx.getUTCDate()&&p.h<dayStartH()}
 const bdYear=()=>{const p=bdParts(Date.now()+bdSkew);return p?(p.m===BD.m?p.y:p.y-1):0};
 /* trust only the server's clock: GitHub Pages stamps every reply with its own Date. No server time, no celebration. */
 async function bdClock(){if(bdReady||Date.now()-bdClockAt<60e3)return;bdClockAt=Date.now();try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000),t0=Date.now();
