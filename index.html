@@ -150,7 +150,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .chatbar{display:flex;gap:8px;align-items:flex-end}.chatbar textarea{flex:1;min-height:44px;max-height:140px;resize:none;font:16px/1.4 Manrope,sans-serif;padding:10px 12px;border-radius:14px}
 .chatfoot{margin:0;font-size:12px}
 .chatnote{border-color:var(--blue)}
-@media(max-width:700px){.chatlog{height:calc(100dvh - 300px)}.chatfoot{display:none}}
+@media(max-width:700px){.chatlog{height:calc(100dvh - 300px)}.chatfoot{display:none}.chatbar{gap:6px}.chatbar textarea{min-width:0}.chatbar .impbtn b{display:none}.chatbar .impbtn span{padding:0 11px;min-height:44px}.picbtn{width:42px}}
 /* dashboard pieces */
 .dash{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:1000px){.dash{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
@@ -200,6 +200,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .rbar{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:12px;padding:6px 6px 6px 12px;font-size:13.5px}
 .rbar .grow{min-width:0}.rbar b{display:block;font-size:12.5px;color:var(--blue)}.rbar span.s{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
 .rbar button{min-height:34px;width:34px;padding:0;border-radius:50%}
+.picbtn{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);color:var(--ink);cursor:pointer;position:relative}.picbtn:hover{border-color:var(--blue);color:var(--blue)}.picbtn input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.picbtn:focus-within{outline:2px solid var(--blue);outline-offset:2px}.picbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#chatRe .rbar+.rbar{margin-top:6px}.picbar img{width:46px;height:46px;object-fit:cover;border-radius:9px;flex:none;margin-left:-6px}
+.msg.pm{width:min(78%,340px)}.msg.pm .brow{width:100%}.bub.hp{padding:4px;display:flex;flex-direction:column;flex:1;min-width:0}.bub.hp .bt{padding:5px 8px 3px}.bub.hp .rq,.bub.hp .urg{margin:4px 4px 6px;width:auto}
+.pic{display:block;width:100%;max-height:360px;min-height:0;padding:0;border:0;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--ink) 10%,transparent);cursor:zoom-in;position:relative}
+.pic img{display:block;width:100%;height:100%;object-fit:cover}.bub.po,.msg.me .bub.po{background:transparent;padding:0}
+.picno{display:grid;place-items:center;height:100%;padding:10px;font-size:12.5px;color:var(--mute)}
+.picld{display:block;height:100%;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--ink) 12%,transparent) 50%,transparent 70%) 0 0/300% 100%;animation:picld 1.2s linear infinite}.picld.sm{width:46px;height:46px;border-radius:9px;flex:none;margin-left:-6px}
+@keyframes picld{to{background-position:-150% 0}}
+.picview{position:fixed;inset:0;z-index:200;background:rgba(5,8,14,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:58px 12px 16px;animation:fadeIn .15s}
+.picview>img{max-width:100%;max-height:calc(100dvh - 120px);object-fit:contain;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.pvbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:10px 12px;color:#fff;font-size:14px;font-weight:700}
+.pvbar a,.pvbar button{color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:999px;min-height:38px;padding:0 14px;display:inline-grid;place-items:center;text-decoration:none;font:700 14px Manrope,sans-serif;cursor:pointer}.pvbar button{width:38px;padding:0}
+.pvcap{color:#fff;margin-top:10px;max-width:640px;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
 .chat:has(.rbar) .chatlog{height:clamp(240px,calc(100dvh - 396px),660px)}
 @media(max-width:700px){.chat:has(.rbar) .chatlog{height:calc(100dvh - 384px)}.rbar{padding:4px 4px 4px 10px}}
 @media (hover:none){.msg:hover .rbtn{opacity:0;pointer-events:none}.msg.sel .rbtn{opacity:1;pointer-events:auto}}
@@ -2127,7 +2140,7 @@ function chatIn(id,doc){
   const old=CHAT[id];chatTake(id,doc);
   if(old&&chatReady&&(tab!=="chat"||document.visibilityState!=="visible")){const top=Math.max(0,...old.m.map(x=>+x.t)),r=(CHAT[me]||{}).read||0,nw=CHAT[id].m.filter(x=>+x.t>top&&+x.t>r);
     const lk=myLock(),sh=lk?nw.filter(x=>impFor(lk).some(m=>m.id===x.id)):nw,lx=sh[sh.length-1];
-    if(lx&&!chatOff()&&(tab!=="chat"||lx.u)&&!(lk&&focusOn))toast((lx.u?"❗ Important from ":"💬 ")+firstName(id)+": "+(lx.x.length>80?lx.x.slice(0,80)+"…":lx.x))}
+    if(lx&&!chatOff()&&(tab!=="chat"||lx.u)&&!(lk&&focusOn))toast((lx.u?"❗ Important from ":"💬 ")+firstName(id)+": "+(msgTxt(lx).length>80?msgTxt(lx).slice(0,80)+"…":msgTxt(lx)))}
   if(old&&chatReady&&myLock()&&tab==="chat"&&!peek&&CHAT[id].m.length!==old.m.length)render();
   impPop();
   chatPaint();if(tab==="today"&&!peek&&old&&chatUnread()&&!myLock())render();
@@ -2153,7 +2166,7 @@ function impPop(){
   if(!x||!focusOn){if(old)old.remove();return}
   if(old&&old.dataset.id===x.id)return;if(old)old.remove();
   const f=document.getElementById("focus");if(!f)return;const el=document.createElement("div");el.className="imppop";el.id="impPop";el.dataset.id=x.id;el.setAttribute("role","alert");
-  el.innerHTML=`<div class="imph">❗ Important from ${esc(firstName(x.from))}<small>${chatTime(x.t)}</small></div><div class="impx">${chatText(x.x)}</div><div class="row"><span class="grow mute" style="font-size:12.5px">The rest of chat stays locked</span><button class="go" data-act="impOk" data-id="${esc(x.id)}">Got it</button></div>`;
+  el.innerHTML=`<div class="imph">❗ Important from ${esc(firstName(x.from))}<small>${chatTime(x.t)}</small></div><div class="impx">${chatText(msgTxt(x))}</div><div class="row"><span class="grow mute" style="font-size:12.5px">The rest of chat stays locked</span><button class="go" data-act="impOk" data-id="${esc(x.id)}">Got it</button></div>`;
   f.appendChild(el);try{chime(false)}catch(e){}try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}
 const MG_MAX=120*6e4,MG_CAP_TXT="or till this focus block runs out (2 hours at most)";
 function focusMinOf(X,t){if(t&&t.method==="custom"){const c=X.customM||{};return Math.max(5,Math.min(180,+c.f||30))}return (METHODS.find(m=>m.id===(t&&t.method))||METHODS[0]).focus}
@@ -2166,7 +2179,7 @@ const myLock=()=>mgLock(S,me);
 const chatLockKey={};
 const capW=()=>{const w=chatWho();return w.charAt(0).toUpperCase()+w.slice(1)};
 const chatWho=()=>buddyIds().map(firstName).filter(Boolean).join(" & ")||"your duo";
-function chatAll(){const a=[];for(const id in CHAT)if(id===me||buddies[id])CHAT[id].m.forEach(x=>a.push({...x,from:id}));return a.sort((p,q)=>p.t-q.t||(p.id<q.id?-1:1))}
+function chatAll(){const a=[];for(const id in CHAT)if(id===me||buddies[id])CHAT[id].m.forEach(x=>a.push({...x,from:id}));PEND.forEach(x=>{if(!a.some(m=>m.id===x.id))a.push({...x,from:me,pend:1})});return a.sort((p,q)=>p.t-q.t||(p.id<q.id?-1:1))}
 function chatUnread(){if(!chatReady||!CHAT[me])return 0;const r=CHAT[me].read||0;let n=0;for(const id in CHAT)if(id!==me&&buddies[id])n+=CHAT[id].m.filter(x=>+x.t>r).length;return n}
 function chatBadge(){const n=chatOff()||myLock()?0:chatUnread(),b=document.getElementById("chatBadge");if(b)b.textContent=n?(n>99?"99+":String(n)):"";document.title=(n?"("+n+") ":"")+"Duo Tracker"}
 function chatMarkRead(){
@@ -2176,15 +2189,74 @@ function chatMarkRead(){
   chatBadge();
 }
 function chatSend(text,o){
-  text=String(text).trim().slice(0,1000);if(!text)return false;
+  const pic=o&&o.pic;text=String(text).trim().slice(0,1000);if(!text&&!pic)return false;
   if(!db||!me||!chatReady){toast("Chat is still connecting, try again in a second");return false}
-  const msg={id:uid()+uid().slice(0,4),t:Date.now(),x:text,...(o&&o.u?{u:1}:{}),...(o&&o.s?{s:1}:{}),...(o&&o.r&&o.r.id?{r:{id:String(o.r.id).slice(0,40),f:String(o.r.from||"").slice(0,128),x:String(o.r.x||"").slice(0,140)}}:{})},mine=CHAT[me]||(CHAT[me]={m:[],read:0});
+  const msg={id:uid()+uid().slice(0,4),t:Date.now(),x:text,...(pic?{i:{w:pic.w,h:pic.h}}:{}),...(o&&o.u?{u:1}:{}),...(o&&o.s?{s:1}:{}),...(o&&o.r&&o.r.id?{r:{id:String(o.r.id).slice(0,40),f:String(o.r.from||"").slice(0,128),x:String(o.r.x||"").slice(0,140)}}:{})},mine=CHAT[me]||(CHAT[me]={m:[],read:0});
+  if(pic)return picSend(msg,pic);
   if(mine.server&&mine.m.length>=CHAT_MAX){mine.m=mine.m.concat(msg).slice(-(CHAT_MAX-200));chatRef().set({json:"[]",m:mine.m},{merge:true}).catch(chatFail)}
   else{mine.m=mine.m.concat(msg);chatRef().set({json:"[]",m:firebase.firestore.FieldValue.arrayUnion(msg)},{merge:true}).catch(chatFail)}
   mine.pending=true;chatPaint(true);return true;
 }
 function chatFail(e){toast(e&&e.code==="permission-denied"?"Couldn't send: this account isn't allowed to write":"Couldn't send that message. Check your connection.")}
-function chatWipe(){if(db&&me)chatRef().set({json:"[]",m:[],read:(CHAT[me]||{}).read||0}).catch(()=>{})}
+function chatWipe(){if(db&&me){(CHAT[me]||{m:[]}).m.forEach(x=>{if(x.i)picRef(me,x.id).delete().catch(()=>{})});chatRef().set({json:"[]",m:[],read:(CHAT[me]||{}).read||0}).catch(()=>{})}}
+/* ---------- chat photos ----------
+   Each photo is its own doc people/<uid>/pics/<message id> {d:"data:image/jpeg;base64,…", w, h, t}. The chat message only
+   carries i:{w,h}, so the chat doc stays small. Firestore caps a doc at 1 MB, so photos are shrunk here first (≤1600px,
+   JPEG, ≤PIC_MAX). Firebase Storage would need the paid Blaze plan, so photos live in Firestore. Needs the pics rule
+   in firestore.rules. Photos are only fetched when their message is on screen, and kept as blob URLs in PIC. */
+const PIC={},PIC_MAX=720e3,PIC_SIDE=1600,PEND=[];
+const picRef=(who,id)=>db.doc("people/"+who+"/pics/"+id);
+const msgTxt=x=>x?(x.x||(x.i?"📷 Photo":"")):"";
+function dataBlob(d){const [h,b]=d.split(","),bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:(h.match(/data:([^;]+)/)||[])[1]||"image/jpeg"})}
+async function picShrink(file){
+  if(!file||(file.type&&!/^image\//.test(file.type)))throw new Error("type");
+  let src;try{src=await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){src=await new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("decode"))};im.src=u})}
+  const W=src.naturalWidth||src.width,H=src.naturalHeight||src.height;if(!W||!H)throw new Error("decode");
+  let side=PIC_SIDE,q=.82,d="",w=0,h=0;
+  for(let k=0;k<12;k++){const sc=Math.min(1,side/Math.max(W,H));w=Math.max(1,Math.round(W*sc));h=Math.max(1,Math.round(H*sc));
+    const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,h);g.imageSmoothingQuality="high";g.drawImage(src,0,0,w,h);
+    d=c.toDataURL("image/jpeg",q);if(d.length<=PIC_MAX)break;if(q>.62)q-=.1;else side=Math.round(side*.8)}
+  try{src.close&&src.close()}catch(e){}
+  if(d.length>PIC_MAX)throw new Error("big");
+  return {d,w,h};
+}
+async function picPick(file){
+  if(!file)return;if(!buddyIds().length||chatOff())return;
+  if(file.type&&!/^image\//.test(file.type))return toast("That's not a photo. Pick an image file.");
+  const old=ui.pic;ui.pic={busy:true};chatRePaint();
+  try{const r=await picShrink(file);if(old&&old.u)URL.revokeObjectURL(old.u);ui.pic={...r,u:URL.createObjectURL(dataBlob(r.d))};chatRePaint();const i=document.getElementById("chatIn");if(i)i.focus({preventScroll:true})}
+  catch(e){ui.pic=old&&!old.busy?old:null;chatRePaint();toast(/heic|heif/i.test(file.type+file.name)?"This browser can't open HEIC photos. Send it from your phone, or save it as JPG first.":"Couldn't open that photo. Try a different one.")}
+}
+function picSend(msg,pic){
+  PEND.push(msg);PIC[msg.id]={st:"ok",u:pic.u};chatPaint(true);
+  const drop=()=>{const k=PEND.indexOf(msg);if(k>=0)PEND.splice(k,1)};
+  picRef(me,msg.id).set({d:pic.d,w:pic.w,h:pic.h,t:msg.t}).then(()=>{const mine=CHAT[me]||(CHAT[me]={m:[],read:0});
+    if(mine.server&&mine.m.length>=CHAT_MAX){mine.m=mine.m.concat(msg).slice(-(CHAT_MAX-200));chatRef().set({json:"[]",m:mine.m},{merge:true}).catch(chatFail)}
+    else{mine.m=mine.m.concat(msg);chatRef().set({json:"[]",m:firebase.firestore.FieldValue.arrayUnion(msg)},{merge:true}).catch(chatFail)}
+    mine.pending=true;drop();chatPaint();
+  }).catch(e=>{drop();chatPaint();toast(e&&e.code==="permission-denied"?"Photos aren't switched on yet: the Firestore rules need the new pics part (see the PR). Your text still works.":"Couldn't send that photo. Check your connection and try again.")});
+  return true;
+}
+function picLoad(from,id){
+  if(PIC[id]&&PIC[id].st!=="err")return;PIC[id]={st:"load"};
+  picRef(from,id).get().then(s=>{const d=s.exists&&s.data();PIC[id]=d&&typeof d.d==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(d.d)?{st:"ok",u:URL.createObjectURL(dataBlob(d.d))}:{st:"gone"};picFill(id)})
+    .catch(()=>{PIC[id]={st:"err"};picFill(id)});
+}
+function picInner(id){const p=PIC[id]||{};return p.st==="ok"?`<img src="${p.u}" alt="Photo" loading="lazy" decoding="async">`:p.st==="gone"?`<span class="picno">Photo deleted</span>`:p.st==="err"?`<span class="picno">Couldn't load photo · tap to retry</span>`:`<span class="picld" aria-label="Loading photo"></span>`}
+function picFill(id){document.querySelectorAll(`[data-pic="${CSS.escape(id)}"]`).forEach(el=>{el.innerHTML=picInner(id)})}
+function picHTML(x){const i=x.i||{},w=Math.max(1,+i.w||4),h=Math.max(1,+i.h||3),r=Math.max(.4,Math.min(2.5,w/h));if(!PIC[x.id]||PIC[x.id].st==="err")setTimeout(()=>picLoad(x.from,x.id),0);
+  return `<button type="button" class="pic" data-act="picView" data-id="${esc(x.id)}" data-from="${esc(x.from)}" data-pic="${esc(x.id)}" style="aspect-ratio:${r.toFixed(3)}" aria-label="Open photo">${picInner(x.id)}</button>`}
+function picBar(){const p=ui.pic;if(!p)return "";
+  return `<div class="rbar picbar">${p.busy?`<span class="picld sm"></span><span class="grow"><b>Getting your photo ready…</b></span>`:`<img src="${p.u}" alt="Photo to send"><span class="grow"><b>Photo ready</b><span class="s">Add a caption if you want, then Send</span></span><button type="button" data-act="picX" aria-label="Remove photo" title="Remove photo">✕</button>`}</div>`}
+function picView(id){const p=PIC[id];if(!p||p.st!=="ok")return;picClose();const x=chatAll().find(m=>m.id===id),el=document.createElement("div");el.className="picview";el.id="picView";el.setAttribute("role","dialog");el.setAttribute("aria-label","Photo");
+  el.innerHTML=`<div class="pvbar"><span class="grow">${x?esc(chatWhoIs(x.from))+" · "+chatTime(x.t):""}</span><a href="${p.u}" download="duo-photo-${x?dk(new Date(x.t)):"img"}.jpg">Save</a><button type="button" data-act="picClose" aria-label="Close">✕</button></div><img src="${p.u}" alt="Photo">${x&&x.x?`<div class="pvcap">${chatText(x.x)}</div>`:""}`;
+  el.addEventListener("click",e=>{if(e.target===el||e.target.tagName==="IMG")picClose()});document.body.appendChild(el);const c=el.querySelector("[data-act=picClose]");if(c)c.focus({preventScroll:true})}
+function picClose(){const el=document.getElementById("picView");if(el)el.remove()}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("picView")){e.preventDefault();e.stopPropagation();picClose()}},true);
+document.addEventListener("change",e=>{if(e.target.id==="chatPic"){const f=e.target.files&&e.target.files[0];e.target.value="";picPick(f)}});
+document.addEventListener("paste",e=>{if(e.target.id!=="chatIn")return;const f=[...(e.clipboardData&&e.clipboardData.files||[])].find(f=>/^image\//.test(f.type));if(f){e.preventDefault();picPick(f)}});
+document.addEventListener("dragover",e=>{if(e.target.closest&&e.target.closest(".chat")&&document.getElementById("chatIn")&&[...(e.dataTransfer&&e.dataTransfer.types||[])].includes("Files"))e.preventDefault()});
+document.addEventListener("drop",e=>{if(!(e.target.closest&&e.target.closest(".chat"))||!document.getElementById("chatIn"))return;const f=[...(e.dataTransfer&&e.dataTransfer.files||[])].find(f=>/^image\//.test(f.type));if(f){e.preventDefault();picPick(f)}});
 const chatText=t=>esc(t).replace(/https:\/\/meet\.google\.com\/[a-z0-9-]{3,40}(?![\w-])/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 const chatTime=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
 const RE_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
@@ -2192,14 +2264,14 @@ const chatWhoIs=id=>id===me?"You":firstName(id)||"Them";
 const clip=(t,n)=>{t=String(t||"").replace(/\s+/g," ").trim();return t.length>n?t.slice(0,n-1)+"…":t};
 function chatQuote(r,byId){
   if(!r||typeof r!=="object"||typeof r.id!=="string")return "";
-  const o=byId[r.id],who=o?o.from:typeof r.f==="string"?r.f:"",txt=o?o.x:r.x;
+  const o=byId[r.id],who=o?o.from:typeof r.f==="string"?r.f:"",txt=o?msgTxt(o):r.x;
   return `<button type="button" class="rq" data-act="chatJump" data-id="${esc(r.id)}" aria-label="Go to the message this replies to"><b>${esc(who?chatWhoIs(who):"Message")}</b><span>${esc(clip(txt||"Original message",140))}</span></button>`;
 }
 function chatReBar(){
   const r=ui.reply;if(!r)return "";
   return `<div class="rbar"><span class="grow"><b>Replying to ${esc(r.from===me?"yourself":firstName(r.from))}</b><span class="s">${esc(clip(r.x,120))}</span></span><button type="button" data-act="chatReplyX" aria-label="Cancel reply" title="Cancel reply">✕</button></div>`;
 }
-function chatRePaint(){const el=document.getElementById("chatRe");if(el)el.innerHTML=chatReBar()}
+function chatRePaint(){const el=document.getElementById("chatRe");if(el)el.innerHTML=picBar()+chatReBar()}
 function chatHTML(){
   if(!buddyIds().length)return `<p class="mute chatempty">Once your duo signs in, you can text each other here.</p>`;
   const all=chatAll();if(!all.length)return `<p class="mute chatempty">${chatReady?"No messages yet. Say hi 👋":"Loading messages…"}</p>`;
@@ -2211,7 +2283,7 @@ function chatHTML(){
     const d=dk(new Date(x.t));if(d!==day){day=d;prev=null;out+=`<div class="chatday">${d===calToday()?"Today":d===addDays(calToday(),-1)?"Yesterday":esc(niceDate(d))}</div>`}
     const mine=x.from===me,join=prev&&prev.from===x.from&&x.t-prev.t<3e5;
     if(x.s){out+=`<div class="msg sys"><span class="bub">${esc(mine?"You":firstName(x.from))} ${chatText(x.x)}</span><small class="mt">${chatTime(x.t)}</small></div>`;prev=null;return}
-    out+=`<div class="msg${mine?" me":""}${join?" join":""}" data-mid="${esc(x.id)}">${!mine&&multi&&!join?`<small class="who2">${esc(firstName(x.from))}</small>`:""}<div class="brow"><span class="bub">${chatQuote(x.r,byId)}${x.u?`<span class="urg">❗ Important</span>`:""}${chatText(x.x)}</span><button type="button" class="rbtn" data-act="chatReply" data-id="${esc(x.id)}" aria-label="Reply" title="Reply">${RE_IC}</button></div><small class="mt">${chatTime(x.t)}${mine&&x===lastMine?(CHAT[me]&&CHAT[me].pending?" · Sending…":seen?" · Seen":""):""}</small></div>`;
+    out+=`<div class="msg${mine?" me":""}${join?" join":""}${x.i?" pm":""}" data-mid="${esc(x.id)}">${!mine&&multi&&!join?`<small class="who2">${esc(firstName(x.from))}</small>`:""}<div class="brow"><span class="bub${x.i?" hp":""}${x.i&&!x.x&&!x.r&&!x.u?" po":""}">${chatQuote(x.r,byId)}${x.u?`<span class="urg">❗ Important</span>`:""}${x.i?picHTML(x):""}${x.x?`<span class="bt">${chatText(x.x)}</span>`:""}</span><button type="button" class="rbtn" data-act="chatReply" data-id="${esc(x.id)}" aria-label="Reply" title="Reply">${RE_IC}</button></div><small class="mt">${chatTime(x.t)}${mine&&x===lastMine?(x.pend?" · Sending photo…":CHAT[me]&&CHAT[me].pending?" · Sending…":seen?" · Seen":""):""}</small></div>`;
     prev=x;
   });
   return out;
@@ -2239,15 +2311,15 @@ function chatOpened(){const el=document.getElementById("chatLog");if(el)el.scrol
 V.chat=()=>{
   const b=buddyIds(),first=b[0]||"",lk=myLock(),bl=b.map(id=>[id,mgLock(buddies[id],id)]).filter(x=>x[1]);
   const head=`<div class="row chathead">${b.length?b.map(id=>`<span class="av b">${initial(id)}${pdot(id)}</span>`).join(""):`<span class="av b">?</span>`}<span class="grow"><b>${esc(chatWho())}</b><br><span class="pres" data-pres="${esc(first)}"></span></span>${first?callBtn(first):""}</div>`;
-  if(lk){const imp=impFor(lk);return `<section class="card wide chat" data-item="chat">${head}${imp.length?`<div class="imppin">${imp.slice().reverse().map(x=>`<div class="impm"><div class="imph">❗ Important from ${esc(firstName(x.from))}<small>${chatTime(x.t)}</small></div><div class="impx">${x.s?esc(firstName(x.from))+" ":""}${chatText(x.x)}</div></div>`).join("")}</div>`:""}<div class="lockcard"><div class="lk">🔒</div><p class="mute" style="margin:10px 0 0">Chat's locked till you finish</p><p class="goal">${esc(lk.text)}</p><p class="mute" style="margin:0">Opens by itself at ${chatTime(lk.until)}. Anything ${esc(chatWho())} tags Important shows up here and on your study screen.</p>
+  if(lk){const imp=impFor(lk);return `<section class="card wide chat" data-item="chat">${head}${imp.length?`<div class="imppin">${imp.slice().reverse().map(x=>`<div class="impm"><div class="imph">❗ Important from ${esc(firstName(x.from))}<small>${chatTime(x.t)}</small></div><div class="impx">${x.s?esc(firstName(x.from))+" ":""}${chatText(msgTxt(x))}</div></div>`).join("")}</div>`:""}<div class="lockcard"><div class="lk">🔒</div><p class="mute" style="margin:10px 0 0">Chat's locked till you finish</p><p class="goal">${esc(lk.text)}</p><p class="mute" style="margin:0">Opens by itself at ${chatTime(lk.until)}. Anything ${esc(chatWho())} tags Important shows up here and on your study screen.</p>
    <div class="row"><button class="go" data-act="mgDone">✓ I finished it</button><button data-act="mgOff">Unlock anyway</button></div><p class="mute" style="font-size:12.5px;margin-top:10px">Unlock anyway opens chat now and tells ${esc(chatWho())} you did. Calls always work.</p></div></section>`}
   return `<section class="card wide chat" data-item="chat">${head}
   <div class="chatlog" id="chatLog" role="log" aria-live="polite" aria-label="Messages">${chatHTML()}</div>
   <div class="typing" id="chatTyping" aria-live="polite"></div>
   ${bl.map(([id,l])=>`<div class="lockban">🔒 <b>${esc(firstName(id))}</b> is working on a micro goal (“${esc(l.text)}”), so their chat's locked till about ${chatTime(l.until)}. Your messages wait for them. Tag <b>❗ Important</b> to break through (${Math.max(0,IMP_MAX-impUsed(id,l))} of ${IMP_MAX} left), or call.</div>`).join("")}
-  <div id="chatRe">${chatReBar()}</div>
-  <form autocomplete="off" class="chatbar" data-form="chat"><textarea id="chatIn" name="x" data-f="x" rows="1" maxlength="1000" placeholder="Message ${esc(b.length?firstName(first):"your duo")}" aria-label="Message"${b.length?"":" disabled"}>${esc(ui.chatDraft||"")}</textarea>${b.length?`<label class="impbtn${bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)?" off":""}" title="Mark important: it breaks through ${esc(chatWho())}'s study lock"><input type="checkbox" name="u" id="chatImp"${bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)?" disabled":""}><span>❗<b>Important</b></span></label>`:""}<button class="go"${b.length?"":" disabled"}>Send</button></form>
-  <p class="mute chatfoot">Only you and ${esc(chatWho())} can read this. Enter sends, Shift+Enter for a new line. Hover a message and hit ↩ to reply to it.</p></section>`;
+  <div id="chatRe">${picBar()+chatReBar()}</div>
+  <form autocomplete="off" class="chatbar" data-form="chat">${b.length?`<label class="picbtn" title="Send a photo" aria-label="Send a photo"><input type="file" id="chatPic" accept="image/*"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.6"/><path d="M8.5 5l1.4-2h4.2l1.4 2"/></svg></label>`:""}<textarea id="chatIn" name="x" data-f="x" rows="1" maxlength="1000" placeholder="Message ${esc(b.length?firstName(first):"your duo")}" aria-label="Message"${b.length?"":" disabled"}>${esc(ui.chatDraft||"")}</textarea>${b.length?`<label class="impbtn${bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)?" off":""}" title="Mark important: it breaks through ${esc(chatWho())}'s study lock"><input type="checkbox" name="u" id="chatImp"${bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)?" disabled":""}><span>❗<b>Important</b></span></label>`:""}<button class="go"${b.length?"":" disabled"}>Send</button></form>
+  <p class="mute chatfoot">Only you and ${esc(chatWho())} can read this. Enter sends, Shift+Enter for a new line. Hover a message and hit ↩ to reply to it. Paste or drop a photo to send it.</p></section>`;
 };
 /* ---------- calls: no voice from a static site, so hand off to the phone dialler or Google Meet ---------- */
 const MEET_RE=/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/;
@@ -2636,7 +2708,10 @@ const ACT={
   dayStart:h=>{h=+h;if(Number.isInteger(h)&&h>=0&&h<=6)change(()=>S.dayStart=h,"Your day now starts at "+hourTxt(h))},
   download:()=>downloadBackup(),
   peek:id=>{if(!buddies[id])return;if(!peek||peek.id!==id){ui.peekDay="";ui.foodPeek=""}peek={id,tab:(peek&&peek.tab)||"day"};tab="duo";history.replaceState(null,"","#duo");render();scrollTo(0,0)},
-  chatReply:id=>{const x=chatAll().find(m=>m.id===id);if(!x||x.s)return;ui.reply={id:x.id,from:x.from,x:clip(x.x,140)};chatRePaint();document.querySelectorAll(".msg.sel").forEach(m=>m.classList.remove("sel"));const i=document.getElementById("chatIn");if(i)i.focus({preventScroll:true})},
+  chatReply:id=>{const x=chatAll().find(m=>m.id===id);if(!x||x.s)return;ui.reply={id:x.id,from:x.from,x:clip(msgTxt(x),140)};chatRePaint();document.querySelectorAll(".msg.sel").forEach(m=>m.classList.remove("sel"));const i=document.getElementById("chatIn");if(i)i.focus({preventScroll:true})},
+  picX:()=>{if(ui.pic&&ui.pic.u)URL.revokeObjectURL(ui.pic.u);ui.pic=null;chatRePaint();const i=document.getElementById("chatIn");if(i)i.focus({preventScroll:true})},
+  picView:(id,b)=>{const p=PIC[id];if(p&&p.st==="err"){picLoad(b.dataset.from,id);picFill(id);return}picView(id)},
+  picClose:()=>picClose(),
   chatReplyX:()=>{ui.reply=null;chatRePaint();const i=document.getElementById("chatIn");if(i)i.focus({preventScroll:true})},
   chatJump:id=>chatJump(id),
   chatMore:()=>{ui.chatMore=true;const el=document.getElementById("chatLog");if(el){const h=el.scrollHeight;el.innerHTML=chatHTML();el.scrollTop=el.scrollHeight-h}},
@@ -2709,7 +2784,8 @@ const FORMS={
   care:f=>{const b=f.to,t=String(f.text||"").trim().slice(0,600),g=!!f.gentle;if(!buddies[b]||(!t&&!g))return toast("Write something first");
     change(()=>{S.care=[...(S.care||[]).filter(c=>Date.now()-c.at<2*864e5),{id:uid(),to:b,text:t,gentle:g,at:Date.now()}].slice(-10)},"Left for "+firstName(b)+". It's on their Today now")},
   chat:f=>{let u=!!f.u;if(u){const bl=buddyIds().map(id=>[id,mgLock(buddies[id],id)]).filter(x=>x[1]);if(bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)){toast("You've used all "+IMP_MAX+" Important tags for this study session. Sent as a normal message.");u=false}}
-    if(chatSend(f.x||"",{u,r:ui.reply})){const ci=document.getElementById("chatImp");if(ci)ci.checked=false;if(u&&tab==="chat")setTimeout(render,0);typingSend(false);ui.chatDraft="";ui.reply=null;chatRePaint();const el=document.getElementById("chatIn");if(el){el.value="";chatGrow(el);el.focus()}}},
+    const pic=ui.pic&&!ui.pic.busy&&ui.pic.d?ui.pic:null;if(ui.pic&&ui.pic.busy)return toast("One sec, still getting the photo ready");
+    if(chatSend(f.x||"",{u,r:ui.reply,pic})){ui.pic=null;const ci=document.getElementById("chatImp");if(ci)ci.checked=false;if(u&&tab==="chat")setTimeout(render,0);typingSend(false);ui.chatDraft="";ui.reply=null;chatRePaint();const el=document.getElementById("chatIn");if(el){el.value="";chatGrow(el);el.focus()}}},
   editSubj:f=>{ui.editSubj="";change(()=>{const x=find("subjects",f.id);if(x){x.name=f.label.trim().slice(0,60)||x.name;x.color=f.color}},"Subject updated")},
   course:f=>change(()=>{const sub=S.subjects.find(s=>s.name.toLowerCase()===f.label.trim().toLowerCase());const c={id:uid(),name:f.label.trim(),subjectId:sub?sub.id:"",mode:f.mode,target:90,cats:f.mode==="weighted"?[]:[],items:[]};G().courses.push(c);ui.course=c.id}),
   cat:f=>change(()=>{const c=G().courses.find(x=>x.id===ui.course);c.cats.push({id:uid(),name:f.label.trim(),weight:+f.w||0})}),
