@@ -136,7 +136,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .reflnote{font-size:13px;font-weight:600;color:var(--blue);padding:2px 4px;margin:-4px 0 10px}.reflnote[hidden]{display:none}
 .who{display:flex;align-items:center;gap:10px}
 .side button{position:relative}.nbadge{position:absolute;top:4px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:var(--on);font:800 11px/18px Manrope,sans-serif;padding:0 5px;text-align:center}.nbadge:empty{display:none}
-.chat{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}.chathead .av+.av{margin-left:-14px;border:2px solid var(--panel)}
+.chat{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}.chatpick{gap:6px;flex-wrap:wrap}.chatpick .cnt{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;margin-left:4px}.duolist{list-style:none;margin:0;padding:0;display:grid;gap:8px}.duolist li{display:flex;align-items:center;gap:10px}.chathead .av+.av{margin-left:-14px;border:2px solid var(--panel)}
 .chatlog{height:clamp(300px,calc(100dvh - 330px),720px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:2px;padding:10px 6px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
 .chatlog>:first-child{margin-top:auto}
 .chatempty{text-align:center;margin:auto}
@@ -720,6 +720,31 @@ function countUp(root){if(reduce||!window.requestAnimationFrame)return;root.quer
 function burst(el,big){if(reduce||!el)return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,cs=getComputedStyle(document.documentElement),cols=["--red","--blue","--sun1","--ok"].map(v=>cs.getPropertyValue(v).trim());const n=big?36:16;for(let i=0;i<n;i++){const d=document.createElement("i");d.className="burst";const a=Math.random()*Math.PI*2,sp=(big?90:50)+Math.random()*(big?120:60);d.style.cssText=`left:${cx}px;top:${cy}px;background:${cols[i%4]};--dx:${Math.cos(a)*sp}px;--dy:${Math.sin(a)*sp-30}px;--r:${Math.random()*540}deg`;document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}}
 const ui={todoSubj:"",evEdit:"",dayAt:today(),course:"",shelfSel:"",calMonth:today().slice(0,7),calSel:today(),foodDay:today(),gymEx:"",todoShowDone:false,todoEdit:"",colOpen:{}};
 let db=null,me=null,names={},buddies={},written={},saveT=null,saving=false,again=false,last=null;
+/* ---------- separate duos ----------
+   Who sees whom lives in duos/<emailA|emailB> {members:[a,b],at}, which only the owner can add or remove
+   (Settings -> Duos). The rules let you read only the people you're paired with, so two partners of the same
+   person never see each other. Anything meant for one partner (chat, nudges, notes, sleep logged for them,
+   Dharma calls, kq nudged) lives in people/<me>/pair/<partnerUid>, which only that partner can read:
+   {out: JSON of those items, m/read/clr/uns: chat}. pairMode is on once the new rules are live; before that the
+   app runs exactly as it used to (everyone allowed is your duo, chat in parts/chat). */
+let pairMode=false,isOwner=false,DUOS=[],PEERS=[],EMAIL2UID={},MYPAIR={},writtenPair={},THEIRPAIR={},BUD_BASE={},CH={},LEG={},LEGSEEN={},myLeg=null,HER={};
+const PAIR_ARR=["nudges","care","duoLogs"];
+const pairKey=e=>JSON.stringify(e);
+function pairJoin(X,outs){
+  outs.forEach(o=>{if(!o||typeof o!=="object")return;
+    PAIR_ARR.forEach(k=>{if(Array.isArray(o[k])&&o[k].length){const have=new Set((X[k]||[]).map(pairKey));X[k]=(X[k]||[]).concat(o[k].filter(e=>!have.has(pairKey(e))))}});
+    if((Array.isArray(o.calls)&&o.calls.length)||o.nudged){const K=X.kq=X.kq&&typeof X.kq==="object"?{...X.kq}:{};const have=new Set((K.calls||[]).map(pairKey));K.calls=(K.calls||[]).concat((o.calls||[]).filter(e=>!have.has(pairKey(e))));K.nudged={...(K.nudged||{}),...(o.nudged||{})}}
+    if(o.bdayNote&&!X.bdayNote)X.bdayNote=o.bdayNote});
+  return X}
+function pairSplit(X){
+  const c={...X},o={};PEERS.forEach(p=>o[p]={});
+  PAIR_ARR.forEach(k=>{c[k]=[];(X[k]||[]).forEach(e=>{if(e&&o[e.to])(o[e.to][k]=o[e.to][k]||[]).push(e)})});
+  if(X.kq&&typeof X.kq==="object"){c.kq={...X.kq,calls:[],nudged:{}};(X.kq.calls||[]).forEach(e=>{if(e&&o[e.to])(o[e.to].calls=o[e.to].calls||[]).push(e)});Object.entries(X.kq.nudged||{}).forEach(([k,v])=>{if(o[k])(o[k].nudged=o[k].nudged||{})[k]=v})}
+  if(X.bdayNote){c.bdayNote=null;PEERS.forEach(p=>{if(HER[p])o[p].bdayNote=X.bdayNote})}
+  return {c,o}}
+const pairParse=j=>{try{const o=JSON.parse(j||"{}");return o&&typeof o==="object"?o:{}}catch(e){return {}}};
+function assembleMine(docs){const X=assemble(docs);if(X&&pairMode)pairJoin(X,Object.values(MYPAIR).map(pairParse));return X}
+function budSet(id){const b=BUD_BASE[id];if(!b)return;const Y={...b};PAIR_ARR.forEach(k=>Y[k]=[...(b[k]||[])]);if(b.kq)Y.kq={...b.kq};buddies[id]=THEIRPAIR[id]?pairJoin(Y,[THEIRPAIR[id]]):Y}
 
 /* ---------- saving & sync ---------- */
 function partsOf(X){
@@ -738,12 +763,13 @@ function assemble(docs){
 async function flush(){
   if(!db||!me)return;if(saving){again=true;return}saving=true;
   try{
-    const p=partsOf(S),col=db.collection("people/"+me+"/parts");
+    const sp=pairMode?pairSplit(S):null,p=partsOf(sp?sp.c:S),col=db.collection("people/"+me+"/parts");
+    if(sp)for(const x in sp.o){const j=JSON.stringify(sp.o[x]);if(writtenPair[x]!==j){await db.doc("people/"+me+"/pair/"+x).set({out:j},{merge:true});writtenPair[x]=j}}
     for(const id in written)if(!(id in p)&&id!=="chat")p[id]="[]";
     const upd=S.updated,ids=Object.keys(p).filter(id=>id!=="core").concat("core");
     for(const id of ids)if(written[id]!==p[id]){await col.doc(id).set({json:p[id]});written[id]=p[id]}
     setBase(JSON.parse(p.core).updated||upd);
-    await db.doc("people/"+me).set({updated:S.updated,name:authUser?.displayName||S.nick||"",photo:authUser?.photoURL||""},{merge:true});
+    await db.doc("people/"+me).set({updated:S.updated,name:authUser?.displayName||S.nick||"",photo:authUser?.photoURL||"",...(authUser&&authUser.email?{email:authUser.email}:{})},{merge:true});
     setSync("Synced");
   }catch(e){setSync(e&&e.code==="quota_exceeded"?"Storage full, sync stopped":"Saved on this device, sync failed")}
   saving=false;if(again){again=false;flush()}
@@ -908,7 +934,7 @@ function stopTimer(silent,ask){if(!S.timer)return;const t=S.timer,ms=Date.now()-
 
 /* ---------- people ---------- */
 const COLORS=["#2251d6","#d98a00","#7a4cc2","#1f8a4c"];
-const buddyIds=()=>Object.keys(buddies).filter(id=>buddies[id]);
+const buddyIds=()=>pairMode?PEERS.filter(id=>buddies[id]):Object.keys(buddies).filter(id=>buddies[id]);
 /* nights a buddy logged for me: they write into their own data (rules only let you write yours), my app copies them into my log */
 function takeDuoLogs(){
   if(!me||loading)return;const got=new Set(S.gotDuo||[]),add=[];
@@ -1770,7 +1796,7 @@ function groupedEvents(evs,mode){mode=CAL_SORT[mode]?mode:"w";const byDate=(a,b)
   const ks=[...g.keys()].sort((a,b)=>order?order.indexOf(a)-order.indexOf(b):a==="No class"?1:b==="No class"?-1:a.localeCompare(b));
   return ks.map(k=>{const sc=mode==="subject"?S.subjects.find(x=>x.name===k):null;return `<div class="wgrp">${sc?`<span class="dot" style="background:${esc(sc.color)}"></span>`:""}<b>${esc(k)}</b><span class="mute">${g.get(k).length}</span></div>${eventList(g.get(k))}`}).join("")||eventList([])}
 const upcoming=()=>S.events.filter(e=>!e.done&&daysUntil(e.date)>=0).sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1);
-function buddyStatus(id){const X=buddies[id];return `<li><span class="av" style="background:${COLORS[buddyIds().indexOf(id)%4]}">${esc(firstName(id).slice(0,1).toUpperCase())}</span><span class="grow"><b>${esc(nameOf(id))}</b><br><span class="mute">${X.timer?esc(timerLabel(X,X.timer))+" now, "+fmtDur(Date.now()-X.timer.start):"Studied "+fmtDur(studyMs(X,1))+" today"} · 🔥 ${topStreak(X)} · ${X.skills.filter(s=>s.days[today(X)]).length}/${X.skills.length} skills</span></span><button data-act="peek" data-id="${esc(id)}">See all</button>${chatOff()?"":`<button data-tab="chat">Text</button>`}<button data-act="nudge" data-id="${esc(id)}" data-n="👋 Get to work!">Nudge</button></li>`}
+function buddyStatus(id){const X=buddies[id];return `<li><span class="av" style="background:${COLORS[buddyIds().indexOf(id)%4]}">${esc(firstName(id).slice(0,1).toUpperCase())}</span><span class="grow"><b>${esc(nameOf(id))}</b><br><span class="mute">${X.timer?esc(timerLabel(X,X.timer))+" now, "+fmtDur(Date.now()-X.timer.start):"Studied "+fmtDur(studyMs(X,1))+" today"} · 🔥 ${topStreak(X)} · ${X.skills.filter(s=>s.days[today(X)]).length}/${X.skills.length} skills</span></span><button data-act="peek" data-id="${esc(id)}">See all</button>${chatOff()?"":`<button data-act="chatTo" data-id="${esc(id)}">Text</button>`}<button data-act="nudge" data-id="${esc(id)}" data-n="👋 Get to work!">Nudge</button></li>`}
 const IC={dharma:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M12 3.5v6.5M12 14v6.5M3.5 12H10M14 12h6.5M6 6l4.6 4.6M13.4 13.4L18 18M18 6l-4.6 4.6M10.6 13.4L6 18"/>',stats:'<path d="M3 20h18"/><path d="M4 15l4.5-5 4 3.5L20 6"/><circle cx="20" cy="6" r="1.2"/>',day:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M10.5 13l-2 2 2 2M13.5 13l2 2-2 2"/>',chat:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/>',reflect:'<path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',college:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',today:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',duo:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.8.2 4.5 2 5 5"/>',study:'<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/>',calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',todo:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/>',food:'<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.3-3.5 4-3.5 7.5V14H17"/>',gym:'<path d="M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12"/>',sleep:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',skills:'<path d="M12 3c1 3.5 5 5.4 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.3 1.6 1.1 2.6 2.3 2.8C11 8.4 11.2 5.4 12 3z"/>',grades:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',goals:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>',plus:'<path d="M12 5v14M5 12h14"/>',play:'<path d="M8 5.5v13l10.5-6.5z"/>',drop:'<path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/>',bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'};
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||""}</svg>`;
 const initial=id=>esc((firstName(id)||"?").slice(0,1).toUpperCase());
@@ -1882,7 +1908,7 @@ V.today=()=>{
   const shorts=[[top?"startStudy":"", top?top.s.id:"", "play", top?"Study "+top.s.name:"Study"],["", "food","food","Log food"],["","gym","gym","Log a set"],["","sleep","sleep","Log sleep"],["","todo","todo","Add to-do"],["","reflect","reflect","Reflect"],["water","","drop","+1 water"]];
   const mem=id=>{const X=id===me?S:buddies[id],live=!!X.timer;return `<button class="mem" ${id===me?'data-tab="settings"':`data-act="peek" data-id="${esc(id)}"`}><span class="av${id===me?"":" b"}${live?" live":""}">${initial(id)}${id===me?"":pdot(id)}</span>${esc(id===me?"You":firstName(id))}${id===me?"":`<small class="pres" data-pres="${esc(id)}"></small>`}<small>${live?esc(timerLabel(X,X.timer)):"🔥 "+topStreak(X)+" · "+fmtDur(studyMs(X,1))}</small></button>`};
   const unread=chatOff()||myLock()?0:chatUnread();
-  return `${bdCard()}${careCard()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
+  return `${bdCard()}${careCard()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(pairMode?buddyIds().filter(x=>chatUnreadOf(x)).map(firstName).join(" & "):chatWho())}</span><button class="go" data-act="chatTo" data-id="${esc(pairMode?buddyIds().find(x=>chatUnreadOf(x))||"":"")}">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
   ${S.updated&&Date.now()-lsGet(".lastDownload",0)>14*864e5&&S.subjects.length+S.skills.length+S.food.length>3?`<div class="card row"><span class="grow">It's been a while since your last backup file.</span><button data-act="download">Download backup</button></div>`:""}
   ${S.gcalOn&&gPending()?`<div class="card row"><span class="grow">${gPending()} date${gPending()>1?"s":""} not in Google Calendar yet.</span><button class="go" data-act="gsync">Sync now</button></div>`:""}
   <section class="card hero" id="hero">${S.heroKrishna===false?"":`<canvas class="hero-k" id="heroK" aria-hidden="true"></canvas>`}<canvas id="heroCv" aria-hidden="true"></canvas><div class="tip" id="heroTip"></div>
@@ -2057,7 +2083,7 @@ V.sleep=()=>{
   <details style="margin-top:12px"><summary>Sleep target</summary><form autocomplete="off" class="row" data-form="sleepGoal" style="margin-top:8px"><input autocomplete="off" type="number" name="h" step="0.5" value="${S.sleepGoal}" style="width:90px" aria-label="Hours"> hours <button>Save</button></form></details></section>
   <section class="card"><h2>This week</h2><p class="big">${avg?avg.toFixed(1)+"h":"–"}</p><p class="mute">Average per night over the last 7 days. Target ${S.sleepGoal}h.</p>
   <div class="cols">${wk.map(x=>`<div><b class="${x.v&&x.v<S.sleepGoal-0.5?"over":""}" style="height:${x.v/mx*100}%"></b>${parseD(x.k).toLocaleDateString(undefined,{weekday:"narrow"})}</div>`).join("")}</div><p class="mute">Last 14 nights. Dark bars were more than 30 minutes short of your target.</p></section>
-  <section class="card wide"><h2>Recent nights</h2><ul class="list">${S.sleep.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,10).map(e=>`<li><span class="grow">${niceDate(e.date)}<br><span class="mute">${esc(e.bed)} to ${esc(e.wake)} · rested ${+e.q}/5${e.by?" · added by "+esc(firstName(e.by)):""}</span></span><b class="num">${sleepHrs(e).toFixed(1)}h</b><button data-act="editSleep" data-id="${esc(e.id)}">Edit</button><button class="x" data-act="delSleep" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`).join("")||`<li class="mute">No nights logged yet.</li>`}</ul></section>`;
+  <section class="card wide"><h2>Recent nights</h2><ul class="list">${S.sleep.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,10).map(e=>`<li><span class="grow">${niceDate(e.date)}<br><span class="mute">${esc(e.bed)} to ${esc(e.wake)} · rested ${+e.q}/5${e.by&&(e.by===me||buddies[e.by])?" · added by "+esc(firstName(e.by)):""}</span></span><b class="num">${sleepHrs(e).toFixed(1)}h</b><button data-act="editSleep" data-id="${esc(e.id)}">Edit</button><button class="x" data-act="delSleep" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`).join("")||`<li class="mute">No nights logged yet.</li>`}</ul></section>`;
 };
 V.time=()=>{
   const tally=days=>{const m={},from=parseD(addDays(today(),-days+1)).getTime();S.time.concat(S.timer?[S.timer]:[]).forEach(e=>{if(e.start>=from)m[e.cat]=(m[e.cat]||0)+entryMs(e)});S.sleep.filter(e=>inLast(e.date,days)).forEach(e=>m.Sleep=(m.Sleep||0)+sleepHrs(e)*36e5);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
@@ -2114,14 +2140,14 @@ function presSoon(){clearTimeout(presT);presT=setTimeout(()=>presWrite(),1500)}
    Never sent or shown while you have Chat hidden. Counts as typing for 7s after the last refresh. */
 const TYP={},TYP_FRESH=7e3,TYP_EVERY=4e3;let typSent=0,typT=null;
 function typingSend(on){if(!db||!me)return;if(on&&(chatOff()||!buddyIds().length))on=false;
-  if(on){if(Date.now()-typSent<TYP_EVERY)return;typSent=Date.now();db.doc("people/"+me).set({typing:{at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).catch(()=>{})}
+  if(on){if(Date.now()-typSent<TYP_EVERY)return;typSent=Date.now();db.doc("people/"+me).set({typing:{at:firebase.firestore.FieldValue.serverTimestamp(),...(pairMode?{to:chatPeer()}:{})}},{merge:true}).catch(()=>{})}
   else if(typSent){typSent=0;db.doc("people/"+me).set({typing:firebase.firestore.FieldValue.delete()},{merge:true}).catch(()=>{})}}
 const typingNow=id=>!chatOff()&&!!TYP[id]&&Date.now()+skew-TYP[id]<TYP_FRESH;
-function typingPaint(){const el=document.getElementById("chatTyping");if(el){const who=buddyIds().filter(typingNow);el.innerHTML=who.length?`<span class="tdots" aria-hidden="true"><i></i><i></i><i></i></span>${esc(who.map(firstName).join(" & "))} ${who.length>1?"are":"is"} typing…`:"";el.classList.toggle("on",!!who.length)}
+function typingPaint(){const el=document.getElementById("chatTyping");if(el){const who=chatIds().filter(typingNow);el.innerHTML=who.length?`<span class="tdots" aria-hidden="true"><i></i><i></i><i></i></span>${esc(who.map(firstName).join(" & "))} ${who.length>1?"are":"is"} typing…`:"";el.classList.toggle("on",!!who.length)}
   clearTimeout(typT);const next=Math.min(...Object.values(TYP).map(at=>at-skew+TYP_FRESH-Date.now()).filter(v=>v>0));if(isFinite(next))typT=setTimeout(()=>{presPaint()},next+50)}
 function presTake(doc){
   const d=doc.data({serverTimestamps:"estimate"})||{};
-  if(doc.id!==me){const ty=d.typing;if(ty&&ty.at&&ty.at.toMillis)TYP[doc.id]=ty.at.toMillis();else delete TYP[doc.id]}
+  if(doc.id!==me){const ty=d.typing;if(ty&&ty.at&&ty.at.toMillis&&(!ty.to||ty.to===me))TYP[doc.id]=ty.at.toMillis();else delete TYP[doc.id]}
   const x=d.seen;if(!x||!x.at||!x.at.toMillis)return;
   const at=x.at.toMillis();
   if(doc.id===me){if(!doc.metadata.hasPendingWrites&&presAt&&Math.abs(at-presAt)<6e5)skew=at-presAt;return}
@@ -2151,15 +2177,28 @@ addEventListener("pagehide",()=>{if(db&&me){presSent="false|";db.doc("people/"+m
    json:"[]" is there on purpose: older app versions treat every parts doc as data and leave it alone only when json is "[]".
    read = time of the newest message from your duo that you've seen (drives the unread badge and "Seen"). */
 const CHAT={},CHAT_MAX=800,CHAT_SHOW=150;let chatReadSent=0,chatReady=false;
-const chatRef=()=>db.doc("people/"+me+"/parts/chat");
-function chatTake(id,doc){const d=doc&&doc.exists?doc.data()||{}:{};CHAT[id]={m:(Array.isArray(d.m)?d.m:[]).filter(x=>x&&x.id&&typeof x.x==="string"&&+x.t>0),read:+d.read||0,clr:+d.clr||0,uns:+d.uns||0,pending:!!(doc&&doc.metadata&&doc.metadata.hasPendingWrites),server:!!(doc&&doc.metadata&&!doc.metadata.fromCache)}}
+const chatRef=()=>pairMode?db.doc("people/"+me+"/pair/"+(chatPeer()||"_")):db.doc("people/"+me+"/parts/chat");
+function chatObj(doc){const d=doc&&doc.exists?doc.data()||{}:{};return {m:(Array.isArray(d.m)?d.m:[]).filter(x=>x&&x.id&&typeof x.x==="string"&&+x.t>0),read:+d.read||0,clr:+d.clr||0,uns:+d.uns||0,moved:typeof d.moved==="string"?d.moved:"",pending:!!(doc&&doc.metadata&&doc.metadata.hasPendingWrites),server:!!(doc&&doc.metadata&&!doc.metadata.fromCache)}}
+function chatTake(id,doc){CHAT[id]=chatObj(doc)}
+/* separate duos: one chat per partner. CH[x] = {mine, theirs, theirsExists}. CHAT always shows the open partner only
+   (CHAT[me] = my side, CHAT[x] = theirs), so the chat screen code works unchanged. A partner who hasn't updated yet
+   still writes to their old parts/chat (LEG[x]); that's used only when we were a duo before (myLeg) and they have no pair doc. */
+const chatPeer=()=>{const b=buddyIds();return b.includes(ui.chatWith)?ui.chatWith:b[0]||""};
+const chatIds=()=>pairMode?(chatPeer()?[chatPeer()]:[]):buddyIds();
+function chMine(x){const c=CH[x]||(CH[x]={});return c.mine||(c.mine={m:[],read:0,clr:0,uns:0})}
+function chEff(x){const c=CH[x]||{};if(c.theirsExists)return c.theirs;const L=LEG[x];if(myLeg&&L&&!L.moved)return L;return c.theirs||{m:[],read:0,clr:0,uns:0}}
+function chatView(){if(!pairMode)return;for(const k in CHAT)delete CHAT[k];const x=chatPeer();if(!x)return;CHAT[me]=chMine(x);CHAT[x]=chEff(x)}
+function chatUnreadOf(x){const mi=chMine(x),r=Math.max(mi.read||0,mi.clr||0);return chEff(x).m.filter(m=>+m.t>r).length}
 function chatListen(){chatRef().onSnapshot({includeMetadataChanges:true},d=>{const was=CHAT[me];chatTake(me,d);if(was&&was.server&&!CHAT[me].server)CHAT[me].server=true;chatReady=true;chatPaint()},()=>{chatReady=true;chatPaint()})}
 function chatIn(id,doc){
-  const old=CHAT[id];chatTake(id,doc);
-  if(old&&chatReady&&(tab!=="chat"||document.visibilityState!=="visible")){const top=Math.max(0,...old.m.map(x=>+x.t)),r=(CHAT[me]||{}).read||0,nw=CHAT[id].m.filter(x=>+x.t>top&&+x.t>r);
+  if(pairMode){const old=CH[id]&&LEG[id]!==undefined?chEff(id):null;LEG[id]=doc&&doc.exists?chatObj(doc):null;chatView();chatAfter(id,old);return}
+  const old=CHAT[id];chatTake(id,doc);chatAfter(id,old)}
+function chatAfter(id,old){
+  const cur=pairMode?chEff(id):CHAT[id];if(!cur)return;
+  if(old&&chatReady&&(tab!=="chat"||document.visibilityState!=="visible"||(pairMode&&chatPeer()!==id))){const top=Math.max(0,...old.m.map(x=>+x.t)),r=(pairMode?chMine(id):CHAT[me]||{}).read||0,nw=cur.m.filter(x=>+x.t>top&&+x.t>r);
     const lk=myLock(),sh=lk?nw.filter(x=>impFor(lk).some(m=>m.id===x.id)):nw,lx=sh[sh.length-1];
-    if(lx&&!chatOff()&&(tab!=="chat"||lx.u)&&!(lk&&focusOn))toast((lx.u?"❗ Important from ":"💬 ")+firstName(id)+": "+(msgTxt(lx).length>80?msgTxt(lx).slice(0,80)+"…":msgTxt(lx)))}
-  if(old&&chatReady&&myLock()&&tab==="chat"&&!peek&&CHAT[id].m.length!==old.m.length)render();
+    if(lx&&!chatOff()&&(tab!=="chat"||lx.u||(pairMode&&chatPeer()!==id))&&!(lk&&focusOn))toast((lx.u?"❗ Important from ":"💬 ")+firstName(id)+": "+(msgTxt(lx).length>80?msgTxt(lx).slice(0,80)+"…":msgTxt(lx)))}
+  if(old&&chatReady&&myLock()&&tab==="chat"&&!peek&&cur.m.length!==old.m.length)render();
   impPop();
   chatPaint();if(tab==="today"&&!peek&&old&&chatUnread()&&!myLock())render();
 }
@@ -2176,9 +2215,9 @@ const impSeenKey=()=>"duoTracker.imp."+me;
 function impSeen(){try{return JSON.parse(localStorage.getItem(impSeenKey())||"[]")}catch(e){return []}}
 function impAck(ids){const a=[...new Set(impSeen().concat(ids))].slice(-200);try{localStorage.setItem(impSeenKey(),JSON.stringify(a))}catch(e){}}
 // important messages to me since my current lock started (newest last, at most IMP_MAX per sender)
-function impFor(lk){if(!lk)return [];const a=[];for(const id of buddyIds()){const c=CHAT[id];if(!c)continue;c.m.filter(x=>x.u&&+x.t>lk.at).slice(0,IMP_MAX).forEach(x=>a.push({...x,from:id}))}return a.sort((p,q)=>p.t-q.t)}
+function impFor(lk){if(!lk)return [];const a=[];for(const id of buddyIds()){const c=pairMode?chEff(id):CHAT[id];if(!c)continue;c.m.filter(x=>x.u&&+x.t>lk.at).slice(0,IMP_MAX).forEach(x=>a.push({...x,from:id}))}return a.sort((p,q)=>p.t-q.t)}
 // how many Important tags I've used on a buddy's current lock
-const impUsed=(id,l)=>l?((CHAT[me]||{m:[]}).m.filter(x=>x.u&&!x.s&&+x.t>l.at).length):0;
+const impUsed=(id,l)=>l?((pairMode?chMine(id):CHAT[me]||{m:[]}).m.filter(x=>x.u&&!x.s&&+x.t>l.at).length):0;
 function impPop(){
   const old=document.getElementById("impPop"),lk=myLock(),seen=new Set(impSeen()),x=impFor(lk).filter(m=>!seen.has(m.id)).pop();
   if(!x||!focusOn){if(old)old.remove();return}
@@ -2196,10 +2235,10 @@ function mgLock(X,id){if(!X||!X.mgOn||X.chatOff)return null;const g=X.sess&&X.se
 const myLock=()=>mgLock(S,me);
 const chatLockKey={};
 const capW=()=>{const w=chatWho();return w.charAt(0).toUpperCase()+w.slice(1)};
-const chatWho=()=>buddyIds().map(firstName).filter(Boolean).join(" & ")||"your duo";
+const chatWho=()=>chatIds().map(firstName).filter(Boolean).join(" & ")||"your duo";
 const chatClr=()=>(CHAT[me]&&CHAT[me].clr)||0;
 function chatAll(){const a=[],c=chatClr();for(const id in CHAT)if(id===me||buddies[id])CHAT[id].m.forEach(x=>{if(+x.t>c)a.push({...x,from:id})});return a.sort((p,q)=>p.t-q.t||(p.id<q.id?-1:1))}
-function chatUnread(){if(!chatReady||!CHAT[me])return 0;const r=CHAT[me].read||0;let n=0;for(const id in CHAT)if(id!==me&&buddies[id])n+=CHAT[id].m.filter(x=>+x.t>r&&+x.t>chatClr()).length;return n}
+function chatUnread(){if(pairMode)return chatReady?buddyIds().reduce((n,x)=>n+chatUnreadOf(x),0):0;if(!chatReady||!CHAT[me])return 0;const r=CHAT[me].read||0;let n=0;for(const id in CHAT)if(id!==me&&buddies[id])n+=CHAT[id].m.filter(x=>+x.t>r&&+x.t>chatClr()).length;return n}
 function chatBadge(){const n=chatOff()||myLock()?0:chatUnread(),b=document.getElementById("chatBadge");if(b)b.textContent=n?(n>99?"99+":String(n)):"";document.title=(n?"("+n+") ":"")+"Duo Tracker"}
 function chatMarkRead(){
   if(tab!=="chat"||peek||document.visibilityState!=="visible"||!db||!me||!chatReady||!CHAT[me])return;
@@ -2242,7 +2281,7 @@ function chatClearSheet(){
   el.addEventListener("click",e=>{if(e.target===el||e.target.closest("[data-x]"))close()});
   f.addEventListener("submit",e=>{e.preventDefault();e.stopPropagation();const k=(f.querySelector('input[name="k"]:checked')||{}).value;close();chatClear(k==="all")});
   setTimeout(()=>{const b=f.querySelector("[data-x]");if(b)b.focus()},30)}
-function chatWipe(){if(db&&me){chatRef().set({json:"[]",m:[],read:(CHAT[me]||{}).read||0}).catch(()=>{})}}
+function chatWipe(){if(!db||!me)return;if(pairMode){Object.keys(MYPAIR).forEach(x=>db.doc("people/"+me+"/pair/"+x).set({m:[],read:chMine(x).read||0},{merge:true}).catch(()=>{}));return}chatRef().set({json:"[]",m:[],read:(CHAT[me]||{}).read||0}).catch(()=>{})}
 /* Chat photos were taken out (Dec 12). Messages sent with a photo before then carry i:{w,h}; they now show a small
    "Photo" note (plus any caption) and nothing is fetched. The photo docs in people/<uid>/pics/ were left as they were. */
 const msgTxt=x=>x?(x.x||(x.i?"📷 Photo":"")):"";
@@ -2262,10 +2301,10 @@ function chatReBar(){
 }
 function chatRePaint(){const el=document.getElementById("chatRe");if(el)el.innerHTML=chatReBar()}
 function chatHTML(){
-  if(!buddyIds().length)return `<p class="mute chatempty">Once your duo signs in, you can text each other here.</p>`;
+  if(!chatIds().length)return `<p class="mute chatempty">Once your duo signs in, you can text each other here.</p>`;
   const all=chatAll();if(!all.length)return `<p class="mute chatempty">${!chatReady?"Loading messages…":chatClr()?"Chat cleared. New messages show up here.":"No messages yet. Say hi 👋"}</p>`;
-  const list=ui.chatMore?all:all.slice(-CHAT_SHOW),multi=buddyIds().length>1;
-  const lastMine=[...all].reverse().find(x=>x.from===me),seen=lastMine&&buddyIds().some(b=>CHAT[b]&&CHAT[b].read>=lastMine.t);
+  const list=ui.chatMore?all:all.slice(-CHAT_SHOW),multi=chatIds().length>1;
+  const lastMine=[...all].reverse().find(x=>x.from===me),seen=lastMine&&chatIds().some(b=>CHAT[b]&&CHAT[b].read>=lastMine.t);
   const byId={};all.forEach(x=>{byId[x.id]=x});
   let out=all.length>list.length?`<button class="chatmore" data-act="chatMore">Show ${all.length-list.length} earlier</button>`:"",day="",prev=null;
   list.forEach(x=>{
@@ -2278,7 +2317,7 @@ function chatHTML(){
   return out;
 }
 function chatPaint(bottom){
-  chatBadge();const el=document.getElementById("chatLog");if(!el)return;
+  chatView();chatBadge();const el=document.getElementById("chatLog");if(!el)return;
   const near=el.scrollHeight-el.scrollTop-el.clientHeight<120;el.innerHTML=chatHTML();
   if(bottom||near)el.scrollTop=el.scrollHeight;chatMarkRead();
 }
@@ -2298,11 +2337,11 @@ document.addEventListener("touchend",end,{passive:true});document.addEventListen
 function chatGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight+2,140)+"px"}
 function chatOpened(){const el=document.getElementById("chatLog");if(el)el.scrollTop=el.scrollHeight;const i=document.getElementById("chatIn");if(i&&i.value)chatGrow(i);chatMarkRead()}
 V.chat=()=>{
-  const b=buddyIds(),first=b[0]||"",lk=myLock(),bl=b.map(id=>[id,mgLock(buddies[id],id)]).filter(x=>x[1]);
+  chatView();const b=chatIds(),first=b[0]||"",lk=myLock(),bl=b.map(id=>[id,mgLock(buddies[id],id)]).filter(x=>x[1]);
   const head=`<div class="row chathead">${b.length?b.map(id=>`<span class="av b">${initial(id)}${pdot(id)}</span>`).join(""):`<span class="av b">?</span>`}<span class="grow"><b>${esc(chatWho())}</b><br><span class="pres" data-pres="${esc(first)}"></span></span>${first?callBtn(first):""}${first&&!lk?`<button class="clrbtn" data-act="chatClear" title="Clear chat" aria-label="Clear chat"${chatAll().length?"":" disabled"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Clear</span></button>`:""}</div>`;
   if(lk){const imp=impFor(lk);return `<section class="card wide chat" data-item="chat">${head}${imp.length?`<div class="imppin">${imp.slice().reverse().map(x=>`<div class="impm"><div class="imph">❗ Important from ${esc(firstName(x.from))}<small>${chatTime(x.t)}</small></div><div class="impx">${x.s?esc(firstName(x.from))+" ":""}${chatText(msgTxt(x))}</div></div>`).join("")}</div>`:""}<div class="lockcard"><div class="lk">🔒</div><p class="mute" style="margin:10px 0 0">Chat's locked till you finish</p><p class="goal">${esc(lk.text)}</p><p class="mute" style="margin:0">Opens by itself at ${chatTime(lk.until)}. Anything ${esc(chatWho())} tags Important shows up here and on your study screen.</p>
    <div class="row"><button class="go" data-act="mgDone">✓ I finished it</button><button data-act="mgOff">Unlock anyway</button></div><p class="mute" style="font-size:12.5px;margin-top:10px">Unlock anyway opens chat now and tells ${esc(chatWho())} you did. Calls always work.</p></div></section>`}
-  return `<section class="card wide chat" data-item="chat">${head}
+  return `<section class="card wide chat" data-item="chat">${chatPick()}${head}
   <div class="chatlog" id="chatLog" role="log" aria-live="polite" aria-label="Messages">${chatHTML()}</div>
   <div class="typing" id="chatTyping" aria-live="polite"></div>
   ${bl.map(([id,l])=>`<div class="lockban">🔒 <b>${esc(firstName(id))}</b> is working on a micro goal (“${esc(l.text)}”), so their chat's locked till about ${chatTime(l.until)}. Your messages wait for them. Tag <b>❗ Important</b> to break through (${Math.max(0,IMP_MAX-impUsed(id,l))} of ${IMP_MAX} left), or call.</div>`).join("")}
@@ -2310,6 +2349,9 @@ V.chat=()=>{
   <form autocomplete="off" class="chatbar" data-form="chat"><textarea id="chatIn" name="x" data-f="x" rows="1" maxlength="1000" placeholder="Message ${esc(b.length?firstName(first):"your duo")}" aria-label="Message"${b.length?"":" disabled"}>${esc(ui.chatDraft||"")}</textarea>${b.length?`<label class="impbtn${bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)?" off":""}" title="Mark important: it breaks through ${esc(chatWho())}'s study lock"><input type="checkbox" name="u" id="chatImp"${bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)?" disabled":""}><span>❗<b>Important</b></span></label>`:""}<button class="go"${b.length?"":" disabled"}>Send</button></form>
   <p class="mute chatfoot">Only you and ${esc(chatWho())} can read this. Enter sends, Shift+Enter for a new line. Hover a message and hit ↩ to reply to it.</p></section>`;
 };
+// with more than one duo: pick who you're texting (each chat is only between the two of you)
+function chatPick(){const ids=pairMode?buddyIds():[];if(ids.length<2)return "";const x=chatPeer();
+  return `<div class="row chatpick" role="tablist">${ids.map(id=>{const n=chatOff()?0:chatUnreadOf(id);return `<button role="tab" aria-selected="${id===x}" class="${id===x?"go":""}" data-act="chatWith" data-id="${esc(id)}">${esc(firstName(id))}${n?` <span class="cnt">${n>99?"99+":n}</span>`:""}</button>`}).join("")}</div>`}
 /* ---------- calls: no voice from a static site, so hand off to the phone dialler or Google Meet ---------- */
 const MEET_RE=/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/;
 const cleanPhone=v=>String(v||"").replace(/[^\d+]/g,"").replace(/(?!^)\+/g,"").slice(0,16);
@@ -2366,8 +2408,13 @@ function themeMaker(){const d=ui.themeDraft;if(!d)return "";const T=customTheme(
   return `<div class="tmaker"><h3 style="margin:0 0 4px">Make your own</h3><p class="mute" style="margin:0 0 10px">Pick three colours. The app works out the rest and shows it live on this page.</p>${pick("bg","Background")}${pick("acc","Main accent")}${pick("acc2","Second accent")}
   ${cr<2.2||ci<4.5?`<p class="tm-warn">Heads up: ${cr<2.2?"the main accent is hard to see on this background":"text may be hard to read on this background"}. Try a ${T.dark?"brighter":"darker"} colour.</p>`:""}
   <div class="row" style="margin-top:10px"><button class="go" data-act="tmSave">Use my theme</button><button data-act="tmCancel">Cancel</button></div></div>`}
-V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&(S.theme||"ocean")===k)).join("")}${S.customTheme?themeTile("custom",customTheme(S.customTheme),!ui.themeDraft&&S.theme==="custom"):""}<button class="tile tm-new" data-act="tmOpen"><b>${S.customTheme?"Edit my theme":"Make your own"}</b><span style="display:flex;gap:4px">${["#f472b6","#facc15","#4ade80","#38bdf8","#a78bfa"].map(c=>`<i style="width:18px;height:18px;border-radius:50%;background:${c}"></i>`).join("")}</span><span class="mute" style="font-size:12px">Colour palette</span></button></div>${themeMaker()}</section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Nickname your buddy sees if your name doesn't load<br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: nophoto-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+function duosCard(){if(!pairMode||!isOwner)return "";
+  return `<section class="card wide"><h2>Duos</h2><p class="mute" style="margin-top:-6px">Each person here is a separate duo with you. They see you, you see them, and they never see each other or each other's chats. Only you can change this list.</p>
+  ${DUOS.length?`<ul class="duolist">${DUOS.map(d=>{const u=EMAIL2UID[d.email];return `<li><span class="av b">${u?initial(u):"?"}</span><span class="grow"><b>${esc(u?nameOf(u):d.email)}</b><br><span class="mute" style="font-size:13px">${esc(d.email)} · ${u?"Connected":"Waiting for them to sign in"}</span></span><button data-act="duoDel" data-id="${esc(d.id)}">Remove</button></li>`}).join("")}</ul>`:`<p class="mute">No duos yet. Add someone's Gmail below.</p>`}
+  <form autocomplete="off" data-form="duoAdd" class="row" style="margin-top:12px"><input class="grow" name="email" type="email" required placeholder="their Gmail address" value="${esc(ui.duoEmail||"")}" aria-label="Gmail address"><button class="go">Add duo</button></form>
+  <p class="mute" style="font-size:12.5px">Their Gmail also has to be on the sign-in list in your Firebase rules.</p></section>`}
+V.settings=()=>duosCard()+`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&(S.theme||"ocean")===k)).join("")}${S.customTheme?themeTile("custom",customTheme(S.customTheme),!ui.themeDraft&&S.theme==="custom"):""}<button class="tile tm-new" data-act="tmOpen"><b>${S.customTheme?"Edit my theme":"Make your own"}</b><span style="display:flex;gap:4px">${["#f472b6","#facc15","#4ade80","#38bdf8","#a78bfa"].map(c=>`<i style="width:18px;height:18px;border-radius:50%;background:${c}"></i>`).join("")}</span><span class="mute" style="font-size:12px">Colour palette</span></button></div>${themeMaker()}</section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Nickname your buddy sees if your name doesn't load<br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
+<p class="mute">App version: duos-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 <section class="card"><h2>Home page</h2><p class="mute" style="margin-top:-6px">A soft Krishna and lotus glow behind the dots on Today.</p><button data-act="heroK" aria-pressed="${S.heroKrishna!==false}">${S.heroKrishna===false?"Show Krishna on Today":"Hide Krishna on Today"}</button></section><section class="card"><h2>Chat</h2><p class="mute" style="margin-top:-6px">${chatOff()?"Chat is hidden: no tab, no popups, no unread count. Messages still arrive and wait for you.":"Hide the Chat tab, popups and unread count while you focus. Messages still arrive, and you'll see them all when you turn it back on."}</p><div class="row"><button class="${chatOff()?"go":""}" data-act="chatHide" aria-pressed="${chatOff()}">${chatOff()?"Show Chat again":"Hide Chat"}</button></div><p class="mute">Just for you. ${esc(chatWho())} can still text you.</p></section>
 <section class="card"><h2>Micro goals</h2><p class="mute" style="margin-top:-6px">When you start studying, the app picks one small goal from your assignment. Chat and its unread count stay hidden till you tick it off.</p><button class="${S.mgOn?"go":""}" data-act="mgToggle" aria-pressed="${!!S.mgOn}">${S.mgOn?"On · turn off":"Turn on"}</button>
  <details class="rules"><summary>When does it unlock?</summary><ol><li>You tick the goal off.</li><li>You hit <b>Unlock anyway</b>. ${esc(capW())} gets a message saying you did.</li><li>You pause, go on a break or stop the timer.</li><li>The focus block runs out (plus 10 minutes), and never more than 2 hours after you set the goal. So a session you forget to stop, or the app closing, can't keep it locked.</li></ol><p class="mute" style="font-size:13px">While it's locked you won't see chat or the unread count. The app suggests the goal from the assignment you're studying for; you can swap or edit it. If ${esc(capW())} tags a message <b>❗ Important</b> (or calls), that one message pops up on your study screen and sits pinned on the lock, but the rest of chat stays locked. They get ${IMP_MAX} Important tags per session.</p><p class="mute" style="font-size:13px">No goal, no lock. It never locks outside a study session. Just for you: ${esc(capW())} turns theirs on for themselves. Calls always work.</p></details></section>
@@ -2760,6 +2807,11 @@ const ACT={
   copyCanvasGs:(id,b)=>{const done=()=>toast("Script copied. Paste it into script.google.com");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(CANVAS_GS).then(done,()=>prompt("Copy this script:",CANVAS_GS));else prompt("Copy this script:",CANVAS_GS)},
   canvasOff:()=>change(()=>{S.canvasCal="";canvasCals=null},"Canvas disconnected. Imported items stay."),
   seen:()=>change(()=>S.seenNudge=Date.now()),
+  chatWith:id=>{if(!buddies[id])return;ui.chatWith=id;ui.reply=null;ui.chatMore=false;try{typingSend(false)}catch(e){}chatView();render();chatOpened()},
+  chatTo:id=>{if(id&&buddies[id])ui.chatWith=id;ui.reply=null;ui.chatMore=false;peek=null;tab="chat";history.replaceState(null,"","#chat");chatView();render();scrollTo(0,0)},
+  duoDel:id=>{const d=DUOS.find(x=>x.id===id);if(!d||!db||!isOwner)return;const u=EMAIL2UID[d.email],nm=u?firstName(u):d.email;
+    if(!confirm("Remove "+nm+" as your duo? You two stop seeing each other's trackers and chat right away. Nothing gets deleted, and you can add them back any time."))return;
+    db.doc("duos/"+id).delete().then(()=>toast("Removed "+nm)).catch(()=>toast("Couldn't remove. Check your connection."))},
   cuSleep:d=>{ui.sleepPre=d;peek=null;tab="sleep";history.replaceState(null,"","#sleep");render();scrollTo(0,0);const f=document.getElementById("sleepForm");if(f)f.querySelector("[name=bed]").focus()},
   cuWater:d=>{ui.foodDay=d;peek=null;tab="food";history.replaceState(null,"","#food");render();scrollTo(0,0)},
   careHide:at=>{lsSet(".careHide",+at);render()},
@@ -2777,9 +2829,16 @@ document.addEventListener("mouseover",e=>{const sp=e.target.closest(".spine:not(
 document.addEventListener("change",e=>{const cf=e.target.dataset&&e.target.dataset.col;if(cf){const[coll,id,f]=cf.split(":"),it=(CO()[coll]||[]).find(x=>x.id===id);if(it){const v=e.target.value;setTimeout(()=>change(()=>{it[f]=v;if(coll==="recs"&&f==="status"&&v!=="To ask"&&!it.asked)it.asked=today();syncCollegeEvents()}),0)}return}const gc=e.target.dataset&&e.target.dataset.cf&&e.target.closest("[data-cat]");if(gc){const c=G().courses.find(x=>x.id===ui.course),k=c&&c.cats.find(x=>x.id===gc.dataset.cat);if(k){const f=e.target.dataset.cf,v=e.target.value;setTimeout(()=>change(()=>{if(v==="")delete k[f];else k[f]=+v}),0)}return}const tr=e.target.closest("[data-item]");if(tr&&e.target.dataset.f){const c=G().courses.find(x=>x.id===ui.course),it=c&&c.items.find(i=>i.id===tr.dataset.item);if(it){const f=e.target.dataset.f,v=e.target.value;setTimeout(()=>change(()=>{it[f]=f==="catId"?v:(v===""?"":+v)}),0)}return}if(e.target.id==="restoreFile"&&e.target.files[0]){const fr=new FileReader();fr.onload=()=>{try{restoreFrom(JSON.parse(fr.result),"the backup file")}catch(x){toast("That file isn't a Duo Tracker backup")}};fr.readAsText(e.target.files[0]);e.target.value="";return}if(e.target.dataset.act==="gymEx"){ui.gymEx=e.target.value;render()}if(e.target.dataset.act==="peekDate"&&peek&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){ui.peekDay=e.target.value;render()}if(e.target.dataset.act==="relMode"){ui.relMode=ui.relMode||{};ui.relMode[e.target.dataset.id]=e.target.value;render()}if(e.target.dataset.act==="calSort"){const v=e.target.value;if(CAL_SORT[v]){if(peek){ui.peekCalSort=v;render()}else change(()=>S.calSort=v)}}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){tab=h;render();scrollTo(0,0)}});
 const FORMS={
+  duoAdd:f=>{const e=String(f.email||"").trim().toLowerCase(),my=authUser&&authUser.email||"";
+    if(!db||!isOwner)return toast("Only the person who set up the app can add duos");
+    if(!/^[^@\s|/]+@[^@\s|/]+\.[^@\s|/]+$/.test(e))return toast("That doesn't look like a Gmail address");
+    if(e===my.toLowerCase())return toast("That's you");
+    const id=my<e?my+"|"+e:e+"|"+my;if(DUOS.some(d=>d.id===id))return toast("Already your duo");
+    if(myLeg&&!myLeg.moved&&myLeg.m.length&&DUOS.length)return toast("Hold on: your old chat with your first duo hasn't moved to its private spot yet. It moves once they open the updated app. Add the next person after that.");
+    db.doc("duos/"+id).set({members:[my,e],at:Date.now()}).then(()=>{ui.duoEmail="";toast("Added. They show up once they sign in with that Gmail");render()}).catch(err=>toast(err&&err.code==="permission-denied"?"Firebase said no. Check the rules are pasted and that Gmail is on the sign-in list":"Couldn't add. Check your connection."))},
   care:f=>{const b=f.to,t=String(f.text||"").trim().slice(0,600),g=!!f.gentle;if(!buddies[b]||(!t&&!g))return toast("Write something first");
     change(()=>{S.care=[...(S.care||[]).filter(c=>Date.now()-c.at<2*864e5),{id:uid(),to:b,text:t,gentle:g,at:Date.now()}].slice(-10)},"Left for "+firstName(b)+". It's on their Today now")},
-  chat:f=>{let u=!!f.u;if(u){const bl=buddyIds().map(id=>[id,mgLock(buddies[id],id)]).filter(x=>x[1]);if(bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)){toast("You've used all "+IMP_MAX+" Important tags for this study session. Sent as a normal message.");u=false}}
+  chat:f=>{let u=!!f.u;if(u){const bl=chatIds().map(id=>[id,mgLock(buddies[id],id)]).filter(x=>x[1]);if(bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)){toast("You've used all "+IMP_MAX+" Important tags for this study session. Sent as a normal message.");u=false}}
     if(chatSend(f.x||"",{u,r:ui.reply})){const ci=document.getElementById("chatImp");if(ci)ci.checked=false;if(u&&tab==="chat")setTimeout(render,0);typingSend(false);ui.chatDraft="";ui.reply=null;chatRePaint();const el=document.getElementById("chatIn");if(el){el.value="";chatGrow(el);el.focus()}}},
   editSubj:f=>{ui.editSubj="";change(()=>{const x=find("subjects",f.id);if(x){x.name=f.label.trim().slice(0,60)||x.name;x.color=f.color}},"Subject updated")},
   course:f=>change(()=>{const sub=S.subjects.find(s=>s.name.toLowerCase()===f.label.trim().toLowerCase());const c={id:uid(),name:f.label.trim(),subjectId:sub?sub.id:"",mode:f.mode,target:90,cats:f.mode==="weighted"?[]:[],items:[]};G().courses.push(c);ui.course=c.id}),
@@ -3406,6 +3465,61 @@ document.addEventListener("submit",e=>{const fm=e.target.closest("[data-form]");
 render();
 
 /* ---------- Firebase sign-in and sync ---------- */
+// a duo partner's tracker (people/<id>/parts). Their old-style chat doc (parts/chat) comes through here too.
+function budParts(fdb,pid){return fdb.collection("people/"+pid+"/parts").onSnapshot(ps=>{const ch=ps.docChanges(),c=ch.find(x=>x.doc.id==="chat");
+  if(pairMode&&LEG[pid]===undefined)LEG[pid]=null;
+  if(c){try{chatIn(pid,c.type==="removed"?null:c.doc)}catch(e){}LEGSEEN[pid]=true;if(pairMode)pairMigrate();if(ch.length===1&&buddies[pid])return}else if(!pairMode&&!CHAT[pid])CHAT[pid]={m:[],read:0};
+  LEGSEEN[pid]=true;if(pairMode)pairMigrate();
+  const X=assemble(ps.docs);if(X){const fresh=!buddies[pid];BUD_BASE[pid]=X;budSet(pid);takeDuoLogs();const lk=JSON.stringify(mgLock(buddies[pid],pid)),lkCh=lk!==(chatLockKey[pid]||"null");chatLockKey[pid]=lk;if(["today","duo"].includes(tab)||(fresh&&tab==="sleep")||(tab==="chat"&&!peek&&(fresh||lkCh))||(tab==="dharma"&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))))render()}},()=>{})}
+// are the separate-duos rules live? (the duos query is refused under the old rules). Remembered for offline starts.
+async function pairProbe(fdb,u){const k="duoTracker.pm."+u.uid;
+  try{await Promise.race([fdb.collection("duos").where("members","array-contains",u.email||"-").limit(1).get({source:"server"}),new Promise((_,r)=>setTimeout(()=>r({code:"timeout"}),8000))]);try{localStorage.setItem(k,"1")}catch(e){}return true}
+  catch(e){if(e&&e.code==="permission-denied"){try{localStorage.setItem(k,"0")}catch(x){}return false}return localStorage.getItem(k)==="1"}}
+const pairSubs={};
+function pairStart(fdb,u,subs){const myE=u.email||"";let pplUnsub=null,pplKey=null;
+  // owner check: deleting a doc that can't exist is allowed only for the owner, and changes nothing
+  fdb.doc("duos/~owner-check").delete().then(()=>{isOwner=true;if(tab==="settings")render()}).catch(()=>{});
+  fdb.doc("people/"+me).onSnapshot(p=>{const d=p.data()||{};if(d.name)names[me]=d.name;try{presTake(p)}catch(e){}},()=>{});
+  fdb.collection("people/"+me+"/pair").onSnapshot({includeMetadataChanges:true},ps=>{
+    ps.docs.forEach(d=>{const x=d.data()||{},was=CH[d.id]&&CH[d.id].mine,o=chatObj(d);if(was&&was.server&&!o.server)o.server=true;chMine(d.id);CH[d.id].mine=o;
+      if(!d.metadata.hasPendingWrites&&typeof x.out==="string"){MYPAIR[d.id]=x.out;writtenPair[d.id]=x.out}});
+    chatReady=true;chatView();chatPaint();
+  },()=>{chatReady=true;chatPaint()});
+  const people=docs=>{const seen=new Set(),map={};
+    docs.forEach(p=>{if(p.id===me)return;const d=p.data()||{};if(typeof d.email!=="string")return;seen.add(p.id);map[d.email.toLowerCase()]=p.id;if(d.name)names[p.id]=d.name;try{presTake(p)}catch(e){}
+      if(HER[p.id]===undefined){HER[p.id]=false;bdWho(d.email).then(v=>{HER[p.id]=!!v}).catch(()=>{})}
+      if(!subs[p.id])subs[p.id]=budParts(fdb,p.id);
+      if(!pairSubs[p.id])pairSubs[p.id]=fdb.doc("people/"+p.id+"/pair/"+me).onSnapshot(dd=>pairTheirs(p.id,dd),()=>{});});
+    EMAIL2UID=map;Object.keys(subs).forEach(id=>{if(!seen.has(id))budDrop(id,subs)});
+    PEERS=DUOS.map(d=>EMAIL2UID[d.email]).filter(Boolean);presPaint();chatView();chatBadge();pairMigrate();render()};
+  fdb.collection("duos").where("members","array-contains",myE).onSnapshot(sn=>{
+    DUOS=sn.docs.map(d=>{const x=d.data()||{};return {id:d.id,at:+x.at||0,email:String((x.members||[]).find(e=>e!==myE)||"").toLowerCase()}}).filter(x=>x.email).sort((a,b)=>a.at-b.at);
+    const key=DUOS.map(d=>d.email).sort().join(",");
+    if(key!==pplKey){pplKey=key;if(pplUnsub){pplUnsub();pplUnsub=null}const em=DUOS.map(d=>d.email).slice(0,30);
+      if(!em.length)people([]);else pplUnsub=fdb.collection("people").where("email","in",em).onSnapshot(s2=>people(s2.docs),()=>{})}
+    else{PEERS=DUOS.map(d=>EMAIL2UID[d.email]).filter(Boolean);render()}
+  },()=>{});
+}
+function budDrop(id,subs){try{subs[id]&&subs[id]()}catch(e){}delete subs[id];try{pairSubs[id]&&pairSubs[id]()}catch(e){}delete pairSubs[id];
+  [buddies,BUD_BASE,THEIRPAIR,CH,LEG,LEGSEEN,PRES,TYP,HER].forEach(o=>delete o[id]);PEERS=PEERS.filter(x=>x!==id);if(peek&&peek.id===id)peek=null;if(ui.chatWith===id)ui.chatWith=""}
+function pairTheirs(id,d){const c=CH[id]||(CH[id]={}),old=c.theirs?chEff(id):null;c.theirsExists=!!d.exists;c.theirs=chatObj(d);
+  const x=d.exists?d.data()||{}:{};THEIRPAIR[id]=typeof x.out==="string"?pairParse(x.out):null;budSet(id);try{takeDuoLogs()}catch(e){}chatView();chatAfter(id,old);
+  if(["today","duo"].includes(tab)||(tab==="dharma"&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))))render()}
+/* move my old shared chat (parts/chat) into the private per-partner doc. It goes to the one partner who also has an
+   old chat doc (the person I was a duo with before). Copy first, check the copy on the server, then mark it moved.
+   Only once I have 2+ duos (even before the new one signs in) are the old messages emptied out of parts/chat, because that doc is readable by every duo of mine. */
+let migBusy=false;
+async function pairMigrate(){if(!pairMode||migBusy||!db||!me||!myLeg)return;if(!myLeg.moved&&(!PEERS.length||PEERS.some(x=>!LEGSEEN[x])))return;
+  migBusy=true;const legRef=db.doc("people/"+me+"/parts/chat");
+  try{
+    if(!myLeg.moved){const t=PEERS.filter(x=>LEG[x]);
+      if(t.length===1){const x=t[0],mi=chMine(x),have=new Set(mi.m.map(q=>q.id)),m=mi.m.concat(myLeg.m.filter(q=>!have.has(q.id))).sort((a,b)=>a.t-b.t).slice(-CHAT_MAX),ref=db.doc("people/"+me+"/pair/"+x);
+        if(myLeg.m.length||myLeg.clr||myLeg.read){await ref.set({m,read:Math.max(mi.read||0,myLeg.read||0),clr:Math.max(mi.clr||0,myLeg.clr||0),uns:Math.max(mi.uns||0,myLeg.uns||0)},{merge:true});
+          const chk=await ref.get({source:"server"}),got=new Set(((chk.data()||{}).m||[]).map(q=>q&&q.id));if(!myLeg.m.slice(-CHAT_MAX).every(q=>got.has(q.id)))throw new Error("copy check failed")}
+        await legRef.set({json:"[]",moved:x},{merge:true});myLeg.moved=x}}
+    if(myLeg.moved&&DUOS.length>=2&&myLeg.m.length){await legRef.set({json:"[]",m:[]},{merge:true});myLeg.m=[]}
+  }catch(e){}
+  migBusy=false}
 (()=>{
   if(!window.firebase||String(FIREBASE_CONFIG.apiKey).startsWith("PASTE")){authReady=true;document.getElementById("main").innerHTML=`<section class="card"><h2>Setup needed</h2><p>Paste your Firebase config at the top of index.html.</p></section>`;return}
   firebase.initializeApp(FIREBASE_CONFIG);
@@ -3420,9 +3534,13 @@ render();
     try{
       const wait=setTimeout(()=>{setSync("Can't reach sync yet, still trying");if(loading){loading=false;render()}},10000);
       const mine=await fdb.collection("people/"+me+"/parts").get();clearTimeout(wait);
-      db=fdb;try{rfListen()}catch(e){}try{chatListen()}catch(e){}
+      db=fdb;if(u.email)fdb.doc("people/"+me).set({email:u.email},{merge:true}).catch(()=>{});
+      pairMode=await pairProbe(fdb,u);if(me!==u.uid)return;
+      if(pairMode){const lc=mine.docs.find(x=>x.id==="chat");myLeg=lc?chatObj(lc):null;
+        try{(await fdb.collection("people/"+me+"/pair").get()).docs.forEach(d=>{const x=d.data()||{};MYPAIR[d.id]=typeof x.out==="string"?x.out:"";if(typeof x.out==="string")writtenPair[d.id]=x.out;chMine(d.id);CH[d.id].mine=chatObj(d)})}catch(e){}}
+      try{rfListen()}catch(e){}if(!pairMode){try{chatListen()}catch(e){}}
       mine.docs.forEach(x=>{if(x.id!=="chat")written[x.id]=x.data().json});
-      const R=assemble(mine.docs),ru=R?(R.updated||0):0,lu=S.updated||0;
+      const R=assembleMine(mine.docs),ru=R?(R.updated||0):0,lu=S.updated||0;
       if(!R){if(lu)flush()}
       else if(lu>ru&&getBase()===ru){flush()}
       else if(lu>ru){keepCopy(S,"Unsynced changes on this device");S=R;setBase(ru);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setTimeout(()=>toast("This device had old changes that never synced. Loaded your synced data and kept a copy in Settings → Backups."),500)}
@@ -3430,12 +3548,13 @@ render();
       loading=false;setSync("Synced");render();
       fdb.collection("people/"+me+"/parts").onSnapshot(ps=>{
         if(ps.metadata&&ps.metadata.hasPendingWrites)return;
-        const X=assemble(ps.docs);if(!X||saving||saveT||(X.updated||0)<=(S.updated||0))return;
+        const X=assembleMine(ps.docs);if(!X||saving||saveT||(X.updated||0)<=(S.updated||0))return;
         ps.docs.forEach(x=>{if(x.id!=="chat")written[x.id]=x.data().json});S=X;setBase(X.updated);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();
       },()=>{});
-      fdb.collection("people").onSnapshot(snap=>{
+      if(pairMode)pairStart(fdb,u,subs);
+      else fdb.collection("people").onSnapshot(snap=>{
         snap.docs.forEach(p=>{const d=p.data()||{};if(d.name)names[p.id]=d.name;try{presTake(p)}catch(e){}if(p.id===me||subs[p.id])return;
-          subs[p.id]=fdb.collection("people/"+p.id+"/parts").onSnapshot(ps=>{const ch=ps.docChanges(),c=ch.find(x=>x.doc.id==="chat");if(c){try{chatIn(p.id,c.type==="removed"?null:c.doc)}catch(e){}if(ch.length===1&&buddies[p.id])return}else if(!CHAT[p.id])CHAT[p.id]={m:[],read:0};const X=assemble(ps.docs);if(X){const fresh=!buddies[p.id];buddies[p.id]=X;takeDuoLogs();const lk=JSON.stringify(mgLock(X,p.id)),lkCh=lk!==(chatLockKey[p.id]||"null");chatLockKey[p.id]=lk;if(["today","duo"].includes(tab)||(fresh&&tab==="sleep")||(tab==="chat"&&!peek&&(fresh||lkCh))||(tab==="dharma"&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))))render()}},()=>{});
+          subs[p.id]=budParts(fdb,p.id);
         });
         presPaint();
       },()=>{});

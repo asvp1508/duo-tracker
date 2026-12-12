@@ -1,25 +1,58 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Only these Google accounts can use the app. Add your friend's Gmail here.
+    // The owner: the only account that can pair people up (Settings -> Duos).
+    function owner() { return 'YOUR_GMAIL@gmail.com'; }
+    // Only these Google accounts can use the app at all.
     function allowed() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email in ['YOUR_GMAIL@gmail.com', 'FRIEND_GMAIL@gmail.com'];
+        && request.auth.token.email in [owner(), 'FRIEND_GMAIL@gmail.com', 'FRIEND2_GMAIL@gmail.com'];
     }
-    // Everyone on the list can read each other's data (for the Duo tab),
-    // but you can only change your own.
+    function myEmail() { return request.auth.token.email; }
+    function pairId(a, b) { return a < b ? a + '|' + b : b + '|' + a; }
+    // true when the signed-in person and this email are a duo
+    function linked(e) {
+      return e is string && exists(/databases/$(database)/documents/duos/$(pairId(myEmail(), e)));
+    }
+    function emailOf(uid) { return get(/databases/$(database)/documents/people/$(uid)).data.email; }
+    function isMe(uid) { return allowed() && request.auth.uid == uid; }
+
+    // Duos: each doc is one pair {members:[emailA, emailB]}. Only the owner adds or removes them,
+    // and every duo includes the owner. You can see only the duos you're in.
+    match /duos/{id} {
+      allow read: if allowed() && myEmail() in resource.data.members;
+      allow create: if allowed() && myEmail() == owner()
+        && request.resource.data.keys().hasOnly(['members', 'at'])
+        && request.resource.data.members is list
+        && request.resource.data.members.size() == 2
+        && owner() in request.resource.data.members
+        && request.resource.data.members[0] != request.resource.data.members[1]
+        && id == pairId(request.resource.data.members[0], request.resource.data.members[1]);
+      allow delete: if allowed() && myEmail() == owner();
+    }
+
+    // Your tracker: you and the people you're paired with can read it. Only you can change it.
+    // The email field (used to match duos) can only be your own sign-in email.
     match /people/{uid} {
-      allow read: if allowed();
-      allow write: if allowed() && request.auth.uid == uid;
+      allow read: if isMe(uid) || (allowed() && linked(resource.data.email));
+      allow create, update: if isMe(uid)
+        && (!('email' in request.resource.data) || request.resource.data.email == myEmail());
+      allow delete: if isMe(uid);
       match /parts/{part} {
-        allow read: if allowed();
-        allow write: if allowed() && request.auth.uid == uid;
+        allow read: if isMe(uid) || (allowed() && linked(emailOf(uid)));
+        allow write: if isMe(uid);
+      }
+      // One doc per partner: your chat with them and things you sent them (nudges, notes...).
+      // Only you and that one partner can read it.
+      match /pair/{other} {
+        allow read: if isMe(uid) || (allowed() && request.auth.uid == other && linked(emailOf(uid)));
+        allow write: if isMe(uid);
       }
       // Reflections are private: only the owner can read or write them.
       // Your duo can NOT see these, even though they can see everything else.
       match /private/{entry} {
-        allow read, write: if allowed() && request.auth.uid == uid;
+        allow read, write: if isMe(uid);
       }
     }
   }
