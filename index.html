@@ -140,6 +140,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .chatlog{height:clamp(300px,calc(100dvh - 330px),720px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:2px;padding:10px 6px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
 .chatlog>:first-child{margin-top:auto}
 .chatempty{text-align:center;margin:auto}
+.clrbtn{display:inline-flex;align-items:center;gap:6px}.clrbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.clrbtn:disabled{opacity:.45;cursor:default}
+.sheet button.go.danger{background:var(--late,#fb7185);border-color:var(--late,#fb7185);color:#1a0b10}
 .chatday{align-self:center;font-size:12px;font-weight:700;color:var(--mute);background:var(--panel);border-radius:99px;padding:2px 10px;margin:10px 0 6px}
 .msg{display:flex;flex-direction:column;align-items:flex-start;max-width:min(78%,520px);margin-top:8px}.msg.join{margin-top:1px}
 .msg.me{align-self:flex-end;align-items:flex-end}
@@ -150,7 +152,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .chatbar{display:flex;gap:8px;align-items:flex-end}.chatbar textarea{flex:1;min-height:44px;max-height:140px;resize:none;font:16px/1.4 Manrope,sans-serif;padding:10px 12px;border-radius:14px}
 .chatfoot{margin:0;font-size:12px}
 .chatnote{border-color:var(--blue)}
-@media(max-width:700px){.chatlog{height:calc(100dvh - 300px)}.chatfoot{display:none}.chatbar{gap:6px}.chatbar textarea{min-width:0}.chatbar .impbtn b{display:none}.chatbar .impbtn span{padding:0 11px;min-height:44px}.picbtn{width:42px}}
+@media(max-width:700px){.clrbtn span{display:none}.clrbtn{padding:0 11px}.chatlog{height:calc(100dvh - 300px)}.chatfoot{display:none}.chatbar{gap:6px}.chatbar textarea{min-width:0}.chatbar .impbtn b{display:none}.chatbar .impbtn span{padding:0 11px;min-height:44px}.picbtn{width:42px}}
 /* dashboard pieces */
 .dash{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:1000px){.dash{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
@@ -2161,7 +2163,7 @@ addEventListener("pagehide",()=>{if(db&&me){presSent="false|";db.doc("people/"+m
    read = time of the newest message from your duo that you've seen (drives the unread badge and "Seen"). */
 const CHAT={},CHAT_MAX=800,CHAT_SHOW=150;let chatReadSent=0,chatReady=false;
 const chatRef=()=>db.doc("people/"+me+"/parts/chat");
-function chatTake(id,doc){const d=doc&&doc.exists?doc.data()||{}:{};CHAT[id]={m:(Array.isArray(d.m)?d.m:[]).filter(x=>x&&x.id&&typeof x.x==="string"&&+x.t>0),read:+d.read||0,pending:!!(doc&&doc.metadata&&doc.metadata.hasPendingWrites),server:!!(doc&&doc.metadata&&!doc.metadata.fromCache)}}
+function chatTake(id,doc){const d=doc&&doc.exists?doc.data()||{}:{};CHAT[id]={m:(Array.isArray(d.m)?d.m:[]).filter(x=>x&&x.id&&typeof x.x==="string"&&+x.t>0),read:+d.read||0,clr:+d.clr||0,uns:+d.uns||0,pending:!!(doc&&doc.metadata&&doc.metadata.hasPendingWrites),server:!!(doc&&doc.metadata&&!doc.metadata.fromCache)}}
 function chatListen(){chatRef().onSnapshot({includeMetadataChanges:true},d=>{const was=CHAT[me];chatTake(me,d);if(was&&was.server&&!CHAT[me].server)CHAT[me].server=true;chatReady=true;chatPaint()},()=>{chatReady=true;chatPaint()})}
 function chatIn(id,doc){
   const old=CHAT[id];chatTake(id,doc);
@@ -2206,8 +2208,9 @@ const myLock=()=>mgLock(S,me);
 const chatLockKey={};
 const capW=()=>{const w=chatWho();return w.charAt(0).toUpperCase()+w.slice(1)};
 const chatWho=()=>buddyIds().map(firstName).filter(Boolean).join(" & ")||"your duo";
-function chatAll(){const a=[];for(const id in CHAT)if(id===me||buddies[id])CHAT[id].m.forEach(x=>a.push({...x,from:id}));PEND.forEach(x=>{if(!a.some(m=>m.id===x.id))a.push({...x,from:me,pend:1})});return a.sort((p,q)=>p.t-q.t||(p.id<q.id?-1:1))}
-function chatUnread(){if(!chatReady||!CHAT[me])return 0;const r=CHAT[me].read||0;let n=0;for(const id in CHAT)if(id!==me&&buddies[id])n+=CHAT[id].m.filter(x=>+x.t>r).length;return n}
+const chatClr=()=>(CHAT[me]&&CHAT[me].clr)||0;
+function chatAll(){const a=[],c=chatClr();for(const id in CHAT)if(id===me||buddies[id])CHAT[id].m.forEach(x=>{if(+x.t>c)a.push({...x,from:id})});PEND.forEach(x=>{if(!a.some(m=>m.id===x.id))a.push({...x,from:me,pend:1})});return a.sort((p,q)=>p.t-q.t||(p.id<q.id?-1:1))}
+function chatUnread(){if(!chatReady||!CHAT[me])return 0;const r=CHAT[me].read||0;let n=0;for(const id in CHAT)if(id!==me&&buddies[id])n+=CHAT[id].m.filter(x=>+x.t>r&&+x.t>chatClr()).length;return n}
 function chatBadge(){const n=chatOff()||myLock()?0:chatUnread(),b=document.getElementById("chatBadge");if(b)b.textContent=n?(n>99?"99+":String(n)):"";document.title=(n?"("+n+") ":"")+"Duo Tracker"}
 function chatMarkRead(){
   if(tab!=="chat"||peek||document.visibilityState!=="visible"||!db||!me||!chatReady||!CHAT[me])return;
@@ -2225,6 +2228,32 @@ function chatSend(text,o){
   mine.pending=true;chatPaint(true);return true;
 }
 function chatFail(e){toast(e&&e.code==="permission-denied"?"Couldn't send: this account isn't allowed to write":"Couldn't send that message. Check your connection.")}
+/* ---------- clear chat ----------
+   Each person can only write their own docs, so nobody can delete the other person's messages. Clearing writes clr (a time)
+   into MY chat doc: every message at or before it is hidden for me, on all my devices. My duo's chat is untouched.
+   "Unsend mine" also deletes the messages + photos I sent (they vanish for my duo too), records uns (the time), and posts a
+   small system line so my duo knows why they went. A reply that quotes an unsent message shows "Unsent message" instead of the old snippet. */
+function chatClear(unsend){
+  if(!db||!me||!chatReady)return toast("Chat is still connecting, try again in a second");
+  const mine=CHAT[me]||(CHAT[me]={m:[],read:0}),now=Date.now();let read=mine.read||0;
+  for(const id in CHAT)if(id!==me)CHAT[id].m.forEach(x=>{if(+x.t>read&&+x.t<=now)read=+x.t});
+  const up={json:"[]",clr:now,read};
+  if(unsend){mine.m.forEach(x=>{if(x.i)picRef(me,x.id).delete().catch(()=>{})});const sys={id:uid()+uid().slice(0,4),t:now+1,x:"cleared the chat and unsent their messages",s:1};up.m=[sys];up.uns=now;mine.m=[sys];mine.uns=now}
+  mine.clr=now;mine.read=read;mine.pending=true;ui.reply=null;ui.chatMore=false;
+  chatRef().set(up,{merge:true}).then(()=>toast(unsend?"Chat cleared and your messages unsent":"Chat cleared for you")).catch(e=>toast(e&&e.code==="permission-denied"?"Couldn't clear: this account isn't allowed to write":"Couldn't clear the chat. Check your connection."));
+  render();
+}
+function chatClearSheet(){
+  if(document.getElementById("clearSheet"))return;const w=chatWho(),nm=esc(w),mineN=(CHAT[me]||{m:[]}).m.filter(x=>!x.s).length,picN=(CHAT[me]||{m:[]}).m.filter(x=>x.i).length;
+  const el=document.createElement("div");el.className="sheet";el.id="clearSheet";
+  el.innerHTML=`<form autocomplete="off"><h2>Clear chat?</h2><p class="mute" style="margin:0 0 6px">You can't undo this.</p>
+  <label class="opt"><input type="radio" name="k" value="me" checked><span><b>Clear for me</b><br><span class="mute" style="font-size:13px">Hides every message so far on all your devices. ${nm} still sees the whole chat on their side.</span></span></label>
+  <label class="opt"><input type="radio" name="k" value="all"${mineN?"":" disabled"}><span><b>Clear for me + unsend my messages</b><br><span class="mute" style="font-size:13px">${mineN?`Also deletes the ${mineN} message${mineN===1?"":"s"}${picN?` (${picN} photo${picN===1?"":"s"})`:""} you sent, so they disappear for ${nm} too. ${nm}'s own messages stay on their side (only they can delete those). ${nm} sees a note that you cleared it.`:"You haven't sent anything to unsend."}</span></span></label>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" data-x>Cancel</button><button class="go danger">Clear chat</button></div></form>`;
+  document.body.appendChild(el);const f=el.querySelector("form"),close=()=>{el.remove();removeEventListener("keydown",esc1)},esc1=e=>{if(e.key==="Escape")close()};addEventListener("keydown",esc1);
+  el.addEventListener("click",e=>{if(e.target===el||e.target.closest("[data-x]"))close()});
+  f.addEventListener("submit",e=>{e.preventDefault();e.stopPropagation();const k=(f.querySelector('input[name="k"]:checked')||{}).value;close();chatClear(k==="all")});
+  setTimeout(()=>{const b=f.querySelector("[data-x]");if(b)b.focus()},30)}
 function chatWipe(){if(db&&me){(CHAT[me]||{m:[]}).m.forEach(x=>{if(x.i)picRef(me,x.id).delete().catch(()=>{})});chatRef().set({json:"[]",m:[],read:(CHAT[me]||{}).read||0}).catch(()=>{})}}
 /* ---------- chat photos ----------
    Each photo is its own doc people/<uid>/pics/<message id> {d:"data:image/jpeg;base64,…", w, h, t}. The chat message only
@@ -2291,7 +2320,7 @@ const chatWhoIs=id=>id===me?"You":firstName(id)||"Them";
 const clip=(t,n)=>{t=String(t||"").replace(/\s+/g," ").trim();return t.length>n?t.slice(0,n-1)+"…":t};
 function chatQuote(r,byId){
   if(!r||typeof r!=="object"||typeof r.id!=="string")return "";
-  const o=byId[r.id],who=o?o.from:typeof r.f==="string"?r.f:"",txt=o?msgTxt(o):r.x;
+  const o=byId[r.id],who=o?o.from:typeof r.f==="string"?r.f:"",gone=!o&&who&&CHAT[who]&&CHAT[who].uns&&+r.at<=CHAT[who].uns,txt=o?msgTxt(o):gone?"Unsent message":r.x;
   return `<button type="button" class="rq" data-act="chatJump" data-id="${esc(r.id)}" aria-label="Go to the message this replies to"><b>${esc(who?chatWhoIs(who):"Message")}</b><span>${esc(clip(txt||"Original message",140))}</span></button>`;
 }
 function chatReBar(){
@@ -2301,7 +2330,7 @@ function chatReBar(){
 function chatRePaint(){const el=document.getElementById("chatRe");if(el)el.innerHTML=picBar()+chatReBar()}
 function chatHTML(){
   if(!buddyIds().length)return `<p class="mute chatempty">Once your duo signs in, you can text each other here.</p>`;
-  const all=chatAll();if(!all.length)return `<p class="mute chatempty">${chatReady?"No messages yet. Say hi 👋":"Loading messages…"}</p>`;
+  const all=chatAll();if(!all.length)return `<p class="mute chatempty">${!chatReady?"Loading messages…":chatClr()?"Chat cleared. New messages show up here.":"No messages yet. Say hi 👋"}</p>`;
   const list=ui.chatMore?all:all.slice(-CHAT_SHOW),multi=buddyIds().length>1;
   const lastMine=[...all].reverse().find(x=>x.from===me),seen=lastMine&&buddyIds().some(b=>CHAT[b]&&CHAT[b].read>=lastMine.t);
   const byId={};all.forEach(x=>{byId[x.id]=x});
@@ -2309,8 +2338,8 @@ function chatHTML(){
   list.forEach(x=>{
     const d=dk(new Date(x.t));if(d!==day){day=d;prev=null;out+=`<div class="chatday">${d===calToday()?"Today":d===addDays(calToday(),-1)?"Yesterday":esc(niceDate(d))}</div>`}
     const mine=x.from===me,join=prev&&prev.from===x.from&&x.t-prev.t<3e5;
-    if(x.s){out+=`<div class="msg sys"><span class="bub">${esc(mine?"You":firstName(x.from))} ${chatText(x.x)}</span><small class="mt">${chatTime(x.t)}</small></div>`;prev=null;return}
-    out+=`<div class="msg${mine?" me":""}${join?" join":""}${x.i?" pm":""}" data-mid="${esc(x.id)}">${!mine&&multi&&!join?`<small class="who2">${esc(firstName(x.from))}</small>`:""}<div class="brow"><span class="bub${x.i?" hp":""}${x.i&&!x.x&&!x.r&&!x.u?" po":""}">${chatQuote(x.r,byId)}${x.u?`<span class="urg">❗ Important</span>`:""}${x.i?picHTML(x):""}${x.x?`<span class="bt">${chatText(x.x)}</span>`:""}</span><button type="button" class="rbtn" data-act="chatReply" data-id="${esc(x.id)}" aria-label="Reply" title="Reply">${RE_IC}</button></div><small class="mt">${chatTime(x.t)}${mine&&x===lastMine?(x.pend?" · Sending photo…":CHAT[me]&&CHAT[me].pending?" · Sending…":seen?" · Seen":""):""}</small></div>`;
+    if(x.s){out+=`<div class="msg sys"><span class="bub">${esc(mine?"You":firstName(x.from))} ${chatText(mine?x.x.replace(/\btheir messages\b/,"your messages"):x.x)}</span><small class="mt">${chatTime(x.t)}</small></div>`;prev=null;return}
+    out+=`<div class="msg${mine?" me":""}${join?" join":""}${x.i?" pm":""}" data-mid="${esc(x.id)}">${!mine&&multi&&!join?`<small class="who2">${esc(firstName(x.from))}</small>`:""}<div class="brow"><span class="bub${x.i?" hp":""}${x.i&&!x.x&&!x.r&&!x.u?" po":""}">${chatQuote(x.r&&{...x.r,at:x.t},byId)}${x.u?`<span class="urg">❗ Important</span>`:""}${x.i?picHTML(x):""}${x.x?`<span class="bt">${chatText(x.x)}</span>`:""}</span><button type="button" class="rbtn" data-act="chatReply" data-id="${esc(x.id)}" aria-label="Reply" title="Reply">${RE_IC}</button></div><small class="mt">${chatTime(x.t)}${mine&&x===lastMine?(x.pend?" · Sending photo…":CHAT[me]&&CHAT[me].pending?" · Sending…":seen?" · Seen":""):""}</small></div>`;
     prev=x;
   });
   return out;
@@ -2337,7 +2366,7 @@ function chatGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollH
 function chatOpened(){const el=document.getElementById("chatLog");if(el)el.scrollTop=el.scrollHeight;const i=document.getElementById("chatIn");if(i&&i.value)chatGrow(i);chatMarkRead()}
 V.chat=()=>{
   const b=buddyIds(),first=b[0]||"",lk=myLock(),bl=b.map(id=>[id,mgLock(buddies[id],id)]).filter(x=>x[1]);
-  const head=`<div class="row chathead">${b.length?b.map(id=>`<span class="av b">${initial(id)}${pdot(id)}</span>`).join(""):`<span class="av b">?</span>`}<span class="grow"><b>${esc(chatWho())}</b><br><span class="pres" data-pres="${esc(first)}"></span></span>${first?callBtn(first):""}</div>`;
+  const head=`<div class="row chathead">${b.length?b.map(id=>`<span class="av b">${initial(id)}${pdot(id)}</span>`).join(""):`<span class="av b">?</span>`}<span class="grow"><b>${esc(chatWho())}</b><br><span class="pres" data-pres="${esc(first)}"></span></span>${first?callBtn(first):""}${first&&!lk?`<button class="clrbtn" data-act="chatClear" title="Clear chat" aria-label="Clear chat"${chatAll().length?"":" disabled"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Clear</span></button>`:""}</div>`;
   if(lk){const imp=impFor(lk);return `<section class="card wide chat" data-item="chat">${head}${imp.length?`<div class="imppin">${imp.slice().reverse().map(x=>`<div class="impm"><div class="imph">❗ Important from ${esc(firstName(x.from))}<small>${chatTime(x.t)}</small></div><div class="impx">${x.s?esc(firstName(x.from))+" ":""}${chatText(msgTxt(x))}</div></div>`).join("")}</div>`:""}<div class="lockcard"><div class="lk">🔒</div><p class="mute" style="margin:10px 0 0">Chat's locked till you finish</p><p class="goal">${esc(lk.text)}</p><p class="mute" style="margin:0">Opens by itself at ${chatTime(lk.until)}. Anything ${esc(chatWho())} tags Important shows up here and on your study screen.</p>
    <div class="row"><button class="go" data-act="mgDone">✓ I finished it</button><button data-act="mgOff">Unlock anyway</button></div><p class="mute" style="font-size:12.5px;margin-top:10px">Unlock anyway opens chat now and tells ${esc(chatWho())} you did. Calls always work.</p></div></section>`}
   return `<section class="card wide chat" data-item="chat">${head}
@@ -2405,7 +2434,7 @@ function themeMaker(){const d=ui.themeDraft;if(!d)return "";const T=customTheme(
   ${cr<2.2||ci<4.5?`<p class="tm-warn">Heads up: ${cr<2.2?"the main accent is hard to see on this background":"text may be hard to read on this background"}. Try a ${T.dark?"brighter":"darker"} colour.</p>`:""}
   <div class="row" style="margin-top:10px"><button class="go" data-act="tmSave">Use my theme</button><button data-act="tmCancel">Cancel</button></div></div>`}
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&(S.theme||"ocean")===k)).join("")}${S.customTheme?themeTile("custom",customTheme(S.customTheme),!ui.themeDraft&&S.theme==="custom"):""}<button class="tile tm-new" data-act="tmOpen"><b>${S.customTheme?"Edit my theme":"Make your own"}</b><span style="display:flex;gap:4px">${["#f472b6","#facc15","#4ade80","#38bdf8","#a78bfa"].map(c=>`<i style="width:18px;height:18px;border-radius:50%;background:${c}"></i>`).join("")}</span><span class="mute" style="font-size:12px">Colour palette</span></button></div>${themeMaker()}</section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Nickname your buddy sees if your name doesn't load<br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: lock-2 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<p class="mute">App version: clear-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 <section class="card"><h2>Home page</h2><p class="mute" style="margin-top:-6px">A soft Krishna and lotus glow behind the dots on Today.</p><button data-act="heroK" aria-pressed="${S.heroKrishna!==false}">${S.heroKrishna===false?"Show Krishna on Today":"Hide Krishna on Today"}</button></section><section class="card"><h2>Chat</h2><p class="mute" style="margin-top:-6px">${chatOff()?"Chat is hidden: no tab, no popups, no unread count. Messages still arrive and wait for you.":"Hide the Chat tab, popups and unread count while you focus. Messages still arrive, and you'll see them all when you turn it back on."}</p><div class="row"><button class="${chatOff()?"go":""}" data-act="chatHide" aria-pressed="${chatOff()}">${chatOff()?"Show Chat again":"Hide Chat"}</button></div><p class="mute">Just for you. ${esc(chatWho())} can still text you.</p></section>
 <section class="card"><h2>Micro goals</h2><p class="mute" style="margin-top:-6px">When you start studying, the app picks one small goal from your assignment. Chat and its unread count stay hidden till you tick it off.</p><button class="${S.mgOn?"go":""}" data-act="mgToggle" aria-pressed="${!!S.mgOn}">${S.mgOn?"On · turn off":"Turn on"}</button>
  <details class="rules"><summary>When does it unlock?</summary><ol><li>You tick the goal off.</li><li>You hit <b>Unlock anyway</b>. ${esc(capW())} gets a message saying you did.</li><li>You pause, go on a break or stop the timer.</li><li>The focus block runs out (plus 10 minutes), and never more than 2 hours after you set the goal. So a session you forget to stop, or the app closing, can't keep it locked.</li></ol><p class="mute" style="font-size:13px">While it's locked you won't see chat or the unread count. The app suggests the goal from the assignment you're studying for; you can swap or edit it. If ${esc(capW())} tags a message <b>❗ Important</b> (or calls), that one message pops up on your study screen and sits pinned on the lock, but the rest of chat stays locked. They get ${IMP_MAX} Important tags per session.</p><p class="mute" style="font-size:13px">No goal, no lock. It never locks outside a study session. Just for you: ${esc(capW())} turns theirs on for themselves. Calls always work.</p></details></section>
@@ -2750,6 +2779,7 @@ const ACT={
   picClose:()=>picClose(),
   chatReplyX:()=>{ui.reply=null;chatRePaint();const i=document.getElementById("chatIn");if(i)i.focus({preventScroll:true})},
   chatJump:id=>chatJump(id),
+  chatClear:()=>chatClearSheet(),
   chatMore:()=>{ui.chatMore=true;const el=document.getElementById("chatLog");if(el){const h=el.scrollHeight;el.innerHTML=chatHTML();el.scrollTop=el.scrollHeight-h}},
   peekDay:n=>{if(!peek||!buddies[peek.id])return;const t=today(buddies[peek.id]),d=+n===0?t:addDays(ui.peekDay&&ui.peekDay<=t?ui.peekDay:t,+n);if(d<=t){ui.peekDay=d;render()}},
   peekGo:d=>{if(peek&&/^\d{4}-\d{2}-\d{2}$/.test(d)){ui.peekDay=d;render()}},
