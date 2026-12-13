@@ -1,0 +1,32 @@
+# Ships every push to main to Firebase Hosting as well, so the app is also live at
+# https://duo-tracker-5dca7.web.app (for networks that block github.io).
+# GitHub Pages keeps serving https://asvp1508.github.io/duo-tracker/ from main as before.
+# Only hosting is deployed: Firestore rules are never touched by this workflow.
+name: Deploy to Firebase Hosting
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip if the deploy key isn't set up yet
+        id: key
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then
+            echo "::warning::FIREBASE_SERVICE_ACCOUNT secret is missing, so nothing was deployed to Firebase. See README."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        if: steps.key.outputs.ok == 'true'
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: duo-tracker-5dca7
+          channelId: live
