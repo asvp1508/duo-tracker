@@ -1,0 +1,18 @@
+# Third address for networks that block github.io and web.app.
+# No build step: Netlify serves the repo root as-is and redeploys on every push to main.
+[build]
+  publish = "."
+  command = ""
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
