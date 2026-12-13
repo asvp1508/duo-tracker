@@ -672,10 +672,22 @@ section.kqboss{margin-top:0}
 .kqpm{display:flex;flex-direction:column;gap:3px;width:100%;margin-top:auto;padding-top:4px}.kqpm i{height:5px;border-radius:3px;background:var(--line)}.kqpm i.on{background:color-mix(in srgb,var(--sun1) 45%,var(--line))}.kqpm i.lv{background:var(--ok)}
 .kqlg{display:flex;gap:12px;font-size:.78rem;font-weight:600;flex-wrap:wrap}.kqlg span{display:inline-flex;align-items:center;gap:5px}.kqlg i{width:14px;height:5px;border-radius:3px;background:var(--line)}.kqlg i.on{background:color-mix(in srgb,var(--sun1) 45%,var(--line))}.kqlg i.lv{background:var(--ok)}
 .kqmirror{margin:8px 0 4px;font-size:.9rem}
+.kqstages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 0}.kqstages span{display:flex;flex-direction:column;gap:1px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);font-size:.74rem;font-weight:700;color:var(--mute)}.kqstages span small{font-size:.66rem;font-weight:800;opacity:.8}.kqstages span.done{color:var(--ink);border-color:color-mix(in srgb,var(--ok) 50%,var(--line))}.kqstages span.cur{color:var(--ink);border-color:var(--sun1);box-shadow:0 0 0 1px var(--sun1) inset;background:color-mix(in srgb,var(--sun1) 12%,transparent)}
+.kqact{margin-top:10px;font-size:.9rem}.kqact b{font-size:.95rem}
+.kqpd.done{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}.kqpd.done small{color:var(--ok)}.kqpd.next{border-style:dashed;border-color:var(--blue)}.kqpd.next small{color:var(--blue)}.kqpd .kqpl{font-size:.7rem;font-weight:700;color:var(--mute);margin-top:auto}
+.kqlg i.dn{background:var(--ok)}.kqlg i.nw{background:var(--sun1)}.kqlg i.nx{background:var(--blue)}
+.kqnextpick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 14px;border-radius:12px;border:1px dashed var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent);font-size:.92rem}
+.kqbrbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.kqcall2{display:flex;flex-direction:column;gap:10px}.kqcall2 .kqk{color:var(--sun1)}
+.kqcks{display:flex;flex-wrap:wrap;gap:6px}.kqcks button{min-height:38px;padding:6px 12px;font-weight:700;font-size:.88rem}.kqcks button.on{border-color:var(--sun1);box-shadow:0 0 0 1px var(--sun1) inset;background:color-mix(in srgb,var(--sun1) 14%,transparent)}.kqcks button small{font-weight:600;color:var(--mute);margin-left:4px}
+.kqcallv{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.kqcallv input{max-width:150px}.kqcallv input[name=v][type=text]{max-width:none;flex:1;min-width:200px}
+.kqshot{font-size:1.25rem;font-weight:800;line-height:1.3}.kqbar2{height:8px;border-radius:5px;background:var(--line);overflow:hidden;max-width:420px}.kqbar2 i{display:block;height:100%;background:var(--sun1);border-radius:5px}
+.kqres{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--panel2) 70%,transparent);border:1px solid var(--line)}.kqres.hit{border-color:color-mix(in srgb,var(--ok) 60%,var(--line))}.kqres b.pts{font-size:1.1rem}
+.kqtodaycall{padding:14px 16px}
 .kqtodaytr{display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap}.kqtodaytr .grow{min-width:200px}.kqtodaytr .kqk{color:var(--sun1)}.kqtodaytr b{font-size:1.02rem}
 @media (max-width:720px){
  .kqtrgrid{grid-template-columns:1fr;gap:14px}.kqtrl h2{font-size:1.45rem}.kqsit{padding:14px 12px;margin:0 -4px}.kqsq{font-size:1.08rem}
- .kqpath{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .kqpath{grid-template-columns:repeat(3,minmax(0,1fr))}.kqstages{grid-template-columns:repeat(2,minmax(0,1fr))}
  .kqscore{align-items:flex-start;text-align:left;flex-direction:row;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.kqscore .big{font-size:2rem}
  .kqsteps{grid-template-columns:repeat(2,minmax(0,1fr))}
  .kqgs{grid-template-columns:1fr}.kqgcol{flex-direction:row;flex-wrap:wrap;align-items:center}.kqgcol small{width:64px}.kqgcol button{flex:1}
@@ -3273,8 +3285,8 @@ const kqLean=(tr,i)=>{const s=kqLT(tr).s[i];return Array.isArray(s)?s[0]:0};
 const kqView=(tr,i)=>{const s=kqLT(tr).s[i];return Array.isArray(s)?s[1]:s};
 const kqGuna=w=>(KQ_G.find(g=>g[2].includes(w))||[""])[0];
 const KQ_PAUSE=10*6e4;
-const kqOf=X=>{const k=X&&X.kq||{};return {wk:k.wk||{},n:k.n||{},pz:k.pz||{},bet:k.bet||{},ver:k.ver||{},calls:Array.isArray(k.calls)?k.calls:[],ans:k.ans||{},steady:k.steady||{},boss:k.boss||{},nudged:k.nudged||{},pause:k.pause||null,skip:k.skip||"",tr:k.tr||{}}};
-const kqMe=()=>{S.kq=Object.assign({wk:{},n:{},pz:{},bet:{},ver:{},calls:[],ans:{},steady:{},boss:{},nudged:{},tr:{}},S.kq||{});["wk","n","pz","bet","ver","ans","steady","boss","nudged","tr"].forEach(k=>{if(!S.kq[k]||typeof S.kq[k]!=="object")S.kq[k]={}});if(!Array.isArray(S.kq.calls))S.kq.calls=[];return S.kq};
+const kqOf=X=>{const k=X&&X.kq||{};return {wk:k.wk||{},n:k.n||{},pz:k.pz||{},bet:k.bet||{},ver:k.ver||{},calls:Array.isArray(k.calls)?k.calls:[],ans:k.ans||{},steady:k.steady||{},boss:k.boss||{},nudged:k.nudged||{},pause:k.pause||null,skip:k.skip||"",tr:k.tr||{},wt:k.wt||{},call:k.call||{}}};
+const kqMe=()=>{S.kq=Object.assign({wk:{},n:{},pz:{},bet:{},ver:{},calls:[],ans:{},steady:{},boss:{},nudged:{},tr:{},wt:{},call:{}},S.kq||{});["wk","n","pz","bet","ver","ans","steady","boss","nudged","tr","wt","call"].forEach(k=>{if(!S.kq[k]||typeof S.kq[k]!=="object")S.kq[k]={}});if(!Array.isArray(S.kq.calls))S.kq.calls=[];return S.kq};
 const kqW=(K,w)=>K.wk[w]||{};
 const kqWeekOf=d=>{const g=parseD(d).getDay();return addDays(d,g===0?-6:1-g)};
 const kqDow=d=>parseD(d).getDay();
@@ -3292,15 +3304,81 @@ function kqSeason(d){d=d||today();const all=[kqOf(S),...buddyIds().map(b=>kqOf(b
   if(!all.length)return {on:false,num:1,day:1,start:d};const f=all[0]<=d?all[0]:d,k=kqDiff(f,d),num=Math.floor(k/18);return {on:true,num:num+1,day:k%18+1,start:addDays(f,num*18)}}
 const kqPhase=day=>KQ_PH.filter(p=>day>=p[0]).pop();
 const kqDayOfSeason=d=>kqSeason(d).day;
-function kqPts(K,w,B,upto){let p=0;for(let i=0;i<(upto??7);i++){const d=addDays(w,i),x=K.n[d],sd=kqStarted(K)?kqDayOfSeason(d):1;
-    if(x){p+=10;if(x.h===1)p+=5*kqMult(kqStreakAt(K,d))*(sd>=13?2:1);if(x.t===1)p+=10}
+/* ---------- One trait a week (from Monday 14 Dec 2026) ----------
+   Each Monday-to-Sunday week works one trait instead of one a day. You pick next week's on the weekend; if you don't,
+   it's the next one in line you haven't done yet this round. Days 1-2 notice it, 3-5 do it on purpose, 6 take it where
+   it's hard, 7 look back. One situation opens each day Mon to Sat (missed ones stay open to catch up).
+   Data: S.kq.wt{<monday>:traitId} (only weeks you picked), S.kq.wk[w].act (your one action that week). Older days keep the 18-day season. */
+const KQ_WSTART="2026-12-14";
+const kqIsWk=d=>(d||today())>=KQ_WSTART;
+const kqWD=d=>kqDiff(kqWeekOf(d),d)+1;
+const KQ_ST=[[1,"Notice it","Days 1-2"],[3,"Do it on purpose","Days 3-5"],[6,"Where it's hard","Day 6"],[7,"Look back","Sunday"]];
+const kqStage=wd=>KQ_ST.filter(s=>wd>=s[0]).pop();
+const kqTrById=id=>KQ_TR.find(x=>x.id===id);
+/* every week from the start up to w: its trait, whether you picked it, its place in the round */
+function kqWeeks(K,w){const out=[];let used=new Set(),num=1,last=-1;
+  for(let x=KQ_WSTART;x<=w;x=addDays(x,7)){if(used.size>=18){used=new Set();num++}
+    let tr=K.wt[x]&&kqTrById(K.wt[x]),picked=!!tr;
+    if(!tr){for(let k=1;k<=18;k++){const c=KQ_TR[(last+k+18)%18];if(!used.has(c.id)){tr=c;break}}}
+    used.add(tr.id);last=KQ_TR.indexOf(tr);out.push({w:x,tr,picked,n:used.size,num,used:new Set(used)})}
+  return out}
+const kqWI=(K,w)=>kqWeeks(K,w<KQ_WSTART?KQ_WSTART:w).pop();
+/* the trait a given day counts toward */
+const kqTrOn=(d,K)=>kqIsWk(d)?kqWI(K||kqOf(S),kqWeekOf(d)).tr:kqTrOf(kqDayOfSeason(d));
+/* doubles: pauses in the middle stretch, reins at the end */
+const kqPzX=d=>kqIsWk(d)?(kqWD(d)>=3&&kqWD(d)<=5?2:1):(()=>{const sd=kqDayOfSeason(d);return sd>=7&&sd<13?2:1})();
+const kqRnX=d=>kqIsWk(d)?(kqWD(d)>=6?2:1):(kqDayOfSeason(d)>=13?2:1);
+/* your answers to this week's trait, gathered across the week's days */
+function kqWAns(K,w,id){const a={};for(let i=0;i<7;i++){const q=K.tr[addDays(w,i)];if(q&&q.t===id)Object.assign(a,q.a||{})}return a}
+/* what the day asks of you, by stage */
+function kqStageDo(tr,wd,act){const n=tr.n.toLowerCase(),A=act||tr.do;
+  return wd<=2?[`Just notice it. Catch the moments today where ${n} was on the line. No fixing yet.`,`Did you catch a moment where ${n} was on the line?`]
+   :wd<=5?[A,tr.ask]:wd===6?[`Take it where it's hardest: ${A.replace(/^./,c=>c.toLowerCase())}`,`Did you do it even where it was hard?`]
+   :[`Look back: where did ${n} show up this week, and where didn't it?`,tr.ask]}
+/* ---------- Call your shot ----------
+   Before noon (or the evening before) you call one thing about your day that the app can check against what it already logs.
+   It doesn't score whether you were good; it scores whether you knew yourself. Called it (close): +15. Did a lot more than you
+   called: +5. Fell short: 0, never minus. A "my word" call the app can't see scores +5 whichever way you answer, so it can't be gamed
+   and honesty never costs. Data: S.kq.call{day:{k,v,sub,at,kept}}. Bedtime settles once the next morning's sleep is logged. */
+const KQ_CK={study:["Study minutes","Minutes of study, from your timer"],bed:["In bed by","From your sleep log"],todo:["To-dos finished","Ticked off that day"],gym:["Workout","Any gym set or workout logged"],word:["My word","The app can't check this one"]};
+const KQ_TRCK={fear:["word","todo"],truth:["word","todo"],control:["bed","study"],learn:["study","todo"],show:["study","gym"],effort:["study","todo"],steady:["bed","study"],calm:["word","bed"],patience:["word","study"],forgive:["word"],speech:["word"],gossip:["word"],compassion:["word","todo"],humble:["word","todo"],content:["word","gym"],resolve:["todo","gym"],give:["word","todo"],serve:["todo","word"]};
+const kqCkFor=tr=>{const a=KQ_TRCK[tr.id]||["study"];return [...a,...Object.keys(KQ_CK).filter(k=>!a.includes(k))]};
+const kqBm=t=>{const m=/^(\d{1,2}):(\d\d)/.exec(t||"");if(!m)return null;let v=+m[1]*60+ +m[2];if(v<12*60)v+=1440;return v};
+const kqHm=v=>{v=((v%1440)+1440)%1440;const h=Math.floor(v/60),m=v%60;return `${h%12||12}:${String(m).padStart(2,"0")} ${h<12?"AM":"PM"}`};
+const kqStudyMin=(X,d,sub)=>Math.round((X.time||[]).concat(X===S&&S.timer?[S.timer]:[]).filter(e=>e.cat==="Study"&&(!sub||e.subjectId===sub)&&dayOf(e.start,X)===d).reduce((a,e)=>a+entryMs(e),0)/6e4);
+const kqTodoN=(X,d)=>(X.todos||[]).filter(x=>x.done&&x.doneOn===d).length;
+const kqGymN=(X,d)=>(X.sets||[]).filter(x=>x.date===d).length+movesOf(X).filter(x=>x.date===d).length;
+const kqCallTxt=(c,X)=>c.k==="study"?`${c.v} min of study${c.sub&&subjOf(X||S,c.sub)?" on "+subjOf(X||S,c.sub).name:""}`:c.k==="bed"?`In bed by ${kqHm(kqBm(c.v))}`:c.k==="todo"?`${c.v} to-do${+c.v===1?"":"s"} finished`:c.k==="gym"?"A workout logged":`“${c.v}”`;
+/* where a call stands: live (day still going), wait (needs a log), open (word call, answer it), hit / over / short / word (settled) */
+function kqCallRes(X,d){const K=kqOf(X),c=K.call[d];if(!c)return null;const t=today(X),past=d<t;
+  if(c.k==="word")return c.kept===0||c.kept===1?{st:"word",pts:5}:{st:"open",pts:0};
+  if(c.k==="bed"){const e=(X.sleep||[]).find(x=>x.date===addDays(d,1)),v=kqBm(c.v);if(!e||kqBm(e.bed)==null)return {st:past?"wait":"live",pts:0};const a=kqBm(e.bed);
+    return {a:kqHm(a),...(a<=v+15&&a>=v-60?{st:"hit",pts:15}:a<v-60?{st:"over",pts:5}:{st:"short",pts:0})}}
+  if(c.k==="gym"){const a=kqGymN(X,d);return a?{a,st:"hit",pts:15}:{a,st:past?"short":"live",pts:0}}
+  const v=+c.v||0,a=c.k==="study"?kqStudyMin(X,d,c.sub):kqTodoN(X,d);
+  if(!past)return {a,st:"live",pts:0};
+  const lo=c.k==="study"?v-Math.max(10,v*.15):v,hi=c.k==="study"?v+Math.max(15,v*.3):v+1;
+  return {a,...(a>=lo&&a<=hi?{st:"hit",pts:15}:a>hi?{st:"over",pts:5}:{st:"short",pts:0})}}
+const kqCallPts=(X,d)=>{const r=kqCallRes(X,d);return r?r.pts:0};
+const kqCallStreak=K=>{const t=today();let d=K.call[t]?t:addDays(t,-1),n=0;while(K.call[d]){n++;d=addDays(d,-1)}return n};
+/* your usual, from the last 14 days, shown as a hint next to the box (not prefilled, so it doesn't anchor you) */
+function kqUsual(X,k,sub){const t=today(X),ds=[...Array(14)].map((_,i)=>addDays(t,-1-i));
+  if(k==="study"){const v=ds.map(d=>kqStudyMin(X,d,sub)).filter(x=>x>0);return v.length?`usually ${Math.round(v.reduce((a,b)=>a+b,0)/v.length/5)*5} min on days you study`:""}
+  if(k==="todo"){const v=ds.map(d=>kqTodoN(X,d));const n=v.reduce((a,b)=>a+b,0);return n?`usually ${(n/14).toFixed(1)} a day`:""}
+  if(k==="bed"){const v=(X.sleep||[]).filter(e=>ds.includes(addDays(e.date,-1))).map(e=>kqBm(e.bed)).filter(x=>x!=null);return v.length?`usually in bed around ${kqHm(Math.round(v.reduce((a,b)=>a+b,0)/v.length/5)*5)}`:""}
+  if(k==="gym"){const n=ds.filter(d=>kqGymN(X,d)).length;return `worked out ${n} of the last 14 days`}return ""}
+const KQ_RES={hit:["Called it","You knew yourself. That's the game."],over:["Did more than you called","Good day, but you sold yourself short. Call it higher next time."],short:["Fell short of your call","Nothing lost. Call what you'll really do: calling a rough day right still scores full."],word:["Answered","Your word, your answer. Same points either way."],wait:["Waiting on your sleep log","Log last night's sleep and this settles."],live:["Still going",""],open:["Did you keep your word?",""]};
+function kqPts(K,w,B,upto){let p=0;for(let i=0;i<(upto??7);i++){const d=addDays(w,i),x=K.n[d],st=kqStarted(K);
+    const wk=kqIsWk(d);
+    if(x&&!wk){p+=10;if(x.h===1)p+=5*kqMult(kqStreakAt(K,d))*(st?kqRnX(d):1);if(x.t===1)p+=10}
+    if(wk&&K.call[d])p+=kqCallPts(S,d);
     const tq=K.tr[d];if(tq&&tq.a)p+=5*Math.min(3,Object.keys(tq.a).length);
-    p+=5*(sd>=7&&sd<13?2:1)*Math.min(3,+K.pz[d]||0);
-    const bt=K.bet[d];if(bt&&bt.done){p+=10;if(B&&B.ver[d])p+=5}
+    p+=5*(st?kqPzX(d):1)*Math.min(3,+K.pz[d]||0);
+    const bt=!wk&&K.bet[d];if(bt&&bt.done){p+=10;if(B&&B.ver[d])p+=5}
     if(B){if(Object.keys(K.ver).includes(d)&&B.bet[d])p+=5;if(K.steady[d])p+=5}
     p+=5*Math.min(3,Object.values(K.ans).filter(a=>a&&a.at&&dayOf(a.at)===d).length)}
-  const W=kqW(K,w);if(W.area)p+=5;if(W.give&&W.give.rule)p+=5;if(W.deb&&W.deb.f)p+=10;if(K.boss[w])p+=10;return Math.round(p)}
-function kqTotal(K,B){const ws=new Set(Object.keys(K.wk));Object.keys(K.n).concat(Object.keys(K.pz),Object.keys(K.bet),Object.keys(K.tr)).forEach(d=>ws.add(kqWeekOf(d)));let t=0;ws.forEach(w=>t+=kqPts(K,w,B));return t}
+  const W=kqW(K,w);if(W.area||W.act)p+=5;if(W.give&&W.give.rule)p+=5;if(W.deb&&W.deb.f)p+=10;if(K.boss[w])p+=10;return Math.round(p)}
+function kqTotal(K,B){const ws=new Set(Object.keys(K.wk));Object.keys(K.n).concat(Object.keys(K.pz),Object.keys(K.bet),Object.keys(K.tr),Object.keys(K.call)).forEach(d=>ws.add(kqWeekOf(d)));let t=0;ws.forEach(w=>t+=kqPts(K,w,B));return t}
 const kqLastReport=K=>Object.keys(K.n).sort().pop()||"";
 const kqShort=d=>parseD(d).toLocaleDateString(undefined,{weekday:"short"});
 const kqTag=p=>KQ_P[p]?`<span class="kqtag kq-${p}">${esc(KQ_P[p].n)}</span>`:"";
@@ -3321,15 +3399,15 @@ function kqBossFor(w){const ks=[kqOf(S),...buddyIds().slice(0,1).map(b=>kqOf(bud
 const KQ_HORSE=`<path class="hb" d="M10 20c0-6 6-9 16-9 6 0 10-2 13-6l3-3 5 1 3 3-1 3-5 1-3 5c0 6-3 9-8 10H18c-5 0-8-2-8-5z"/><path class="hm" d="M37 5c1 4 0 8-3 11"/><path class="ht" d="M11 18c-5 1-8 5-9 11 3-2 5-4 8-6"/><g class="hl"><path class="l1" d="M17 26l-3 12"/><path class="l2" d="M21 26l2 12"/><path class="l3" d="M33 25l-2 13"/><path class="l4" d="M37 24l4 13"/></g>`;
 function kqChariot(){const sn=kqSeason(),H=kqHorses(),t=today(),ids=[me,...buddyIds().slice(0,1)];
   const mom=ids.reduce((a,id)=>{const K=id===me?kqOf(S):kqOf(buddies[id]);return a+[0,1,2].filter(i=>K.n[addDays(t,-i)]).length},0)/(3*ids.length);
-  const flags=Object.keys(kqOf(S).boss).filter(w=>w>=kqWeekOf(sn.start)&&w<=addDays(sn.start,18)).length;
-  const tx=40+(sn.day-1)/17*550,x=40+Math.max(6,tx-294),speed=mom>=.66?"fast":mom>=.33?"trot":"walk";
+  const WK=kqIsWk(t),N=WK?7:18,pos=WK?kqWD(t):sn.day,flags=WK?Object.keys(kqOf(S).boss).filter(w=>w>=KQ_WSTART).length:Object.keys(kqOf(S).boss).filter(w=>w>=kqWeekOf(sn.start)&&w<=addDays(sn.start,18)).length;
+  const tx=40+(pos-1)/(N-1)*550,x=40+Math.max(6,tx-294),speed=mom>=.66?"fast":mom>=.33?"trot":"walk";
   const hp=[[100,92],[162,88],[224,92],[132,116],[194,116]];
-  return `<div class="kqscene ${speed}" role="img" aria-label="Your chariot on day ${sn.day} of 18. ${KQ_H.map(([k,l])=>l+" "+H[k].st).join(", ")}.">
+  return `<div class="kqscene ${speed}" role="img" aria-label="Your chariot on day ${pos} of ${N}. ${KQ_H.map(([k,l])=>l+" "+H[k].st).join(", ")}.">
   <svg viewBox="0 0 640 210" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="kqSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sun1);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sun1);stop-opacity:0"/></linearGradient></defs>
    <rect width="640" height="160" fill="url(#kqSky)"/><circle cx="560" cy="56" r="26" style="fill:var(--sun1)" opacity=".55"/>
    <path d="M0 120 Q120 96 240 112 T480 104 T640 110 V160 H0z" style="fill:var(--line)" opacity=".7"/>
    <rect y="158" width="640" height="52" style="fill:var(--panel2)"/><path d="M0 158H640" style="stroke:var(--line)" stroke-width="2"/>
-   ${[...Array(18)].map((_,i)=>{const px=40+i/17*550;return `<g class="kqtick${i+1<sn.day?" past":i+1===sn.day?" now":""}"><path d="M${px} 176v${i%6===0?14:8}"/>${i%6===0||i===17?`<text x="${px}" y="202">${i+1}</text>`:""}</g>`}).join("")}
+   ${[...Array(N)].map((_,i)=>{const px=40+i/(N-1)*550;return `<g class="kqtick${i+1<pos?" past":i+1===pos?" now":""}"><path d="M${px} 176v${WK||i%6===0?14:8}"/>${WK?`<text x="${px}" y="202">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][i]}</text>`:i%6===0||i===17?`<text x="${px}" y="202">${i+1}</text>`:""}</g>`}).join("")}
    <g class="kqdust">${[0,1,2,3,4].map(i=>`<circle cx="${x-10-i*14}" cy="${152-i%2*4}" r="${5-i*.6}"/>`).join("")}</g>
    <g transform="translate(${x-40} 0)"><g class="kqhorses">${KQ_H.map(([k,l],i)=>{const [hx,hy]=hp[i],st=H[k].st;return `<g class="kqhorse ${st} h${i}" transform="translate(${hx} ${hy}) scale(1.25)"><g class="kqhg">${KQ_HORSE}</g></g>`}).join("")}</g>
     <path d="M60 136L120 128" class="kqpole"/>
@@ -3341,33 +3419,35 @@ function kqChariot(){const sn=kqSeason(),H=kqHorses(),t=today(),ids=[me,...buddy
 /* the nightly check-in: rating, a word, reins (if you have one), effort bet (if you made one), one optional sentence */
 function kqBox(d,mode){const K=kqOf(S),t=today(),w=kqWeekOf(d),x=K.n[d],B=kqBK(),rule=kqRule(K,w,B),reins=kqReinsOf(K,w).t,bet=K.bet[d];
   const dr=ui.kq&&ui.kq.d===d?ui.kq:null,compact=mode==="today",night=d===t?"Tonight":d===addDays(t,-1)?"Last night":niceDate(d);
-  if(x&&!dr){const rough=x.s<=2||x.h===0;return `<div class="kqbox done" data-kqbox="${d}" data-mode="${mode}"><div class="row" style="align-items:flex-start;gap:12px"><span class="kqsealed" aria-hidden="true">${icon("dharma")}</span><div class="grow"><b>${night}: reported</b><p class="mute" style="margin:2px 0 0">${x.s}/5 on your duty · <span class="kqg ${kqGuna(x.g)}">${esc(x.g)}</span>${x.h===1?" · held the reins":x.h===0?" · slipped, owned it":""}${x.t===1?` · lived ${esc(kqTrOf(kqDayOfSeason(d)).n.toLowerCase())}`:x.t===0?` · missed ${esc(kqTrOf(kqDayOfSeason(d)).n.toLowerCase())}, owned it`:""}${bet&&bet.done?" · effort bet done":""}${x.line?` · “${esc(x.line)}”`:""}</p></div><button class="ghost" data-act="kqEdit" data-id="${d}">Edit</button></div>${rough&&!compact?kqDropHTML(kqDrop(d),"Rough one. Coach says"):""}</div>`}
+  if(x&&!dr){const rough=x.s<=2||x.h===0;return `<div class="kqbox done" data-kqbox="${d}" data-mode="${mode}"><div class="row" style="align-items:flex-start;gap:12px"><span class="kqsealed" aria-hidden="true">${icon("dharma")}</span><div class="grow"><b>${night}: reported</b><p class="mute" style="margin:2px 0 0">${x.s}/5 on your duty · <span class="kqg ${kqGuna(x.g)}">${esc(x.g)}</span>${x.h===1?" · held the reins":x.h===0?" · slipped, owned it":""}${x.t===1?` · lived ${esc(kqTrOn(d).n.toLowerCase())}`:x.t===0?` · missed ${esc(kqTrOn(d).n.toLowerCase())}, owned it`:""}${bet&&bet.done?" · effort bet done":""}${x.line?` · “${esc(x.line)}”`:""}</p></div><button class="ghost" data-act="kqEdit" data-id="${d}">Edit</button></div>${rough&&!compact?kqDropHTML(kqDrop(d),"Rough one. Coach says"):""}</div>`}
   const v=dr||{},can=v.s&&v.g,open=!compact||v.s;
   const back=!x&&!dr&&d===t&&(()=>{const L=kqLastReport(K);return L&&L<addDays(t,-2)})();
   return `<form class="kqbox${compact?" compact":""}" data-kqbox="${d}" data-mode="${mode}" data-form="kqNight" autocomplete="off"><input type="hidden" name="d" value="${d}">
-  <div class="kqhd"><span class="kqk">${night}'s check-in</span><span class="mute">${rule?`Your duty: <b class="kqrule">${esc(rule.rule)}</b>`:kqW(K,w).area?`Your battlefield: <b class="kqrule">${esc(kqW(K,w).area)}</b>`:"How did you hold up today?"}</span></div>
+  <div class="kqhd"><span class="kqk">${night}'s ${kqIsWk(d)?"journal":"check-in"}</span><span class="mute">${kqIsWk(d)?`This week: <b class="kqrule">${esc(kqTrOn(d).n)}</b>${kqW(K,w).act?` · your action: <b class="kqrule">${esc(kqW(K,w).act)}</b>`:""}`:rule?`Your duty: <b class="kqrule">${esc(rule.rule)}</b>`:kqW(K,w).area?`Your battlefield: <b class="kqrule">${esc(kqW(K,w).area)}</b>`:"How did you hold up today?"}</span></div>
   ${back?`<p class="kqback">Welcome back. Nothing to make up: your points are all still here, and a new streak starts tonight.</p>`:""}
   <div class="kqq"><span class="kql">How well did you hold your duty?</span><div class="kqs" role="radiogroup" aria-label="How well you held your duty, 1 to 5">${KQ_S.map(([n,l])=>`<button type="button" role="radio" aria-checked="${v.s===n}" class="${v.s===n?"on":""}" data-act="kqS" data-id="${n}"><b>${n}</b><small>${l}</small></button>`).join("")}</div></div>
   ${open?`<div class="kqq kqin"><span class="kql">Your state, in a word</span><div class="kqgs">${KQ_G.map(([k,l,ws])=>`<div class="kqgcol ${k}"><small>${l}</small>${ws.map(wd=>`<button type="button" aria-pressed="${v.g===wd}" class="${v.g===wd?"on":""}" data-act="kqG" data-id="${wd}">${wd}</button>`).join("")}</div>`).join("")}</div></div>
-  ${(()=>{const tr=kqTrOf(kqDayOfSeason(d));return `<div class="kqq kqin kqtrq"><span class="kql">Day ${kqDayOfSeason(d)} · <b>${esc(tr.n)}</b>: ${esc(tr.ask)}</span><div class="row kqh"><button type="button" class="${v.t===1?"on":""}" aria-pressed="${v.t===1}" data-act="kqT" data-id="1">Lived it</button><button type="button" class="${v.t===0?"on":""}" aria-pressed="${v.t===0}" data-act="kqT" data-id="0">Missed it, owning it</button></div></div>`})()}
+  ${(()=>{const tr=kqTrOn(d),wk=kqIsWk(d),wd=kqWD(d),ask=wk?kqStageDo(tr,wd,kqW(K,w).act)[1]:tr.ask;return `<div class="kqq kqin kqtrq"><span class="kql">${wk?`Day ${wd} of 7`:`Day ${kqDayOfSeason(d)}`} · <b>${esc(tr.n)}</b>: ${esc(ask)}</span><div class="row kqh"><button type="button" class="${v.t===1?"on":""}" aria-pressed="${v.t===1}" data-act="kqT" data-id="1">Lived it</button><button type="button" class="${v.t===0?"on":""}" aria-pressed="${v.t===0}" data-act="kqT" data-id="0">Missed it, owning it</button></div></div>`})()}
   ${reins||(bet&&!bet.done)?`<div class="kqq kqin row kqxtra">${reins?`<div><span class="kql">Reins: <b>${esc(reins)}</b></span><div class="row kqh"><button type="button" class="${v.h===1?"on":""}" aria-pressed="${v.h===1}" data-act="kqH" data-id="1">Held it</button><button type="button" class="${v.h===0?"on":""}" aria-pressed="${v.h===0}" data-act="kqH" data-id="0">Slipped, owning it</button></div></div>`:""}
    ${bet&&!bet.done?`<div><span class="kql">Effort bet: <b>${esc(bet.t)}</b></span><div class="row kqh"><button type="button" class="${v.bd?"on":""}" aria-pressed="${!!v.bd}" data-act="kqBD">Did it</button></div></div>`:""}</div>`:""}
   <div class="row kqin kqline"><input name="line" maxlength="160" placeholder="One sentence on your day (optional)" value="${esc(v.line||"")}" data-kqline class="grow" aria-label="One sentence on your day"><button class="go"${can?"":" disabled"}>${x?"Update":"Done"}</button>${compact&&!x?`<button type="button" class="ghost" data-act="kqSkip" data-id="${d}">Not tonight</button>`:""}${x?`<button type="button" class="ghost" data-act="kqCancel">Cancel</button>`:""}</div>`
   :`<div class="row kqin" style="justify-content:flex-end"><button type="button" class="ghost" data-act="kqSkip" data-id="${d}">Not tonight</button></div>`}
-  ${!compact?`<p class="mute kqfine">${esc(firstName(kqBud())||"Your duo")} sees this. Anything private goes in Reflect.</p>`:""}</form>`}
+  ${!compact||kqIsWk(d)?`<p class="mute kqfine">${kqIsWk(d)?"Your journal. No points here, so just be straight. ":""}${esc(firstName(kqBud())||"Your duo")} sees this. Anything private goes in Reflect.</p>`:""}</form>`}
 function kqRedraw(el){const box=el&&el.closest("[data-kqbox]");if(!box){render();return}const n=document.createElement("div");n.innerHTML=kqBox(box.dataset.kqbox,box.dataset.mode);const f=n.firstElementChild;box.replaceWith(f);return f}
 /* On Today: only in the evening (8 PM until the day rolls over), or before noon if last night's is missing. Plus an open "Pull the reins" from your duo. */
 function kqToday(){if(peek)return "";const K=kqOf(S);if(!kqStarted(K))return "";const t=today(),h=new Date().getHours(),y=addDays(t,-1);
   let d="";if((h>=20||h<dayStartH())&&!K.n[t]&&K.skip!==t)d=t;else if(h>=dayStartH()&&h<12&&!K.n[y]&&K.skip!==y&&kqLastReport(K)>=addDays(t,-7))d=y;
   if(ui.kq&&ui.kq.d&&(ui.kq.d===t||ui.kq.d===y)&&ui.kq.today)d=ui.kq.d;
-  const calls=kqOpenCalls(),sn=kqSeason(),tr=kqTrOf(sn.day),q=K.tr[t],nA=q&&q.t===tr.id?Object.keys(q.a||{}).length:0;
-  const line=!d&&!K.n[t]?`<section class="card wide kqtodaytr"><span class="kqsealed" aria-hidden="true">${icon("dharma")}</span><div class="grow"><span class="kqk">Dharma · day ${sn.day} of 18</span><b>${esc(tr.n)}</b><span class="mute"> · ${esc(tr.do)}</span></div><button class="ghost" data-tab="dharma">${nA?"Open Dharma":"Today's situation"}</button></section>`:"";
-  return (calls.length?`<section class="wide kqcallwrap">${kqCallHTML(calls[0])}</section>`:"")+(d?`<section class="card wide kqtoday">${kqBox(d,"today")}</section>`:"")+line}
+  const calls=kqOpenCalls(),sn=kqSeason(),WK=kqIsWk(t),tr=kqTrOn(t,K),q=K.tr[t],wd=kqWD(t),wa=WK?kqWAns(K,kqWeekOf(t),tr.id):{},nA=WK?[...Array(Math.min(wd,6)).keys()].every(i=>wa[i]!=null):q&&q.t===tr.id?Object.keys(q.a||{}).length:0;
+  const line=!d&&!K.n[t]?`<section class="card wide kqtodaytr"><span class="kqsealed" aria-hidden="true">${icon("dharma")}</span><div class="grow"><span class="kqk">${WK?`Dharma · day ${wd} of 7 · ${esc(kqStage(wd)[1])}`:`Dharma · day ${sn.day} of 18`}</span><b>${esc(tr.n)}</b><span class="mute"> · ${esc(WK?kqStageDo(tr,wd,kqW(K,kqWeekOf(t)).act)[0]:tr.do)}</span></div><button class="ghost" data-tab="dharma">${nA?"Open Dharma":"Today's situation"}</button></section>`:"";
+  return (calls.length?`<section class="wide kqcallwrap">${kqCallHTML(calls[0])}</section>`:"")+(kqIsWk(t)?kqCallCard("today"):"")+(d?`<section class="card wide kqtoday">${kqBox(d,"today")}</section>`:"")+line}
 function kqOpenCalls(){const K=kqOf(S);return buddyIds().flatMap(b=>kqOf(buddies[b]).calls.filter(c=>c&&c.to===me&&Date.now()-c.at<36e5*24&&!K.ans[c.id]).map(c=>({...c,from:b})))}
 const kqCallHTML=c=>`<form class="kqcall" data-form="kqAns" autocomplete="off"><input type="hidden" name="id" value="${esc(c.id)}"><span class="kqk">🐎 ${esc(firstName(c.from))} pulled the reins · ${esc(fmtDur(Date.now()-c.at))} ago</span><b>${esc(c.q)}</b><div class="row" style="margin-top:8px"><input name="line" maxlength="160" required placeholder="One line back, whenever you're ready" class="grow" aria-label="Your answer"><button class="go">Send</button></div><p class="mute" style="margin:6px 0 0">No clock on this. Answering is +5; not answering costs nothing.</p></form>`;
 
 function kqWeekDots(K,w,X){const t=today(X);return `<div class="kqdots">${[...Array(7)].map((_,i)=>{const d=addDays(w,i),x=K.n[d],fut=d>t;return `<div class="${x?"on "+kqGuna(x.g):fut?"fut":""}${d===t?" now":""}" title="${esc(niceDate(d))}${x?": "+x.s+"/5, "+esc(x.g):""}"><i>${x?x.s:fut?"":"·"}</i><small>${kqShort(d).slice(0,2)}</small></div>`}).join("")}</div>`}
 function kqSteps(K,w,B){const t=today(),dw=kqDow(t),W=kqW(K,w),rule=kqRule(K,w,B),nights=[...Array(7)].filter((_,i)=>K.n[addDays(w,i)]).length;
+  if(kqIsWk(t)){const I=kqWI(K,w),st=[["This week's trait",I.tr.n+(I.picked?", you picked it":", next in line"),true],["Your one action","Monday",!!W.act],["Nightly check-in",nights+" of 7 nights",!!K.n[t]],["Debrief + next trait","Sunday",!!(W.deb&&W.deb.f)]],cur=!W.act?1:dw===0||dw===6?3:2;
+   return `<ol class="kqsteps">${st.map(([n,s,ok],i)=>`<li class="${ok?"ok":""}${i===cur?" cur":""}"><i>${ok?"✓":i+1}</i><b>${n}</b><small>${esc(s)}</small></li>`).join("")}</ol>`}
   const st=[["Battlefield","Sunday night",!!W.area],["Your rule",B?"Monday, from your Charioteer":"Monday",!!rule],["Nightly check-in",nights+" of 7 nights",!!K.n[t]],["Debrief + boss","Sunday",!!(W.deb&&W.deb.f)]];
   const cur=!W.area?0:!rule?1:dw===0||dw===6?3:2;
   return `<ol class="kqsteps">${st.map(([n,s,ok],i)=>`<li class="${ok?"ok":""}${i===cur?" cur":""}"><i>${ok?"✓":i+1}</i><b>${n}</b><small>${esc(s)}</small></li>`).join("")}</ol>`}
@@ -3401,15 +3481,79 @@ function kqPath(){const K=kqOf(S),t=today(),sn=kqSeason(),b=kqBud(),B=kqBK(),bn=
   const m=x=>x?x.t===1?"lv":"on":"";
   return `<section class="card wide kqpathc"><div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><h2 style="margin:0">Season ${sn.num} · the 18 days</h2><span class="kqlg mute"><span><i class="lv"></i>lived it</span><span><i class="on"></i>reported</span>${b?`<span>top: you · bottom: ${bn}</span>`:""}</span></div>
   <div class="kqpath">${KQ_TR.map((tr,i)=>{const d=addDays(sn.start,i),x=K.n[d],o=B&&B.n[d],st=d===t?"now":d>t?"fut":"past";return `<button type="button" class="kqpd ${st}${ui.kqView===i?" sel":""}" data-act="kqViewTr" data-id="${i}" title="${esc(niceDate(d))}"><small>${i+1}</small><b>${esc(tr.n)}</b><span class="kqpm"><i class="${m(x)}"></i>${b?`<i class="${m(o)}"></i>`:""}</span></button>`}).join("")}</div></section>`}
-V.dharma=()=>{const K=kqOf(S),t=today(),w=kqWeekOf(t),dw=kqDow(t),W=kqW(K,w),b=kqBud(),BX=b?buddies[b]:null,B=BX?kqOf(BX):null,bn=b?esc(firstName(b)):"",sn=kqSeason(),ph=kqPhase(sn.day),H=kqHorses();
+/* the call-your-shot card: make today's call before noon or tomorrow's the evening before, then watch it settle against your logs */
+function kqCallCard(mode){const K=kqOf(S),t=today(),h=new Date().getHours(),early=h>=dayStartH()&&h<12,tm=addDays(t,1),y=addDays(t,-1),c=K.call[t],cT=K.call[tm],yc=K.call[y];
+  const formFor=d=>{const trd=kqTrOn(d,K),ks=kqCkFor(trd),cur=K.call[d],k=ui.kqCk&&ui.kqCk.d===d?ui.kqCk.k:cur?cur.k:ks[0],val=cur&&cur.k===k?esc(cur.v):"",usual=kqUsual(S,k,"");
+    const inp=k==="study"?`<input name="v" type="number" min="5" max="900" step="5" required value="${val}" aria-label="Minutes of study" placeholder="min"><span class="mute">min</span>${S.subjects.length?`<select name="sub" aria-label="Subject"><option value="">any subject</option>${S.subjects.map(x=>`<option value="${esc(x.id)}"${cur&&cur.sub===x.id?" selected":""}>${esc(x.name)}</option>`).join("")}</select>`:""}`
+      :k==="bed"?`<input name="v" type="time" required value="${val}" aria-label="In bed by">`
+      :k==="todo"?`<input name="v" type="number" min="1" max="30" required value="${val}" aria-label="To-dos finished"><span class="mute">to-dos</span>`
+      :k==="gym"?`<input type="hidden" name="v" value="1"><span class="mute">I'll log a workout ${d===t?"today":"tomorrow"}.</span>`
+      :`<input name="v" type="text" maxlength="100" required value="${val}" placeholder="e.g. I won't snap at anyone at home" aria-label="Your word">`;
+    return `<form class="kqcall2" data-form="kqCallF" autocomplete="off"><input type="hidden" name="d" value="${d}"><input type="hidden" name="k" value="${k}">
+     <div><span class="kqk">${d===t?"Call your shot · today":"Call tomorrow's shot"} · ${esc(trd.n)}</span><p class="mute" style="margin:2px 0 0">Call what you'll really do, not what sounds good. Being right about yourself is what scores.</p></div>
+     <div class="kqcks" role="radiogroup" aria-label="What you're calling">${ks.map(x=>`<button type="button" role="radio" aria-checked="${x===k}" class="${x===k?"on":""}" data-act="kqCk" data-id="${d}|${x}">${KQ_CK[x][0]}</button>`).join("")}</div>
+     <div class="kqcallv">${inp}<button class="go">Call it</button>${cur?`<button type="button" class="ghost" data-act="kqCallX">Cancel</button>`:""}</div>
+     <small class="mute">${esc(KQ_CK[k][1])}${k==="word"?`, so it's +5 whichever way you answer ${d===t?"tonight":"tomorrow night"}`:""}${usual?`. You're ${esc(usual)}`:""}.</small></form>`};
+  const show=(d,lbl)=>{const cc=K.call[d],r=kqCallRes(S,d),R0=KQ_RES[r.st],canEdit=(d===t&&early)||d>t;
+    const prog=r.st==="live"&&(cc.k==="study"||cc.k==="todo")?`<div class="kqbar2"><i style="width:${Math.min(100,Math.round(r.a/(+cc.v||1)*100))}%"></i></div><small class="mute">So far: ${r.a}${cc.k==="study"?" min":""} of ${esc(cc.v)}. Settles when the day ends.</small>`:"";
+    const ask=r.st==="open"&&(d<t||h>=18);
+    return `<div class="kqcall2"><span class="kqk">${lbl}</span><div class="row" style="gap:10px;align-items:baseline"><span class="kqshot grow">${esc(kqCallTxt(cc))}</span>${canEdit?`<button class="ghost" data-act="kqCallE" data-id="${d}">Change</button>`:""}</div>
+     ${prog}${["hit","over","short","word","wait"].includes(r.st)?`<div class="kqres ${r.st}"><b class="pts">${r.st==="wait"?"…":"+"+r.pts}</b><span class="grow"><b>${R0[0]}</b>${r.a!=null?` · you logged ${cc.k==="gym"?r.a+" set"+(r.a===1?"":"s"):esc(String(r.a))+(cc.k==="study"?" min":"")}`:""}<br><span class="mute">${R0[1]}</span></span></div>`:""}
+     ${r.st==="open"?ask?`<b>${R0[0]}</b><div class="row kqh"><button class="go" data-act="kqKept" data-id="${d}|1">Kept it · +5</button><button class="go" data-act="kqKept" data-id="${d}|0">Didn't · +5</button></div>`:`<small class="mute">The app can't see this one. Tonight you just say if you kept it. Either answer is +5.</small>`:""}
+     ${r.st==="live"&&cc.k==="bed"?`<small class="mute">Settles tomorrow morning, once you log your sleep.</small>`:""}${r.st==="live"&&cc.k==="gym"?`<small class="mute">Settles the moment you log a set or workout.</small>`:""}</div>`};
+  const parts=[],E=ui.kqCallE;
+  if(E&&((E===t&&early)||E===tm))parts.push(formFor(E));
+  else if(mode==="tab"){if(yc)parts.push(show(y,"Yesterday's call"));
+    if(c)parts.push(show(t,"Today's call"));else if(early)parts.push(formFor(t));else parts.push(`<p class="mute" style="margin:0">No call today. Calls close at noon so they mean something. You can call tomorrow's now.</p>`);
+    if(!early)parts.push(cT?show(tm,"Tomorrow's call"):formFor(tm))}
+  else{if(yc){const r=kqCallRes(S,y);if(r.st==="open"||r.st==="wait"||h<12)parts.push(show(y,"Yesterday's call"))}
+    if(!c&&early)parts.push(formFor(t));else if(c&&kqCallRes(S,t).st==="open"&&h>=18)parts.push(show(t,"Today's call"));
+    if(!early&&!cT&&(h>=20||h<dayStartH()))parts.push(formFor(tm))}
+  if(!parts.length)return "";
+  return `<section class="card wide kqcallc${mode==="today"?" kqtodaycall":""}">${parts.join('<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">')}</section>`}
+/* week mode: the week's trait, its stage today, your one action, and one situation a day */
+function kqTraitCardW(){const K=kqOf(S),t=today(),w=kqWeekOf(t),wd=kqWD(t),I=kqWI(K,w),b=kqBud(),B=kqBK(),bn=b?esc(firstName(b)):"",lens=kqLens(),W=kqW(K,w);
+  const nx=kqWI(K,addDays(w,7)),seen=new Set(kqWeeks(K,w).map(x=>x.tr.id));
+  if(ui.kqView!=null&&KQ_TR[ui.kqView]&&KQ_TR[ui.kqView].id!==I.tr.id){const tr=KQ_TR[ui.kqView],fut=!seen.has(tr.id),L=kqLT(tr),noAns=!Object.keys(kqWAns(K,w,I.tr.id)).length;
+    return `<section class="card wide kqtr browse"><div class="kqtrgrid"><div class="kqtrl"><span class="kqk">${fut?"Preview":"A week you've done"}${nx.tr.id===tr.id?" · next week's trait":""}</span><h2>${esc(tr.n)} <small>${esc(L.w)}</small></h2><p class="kqtrline">${esc(L.line)}</p>${kqDropHTML(L.v,lens.who+" · "+lens.src)}
+     <div class="kqprac"><span class="kql">Its practice</span><b>${esc(tr.do)}</b></div>
+     <div class="kqbrbtns">${nx.tr.id===tr.id&&nx.picked?`<span class="kqtag kq-ok">Next week's trait</span>`:`<button class="go" data-act="kqPickNext" data-id="${tr.id}">Make it next week's trait</button>`}${noAns&&wd<=2?`<button class="ghost" data-act="kqPickNow" data-id="${tr.id}">Switch to it this week</button>`:""}</div></div>
+     <div class="kqsit"><div class="row" style="justify-content:space-between;align-items:baseline"><span class="kqk">${fut?`All 6 situations · answers and ${esc(lens.who)}'s view open in its week`:`All 6 situations · tap one to see ${esc(lens.who)}'s view`}</span><button class="ghost" data-act="kqViewX">Back to this week</button></div>
+     ${tr.sits.map((s,i)=>fut?`<p class="kqbr kqbrf">${esc(s[0])}</p>`:`<details class="kqbr"><summary>${esc(s[0])}</summary><ul>${s[1].map((o,j)=>`<li class="${j===kqLean(tr,i)?"lean":""}">${esc(o)}${j===kqLean(tr,i)?` <span class="kqtag kq-ok">${esc(lens.who)}'s lean</span>`:""}</li>`).join("")}</ul><p>${esc(kqView(tr,i))}</p></details>`).join("")}
+     <p class="mute kqfine">${fut?"Options stay hidden until you work this trait, so your first answer is honest.":"Looking back only. Situations score in their own week."}</p></div></div></section>`}
+  const tr=I.tr,L=kqLT(tr),[todo,ask]=kqStageDo(tr,wd,W.act),stg=kqStage(wd),a=kqWAns(K,w,tr.id),open=Math.min(wd,6),unl=[...Array(open).keys()],q=K.tr[t],nToday=q&&q.t===tr.id?Object.keys(q.a||{}).length:0;
+  const firstOpen=unl.find(i=>a[i]==null),cur=ui.kqSit&&ui.kqSit.d===t&&ui.kqSit.tr===tr.id&&ui.kqSit.i<open?ui.kqSit.i:firstOpen!=null?firstOpen:open-1,S0=tr.sits[cur],picked=a[cur],ans=picked!=null,lean=kqLean(tr,cur),ord=kqOrder(tr.id+cur+I.num);
+  const more=unl.filter(i=>a[i]==null&&i!==cur),bq=B&&kqWI(B,w).tr.id===tr.id?kqWAns(B,w,tr.id)[cur]:undefined,catchUp=cur<wd-1&&!ans;
+  return `<section class="card wide kqtr"><div class="kqtrgrid"><div class="kqtrl"><span class="kqk">This week's trait · ${I.n} of 18${I.num>1?` · round ${I.num}`:""}</span><h2>${esc(tr.n)} <small>${esc(L.w)}</small></h2><p class="kqtrline">${esc(L.line)}</p>
+    ${kqDropHTML(L.v,lens.who+" · "+lens.src)}
+    <div class="kqstages" aria-label="This week's stages">${KQ_ST.map((x,i)=>{const end=(KQ_ST[i+1]||[8])[0]-1;return `<span class="${wd>end?"done":wd>=x[0]?"cur":""}"><small>${x[2]}</small>${x[1]}</span>`}).join("")}</div>
+    <div class="kqprac"><span class="kql">Today · ${esc(stg[1])}</span><b>${esc(todo)}</b><small class="mute">Tonight's check-in asks: ${esc(ask)}</small></div>
+    <div class="kqact">${W.act&&!ui.kqAct?`<span class="kql">Your one action this week</span><div class="row"><b class="grow">${esc(W.act)}</b><button class="ghost" data-act="kqActE">Change</button></div>`
+      :`<form data-form="kqAct" autocomplete="off"><label class="kql" for="kqActI">Your one action for ${esc(tr.n.toLowerCase())} this week${W.act?"":" · +5"}</label><div class="row"><input id="kqActI" name="act" maxlength="120" required value="${esc(W.act||"")}" placeholder="Something concrete you'll do, in your words" class="grow"><button class="go">Set</button></div><div class="kqideas"><button type="button" class="kqidea" data-act="kqFill" data-id="${esc(tr.do)}">${esc(tr.do)}</button></div></form>`}</div></div>
+   <div class="kqsit"><div class="kqsithd"><span class="kqk">Situation ${cur+1} of 6${catchUp?" · catching up":""}</span><span class="mute">${open<6?`one opens each day · ${6-open} still to come`:"all 6 open"}</span></div>
+    <p class="kqsq">${esc(S0[0])}</p><span class="kql">${ans?"You said":"What would you honestly do?"}</span>
+    <div class="kqopts" role="group" aria-label="Your answer">${ord.map(o=>`<button type="button" class="kqopt${picked===o?" on":""}${ans&&o===lean?" lean":""}" data-act="kqPick" data-id="${t}|${cur}|${o}"${ans?" disabled":""}>${esc(S0[1][o])}${ans&&o===lean?`<small>${esc(lens.who)}'s lean</small>`:""}${ans&&b&&bq===o?`<small class="bud">${bn}</small>`:""}</button>`).join("")}</div>
+    ${ans?`<div class="kqview kqin"><span class="kqk">How ${esc(lens.who)} sees it</span><p>${esc(kqView(tr,cur))}</p>
+      ${b?`<p class="mute kqbq">${bq!=null?`${bn} picked “${esc(S0[1][bq])}”. Worth talking about?`:kqWI(B,w).tr.id!==tr.id?`${bn} is on ${esc(kqWI(B,w).tr.n.toLowerCase())} this week.`:`${bn} hasn't answered this one yet. Their pick shows up here once they do.`}</p>`:""}
+      <div class="row">${more.length?`<button class="go" data-act="kqMoreSit">Catch up: situation ${more[0]+1}${nToday<3?" · +5":""}</button>`:open<6?`<span class="mute">Situation ${open+1} opens tomorrow. Now go live it.</span>`:`<span class="mute">That's all 6 for ${esc(tr.n.toLowerCase())}.</span>`}</div></div>`
+    :`<p class="mute kqfine">Every answer scores the same, +5 (up to 3 a day). Pick what you'd really do, not the “right” one.</p>`}</div></div></section>`}
+/* week mode: the 18 traits as a board. Done, this week, next week; tap any to preview or pick it for next week */
+function kqPathW(){const K=kqOf(S),t=today(),w=kqWeekOf(t),dw=kqDow(t),ws=kqWeeks(K,w),I=ws[ws.length-1],nx=kqWI(K,addDays(w,7)),b=kqBud(),B=kqBK(),bn=b?esc(firstName(b)):"";
+  const doneW=id=>ws.filter(x=>x.num===I.num&&x.tr.id===id&&x.w<w),lived=wk=>[...Array(7)].filter((_,i)=>(K.n[addDays(wk,i)]||{}).t===1).length,nDone=new Set(ws.filter(x=>x.num===I.num&&x.w<w).map(x=>x.tr.id)).size;
+  const bud=B?kqWI(B,w).tr:null;
+  return `<section class="card wide kqpathc"><div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><h2 style="margin:0">The 18 traits${I.num>1?` · round ${I.num}`:""} <span class="mute" style="font-size:.85rem;font-weight:600">${nDone} done</span></h2><span class="kqlg mute"><span><i class="nw"></i>this week</span><span><i class="dn"></i>done</span><span><i class="nx"></i>next week</span></span></div>
+  ${dw===0||dw===6?`<div class="kqnextpick"><span class="grow">Next week: <b>${esc(nx.tr.n)}</b> <span class="mute">${nx.picked?"you picked it":"next in line. Tap any trait to pick a different one."}</span></span></div>`:""}
+  <div class="kqpath">${KQ_TR.map((tr,i)=>{const dn=doneW(tr.id),st=tr.id===I.tr.id?"now":tr.id===nx.tr.id?"next":dn.length?"done":"fut";
+    return `<button type="button" class="kqpd ${st}${ui.kqView===i?" sel":""}" data-act="kqViewTr" data-id="${i}"><small>${st==="now"?"This week":st==="next"?"Next week":st==="done"?"✓ Done":i+1}</small><b>${esc(tr.n)}</b><span class="kqpl">${st==="now"?`day ${kqWD(t)} of 7`:dn.length?`lived ${lived(dn[dn.length-1].w)} of 7`:""}${b&&bud&&bud.id===tr.id?` · ${bn} too`:""}</span></button>`}).join("")}</div></section>`}
+V.dharma=()=>{const K=kqOf(S),t=today(),w=kqWeekOf(t),dw=kqDow(t),W=kqW(K,w),b=kqBud(),BX=b?buddies[b]:null,B=BX?kqOf(BX):null,bn=b?esc(firstName(b)):"",sn=kqSeason(),ph=kqPhase(sn.day),H=kqHorses(),WK=kqIsWk(t),WI=kqWI(K,w);
   const pts=kqPts(K,w,B),lastPts=kqPts(K,addDays(w,-7),B,kqDiff(w,t)+1),streak=kqStreak(K),rule=kqRule(K,w,B),rn=kqReinsOf(K,w),reins=rn.t,nxt=addDays(w,7);
   const pz=K.pause,pzLeft=pz?Math.max(0,KQ_PAUSE-(Date.now()-pz.start)):0,bet=K.bet[t];
   const lastW=addDays(w,-7),showDeb=dw===0||dw===6||((dw===1||dw===2)&&kqStarted(K)&&!(kqW(K,lastW).deb||{}).f&&(kqW(K,lastW).area||Object.keys(K.n).some(d=>kqWeekOf(d)===lastW))),dbw=dw===0||dw===6?w:lastW;
   const calls=kqOpenCalls(),wild=KQ_H.map(([k,l])=>({k,l,...H[k]})).filter(h=>h.st==="wild");
 
-  const hero=`<section class="card wide kqhero"><div class="kqtop"><div class="grow"><span class="kqk">Chariot · ${sn.on?`Season ${sn.num} · day ${sn.day} of 18 · ${esc(kqTrOf(sn.day).n)}`:"Season 1 starts with your first situation or battlefield"}</span>
-   <h2>${b?`You and ${bn} are each other's Charioteer.`:"Your own Charioteer, for now."}</h2><p class="mute" style="margin:4px 0 0;max-width:60ch">18 days, 18 traits of a good person, one a day. ${sn.on?esc(ph[2])+" ":""}Five horses pull your chariot. Hold your reins and they run calm. Slip, own it, and yours goes wild until you hold again${b?` or ${bn} steadies it`:""}.</p></div>
-   <div class="kqscore"><b class="big">${pts}</b><span>this week</span><small class="${lastPts&&pts>=lastPts?"up":""}">${lastPts?(pts>=lastPts?"+"+(pts-lastPts):"-"+(lastPts-pts))+` on last week by ${dw===0?"Sunday":kqShort(t)}`:"Last week: none yet"}</small><small>🔥 ${streak} night${streak===1?"":"s"}${kqMult(streak)>1?` · ×${kqMult(streak)} reins`:""}</small></div></div>
+  const hero=`<section class="card wide kqhero"><div class="kqtop"><div class="grow"><span class="kqk">Chariot · ${WK?`${esc(WI.tr.n)} · day ${kqWD(t)} of 7 · ${esc(kqStage(kqWD(t))[1].toLowerCase())}`:sn.on?`Season ${sn.num} · day ${sn.day} of 18 · ${esc(kqTrOf(sn.day).n)}`:"Season 1 starts with your first situation or battlefield"}</span>
+   <h2>${b?`You and ${bn} are each other's Charioteer.`:"Your own Charioteer, for now."}</h2><p class="mute" style="margin:4px 0 0;max-width:60ch">${WK?"One trait a week. Notice it, do it on purpose, take it where it's hard, then look back on Sunday and pick the next. ":`18 days, 18 traits of a good person, one a day. ${sn.on?esc(ph[2])+" ":""}`}Five horses pull your chariot. Hold your reins and they run calm. Slip, own it, and yours goes wild until you hold again${b?` or ${bn} steadies it`:""}.</p></div>
+   <div class="kqscore"><b class="big">${pts}</b><span>this week</span><small class="${lastPts&&pts>=lastPts?"up":""}">${lastPts?(pts>=lastPts?"+"+(pts-lastPts):"-"+(lastPts-pts))+` on last week by ${dw===0?"Sunday":kqShort(t)}`:"Last week: none yet"}</small>${WK?`<small>🎯 ${kqCallStreak(K)} day${kqCallStreak(K)===1?"":"s"} of calls in a row</small>`:`<small>🔥 ${streak} night${streak===1?"":"s"}${kqMult(streak)>1?` · ×${kqMult(streak)} reins`:""}</small>`}</div></div>
    ${kqChariot()}
    ${wild.length?`<div class="kqwild">${wild.map(h=>h.slip&&h.slip.id!==me&&b?`<div class="row"><span class="grow"><b>${esc(h.l)} is running wild.</b> ${bn} slipped and owned it. Steady the horse for them?</span><button class="go" data-act="kqSteady" data-id="${esc(h.slip.d)}">Steady it · +5</button></div>`:`<div class="row"><span class="grow"><b>${esc(h.l)} is running wild.</b> Hold it tonight and it calms down${b?`, or ${bn} can steady it`:""}. No points lost.</span></div>`).join("")}</div>`:""}
    ${kqSteps(K,w,B)}</section>`;
@@ -3417,27 +3561,27 @@ V.dharma=()=>{const K=kqOf(S),t=today(),w=kqWeekOf(t),dw=kqDow(t),W=kqW(K,w),b=k
   const night=!kqStarted(K)&&!calls.length?"":`<section class="card wide kqnight">${calls.map(kqCallHTML).join("")}${kqBox(ui.kq&&ui.kq.d&&ui.kq.d<=t&&ui.kq.d>=addDays(t,-1)?ui.kq.d:t,"tab")}${!K.n[addDays(t,-1)]&&!(ui.kq&&ui.kq.d===addDays(t,-1))&&kqStarted(K)?`<button class="ghost kqmiss" data-act="kqEdit" data-id="${addDays(t,-1)}">Missed last night? Report it</button>`:""}</section>`;
 
   const mine=`<section class="card kqmine"><h2>Your week</h2>
-   <div class="kqfield"><span class="kql">Battlefield</span>${W.area&&!ui.kqArea?`<div class="row"><b class="grow">${esc(W.area)}</b><button class="ghost" data-act="kqArea">Change</button></div>`:kqAreaForm("kqArea",W.area,"Where's your character slipping?")}</div>
+   ${WK?"":`<div class="kqfield"><span class="kql">Battlefield</span>${W.area&&!ui.kqArea?`<div class="row"><b class="grow">${esc(W.area)}</b><button class="ghost" data-act="kqArea">Change</button></div>`:kqAreaForm("kqArea",W.area,"Where's your character slipping?")}</div>
    <div class="kqfield"><span class="kql">Your rule${rule?rule.by==="self"?" (you set it)":` from ${bn}`:""}</span>${rule?`<p class="kqbig">${kqTag(rule.p)} ${esc(rule.rule)}</p>`
      :b&&!ui.kqSelf?`<p class="mute" style="margin:2px 0">${W.area?`Waiting on ${bn}. Rules usually come Monday.`:`Name your battlefield first so ${bn} knows what to work with.`}${dw===0||dw>=2?` <button class="ghost" data-act="kqSelf">Pick one yourself this week</button>`:""}</p>`
-     :kqRuleForm("kqSelf","Your rule for this week",kqGuessP(W.area))}</div>
+     :kqRuleForm("kqSelf","Your rule for this week",kqGuessP(W.area))}</div>`}
    <div class="kqfield"><span class="kql">Reins: one impulse to hold back daily</span>${reins&&!ui.kqReins?`<div class="row"><b class="grow">${esc(reins)}</b><span class="kqtag">${esc((KQ_H.find(h=>h[0]===rn.h)||["","no horse"])[1])}</span><button class="ghost" data-act="kqReinsE">Change</button></div>`
      :`<form data-form="kqReins" autocomplete="off" class="kqrf"><div class="row"><input name="r" maxlength="60" value="${esc(reins)}" placeholder="e.g. Scrolling in bed" class="grow" aria-label="Impulse to hold back" required></div><div class="kqpills kqhp" role="radiogroup" aria-label="Which horse">${KQ_H.map(([k,l])=>`<label><input type="radio" name="h" value="${k}"${(rn.h||"screen")===k?" checked":""}><span>${l}</span></label>`).join("")}</div><div class="kqideas">${KQ_REINS.map(([a,h])=>`<button type="button" class="kqidea" data-act="kqFill" data-id="${esc(a)}" data-h="${h}">${esc(a)}</button>`).join("")}</div><button class="go">Save</button></form>`}</div>
-   <div class="kqfield"><span class="kql">Today's effort bet <span class="mute" style="font-weight:600">(optional, the process, never the result)</span></span>${bet&&!ui.kqBet?`<div class="row"><b class="grow">${esc(bet.t)}</b>${bet.done?`<span class="kqtag kq-ok">${B&&B.ver[t]?"Verified by "+bn:"Done"+(b?` · waiting on ${bn}`:"")}</span>`:`<button class="go" data-act="kqBetDone">Did it</button>`}<button class="ghost" data-act="kqBetE">Change</button></div>`
-     :`<form class="row" data-form="kqBet" autocomplete="off"><input name="t" maxlength="100" required value="${esc(bet&&bet.t||"")}" placeholder="e.g. Finish the calc set with my phone in another room" class="grow" aria-label="Today's effort bet"><button>Bet on it</button></form>`}</div>
+   ${WK?"":`<div class="kqfield"><span class="kql">Today's effort bet <span class="mute" style="font-weight:600">(optional, the process, never the result)</span></span>${bet&&!ui.kqBet?`<div class="row"><b class="grow">${esc(bet.t)}</b>${bet.done?`<span class="kqtag kq-ok">${B&&B.ver[t]?"Verified by "+bn:"Done"+(b?` · waiting on ${bn}`:"")}</span>`:`<button class="go" data-act="kqBetDone">Did it</button>`}<button class="ghost" data-act="kqBetE">Change</button></div>`
+     :`<form class="row" data-form="kqBet" autocomplete="off"><input name="t" maxlength="100" required value="${esc(bet&&bet.t||"")}" placeholder="e.g. Finish the calc set with my phone in another room" class="grow" aria-label="Today's effort bet"><button>Bet on it</button></form>`}</div>`}
    ${kqWeekDots(K,w)}
    <div class="kqpause${pz?" on":""}">${pz?`<div class="grow"><b>Paused. Don't react yet.</b><p class="mute" style="margin:2px 0 0">Breathe. Whatever it is will still be there in <span class="num" id="kqPz">${focusClock(pzLeft)}</span>.</p></div><button class="ghost" data-act="kqPauseX">Stop</button>`
-     :`<div class="grow"><b>Something set you off?</b><p class="mute" style="margin:2px 0 0">Hit pause, wait 10 minutes, then decide. ${+K.pz[t]||0} today${sn.day>=7&&sn.day<13?", counting double this phase":""}.</p></div><button class="go" data-act="kqPause">Pause</button><button class="ghost" data-act="kqPauseLog" title="Log a pause you already took">Log one</button>`}</div>
-   ${dw===0?`<div class="kqfield kqnext"><span class="kql">Next week's battlefield</span>${kqW(K,nxt).area&&!ui.kqNext?`<div class="row"><b class="grow">${esc(kqW(K,nxt).area)}</b><button class="ghost" data-act="kqNext">Change</button></div>`:kqAreaForm("kqNext",kqW(K,nxt).area,"Where's your character slipping next?")}</div>`:""}</section>`;
+     :`<div class="grow"><b>Something set you off?</b><p class="mute" style="margin:2px 0 0">Hit pause, wait 10 minutes, then decide. ${+K.pz[t]||0} today${kqPzX(t)>1?", counting double today":""}.</p></div><button class="go" data-act="kqPause">Pause</button><button class="ghost" data-act="kqPauseLog" title="Log a pause you already took">Log one</button>`}</div>
+   ${dw===0&&!WK?`<div class="kqfield kqnext"><span class="kql">Next week's battlefield</span>${kqW(K,nxt).area&&!ui.kqNext?`<div class="row"><b class="grow">${esc(kqW(K,nxt).area)}</b><button class="ghost" data-act="kqNext">Change</button></div>`:kqAreaForm("kqNext",kqW(K,nxt).area,"Where's your character slipping next?")}</div>`:""}</section>`;
 
   let duo="";if(b){const L=kqLastReport(B),yd=addDays(t,-1),missed=L?Math.max(0,kqDiff(L,yd)):0,nudged=K.nudged[b]&&K.nudged[b]===(L||"none");
    const sunNext=dw===0&&kqW(B,nxt).area,giveW=sunNext&&!(kqW(K,nxt).give||{}).rule?nxt:w,gW=kqW(B,giveW),myGive=kqW(K,giveW).give;
    const tn=B.n[t]||B.n[yd],tnd=B.n[t]?"Tonight":"Last night",tb=B.bet[t]||B.bet[yd],tbd=B.bet[t]?t:yd,callsToday=K.calls.filter(c=>c.to===b&&dayOf(c.at)===t),lastCall=K.calls.filter(c=>c.to===b).slice(-1)[0],lastAns=lastCall&&B.ans[lastCall.id];
    duo=`<section class="card kqduo"><h2>Be ${bn}'s Charioteer</h2>
-   <div class="kqfield"><span class="kql">${bn}'s battlefield${giveW!==w?" next week":""}</span>${gW.area?`<b>${esc(gW.area)}</b>`:`<p class="mute" style="margin:2px 0">${bn} hasn't named one yet.</p>`}</div>
+   ${WK?(()=>{const BI=kqWI(B,w),BW=kqW(B,w);return `${(()=>{const bc=kqOf(BX).call[t];if(!bc)return "";const r=kqCallRes(BX,t);return `<div class="kqfield"><span class="kql">${bn}'s call today</span><b>${esc(kqCallTxt(bc,BX))}</b>${["hit","over","short","word"].includes(r.st)?` <span class="kqtag${r.st==="hit"?" kq-ok":""}">${esc(KQ_RES[r.st][0])}</span>`:""}</div>`})()}<div class="kqfield"><span class="kql">${bn}'s trait this week</span><b>${esc(BI.tr.n)}</b>${BI.tr.id===WI.tr.id?` <span class="kqtag kq-ok">same as you</span>`:""}${BW.act?`<p class="mute" style="margin:2px 0 0">Their one action: <b style="color:var(--ink)">${esc(BW.act)}</b></p>`:`<p class="mute" style="margin:2px 0 0">No action set yet.</p>`}</div>`})():`<div class="kqfield"><span class="kql">${bn}'s battlefield${giveW!==w?" next week":""}</span>${gW.area?`<b>${esc(gW.area)}</b>`:`<p class="mute" style="margin:2px 0">${bn} hasn't named one yet.</p>`}</div>
    <div class="kqfield"><span class="kql">Their rule${giveW!==w?" for next week":""}</span>${gW.self&&gW.self.rule?`<p class="kqbig">${kqTag(gW.self.p)} ${esc(gW.self.rule)}</p><p class="mute" style="margin:0">${bn} set this one themselves.</p>`
      :myGive&&myGive.rule&&!ui.kqGive?`<div class="row"><p class="kqbig grow">${kqTag(myGive.p)} ${esc(myGive.rule)}</p><button class="ghost" data-act="kqGiveE">Change</button></div>`
-     :kqRuleForm(giveW===w?"kqGive":"kqGiveN",`A rule for ${firstName(b)} this week`,myGive&&myGive.p||kqGuessP(gW.area))}</div>
+     :kqRuleForm(giveW===w?"kqGive":"kqGiveN",`A rule for ${firstName(b)} this week`,myGive&&myGive.p||kqGuessP(gW.area))}</div>`}
    ${kqStarted(B)?`${kqWeekDots(B,w,BX)}
    ${tn?`<p class="kqtheir"><span class="kqk">${tnd}</span>${tn.s}/5 · <span class="kqg ${kqGuna(tn.g)}">${esc(tn.g)}</span>${tn.h===1?" · held the reins":tn.h===0?" · slipped, owned it":""}${tn.line?`<br>“${esc(tn.line)}”`:""}</p>`:""}
    ${tb?`<div class="kqfield"><span class="kql">${bn}'s effort bet${tbd===t?"":" yesterday"}</span><div class="row"><b class="grow">${esc(tb.t)}</b>${tb.done?K.ver[tbd]?`<span class="kqtag kq-ok">You verified it</span>`:`<button class="go" data-act="kqVerify" data-id="${tbd}">Verify · +5 each</button>`:`<span class="mute">Not done yet</span>`}</div></div>`:""}
@@ -3454,6 +3598,9 @@ V.dharma=()=>{const K=kqOf(S),t=today(),w=kqWeekOf(t),dw=kqDow(t),W=kqW(K,w),b=k
    <div class="kqgm"><span>State this week</span><div class="kqgbar">${cnt.length?KQ_G.map(([k,l])=>gm(k)?`<i class="${k}" style="flex:${gm(k)}" title="${l}: ${gm(k)}"></i>`:"").join(""):`<i style="flex:1;background:var(--line)"></i>`}</div><small>${KQ_G.map(([k,l])=>`<span class="kqg ${k}">${l} ${gm(k)}</span>`).join(" ")}</small></div></div>
    ${(()=>{const lv=wk=>[...Array(7)].filter((_,i)=>(K.n[addDays(wk,i)]||{}).t===1).length,ins=wk=>{let m=0,n=0;for(let i=0;i<7;i++){const q=K.tr[addDays(wk,i)],tr=q&&KQ_TR.find(x=>x.id===q.t);if(!tr)continue;Object.entries(q.a||{}).forEach(([j,o])=>{n++;if(+o===kqLean(tr,+j))m++})}return [m,n]},a=ins(dbw),p=ins(addDays(dbw,-7));
      return `<p class="kqmirror"><b>Traits lived: ${lv(dbw)}</b> <span class="mute">(last week ${lv(addDays(dbw,-7))})</span> · <b>First instinct matched ${esc(kqLens().who)}: ${a[0]} of ${a[1]}</b> <span class="mute">(last week ${p[0]} of ${p[1]}). For you only. It never changes points.</span></p>`})()}
+   ${kqIsWk(dbw)?(()=>{const cs=wk=>{const o={n:0,hit:0,over:0,short:0,cal:[]};for(let i=0;i<7;i++){const d=addDays(wk,i),c=K.call[d];if(!c)continue;o.n++;const r=kqCallRes(S,d);if(o[r.st]!=null)o[r.st]++;if(c.k==="study"&&!c.sub&&r.a!=null&&r.st!=="live")o.cal.push([+c.v,r.a])}return o},a=cs(dbw),pv=cs(addDays(dbw,-7)),avg=x=>x.length?Math.round(x.reduce((q,v)=>q+v,0)/x.length):0;
+     const us=[...Array(28)].map((_,i)=>kqStudyMin(S,addDays(dbw,-1-i))).filter(x=>x>0);
+     return `<p class="kqmirror"><b>Your calls: ${a.n}</b> · called it ${a.hit} · beat it ${a.over} · fell short ${a.short} <span class="mute">(last week: called it ${pv.hit} of ${pv.n})</span>${a.cal.length?`<br><span class="mute">Study calls averaged ${avg(a.cal.map(x=>x[0]))} min and you logged ${avg(a.cal.map(x=>x[1]))} min on those days.${us.length?` The 4 weeks before, a study day was usually ${avg(us)} min.`:""} Only you see this.</span>`:""}</p>`})():""}
    ${D&&D.f&&!ui.kqDeb?`<div class="kqfield"><span class="kql">Your friction moment</span><p style="margin:2px 0">“${esc(D.f)}”</p><p class="mute" style="margin:0">${esc({steady:"Stayed steady",wobbled:"Wobbled",lost:"Lost it, and owned it"}[D.held]||"")}</p><button class="ghost" data-act="kqDebE" style="margin-top:6px">Edit</button></div>`
    :`<form data-form="kqDeb" autocomplete="off" class="kqdf"><input type="hidden" name="w" value="${dbw}"><label class="kql" for="kqF">One moment this week that set you off or tempted you. What happened, and what did you do?</label><textarea id="kqF" name="f" rows="3" maxlength="600" required>${esc(D&&D.f||"")}</textarea>
     <div class="row kqh" role="radiogroup" aria-label="How you handled it">${[["steady","Stayed steady"],["wobbled","Wobbled"],["lost","Lost it"]].map(([k,l])=>`<label><input type="radio" name="held" value="${k}"${(D&&D.held||"")===k?" checked":""}><span>${l}</span></label>`).join("")}</div><p class="mute" style="margin:6px 0 0">Every answer scores the same. The point is seeing it.</p><button class="go" style="margin-top:8px">Save debrief</button></form>`}
@@ -3468,9 +3615,9 @@ V.dharma=()=>{const K=kqOf(S),t=today(),w=kqWeekOf(t),dw=kqDow(t),W=kqW(K,w),b=k
 
   const sDays=[...Array(18)].map((_,i)=>{const d=addDays(sn.start,i),a=K.n[d],o=B&&B.n[d];return `<div class="${d===t?"now":d>t?"fut":""}" title="Day ${i+1}, ${esc(niceDate(d))}"><i class="${a?"on":""}"></i>${b?`<i class="b${o?" on":""}"></i>`:""}<small>${i+1}</small></div>`}).join("");
   const pil=`<section class="card wide kqpil"><h2>The four pillars</h2><div class="kqpgrid">${Object.entries(KQ_P).map(([k,P])=>`<div class="kq-${k}"><span class="kqtag kq-${k}">${esc(P.s)}</span><b>${esc(P.n)}</b><p>${esc(P.how)}</p><small>Gita ${P.v[0]}</small></div>`).join("")}</div>
-   <details class="kqrules"><summary>How points work</summary><ul><li>+10 for each night you report, whatever number you give.</li><li>+5 for each situation you answer, up to 3 a day. Every answer scores the same, so pick what you'd really do.</li><li>+10 when you live the day's trait. Missed it and owning it is 0, never minus.</li><li>+5 × streak for each day you hold the reins (×1.5 from 3 nights in a row, ×2 from 7). Double in the finals.</li><li>+5 for each pause, up to 3 a day. Double in the Steady mind phase.</li><li>Effort bet: +10 when it's done, +5 more each when ${b?bn:"your duo"} verifies it.</li><li>+5 for answering a Pull the reins, +5 for steadying your duo's wild horse.</li><li>+5 for naming your battlefield, +5 for giving ${b?bn:"yourself"} a rule, +10 for the debrief, +10 for the Monday boss.</li><li>Nothing ever subtracts. Owning a slip costs nothing, and the only thing that breaks your streak is a night you don't report. Your duo's slips and quiet nights never cost you anything.</li><li>These points are separate from study and to-do points.</li></ul></details>
+   <details class="kqrules"><summary>How points work</summary><ul>${WK?`<li>Call your shot before noon (or the evening before): study minutes, a bedtime, to-dos finished, or a workout. At the end of the day the app checks it against your logs.</li><li>Called it (close to what you said): +15. Did a lot more than you called: +5. Fell short: 0, never minus. Calling a rough day right scores the full +15.</li><li>“My word” calls the app can't check score +5 whether you kept it or not, so there's nothing to gain by fibbing.</li><li>The nightly journal has no points. It's for you and ${b?bn:"your duo"}.</li>`:`<li>+10 for each night you report, whatever number you give.</li>`}<li>+5 for each situation you answer, up to 3 a day.${WK?" One new one opens each day, and missed ones stay open.":""} Every answer scores the same, so pick what you'd really do.</li>${WK?"":`<li>+10 when you live the day's trait. Missed it and owning it is 0, never minus.</li><li>+5 × streak for each day you hold the reins (×1.5 from 3 nights in a row, ×2 from 7). Double in the finals.</li>`}<li>+5 for each pause, up to 3 a day. Double ${WK?"Wednesday to Friday":"in the Steady mind phase"}.</li>${WK?"":`<li>Effort bet: +10 when it's done, +5 more each when ${b?bn:"your duo"} verifies it.</li>`}<li>+5 for answering a Pull the reins, +5 for steadying your duo's wild horse.</li><li>${WK?"+5 for setting your one action for the week,":`+5 for naming your battlefield, +5 for giving ${b?bn:"yourself"} a rule,`} +10 for the debrief, +10 for the Monday boss.</li><li>Nothing ever subtracts. Owning a slip costs nothing, and the only thing that breaks your streak is ${WK?"a day with no call":"a night you don't report"}. Your duo's slips and quiet nights never cost you anything.</li><li>These points are separate from study and to-do points.</li></ul></details>
    <p class="mute" style="margin:12px 0 0">All-time: ${kqTotal(K,B)} points.</p></section>`;
-  return hero+kqTraitCard()+kqPath()+night+bossC+mine+duo+deb+pil};
+  return hero+(WK?kqCallCard("tab")+kqTraitCardW()+kqPathW():kqTraitCard()+kqPath())+night+bossC+mine+duo+deb+pil};
 
 function kqSetW(w,fn){change(()=>{const K=kqMe();K.wk[w]=Object.assign({},K.wk[w]);fn(K.wk[w],K)})}
 function kqDraft(el){const box=el.closest("[data-kqbox]"),d=box.dataset.kqbox;if(!ui.kq||ui.kq.d!==d){const x=kqOf(S).n[d];ui.kq={d,...(x||{}),today:box.dataset.mode==="today"}}const ln=box.querySelector("[data-kqline]");if(ln)ui.kq.line=ln.value;return ui.kq}
@@ -3479,16 +3626,25 @@ Object.assign(ACT,{
   kqG:(g,el)=>{kqDraft(el).g=g;kqRedraw(el)},
   kqH:(h,el)=>{const v=kqDraft(el);v.h=v.h===+h?undefined:+h;kqRedraw(el)},
   kqT:(h,el)=>{const v=kqDraft(el);v.t=v.t===+h?undefined:+h;kqRedraw(el)},
-  kqPick:(id,el)=>{const [d,i,o]=String(id).split("|"),sn=kqSeason(),tr=kqTrOf(sn.day);if(d!==today()||!(+o>=0&&+o<3))return;const K=kqMe(),cur=K.tr[d]&&K.tr[d].t===tr.id?K.tr[d].a||{}:{};if(cur[i]!=null)return;
+  kqPick:(id,el)=>{const [d,i,o]=String(id).split("|"),sn=kqSeason(),WK=kqIsWk(d),tr=WK?kqTrOn(d):kqTrOf(sn.day);if(d!==today()||!(+o>=0&&+o<3))return;const K=kqMe(),cur=K.tr[d]&&K.tr[d].t===tr.id?K.tr[d].a||{}:{};if(cur[i]!=null)return;
+    if(WK&&(+i>=Math.min(kqWD(d),6)||kqWAns(K,kqWeekOf(d),tr.id)[i]!=null))return;
     const n=Object.keys(cur).length;burst(el);ui.kqSit={d,tr:tr.id,i:+i};change(()=>{const K=kqMe();K.tr={...K.tr,[d]:{t:tr.id,a:{...cur,[i]:+o},at:Date.now()}}},n<3?"Answered · +5":"Answered")},
-  kqMoreSit:(_,el)=>{const t=today(),sn=kqSeason(),tr=kqTrOf(sn.day),K=kqOf(S),a=K.tr[t]&&K.tr[t].t===tr.id?K.tr[t].a||{}:{},seq=[...Array(6)].map((_,k)=>(kqSitStart(sn)+k)%6),nx=seq.find(i=>a[i]==null);if(nx==null)return;ui.kqSit={d:t,tr:tr.id,i:nx};render()},
-  kqViewTr:i=>{ui.kqView=+i===kqSeason().day-1?null:+i;render();const el=document.querySelector(".kqtr");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},
+  kqMoreSit:(_,el)=>{if(kqIsWk()){const t=today(),w=kqWeekOf(t),tr=kqTrOn(t),a=kqWAns(kqOf(S),w,tr.id),nx=[...Array(Math.min(kqWD(t),6)).keys()].find(i=>a[i]==null);if(nx==null)return;ui.kqSit={d:t,tr:tr.id,i:nx};render();return}
+    const t=today(),sn=kqSeason(),tr=kqTrOf(sn.day),K=kqOf(S),a=K.tr[t]&&K.tr[t].t===tr.id?K.tr[t].a||{}:{},seq=[...Array(6)].map((_,k)=>(kqSitStart(sn)+k)%6),nx=seq.find(i=>a[i]==null);if(nx==null)return;ui.kqSit={d:t,tr:tr.id,i:nx};render()},
+  kqViewTr:i=>{ui.kqView=kqIsWk()?(KQ_TR[+i]&&KQ_TR[+i].id===kqTrOn(today()).id||ui.kqView===+i?null:+i):+i===kqSeason().day-1?null:+i;render();const el=document.querySelector(".kqtr");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},
   kqViewX:()=>{ui.kqView=null;render()},
+  kqPickNext:(id,el)=>{if(!kqTrById(id))return;burst(el);ui.kqView=null;change(()=>{kqMe().wt[addDays(kqWeekOf(today()),7)]=id},"Next week: "+kqTrById(id).n)},
+  kqPickNow:(id,el)=>{const K=kqOf(S),t=today(),w=kqWeekOf(t);if(!kqTrById(id)||kqWD(t)>2||Object.keys(kqWAns(K,w,kqTrOn(t).id)).length)return;ui.kqView=null;ui.kqSit=null;change(()=>{kqMe().wt[w]=id},"This week: "+kqTrById(id).n)},
+  kqActE:()=>{ui.kqAct=!ui.kqAct;render()},
+  kqCk:id=>{const [d,k]=String(id).split("|");if(!KQ_CK[k])return;ui.kqCk={d,k};ui.kqCallE=d;render()},
+  kqCallE:d=>{ui.kqCallE=d;ui.kqCk=null;render()},
+  kqCallX:()=>{ui.kqCallE=null;ui.kqCk=null;render()},
+  kqKept:(id,el)=>{const [d,v]=String(id).split("|"),c=kqOf(S).call[d];if(!c||c.k!=="word"||c.kept===0||c.kept===1||d>today())return;burst(el);change(()=>{const K=kqMe();K.call={...K.call,[d]:{...c,kept:+v?1:0,ka:Date.now()}}},"Answered · +5")},
   kqBD:(_,el)=>{const v=kqDraft(el);v.bd=!v.bd;kqRedraw(el)},
   kqEdit:d=>{const x=kqOf(S).n[d];ui.kq={d,...(x||{}),today:tab==="today"};render()},
   kqCancel:()=>{ui.kq=null;render()},
   kqSkip:d=>{ui.kq=null;change(()=>{kqMe().skip=d})},
-  kqFill:(txt,el)=>{const f=el.closest("form")||el.closest(".kqfield")?.querySelector("form"),inp=f&&f.querySelector("input[name=rule],input[name=area],input[name=r]");if(!inp)return;inp.value=txt;if(el.dataset.h){const r=f.querySelector(`input[name=h][value="${el.dataset.h}"]`);if(r)r.checked=true}inp.focus()},
+  kqFill:(txt,el)=>{const f=el.closest("form")||el.closest(".kqfield")?.querySelector("form"),inp=f&&f.querySelector("input[name=rule],input[name=area],input[name=r],input[name=act]");if(!inp)return;inp.value=txt;if(el.dataset.h){const r=f.querySelector(`input[name=h][value="${el.dataset.h}"]`);if(r)r.checked=true}inp.focus()},
   kqArea:()=>{ui.kqArea=!ui.kqArea;render()},kqNext:()=>{ui.kqNext=!ui.kqNext;render()},kqReinsE:()=>{ui.kqReins=!ui.kqReins;render()},kqBetE:()=>{ui.kqBet=!ui.kqBet;render()},
   kqSelf:()=>{ui.kqSelf=true;render()},kqGiveE:()=>{ui.kqGive=!ui.kqGive;render()},kqDebE:()=>{ui.kqDeb=true;render()},
   kqPause:()=>change(()=>{kqMe().pause={start:Date.now()}}),
@@ -3506,7 +3662,11 @@ Object.assign(FORMS,{
   kqNight:f=>{const v=ui.kq&&ui.kq.d===f.d?ui.kq:null;if(!v||!v.s||!v.g)return;const d=f.d,line=String(f.line||"").trim().slice(0,160),was=!!kqOf(S).n[d];
     const el=document.querySelector(`[data-kqbox="${d}"] button.go`);if(el)burst(el,true);
     change(()=>{const K=kqMe();K.n[d]={s:v.s,g:v.g,...(v.h===0||v.h===1?{h:v.h}:{}),...(v.t===0||v.t===1?{t:v.t}:{}),...(line?{line}:{}),at:Date.now()};if(v.bd&&K.bet[d])K.bet[d]={...K.bet[d],done:Date.now()}});ui.kq=null;
-    const K=kqOf(S),st=kqStreakAt(K,d),bonus=(K.n[d].h===1?5*kqMult(st)*(kqDayOfSeason(d)>=13?2:1):0)+(v.bd?10:0)+(K.n[d].t===1?10:0);if(!was)toast(`Checked in · +${10+bonus}${st>1?` · 🔥 ${st} nights`:""}`);render()},
+    const K=kqOf(S),st=kqStreakAt(K,d),bonus=(K.n[d].h===1?5*kqMult(st)*kqRnX(d):0)+(v.bd?10:0)+(K.n[d].t===1?10:0);if(!was)toast(kqIsWk(d)?"Saved to your journal":`Checked in · +${10+bonus}${st>1?` · 🔥 ${st} nights`:""}`);render()},
+  kqCallF:f=>{const t=today(),h=new Date().getHours(),early=h>=dayStartH()&&h<12,d=f.d;if(!((d===t&&early)||(d===addDays(t,1)&&!early))||!KQ_CK[f.k])return;
+    let v=String(f.v||"").trim();if(f.k==="study"||f.k==="todo"){v=Math.round(+v);if(!(v>0))return}else if(f.k==="bed"){if(kqBm(v)==null)return}else if(f.k==="word"){v=v.slice(0,100);if(!v)return}else v=1;
+    const was=!!kqOf(S).call[d];ui.kqCallE=null;ui.kqCk=null;change(()=>{const K=kqMe();K.call={...K.call,[d]:{k:f.k,v,...(f.k==="study"&&f.sub&&subjOf(S,f.sub)?{sub:f.sub}:{}),at:Date.now()}}},was?"Call changed":f.k==="word"?"Called. Tonight you just say if you kept it.":"Called. The app checks it against your logs.")},
+  kqAct:f=>{ui.kqAct=false;kqSetW(kqWeekOf(today()),W=>{W.act=String(f.act||"").trim().slice(0,120)})},
   kqArea:f=>{ui.kqArea=false;kqSetW(kqWeekOf(today()),W=>{W.area=f.area.trim().slice(0,80)})},
   kqNext:f=>{ui.kqNext=false;kqSetW(addDays(kqWeekOf(today()),7),W=>{W.area=f.area.trim().slice(0,80)})},
   kqReins:f=>{ui.kqReins=false;kqSetW(kqWeekOf(today()),W=>{W.reins=String(f.r||"").trim().slice(0,60);W.horse=KQ_H.some(h=>h[0]===f.h)?f.h:""})},
