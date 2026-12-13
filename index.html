@@ -499,6 +499,12 @@ details.school.st-Accepted,details.school.st-Committed{border-left:4px solid var
 .focus .fdots{display:flex;gap:7px;justify-content:center;align-items:center;margin:-10px 0 18px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.4);min-height:14px}.focus .fdots i{width:7px;height:7px;border-radius:50%;border:1px solid rgba(255,255,255,.45)}.focus .fdots i.on{background:#fff;border-color:#fff}.focus .fdots i.now{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.12)}.focus .fdots span{margin-left:6px}
 .focus.onbreak .ftime{color:#cfe9ff}.focus .fctl .go{background:#fff;color:#020306;border-color:#fff}
 .refl .lock{margin:4px 0 6px}
+.rlock{text-align:center;max-width:460px;margin-left:auto;margin-right:auto;padding-top:28px;padding-bottom:24px}
+.rlock .rlicon{font-size:40px;line-height:1;margin-bottom:8px}.rlock h2{margin:0 0 6px}
+.rlform{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}.rlform input{flex:1 1 200px;max-width:280px;text-align:center;font-size:18px;letter-spacing:.12em}
+.rlset{flex-direction:column;align-items:center}.rlset input{width:100%;max-width:280px;flex:none}
+.rlerr{color:var(--late,#fb7185);font-weight:700;margin:10px 0 0}.rlfoot{margin-top:16px;font-size:13px}
+.linkb{background:none;border:0;padding:0;min-height:0;color:var(--blue);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .refl .rq{display:block;margin-top:16px;font-weight:700}
 .refl textarea{font:16px/1.55 Manrope,sans-serif;min-height:0;margin-top:6px;padding:10px 12px;resize:vertical}
 .refl textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -791,18 +797,54 @@ function rfListen(){
   rfCol().onSnapshot(ps=>{
     if(ps.metadata&&ps.metadata.hasPendingWrites)return;
     const seen={};let ch=false;
+    const lk=ps.docs.find(doc=>doc.id==="lock"),hadL=rlHas(),knew=rlKnown;rlTake(lk?lk.data():null,!!(ps.metadata&&ps.metadata.fromCache));if(rlHas()!==hadL||rlKnown!==knew)ch=ch||tab==="reflect";
     ps.docs.forEach(doc=>{const c=doc.data()||{},d=c.date;if(!d)return;seen[d]=1;if(RF.dirty[d])return;const l=RF.e[d];if(!l||(c.updated||0)>(l.updated||0)){RF.e[d]={date:d,mood:c.mood||"",went:c.went||"",change:c.change||"",text:c.text||"",updated:c.updated||0};ch=true}});
     for(const d in RF.e)if(!seen[d]&&!RF.dirty[d]&&!(ps.metadata&&ps.metadata.fromCache)){delete RF.e[d];ch=true}
     const was=rfState;rfState="";if(ch)rfStore();
     if(Object.keys(RF.dirty).length)rfFlush();
-    if(tab==="reflect"&&(ch||was)){const ae=document.activeElement;if(ae&&ae.dataset&&ae.dataset.rf&&ae.tagName==="TEXTAREA")rfMark();else render()}
-  },e=>{rfState=e&&e.code==="permission-denied"?"rules":"off";if(tab==="reflect")rfMark()});
+    if(tab==="reflect"&&(ch||was)){const ae=document.activeElement;if(ae&&ae.dataset&&ae.dataset.rf&&ae.tagName==="TEXTAREA")rfMark();else if(!(ae&&ae.closest&&ae.closest(".rlform")))render()}
+  },e=>{rfState=e&&e.code==="permission-denied"?"rules":"off";if(rfState==="rules"&&!rlKnown){rlKnown=true;if(tab==="reflect")render()}if(tab==="reflect")rfMark()});
 }
 function rfMerge(arr){if(!Array.isArray(arr))return 0;let n=0;arr.forEach(c=>{if(!c||!/^\d{4}-\d\d-\d\d$/.test(c.date||""))return;const l=RF.e[c.date];if(!rfHas(l)||(c.updated||0)>(l.updated||0)){RF.e[c.date]={date:c.date,mood:String(c.mood||""),went:String(c.went||""),change:String(c.change||""),text:String(c.text||""),updated:Date.now()};RF.dirty[c.date]=1;n++}});if(n){rfStore();rfFlush()}return n}
+/* ---------- Reflect passcode ----------
+   Only a PBKDF2 hash (random salt) is kept, in people/<uid>/private/lock (owner-only like the entries) plus a local copy.
+   The newest "set" time wins across devices. Unlocked lives in memory only: a reload, 5 min without a tap or key,
+   1 min with the app in the background, or 1 min on another tab locks it again. Forgot it: sign in with Google again, then pick a new one. */
+let RL=null,rlKnown=false,rlOpen=false,rlFresh=false,rlTries=0,rlUntil=0,rlHid=0,rlLeft=0,rlErr="";
+const RL_IDLE=5*6e4,RL_AWAY=6e4;
+function rlLoad(){RL=lsGet(".rlock",null);rlKnown=!!(RL&&RL.up);rlOpen=false;rlFresh=false;rlErr="";rlTries=0;rlUntil=0}
+const rlHas=()=>!!(RL&&RL.hash&&!RL.off);
+const rlB64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+async function rlHash(code,salt,it){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveBits"]);return rlB64(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),iterations:it},k,256))}
+async function rlPush(){if(!db||!me||!RL)return;try{await rfCol().doc("lock").set({salt:RL.salt||"",it:RL.it||0,hash:RL.hash||"",off:!!RL.off,set:RL.set||0});RL.up=1;lsSet(".rlock",RL)}catch(e){}}
+async function rlSave(code){const salt=rlB64(crypto.getRandomValues(new Uint8Array(16))),it=150000;RL={salt,it,hash:await rlHash(code,salt,it),set:Date.now()};lsSet(".rlock",RL);await rlPush()}
+function rlTake(c,fromCache){/* c = server lock doc or null */
+  if(c&&(c.set||0)>(RL&&RL.set||0)){const was=RL&&RL.hash;RL={salt:String(c.salt||""),it:+c.it||0,hash:String(c.hash||""),off:!!c.off,set:+c.set||0,up:1};lsSet(".rlock",RL);if(was&&was!==RL.hash&&!rlFresh)rlOpen=false}
+  else if(RL&&(!c||(RL.set||0)>(c.set||0))){if(!fromCache)rlPush()}
+  if(!fromCache)rlKnown=true;
+}
+function rlLock(why){if(!rlOpen)return;rlOpen=false;rlFresh=false;rlErr="";if(tab==="reflect"&&!peek){const ae=document.activeElement;if(ae&&ae.blur)ae.blur();render()}if(why)toast(why)}
+function rlTick(){if(!rlOpen)return;const n=Date.now();if(n-lastAct>RL_IDLE)return rlLock("Reflect locked after 5 minutes idle");if(document.hidden&&rlHid&&n-rlHid>RL_AWAY)return rlLock();if(tab!=="reflect"&&rlLeft&&n-rlLeft>RL_AWAY)return rlLock()}
+setInterval(rlTick,5e3);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)rlHid=Date.now();else{rlTick();rlHid=0}});
+function rlView(){
+  const can=!!(window.crypto&&crypto.subtle);
+  const head=(h,p)=>`<section class="card wide rlock"><div class="rlicon" aria-hidden="true">🔒</div><h2>${h}</h2><p class="mute">${p}</p>`;
+  const err=rlErr?`<p class="rlerr" role="alert">${esc(rlErr)}</p>`:"";
+  if(!can)return head("Reflect needs a newer browser","This browser can't do the passcode check, so Reflect stays closed here. Try Chrome, Safari or Edge.")+`</section>`;
+  if(rlHas()&&!rlFresh){const wait=Math.ceil((rlUntil-Date.now())/1e3);
+    return head("Reflect is locked","Type your passcode to open your reflections.")+`<form class="rlform" data-form="rlUnlock" autocomplete="off"><input type="password" name="code" autocomplete="current-password" placeholder="Passcode" aria-label="Passcode" required${wait>0?" disabled":""}><button class="go"${wait>0?" disabled":""}>Unlock</button></form>${err}${wait>0?`<p class="mute">Too many tries. Wait ${wait}s.</p>`:""}<p class="mute rlfoot">Forgot it? <button class="linkb" data-act="rlForgot">Reset with Google</button></p></section>`}
+  if(!rlKnown&&!rlFresh)return head("Checking your passcode…",rfState==="off"?"You need to be online once on this device so the app can check whether you already set one.":"One moment.")+`</section>`;
+  return head(rlFresh&&rlHas()?"Pick a new passcode":"Set a passcode for Reflect","You'll type it each time you open Reflect. It works on every device you sign in on. At least 4 characters: numbers, a word, anything.")+`<form class="rlform rlset" data-form="rlSet" autocomplete="off"><input type="password" name="a" autocomplete="new-password" placeholder="New passcode" aria-label="New passcode" minlength="4" maxlength="64" required><input type="password" name="b" autocomplete="new-password" placeholder="Type it again" aria-label="Type it again" minlength="4" maxlength="64" required><button class="go">Save passcode</button></form>${err}<p class="mute rlfoot">It locks again when you reload, after 5 minutes without a tap, or a minute after you leave Reflect. If you forget it, you can reset it by signing in with Google again.</p></section>`;
+}
+function rlSettings(){
+  if(!rlHas())return `<section class="card"><h2>Reflect passcode</h2><p class="mute" style="margin-top:-6px">Not set yet. You'll pick one the next time you open Reflect.</p></section>`;
+  return `<section class="card"><h2>Reflect passcode</h2><p class="mute" style="margin-top:-6px">Reflect asks for it every time it's locked. ${rlOpen?"Unlocked right now.":"Locked right now."}</p>${ui.rlChg?`<form style="display:grid;gap:8px" data-form="rlChange" autocomplete="off"><input type="password" name="cur" autocomplete="current-password" placeholder="Current passcode" aria-label="Current passcode" required><input type="password" name="a" autocomplete="new-password" placeholder="New passcode" aria-label="New passcode" minlength="4" maxlength="64" required><input type="password" name="b" autocomplete="new-password" placeholder="New passcode again" aria-label="New passcode again" minlength="4" maxlength="64" required><div class="row"><button class="go">Change passcode</button><button type="button" data-act="rlChg">Cancel</button></div></form>${rlErr&&ui.rlChg?`<p class="rlerr" role="alert">${esc(rlErr)}</p>`:""}`:`<div class="row"><button data-act="rlChg">Change passcode</button>${rlOpen?`<button data-act="rlLockNow">Lock now</button>`:""}</div>`}<p class="mute">Forgot it? Open Reflect and tap "Reset with Google".</p></section>`;
+}
 function downloadBackup(){
-  const blob=new Blob([JSON.stringify({app:"duo-tracker",v:1,exported:new Date().toISOString(),data:S,reflections:Object.values(RF.e).filter(rfHas)},null,1)],{type:"application/json"});
+  const blob=new Blob([JSON.stringify({app:"duo-tracker",v:1,exported:new Date().toISOString(),data:S,reflections:rlHas()&&!rlOpen?[]:Object.values(RF.e).filter(rfHas)},null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="duo-tracker-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-  lsSet(".lastDownload",Date.now());toast("Backup file downloaded");render();
+  lsSet(".lastDownload",Date.now());toast(rlHas()&&!rlOpen?"Backup downloaded without reflections. Unlock Reflect first to include them.":"Backup file downloaded");render();
 }
 function restoreFrom(d,label){
   const x=d&&d.data&&d.data.subjects?d.data:d;
@@ -2075,6 +2117,7 @@ function goalPinsHTML(){if(!me||loading)return "";const ps=S.goals.filter(g=>g.p
 function goalRows(){return `<ul class="list">${S.goals.map(g=>{const p=Math.min(100,g.target?g.cur/g.target*100:0);return `<li style="flex-wrap:wrap"><span class="grow"><b>${esc(g.title)}</b><br><span class="mute">${+g.cur} / ${+g.target} ${esc(g.unit)}${g.due?" · by "+niceDate(g.due):""}</span></span><button class="pinb${g.pin?" on":""}" data-act="goalPin" data-id="${esc(g.id)}" aria-pressed="${!!g.pin}" title="${g.pin?"Pinned: shows at the top of every page":"Pin as a constant reminder"}">${g.pin?"📌 Pinned":"📌 Pin"}</button><button data-act="goal" data-id="${esc(g.id)}" data-n="-1" aria-label="Minus one">−</button><button data-act="goal" data-id="${esc(g.id)}" data-n="1" aria-label="Plus one">+</button><button class="x" data-act="delGoal" data-id="${esc(g.id)}" aria-label="Delete">✕</button><div class="bar" style="flex-basis:100%"><i style="width:${p}%;${p>=100?"background:var(--ok)":""}"></i></div></li>`}).join("")||`<li class="mute">No goals yet.</li>`}</ul>`}
 V.goals=()=>`<section class="card wide"><h2>Goals</h2><p class="mute" style="margin-top:-6px">Pin the goals you want in front of you all the time. Pinned goals sit at the top of every page.</p>${goalRows()}<form autocomplete="off" data-form="goal" style="display:grid;gap:8px;margin-top:14px"><input autocomplete="off" name="title" placeholder="e.g. Bench 80 kg, A in Chemistry, Read 12 books" required><div class="row"><input autocomplete="off" name="cur" type="number" step="any" placeholder="Now" value="0" style="width:90px" aria-label="Current"><input autocomplete="off" name="target" type="number" step="any" placeholder="Target" required style="width:100px"><input autocomplete="off" name="unit" placeholder="Unit (kg, books, %)" class="grow"><input autocomplete="off" name="due" type="date" class="grow" aria-label="Deadline"></div><button class="go">Add goal</button></form></section>`;
 V.reflect=()=>{
+  if(!rlOpen)return rlView();
   const t=today();if(!rfDay||rfDay>t)rfDay=t;
   const x=rfHas(RF.e[rfDay])?RF.e[rfDay]:{},bud=buddyIds().map(firstName).filter(Boolean).join(" or ")||"your duo";
   const list=Object.values(RF.e).filter(rfHas).sort((a,b)=>a.date<b.date?1:-1);
@@ -2100,7 +2143,7 @@ V.reflect=()=>{
    stay in people/<uid>/private, which only you can read. */
 const PRES={},HB=45e3,STALE=150e3,IDLE=5*6e4;let presAt=0,presSent="",presT=null,lastAct=Date.now(),skew=0;
 function presTab(){if(focusOn)return "Study focus";return tab==="reflect"?"":(TABS.find(t=>t[0]===tab)||[])[1]||""}
-const presAct=()=>!focusOn&&tab==="reflect"&&!peek?"reflect":"";
+const presAct=()=>!focusOn&&tab==="reflect"&&!peek&&rlOpen?"reflect":"";
 function presActive(){return document.visibilityState==="visible"&&(Date.now()-lastAct<IDLE||!!S.timer)}
 function presWrite(force){
   if(!db||!me)return;const on=presActive(),t=on?presTab():"",act=on?presAct():"",sig=on+"|"+t+"|"+act;
@@ -2367,8 +2410,8 @@ function themeMaker(){const d=ui.themeDraft;if(!d)return "";const T=customTheme(
   ${cr<2.2||ci<4.5?`<p class="tm-warn">Heads up: ${cr<2.2?"the main accent is hard to see on this background":"text may be hard to read on this background"}. Try a ${T.dark?"brighter":"darker"} colour.</p>`:""}
   <div class="row" style="margin-top:10px"><button class="go" data-act="tmSave">Use my theme</button><button data-act="tmCancel">Cancel</button></div></div>`}
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&(S.theme||"ocean")===k)).join("")}${S.customTheme?themeTile("custom",customTheme(S.customTheme),!ui.themeDraft&&S.theme==="custom"):""}<button class="tile tm-new" data-act="tmOpen"><b>${S.customTheme?"Edit my theme":"Make your own"}</b><span style="display:flex;gap:4px">${["#f472b6","#facc15","#4ade80","#38bdf8","#a78bfa"].map(c=>`<i style="width:18px;height:18px;border-radius:50%;background:${c}"></i>`).join("")}</span><span class="mute" style="font-size:12px">Colour palette</span></button></div>${themeMaker()}</section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Nickname your buddy sees if your name doesn't load<br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: nophoto-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
-<section class="card"><h2>Home page</h2><p class="mute" style="margin-top:-6px">A soft Krishna and lotus glow behind the dots on Today.</p><button data-act="heroK" aria-pressed="${S.heroKrishna!==false}">${S.heroKrishna===false?"Show Krishna on Today":"Hide Krishna on Today"}</button></section><section class="card"><h2>Chat</h2><p class="mute" style="margin-top:-6px">${chatOff()?"Chat is hidden: no tab, no popups, no unread count. Messages still arrive and wait for you.":"Hide the Chat tab, popups and unread count while you focus. Messages still arrive, and you'll see them all when you turn it back on."}</p><div class="row"><button class="${chatOff()?"go":""}" data-act="chatHide" aria-pressed="${chatOff()}">${chatOff()?"Show Chat again":"Hide Chat"}</button></div><p class="mute">Just for you. ${esc(chatWho())} can still text you.</p></section>
+<p class="mute">App version: rlock-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<section class="card"><h2>Home page</h2><p class="mute" style="margin-top:-6px">A soft Krishna and lotus glow behind the dots on Today.</p><button data-act="heroK" aria-pressed="${S.heroKrishna!==false}">${S.heroKrishna===false?"Show Krishna on Today":"Hide Krishna on Today"}</button></section><section class="card"><h2>Chat</h2><p class="mute" style="margin-top:-6px">${chatOff()?"Chat is hidden: no tab, no popups, no unread count. Messages still arrive and wait for you.":"Hide the Chat tab, popups and unread count while you focus. Messages still arrive, and you'll see them all when you turn it back on."}</p><div class="row"><button class="${chatOff()?"go":""}" data-act="chatHide" aria-pressed="${chatOff()}">${chatOff()?"Show Chat again":"Hide Chat"}</button></div><p class="mute">Just for you. ${esc(chatWho())} can still text you.</p></section>${rlSettings()}
 <section class="card"><h2>Micro goals</h2><p class="mute" style="margin-top:-6px">When you start studying, the app picks one small goal from your assignment. Chat and its unread count stay hidden till you tick it off.</p><button class="${S.mgOn?"go":""}" data-act="mgToggle" aria-pressed="${!!S.mgOn}">${S.mgOn?"On · turn off":"Turn on"}</button>
  <details class="rules"><summary>When does it unlock?</summary><ol><li>You tick the goal off.</li><li>You hit <b>Unlock anyway</b>. ${esc(capW())} gets a message saying you did.</li><li>You pause, go on a break or stop the timer.</li><li>The focus block runs out (plus 10 minutes), and never more than 2 hours after you set the goal. So a session you forget to stop, or the app closing, can't keep it locked.</li></ol><p class="mute" style="font-size:13px">While it's locked you won't see chat or the unread count. The app suggests the goal from the assignment you're studying for; you can swap or edit it. If ${esc(capW())} tags a message <b>❗ Important</b> (or calls), that one message pops up on your study screen and sits pinned on the lock, but the rest of chat stays locked. They get ${IMP_MAX} Important tags per session.</p><p class="mute" style="font-size:13px">No goal, no lock. It never locks outside a study session. Just for you: ${esc(capW())} turns theirs on for themselves. Calls always work.</p></details></section>
 <section class="card"><h2>Calls</h2><p class="mute" style="margin-top:-6px">The 📞 Call button in Chat and Duo opens your phone's dialler or a Google Meet. The app itself doesn't carry voice.</p><form autocomplete="off" data-form="calls" style="display:grid;gap:10px"><label>My phone number <span class="mute">(only ${esc(chatWho())} sees it)</span><br><input name="phone" type="tel" inputmode="tel" value="${esc(S.phone||"")}" placeholder="e.g. +1 555 123 4567"></label><label>Our Google Meet room <span class="mute">(optional)</span><br><input name="meet" value="${esc(S.meet||"")}" placeholder="meet.google.com/abc-defg-hij"></label><p class="mute" style="margin:0;font-size:13px">To make one: open meet.google.com, New meeting → Create a meeting for later, copy the link. It works forever, so you only do this once. Either of you can save it.</p><button class="go">Save</button></form></section>
@@ -2628,7 +2671,7 @@ function render(){
   document.querySelector(".app").style.gridTemplateColumns=me?"":"1fr";if(!me){document.getElementById("tabs").style.display="none";const m=document.getElementById("main");m.className="";m.innerHTML=gate();renderPill();return}
   document.getElementById("tabs").style.display="";document.getElementById("tabs").innerHTML=TABS.filter(([k])=>k!=="chat"||!chatOff()).map(([k,n])=>`<button data-tab="${k}" class="${k===tab?"on":""}"${k===tab?' aria-current="page"':""}>${icon(k)}${n}${k==="chat"?'<b class="nbadge" id="chatBadge"></b>':""}</button>`).join("");
   const ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.f&&ae.closest("[data-item]")?[ae.closest("[data-item]").dataset.item,ae.dataset.f]:null;
-  const m=document.getElementById("main"),entering=lastTab!==tab;lastTab=tab;if(peek&&(tab!=="duo"||!buddies[peek.id]))peek=null;
+  if(tab!=="reflect"||peek){if(!rlLeft)rlLeft=Date.now()}else rlLeft=0;const m=document.getElementById("main"),entering=lastTab!==tab;lastTab=tab;if(peek&&(tab!=="duo"||!buddies[peek.id]))peek=null;
   const pk=!!peek;m.className=(["skills","goals","todo","today"].includes(pk?peek.tab:tab)?"":"two")+(entering?" enter":"")+(pk?" peeking":"");m.innerHTML=pk?peekView():catchUpBanner()+V[tab]();renderPill();{const gp=document.getElementById("goalPins");if(gp)gp.innerHTML=goalPinsHTML()}
   if(pk)m.querySelectorAll("button,input,select,textarea").forEach(el=>{if(!el.closest(".peekbar")&&!(PEEK_NAV.has(el.dataset.act)&&!el.hasAttribute("data-off")))el.disabled=true});
   if(pk)m.querySelectorAll(":scope>.card:not(.peekbar)").forEach(c=>{const h=c.querySelector("h2");if(h&&c.innerText.trim()===h.innerText.trim())c.style.display="none"});
@@ -2648,6 +2691,12 @@ const foodKey=n=>String(n||"").trim().replace(/\s+/g," ").toLowerCase();
 const find=(arr,id)=>S[arr].find(x=>x.id===id);
 const del=(arr,id,msg)=>change(()=>{const it=S[arr].find(x=>x.id===id);if(it&&it.gid)S.gcalDel.push(it.gid);S[arr]=S[arr].filter(x=>x.id!==id)},msg);
 const ACT={
+  rlChg:()=>{ui.rlChg=!ui.rlChg;rlErr="";render()},
+  rlLockNow:()=>{rlLock();render();toast("Reflect locked")},
+  rlForgot:async()=>{if(!confirm("Reset your Reflect passcode? You'll sign in with Google again to prove it's you, then pick a new one. Your reflections stay as they are."))return;
+    const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:"select_account",login_hint:authUser?.email||""});
+    try{const r=await firebase.auth().currentUser.reauthenticateWithPopup(pv);if(!r||!r.user||r.user.uid!==me)throw{code:"wrong"};rlFresh=true;rlOpen=false;rlErr="";tab="reflect";render()}
+    catch(e){toast(e&&e.code==="wrong"||/mismatch/i.test(e&&e.code||"")?"That's a different Google account. Use the one you're signed in with.":/popup-closed|cancelled/i.test(e&&e.code||"")?"Reset cancelled":"Couldn't confirm with Google. Try again.")}},
   stop:()=>{if(S.paused&&!S.timer){endSession();return}stopTimer();closeFocus()},startStudy:id=>studyStart(id),studyTodo:id=>{const t=find("todos",id);if(t)studyStart(t.subjectId||(evOf(S,t.ev)||{}).subjectId||"",t.id)},nextRound:()=>nextRound(),studyM:id=>change(()=>{S.studyMethod=id}),focus:()=>openFocus(),focusExit:()=>closeFocus(),focusPause:()=>S.paused?resumeTimer():pauseTimer(),focusStop:()=>endSession(),startCat:c=>startTimer(c),
   delSubj:id=>del("subjects",id,"Subject deleted"),delEv:id=>del("events",id,"Removed"),delFood:id=>del("food",id,"Removed"),delSet:id=>del("sets",id,"Set removed"),delMove:id=>{S.moves=movesOf(S);del("moves",id,"Removed")},gymKind:k=>{ui.gymKind=k;render()},gymPart:p=>{ui.gymPart=ui.gymPart===p?"":p;render()},gymPickEx:e=>{ui.gymEx=e;ui.gymExPick=true;render();const el=document.querySelector('[data-form="set"] [name="w"]');if(el)el.focus()},delSkill:id=>del("skills",id,"Skill removed"),delGoal:id=>del("goals",id,"Goal removed"),delTodo:id=>{const x=find("todos",id);if(x)todoArchive([x]);del("todos",id,"Removed")},delSleep:id=>del("sleep",id,"Removed"),editSleep:id=>{const e=S.sleep.find(x=>x.id===id),F=document.getElementById("sleepForm");if(!e||!F)return;const E=F.elements;if(E.for)E.for.value="";E.bed.value=e.bed;E.wake.value=e.wake;E.date.value=e.date;E.q.value=String(e.q||3);F.scrollIntoView({behavior:"smooth",block:"center"});E.bed.focus()},delTime:id=>del("time",id,"Session removed"),
   evEdit:id=>{if(peek)return;ui.evEdit=id;render();const el=document.querySelector('[data-form="evEdit"] [name="title"]');if(el){el.scrollIntoView({block:"center"});el.focus()}},evEditCancel:()=>{ui.evEdit="";render()},doneEv:id=>change(()=>{const e=find("events",id);e.done=!e.done}),
@@ -2777,6 +2826,15 @@ document.addEventListener("mouseover",e=>{const sp=e.target.closest(".spine:not(
 document.addEventListener("change",e=>{const cf=e.target.dataset&&e.target.dataset.col;if(cf){const[coll,id,f]=cf.split(":"),it=(CO()[coll]||[]).find(x=>x.id===id);if(it){const v=e.target.value;setTimeout(()=>change(()=>{it[f]=v;if(coll==="recs"&&f==="status"&&v!=="To ask"&&!it.asked)it.asked=today();syncCollegeEvents()}),0)}return}const gc=e.target.dataset&&e.target.dataset.cf&&e.target.closest("[data-cat]");if(gc){const c=G().courses.find(x=>x.id===ui.course),k=c&&c.cats.find(x=>x.id===gc.dataset.cat);if(k){const f=e.target.dataset.cf,v=e.target.value;setTimeout(()=>change(()=>{if(v==="")delete k[f];else k[f]=+v}),0)}return}const tr=e.target.closest("[data-item]");if(tr&&e.target.dataset.f){const c=G().courses.find(x=>x.id===ui.course),it=c&&c.items.find(i=>i.id===tr.dataset.item);if(it){const f=e.target.dataset.f,v=e.target.value;setTimeout(()=>change(()=>{it[f]=f==="catId"?v:(v===""?"":+v)}),0)}return}if(e.target.id==="restoreFile"&&e.target.files[0]){const fr=new FileReader();fr.onload=()=>{try{restoreFrom(JSON.parse(fr.result),"the backup file")}catch(x){toast("That file isn't a Duo Tracker backup")}};fr.readAsText(e.target.files[0]);e.target.value="";return}if(e.target.dataset.act==="gymEx"){ui.gymEx=e.target.value;render()}if(e.target.dataset.act==="peekDate"&&peek&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){ui.peekDay=e.target.value;render()}if(e.target.dataset.act==="relMode"){ui.relMode=ui.relMode||{};ui.relMode[e.target.dataset.id]=e.target.value;render()}if(e.target.dataset.act==="calSort"){const v=e.target.value;if(CAL_SORT[v]){if(peek){ui.peekCalSort=v;render()}else change(()=>S.calSort=v)}}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){tab=h;render();scrollTo(0,0)}});
 const FORMS={
+  rlUnlock:async f=>{if(!rlHas()||Date.now()<rlUntil)return;const ok=await rlHash(String(f.code||""),RL.salt,RL.it)===RL.hash;
+    if(ok){rlOpen=true;rlTries=0;rlErr="";lastAct=Date.now();render();presWrite();return}
+    rlTries++;rlErr="That's not it.";if(rlTries>=5){rlUntil=Date.now()+Math.min(300,30*2**(rlTries-5))*1e3;setTimeout(()=>{if(!rlOpen&&tab==="reflect")render()},rlUntil-Date.now()+50)}render();const i=document.querySelector('.rlform input');if(i)i.focus()},
+  rlSet:async f=>{const a=String(f.a||""),b=String(f.b||"");if(rlHas()&&!rlFresh)return;if(a.length<4){rlErr="Use at least 4 characters.";return render()}if(a!==b){rlErr="Those two don't match.";return render()}
+    await rlSave(a);rlFresh=false;rlOpen=true;rlTries=0;rlErr="";lastAct=Date.now();render();presWrite();toast("Passcode saved. Reflect is unlocked.")},
+  rlChange:async f=>{const a=String(f.a||""),b=String(f.b||"");if(!rlHas())return;if(Date.now()<rlUntil){rlErr="Too many tries. Wait a bit.";return render()}
+    if(await rlHash(String(f.cur||""),RL.salt,RL.it)!==RL.hash){rlTries++;if(rlTries>=5)rlUntil=Date.now()+Math.min(300,30*2**(rlTries-5))*1e3;rlErr="Current passcode is wrong.";return render()}
+    if(a.length<4){rlErr="Use at least 4 characters.";return render()}if(a!==b){rlErr="The new ones don't match.";return render()}
+    await rlSave(a);rlTries=0;rlErr="";ui.rlChg=false;render();toast("Passcode changed")},
   care:f=>{const b=f.to,t=String(f.text||"").trim().slice(0,600),g=!!f.gentle;if(!buddies[b]||(!t&&!g))return toast("Write something first");
     change(()=>{S.care=[...(S.care||[]).filter(c=>Date.now()-c.at<2*864e5),{id:uid(),to:b,text:t,gentle:g,at:Date.now()}].slice(-10)},"Left for "+firstName(b)+". It's on their Today now")},
   chat:f=>{let u=!!f.u;if(u){const bl=buddyIds().map(id=>[id,mgLock(buddies[id],id)]).filter(x=>x[1]);if(bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)){toast("You've used all "+IMP_MAX+" Important tags for this study session. Sent as a normal message.");u=false}}
@@ -3414,7 +3472,7 @@ render();
   firebase.auth().onAuthStateChanged(async u=>{
     authReady=true;authUser=u;bdPrev=false;bdHer=null;try{bdClose();bdAmbStop()}catch(e){}
     if(!u){me=null;render();return}
-    me=u.uid;KEY="duoTracker.v1."+me;rfLoad();bdHer=null;bdBoxNote="";bdWho(u.email).then(async v=>{await bdOpenBox(u.email,v?BD.box:BD.box2);if(me!==u.uid)return;bdHer=v;bdCheck();bdHash()});
+    me=u.uid;KEY="duoTracker.v1."+me;rfLoad();rlLoad();bdHer=null;bdBoxNote="";bdWho(u.email).then(async v=>{await bdOpenBox(u.email,v?BD.box:BD.box2);if(me!==u.uid)return;bdHer=v;bdCheck();bdHash()});
     try{S=fix(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=blank()}
     names[me]=u.displayName||"";render();
     try{
