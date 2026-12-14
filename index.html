@@ -2299,19 +2299,27 @@ V.reflect=()=>{
 /* ---------- presence: is your duo on the app right now? ----------
    Stored as people/<uid>.seen {on,tab,at} in your own profile doc, so the existing rules cover it.
    Writes only while you're active: one every ~45s, plus one when you switch tabs or leave. Nothing while away.
+   "Active" means the app is on screen AND you touched, clicked, typed, scrolled or moved the mouse in it in the
+   last 2 minutes. Just bringing it on screen (opening a laptop with the tab in front) counts for 1 minute only,
+   and a running study timer no longer keeps you "online" by itself.
+   seen.lt = when you actually last used the app, in server time (your clock + your measured skew). The server's
+   `at` is when the write landed, which can be later than the real moment: the "gone idle" write lands minutes
+   after your last touch, and a write queued offline lands whenever the phone reconnects. Readers show the
+   earlier of the two, so "Last seen" is never later than the last time you really used the app (2026-12-14).
    Reflect is never named as a tab. Instead seen.act="reflect" says you're on it right now, so your duo sees
    "Reflecting right now". Only that flag goes out: no text, no mood, no length, no day. The entries themselves
    stay in people/<uid>/private, which only you can read. */
-const PRES={},HB=45e3,STALE=150e3,IDLE=5*6e4;let presAt=0,presSent="",presT=null,lastAct=Date.now(),skew=0;
+const PRES={},HB=45e3,STALE=150e3,IDLE=2*6e4,PEEK_ON=6e4;let presAt=0,presSent="",presT=null,lastAct=Date.now(),useAt=Date.now(),skew=0;
 function presTab(){if(focusOn)return "Study focus";return tab==="reflect"?"":(TABS.find(t=>t[0]===tab)||[])[1]||""}
 const presAct=()=>!focusOn&&tab==="reflect"&&!peek&&rlOpen?"reflect":"";
-function presActive(){return document.visibilityState==="visible"&&(Date.now()-lastAct<IDLE||!!S.timer)}
+function presActive(){return document.visibilityState==="visible"&&Date.now()-lastAct<IDLE}
 function presWrite(force){
   if(!db||!me)return;const on=presActive(),t=on?presTab():"",act=on?presAct():"",sig=on+"|"+t+"|"+act;
   if(!on&&presSent.startsWith("false"))return;
   if(!force&&sig===presSent&&Date.now()-presAt<HB-3e3)return;
   presAt=Date.now();presSent=sig;
-  db.doc("people/"+me).set({seen:{on,tab:t,act,at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).then(liveOk,()=>{});
+  const lt=Math.round((on?Date.now():Math.min(Date.now(),useAt))+skew);
+  db.doc("people/"+me).set({seen:{on,tab:t,act,lt,at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).then(liveOk,()=>{});
 }
 function presSoon(){clearTimeout(presT);presT=setTimeout(()=>presWrite(),1500)}
 /* typing: people/<uid>.typing {at} while your message box has text (refreshed every ~4s, removed on send/clear/leave).
@@ -2327,8 +2335,10 @@ function presTake(doc){
   const d=doc.data({serverTimestamps:"estimate"})||{};
   if(doc.id!==me){const ty=d.typing;if(ty&&ty.at&&ty.at.toMillis)TYP[doc.id]=ty.at.toMillis();else delete TYP[doc.id]}
   const x=d.seen;if(!x||!x.at||!x.at.toMillis)return;
-  const at=x.at.toMillis();
-  if(doc.id===me){if(!doc.metadata.hasPendingWrites&&presAt&&Math.abs(at-presAt)<6e5)skew=at-presAt;return}
+  let at=x.at.toMillis();
+  if(doc.id===me){if(!doc.metadata.hasPendingWrites&&presAt&&Math.abs(at-presAt)<3e4)skew=at-presAt;return}
+  // the real moment of use, if the writer sent it and it's earlier than when the write landed (see seen.lt above)
+  const lt=+x.lt;if(isFinite(lt)&&lt<at&&at-lt<864e5)at=lt;
   PRES[doc.id]={on:!!x.on,tab:String(x.tab||""),act:x.act==="reflect"?"reflect":"",at};
 }
 function presInfo(id){
@@ -2345,10 +2355,10 @@ function presPaint(){
 }
 const pdot=id=>`<i class="pdot" data-pdot="${esc(id)}" aria-hidden="true"></i>`;
 setInterval(()=>{presWrite();presPaint();if(me&&!peek){const lk=!!myLock();if(lk!==!!ui.wasLk){ui.wasLk=lk;chatBadge();impPop();if(tab==="chat")render()}}const ae=document.activeElement;const cuL=cuLevel();if(ui.cuLv===undefined)ui.cuLv=cuL;if(me&&!peek&&!loading&&(today()!==ui.dayAt||cuL!==ui.cuLv)&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))&&!document.getElementById("focus")){ui.cuLv=cuL;render()}},15e3);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")lastAct=Date.now();presWrite();chatMarkRead()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){useAt=Date.now();lastAct=Math.max(lastAct,useAt-IDLE+PEEK_ON)}presWrite();chatMarkRead()});
 document.addEventListener("focusout",e=>{if(e.target.id==="chatIn")typingSend(false)});
-addEventListener("pagehide",()=>{if(db&&me){presSent="false|";db.doc("people/"+me).set({seen:{on:false,tab:"",act:"",at:firebase.firestore.FieldValue.serverTimestamp()},...(typSent?{typing:firebase.firestore.FieldValue.delete()}:{})},{merge:true}).catch(()=>{})}});
-["pointerdown","keydown","wheel","touchstart"].forEach(ev=>addEventListener(ev,()=>{const was=Date.now()-lastAct>=IDLE;lastAct=Date.now();if(was)presWrite()},{passive:true,capture:true}));
+addEventListener("pagehide",()=>{if(db&&me){presSent="false|";db.doc("people/"+me).set({seen:{on:false,tab:"",act:"",lt:Math.round(Math.min(Date.now(),useAt)+skew),at:firebase.firestore.FieldValue.serverTimestamp()},...(typSent?{typing:firebase.firestore.FieldValue.delete()}:{})},{merge:true}).catch(()=>{})}});
+["pointerdown","keydown","wheel","touchstart","pointermove"].forEach(ev=>addEventListener(ev,()=>{const n=Date.now();if(ev==="pointermove"&&n-lastAct<5e3)return;const was=n-lastAct>=IDLE;lastAct=useAt=n;if(was)presWrite()},{passive:true,capture:true}));
 /* ---------- chat: text your duo ----------
    Your messages live in your own doc people/<uid>/parts/chat {json:"[]", m:[{id,t,x}], read}, so the existing rules cover it
    (you write only your own, your duo can read it). The app merges both people's m into one conversation.
