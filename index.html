@@ -981,13 +981,53 @@ const buddyIds=()=>Object.keys(buddies).filter(id=>buddies[id]&&!movedTo[id]);
    Every app then hides the old profile and points its own data at the new uid.
    Once that's there, the old account can delete itself from Settings. */
 let movedTo={};
-function moveSeen(p,d){
-  const w=typeof d.was==="string"&&/^[\w-]{6,128}$/.test(d.was)&&d.was!==p.id?d.was:"";
-  if(!w||movedTo[w]===p.id)return false;
-  movedTo[w]=p.id;
-  if(w!==me){delete buddies[w];delete CHAT[w];delete names[w];
-    if(S&&!loading&&JSON.stringify(S).includes(w))change(()=>{S=fix(JSON.parse(JSON.stringify(S).split(w).join(p.id)))})}
+const UID_RE=/^[\w-]{6,128}$/;
+/* Old accounts get linked two ways: the new account writes people/<new>.was = <old> when it restores a backup,
+   or anyone in the app taps "that's X's old account", which writes people/<me>.olds = {<old>: <new>} (2026-12-14:
+   Dhiya's move never linked her old account, so Arjun saw "Dhiya & Durham", with the dead account's "Last seen",
+   Call button and "Message Dhiya"). Either way every app hides the old profile, and its messages show as the new account's. */
+function moveLink(w,to){
+  if(!UID_RE.test(w)||!UID_RE.test(to)||w===to||movedTo[w]===to)return false;
+  movedTo[w]=to;
+  if(w!==me){delete buddies[w];delete names[w];
+    if(S&&!loading&&JSON.stringify(S).includes(w))change(()=>{S=fix(JSON.parse(JSON.stringify(S).split(w).join(to)))})}
   return true;
+}
+function moveSeen(p,d){
+  let mv=false;
+  if(typeof d.was==="string"&&d.was!==p.id&&moveLink(d.was,p.id))mv=true;
+  if(d.olds&&typeof d.olds==="object")for(const w in d.olds){const to=d.olds[w];if(typeof to==="string"&&movedTo[to]!==w&&moveLink(w,to))mv=true}
+  return mv;
+}
+// whose messages a chat doc holds: an old account's count as its new account's
+const chatFrom=id=>{let x=id;for(let i=0;i<4&&movedTo[x]&&movedTo[x]!==x;i++)x=movedTo[x];return x};
+const oldKey=(a,b)=>[a,b].sort().join("|");
+// two accounts in my duo and one has gone quiet: probably the same person on a new Gmail
+function oldGuess(){
+  const ids=buddyIds();if(ids.length<2)return null;const no=S.notOld||[],at=id=>(PRES[id]&&PRES[id].at)||0;
+  const by=ids.slice().sort((a,b)=>at(b)-at(a)),fresh=by[0],old=by[by.length-1];
+  if(no.includes(oldKey(old,fresh))||Date.now()-at(old)<6*36e5)return null;
+  return {old,fresh};
+}
+function oldBanner(){
+  const g=oldGuess();if(!g)return "";const o=esc(firstName(g.old)),f=esc(firstName(g.fresh)),p=presInfo(g.old);
+  return `<div class="card wide oldban"><b>Is ${o} ${f}'s old Google account?</b><p class="mute" style="margin:4px 0 10px">${o} was ${p?esc(p.txt.replace(/^Last seen /,"last on ")):"last on a while ago"}. If ${f} moved to a new Gmail, hide the old one: its messages show as ${f}'s, and Call, "Last seen" and the chat box go to ${f}.</p><div class="row"><button class="go" data-act="oldLink" data-id="${esc(g.old+"|"+g.fresh)}">Yes, hide ${o}</button><button data-act="oldNo" data-id="${esc(oldKey(g.old,g.fresh))}">No, two different people</button></div></div>`;
+}
+async function oldLink(w,to){
+  if(!db||!me)return toast("Get online first");const n=firstName(w);
+  try{await db.doc("people/"+me).set({olds:{[w]:to}},{merge:true})}catch(e){return toast("Couldn't save that. Check your connection.")}
+  moveLink(w,to);oldChat(w);toast("Hid "+n+". You just see "+firstName(to)+" now.");render();
+}
+async function oldUnlink(w){
+  if(!db||!me)return toast("Get online first");
+  try{await db.doc("people/"+me).set({olds:{[w]:firebase.firestore.FieldValue.delete()}},{merge:true})}catch(e){return toast("Couldn't save that. Check your connection.")}
+  location.reload();
+}
+// read an old account's chat once, so its history stays in the conversation
+function oldChat(w){if(!db||w===me||(CHAT[w]&&CHAT[w].old))return;db.doc("people/"+w+"/parts/chat").get().then(d=>{chatTake(w,d);CHAT[w].old=1;chatPaint()}).catch(()=>{})}
+function oldCard(){
+  const hid=Object.keys(movedTo).filter(w=>w!==me&&movedTo[w]!==me),ids=buddyIds();if(ids.length<2&&!hid.length)return "";
+  return `<section class="card"><h2>Old accounts</h2><p class="mute" style="margin-top:-6px">If someone moved to a new Gmail and you still see their old account, hide it here. Its messages then show under their new account.</p><ul class="list">${ids.length>1?ids.map(a=>`<li><span class="grow"><b>${esc(nameOf(a))}</b>${mails[a]?` <span class="mute">${esc(mails[a])}</span>`:""}</span>${ids.filter(b=>b!==a).map(b=>`<button data-act="oldLink" data-id="${esc(a+"|"+b)}">Old account of ${esc(firstName(b))}</button>`).join("")}</li>`).join(""):""}${hid.map(w=>`<li><span class="grow mute">An old account, now shown as <b>${esc(nameOf(movedTo[w]))}</b></span><button data-act="oldUnlink" data-id="${esc(w)}">Show it again</button></li>`).join("")}</ul></section>`;
 }
 async function moveIn(from,ch){
   try{
@@ -2036,7 +2076,7 @@ V.duo=()=>{
   const ids=buddyIds();
   if(!ids.length)return `<section class="card"><h2>Bring your friend in</h2><p>Send your friend this page's link. Once they sign in with their Google account and log anything, they show up here.</p><p class="mute">Only the Gmail accounts on the allowed list can sign in. Everything you log is visible to them, except Reflect, which stays private.</p></section>`;
   const rows=[["Study on assignments",X=>workMs(X)/36e5,v=>v.toFixed(1)+"h"],["To-dos: % of plan",X=>{const p=planScore(X);return p.pct==null?-1:p.pct},v=>v<0?"–":Math.round(v*100)+"%"],["Gym days",X=>gymDays(X,7),v=>v],["Avg sleep",X=>sleepAvg(X,7),v=>v?v.toFixed(1)+"h":"–"],["Skill check-ins",X=>skillChecks(X,7),v=>v],["Best streak now",topStreak,v=>"🔥 "+v],["Days on calorie target",X=>calDays(X,7),v=>v],["Days hit water goal",X=>waterDays(X,7),v=>v]];
-  return talkCard("duo")+ids.map(b=>{const B=buddies[b];let a=0,c=0;rows.forEach(([,f])=>{const x=f(S),y=f(B);if(x>y)a++;else if(y>x)c++});
+  return oldBanner()+talkCard("duo")+ids.map(b=>{const B=buddies[b];let a=0,c=0;rows.forEach(([,f])=>{const x=f(S),y=f(B);if(x>y)a++;else if(y>x)c++});
    const sMe=studyMs(S,7),sB=studyMs(B,7),wk=Math.max(sMe,sB,36e5);
    return `${careSend(b)}<section class="card wide"><div class="face"><div><span class="av">${initial(me)}</span><b>${esc(firstName(me))}</b><br><span class="mute">${S.timer?esc(timerLabel(S,S.timer))+" now":"Not tracking"}</span></div><div><div class="score">${a} : ${c}</div><span class="mute">categories won this week</span>${rulesStart(S)>addDays(today(),-6)?`<br><span class="mute" style="font-size:12px">New rules since ${esc(niceDate(RULES_FROM))}</span>`:""}</div><div><button class="av b" data-act="peek" data-id="${esc(b)}" aria-label="See all of ${esc(firstName(b))}'s stuff" style="border:0;padding:0;min-height:0">${initial(b)}${pdot(b)}</button><b>${esc(firstName(b))}</b><br><span class="pres" data-pres="${esc(b)}"></span><br><span class="mute">${B.timer?esc(timerLabel(B,B.timer))+", "+fmtDur(Date.now()-B.timer.start):"Not tracking"}</span><br><button class="go seeall" data-act="peek" data-id="${esc(b)}">See all of ${esc(firstName(b))}'s stuff</button> ${callBtn(b)}</div></div>${rulesBox()}</section>
    <section class="card"><h2>Study this week</h2><p class="mute" style="margin-top:-6px">All study. Only time on assignments scores.</p><div class="pair">${[[me,sMe,"m"],[b,sB,"b"+b.slice(0,4)]].map(([id,ms,k])=>`<div style="text-align:center">${dial(ms/wk,fmtDur(ms),firstName(id),k)}</div>`).join("")}</div></section>
@@ -2309,7 +2349,7 @@ const chatLockKey={};
 const capW=()=>{const w=chatWho();return w.charAt(0).toUpperCase()+w.slice(1)};
 const chatWho=()=>buddyIds().map(firstName).filter(Boolean).join(" & ")||"your duo";
 const chatClr=()=>(CHAT[me]&&CHAT[me].clr)||0;
-function chatAll(){const a=[],c=chatClr();for(const id in CHAT)if(id===me||buddies[id])CHAT[id].m.forEach(x=>{if(+x.t>c)a.push({...x,from:id})});return a.sort((p,q)=>p.t-q.t||(p.id<q.id?-1:1))}
+function chatAll(){const a=[],c=chatClr(),got=new Set();for(const id in CHAT){const f=chatFrom(id);if(f===me||buddies[f])CHAT[id].m.forEach(x=>{if(+x.t>c&&!got.has(x.id)){got.add(x.id);a.push({...x,from:f})}})}return a.sort((p,q)=>p.t-q.t||(p.id<q.id?-1:1))}
 function chatUnread(){if(!chatReady||!CHAT[me])return 0;const r=CHAT[me].read||0;let n=0;for(const id in CHAT)if(id!==me&&buddies[id])n+=CHAT[id].m.filter(x=>+x.t>r&&+x.t>chatClr()).length;return n}
 function chatBadge(){const n=chatOff()||myLock()?0:chatUnread(),b=document.getElementById("chatBadge");if(b)b.textContent=n?(n>99?"99+":String(n)):"";document.title=(n?"("+n+") ":"")+"Duo Tracker"}
 function chatMarkRead(){
@@ -2364,7 +2404,7 @@ const chatWhoIs=id=>id===me?"You":firstName(id)||"Them";
 const clip=(t,n)=>{t=String(t||"").replace(/\s+/g," ").trim();return t.length>n?t.slice(0,n-1)+"…":t};
 function chatQuote(r,byId){
   if(!r||typeof r!=="object"||typeof r.id!=="string")return "";
-  const o=byId[r.id],who=o?o.from:typeof r.f==="string"?r.f:"",gone=!o&&who&&CHAT[who]&&CHAT[who].uns&&+r.at<=CHAT[who].uns,txt=o?msgTxt(o):gone?"Unsent message":r.x;
+  const o=byId[r.id],who=o?o.from:typeof r.f==="string"&&r.f?chatFrom(r.f):"",gone=!o&&who&&CHAT[who]&&CHAT[who].uns&&+r.at<=CHAT[who].uns,txt=o?msgTxt(o):gone?"Unsent message":r.x;
   return `<button type="button" class="rq" data-act="chatJump" data-id="${esc(r.id)}" aria-label="Go to the message this replies to"><b>${esc(who?chatWhoIs(who):"Message")}</b><span>${esc(clip(txt||"Original message",140))}</span></button>`;
 }
 function chatReBar(){
@@ -2413,7 +2453,7 @@ V.chat=()=>{
   const head=`<div class="row chathead">${b.length?b.map(id=>`<span class="av b">${initial(id)}${pdot(id)}</span>`).join(""):`<span class="av b">?</span>`}<span class="grow"><b>${esc(chatWho())}</b><br><span class="pres" data-pres="${esc(first)}"></span></span>${first?callBtn(first):""}${first&&!lk?`<button class="clrbtn" data-act="chatClear" title="Clear chat" aria-label="Clear chat"${chatAll().length?"":" disabled"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Clear</span></button>`:""}</div>`;
   if(lk){const imp=impFor(lk);return `<section class="card wide chat" data-item="chat">${head}${imp.length?`<div class="imppin">${imp.slice().reverse().map(x=>`<div class="impm"><div class="imph">❗ Important from ${esc(firstName(x.from))}<small>${chatTime(x.t)}</small></div><div class="impx">${x.s?esc(firstName(x.from))+" ":""}${chatText(msgTxt(x))}</div></div>`).join("")}</div>`:""}<div class="lockcard"><div class="lk">🔒</div><p class="mute" style="margin:10px 0 0">Chat's locked till you finish</p><p class="goal">${esc(lk.text)}</p><p class="mute" style="margin:0">Opens by itself at ${chatTime(lk.until)}. Anything ${esc(chatWho())} tags Important shows up here and on your study screen.</p>
    <div class="row"><button class="go" data-act="mgDone">✓ I finished it</button><button data-act="mgOff">Unlock anyway</button></div><p class="mute" style="font-size:12.5px;margin-top:10px">Unlock anyway opens chat now and tells ${esc(chatWho())} you did. Calls always work.</p></div></section>`}
-  return `<section class="card wide chat" data-item="chat">${head}
+  return `${oldBanner()}<section class="card wide chat" data-item="chat">${head}
   <div class="chatlog" id="chatLog" role="log" aria-live="polite" aria-label="Messages">${chatHTML()}</div>
   <div class="typing" id="chatTyping" aria-live="polite"></div>
   ${bl.map(([id,l])=>`<div class="lockban">🔒 <b>${esc(firstName(id))}</b> is working on a micro goal (“${esc(l.text)}”), so their chat's locked till about ${chatTime(l.until)}. Your messages wait for them. Tag <b>❗ Important</b> to break through (${Math.max(0,IMP_MAX-impUsed(id,l))} of ${IMP_MAX} left), or call.</div>`).join("")}
@@ -2478,14 +2518,14 @@ function themeMaker(){const d=ui.themeDraft;if(!d)return "";const T=customTheme(
   ${cr<2.2||ci<4.5?`<p class="tm-warn">Heads up: ${cr<2.2?"the main accent is hard to see on this background":"text may be hard to read on this background"}. Try a ${T.dark?"brighter":"darker"} colour.</p>`:""}
   <div class="row" style="margin-top:10px"><button class="go" data-act="tmSave">Use my theme</button><button data-act="tmCancel">Cancel</button></div></div>`}
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&(S.theme||"ocean")===k)).join("")}${S.customTheme?themeTile("custom",customTheme(S.customTheme),!ui.themeDraft&&S.theme==="custom"):""}<button class="tile tm-new" data-act="tmOpen"><b>${S.customTheme?"Edit my theme":"Make your own"}</b><span style="display:flex;gap:4px">${["#f472b6","#facc15","#4ade80","#38bdf8","#a78bfa"].map(c=>`<i style="width:18px;height:18px;border-radius:50%;background:${c}"></i>`).join("")}</span><span class="mute" style="font-size:12px">Colour palette</span></button></div>${themeMaker()}</section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Name your duo sees <span class="mute">(blank = your Google name)</span><br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: move-3 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<p class="mute">App version: oldacct-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 <section class="card"><h2>Home page</h2><p class="mute" style="margin-top:-6px">A soft Krishna and lotus glow behind the dots on Today.</p><button data-act="heroK" aria-pressed="${S.heroKrishna!==false}">${S.heroKrishna===false?"Show Krishna on Today":"Hide Krishna on Today"}</button></section><section class="card"><h2>Chat</h2><p class="mute" style="margin-top:-6px">${chatOff()?"Chat is hidden: no tab, no popups, no unread count. Messages still arrive and wait for you.":"Hide the Chat tab, popups and unread count while you focus. Messages still arrive, and you'll see them all when you turn it back on."}</p><div class="row"><button class="${chatOff()?"go":""}" data-act="chatHide" aria-pressed="${chatOff()}">${chatOff()?"Show Chat again":"Hide Chat"}</button></div><p class="mute">Just for you. ${esc(chatWho())} can still text you.</p></section>${rlSettings()}
 <section class="card"><h2>Micro goals</h2><p class="mute" style="margin-top:-6px">When you start studying, the app picks one small goal from your assignment. Chat and its unread count stay hidden till you tick it off.</p><button class="${S.mgOn?"go":""}" data-act="mgToggle" aria-pressed="${!!S.mgOn}">${S.mgOn?"On · turn off":"Turn on"}</button>
  <details class="rules"><summary>When does it unlock?</summary><ol><li>You tick the goal off.</li><li>You hit <b>Unlock anyway</b>. ${esc(capW())} gets a message saying you did.</li><li>You pause, go on a break or stop the timer.</li><li>The focus block runs out (plus 10 minutes), and never more than 2 hours after you set the goal. So a session you forget to stop, or the app closing, can't keep it locked.</li></ol><p class="mute" style="font-size:13px">While it's locked you won't see chat or the unread count. The app suggests the goal from the assignment you're studying for; you can swap or edit it. If ${esc(capW())} tags a message <b>❗ Important</b> (or calls), that one message pops up on your study screen and sits pinned on the lock, but the rest of chat stays locked. They get ${IMP_MAX} Important tags per session.</p><p class="mute" style="font-size:13px">No goal, no lock. It never locks outside a study session. Just for you: ${esc(capW())} turns theirs on for themselves. Calls always work.</p></details></section>
 <section class="card"><h2>Calls</h2><p class="mute" style="margin-top:-6px">The 📞 Call button in Chat and Duo opens your phone's dialler or a Google Meet. The app itself doesn't carry voice.</p><form autocomplete="off" data-form="calls" style="display:grid;gap:10px"><label>My phone number <span class="mute">(only ${esc(chatWho())} sees it)</span><br><input name="phone" type="tel" inputmode="tel" value="${esc(S.phone||"")}" placeholder="e.g. +1 555 123 4567"></label><label>Our Google Meet room <span class="mute">(optional)</span><br><input name="meet" value="${esc(S.meet||"")}" placeholder="meet.google.com/abc-defg-hij"></label><p class="mute" style="margin:0;font-size:13px">To make one: open meet.google.com, New meeting → Create a meeting for later, copy the link. It works forever, so you only do this once. Either of you can save it.</p><button class="go">Save</button></form></section>
 <section class="card"><h2>My day starts at</h2><p class="mute" style="margin-top:-6px">Up late? Anything you do before this time counts for the day before, so your streaks, study time, food and to-dos keep going until you sleep. Sleep still uses the morning you woke up.</p><div class="row">${[0,1,2,3,4,5,6].map(h=>`<button class="${dayStartH()===h?"go":""}" data-act="dayStart" data-id="${h}" aria-pressed="${dayStartH()===h}">${hourTxt(h)}</button>`).join("")}</div><p class="mute">Just for you. Your buddy has their own, and their stats on Duo follow their setting.</p></section>
 <section class="card"><h2>College</h2><p class="mute" style="margin-top:-6px">Sets up the College tab for your year. Your College stuff stays on your own screen, it isn't shown in Duo.</p><div class="row">${["9","10","11","12"].map(y=>`<button class="${CO().year===y?"go":""}" data-act="colYear" data-id="${y}">${yrName(y)}</button>`).join("")}</div></section>
-<section class="card"><h2>Backups</h2>${backupCard()}</section>${moveCard()}`;
+<section class="card"><h2>Backups</h2>${backupCard()}</section>${moveCard()}${oldCard()}`;
 
 function gate(){return `<section class="card" style="max-width:440px;margin:8vh auto;text-align:center"><img src="icons/icon-192.png" alt="" width="104" height="104" style="display:block;margin:0 auto 4px;border-radius:24px"><h2 style="font-size:32px">Duo Tracker</h2><p class="mute">Study, gym, food, sleep and streaks, side by side with your friend.</p>${authReady?`<button class="red" data-act="signin" style="width:100%">Sign in with Google</button><p class="mute" id="authErr"></p>`:`<p class="mute">Loading…</p>`}</section>`}
 /* when "today" moves (your day rolled over, or your day-start setting loaded or changed), move pickers that were on the old today */
@@ -2849,6 +2889,9 @@ const ACT={
   rfMood:id=>{const x=RF.e[rfDay];rfEdit(rfDay,"mood",rfHas(x)&&x.mood===id?"":id);render()},
   rfDel:()=>{if(!confirm("Delete the reflection for "+niceDate(rfDay)+"? This can't be undone."))return;RF.e[rfDay]={date:rfDay,del:true,updated:Date.now()};RF.dirty[rfDay]=1;rfStore();rfFlush();render();toast("Entry deleted")},
   moveOut:()=>moveOut(),
+  oldLink:v=>{const[w,to]=String(v).split("|");if(buddies[w]&&buddies[to])oldLink(w,to)},
+  oldUnlink:w=>oldUnlink(w),
+  oldNo:k=>change(()=>{S.notOld=[...new Set([...(S.notOld||[]),k])].slice(-20)}),
   restoreSnap:k=>{const sn=lsGet(".snaps",{});if(sn[k])restoreFrom(JSON.parse(sn[k]),"the snapshot from "+niceDate(k))},
   restoreCopy:i=>{const c=lsGet(".copies",[])[+i];if(c)restoreFrom(JSON.parse(c.json),"the saved copy")},
   closeBook:()=>closeBook(),bookTurn:d=>{if(!bookState)return;bookState.k+=+d;drawBook(+d)},openBook:id=>openBook(id),
@@ -3726,7 +3769,7 @@ render();
         let mv=false;snap.docs.forEach(p=>{try{if(moveSeen(p,p.data()||{}))mv=true}catch(e){}});
         for(const w in movedTo)if(w!==me&&subs[w]){subs[w]();subs[w]=()=>{}}
         if(mv)render();
-        snap.docs.forEach(p=>{if(movedTo[p.id]&&p.id!==me){if(!subs[p.id])subs[p.id]=()=>{};return}const d=p.data()||{};if(d.name)names[p.id]=d.name;if(typeof d.email==="string"&&d.email.includes("@"))mails[p.id]=d.email.split("@")[0];try{presTake(p)}catch(e){}if(p.id===me||subs[p.id])return;
+        snap.docs.forEach(p=>{if(movedTo[p.id]&&p.id!==me){if(!subs[p.id])subs[p.id]=()=>{};oldChat(p.id);return}const d=p.data()||{};if(d.name)names[p.id]=d.name;if(typeof d.email==="string"&&d.email.includes("@"))mails[p.id]=d.email.split("@")[0];try{presTake(p)}catch(e){}if(p.id===me||subs[p.id])return;
           subs[p.id]=fdb.collection("people/"+p.id+"/parts").onSnapshot(ps=>{const ch=ps.docChanges(),c=ch.find(x=>x.doc.id==="chat");if(c){try{chatIn(p.id,c.type==="removed"?null:c.doc)}catch(e){}if(ch.length===1&&buddies[p.id])return}else if(!CHAT[p.id])CHAT[p.id]={m:[],read:0};const X=assemble(ps.docs)||(ps.docs.length?fix(blank()):null);if(X){const fresh=!buddies[p.id];buddies[p.id]=X;takeDuoLogs();const lk=JSON.stringify(mgLock(X,p.id)),lkCh=lk!==(chatLockKey[p.id]||"null");chatLockKey[p.id]=lk;if(["today","duo"].includes(tab)||(fresh&&tab==="sleep")||(tab==="chat"&&!peek&&(fresh||lkCh))||(tab==="dharma"&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))))render()}},()=>{});
         });
         presPaint();
