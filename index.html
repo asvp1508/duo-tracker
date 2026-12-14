@@ -696,6 +696,7 @@ section.kqboss{margin-top:0}
  .kqseason{grid-template-columns:repeat(9,minmax(0,1fr))}
  .kqscene{margin:12px -10px 4px}
 }
+#sync{cursor:pointer}#sync.stuck{color:var(--red);font-weight:700}
 </style>
 </head>
 <body>
@@ -764,8 +765,8 @@ async function flush(){
     for(const id of ids)if(written[id]!==p[id]){await col.doc(id).set({json:p[id]});written[id]=p[id]}
     setBase(JSON.parse(p.core).updated||upd);
     await db.doc("people/"+me).set({updated:S.updated,name:S.nick||authUser?.displayName||"",photo:authUser?.photoURL||"",email:authUser?.email||""},{merge:true});
-    setSync("Synced");
-  }catch(e){setSync(e&&e.code==="quota_exceeded"?"Storage full, sync stopped":"Saved on this device, sync failed")}
+    liveOk();setSync("Synced");
+  }catch(e){liveErr(e);setSync(e&&e.code==="quota_exceeded"?"Storage full, sync stopped":"Saved on this device, sync failed")}
   saving=false;if(again){again=false;flush()}
 }
 function save(){
@@ -808,7 +809,7 @@ async function rfFlush(){
   rfStore();rfBusy=false;rfMark();
 }
 function rfListen(){
-  rfCol().onSnapshot(ps=>{
+  return rfCol().onSnapshot(ps=>{
     if(ps.metadata&&ps.metadata.hasPendingWrites)return;
     const seen={};let ch=false;
     const lk=ps.docs.find(doc=>doc.id==="lock"),hadL=rlHas(),knew=rlKnown,wasO=rlOpen;rlTake(lk?lk.data():null,!!(ps.metadata&&ps.metadata.fromCache));if((rlHas()!==hadL||rlKnown!==knew||wasO!==rlOpen)&&!rlOpen)setTimeout(render,0);
@@ -817,7 +818,7 @@ function rfListen(){
     const was=rfState;rfState="";if(ch)rfStore();
     if(Object.keys(RF.dirty).length)rfFlush();
     if(tab==="reflect"&&(ch||was)){const ae=document.activeElement;if(ae&&ae.dataset&&ae.dataset.rf&&ae.tagName==="TEXTAREA")rfMark();else if(!(ae&&ae.closest&&ae.closest(".rlform")))render()}
-  },e=>{rfState=e&&e.code==="permission-denied"?"rules":"off";if(rfState==="rules"&&!rlKnown){rlKnown=true;render()}if(tab==="reflect")rfMark()});
+  },e=>{rfState=e&&e.code==="permission-denied"?"rules":"off";if(rfState==="rules"&&!rlKnown){rlKnown=true;render()}if(tab==="reflect")rfMark();liveErr(e)});
 }
 function rfMerge(arr){if(!Array.isArray(arr))return 0;let n=0;arr.forEach(c=>{if(!c||!/^\d{4}-\d\d-\d\d$/.test(c.date||""))return;const l=RF.e[c.date];if(!rfHas(l)||(c.updated||0)>(l.updated||0)){RF.e[c.date]={date:c.date,mood:String(c.mood||""),went:String(c.went||""),change:String(c.change||""),text:String(c.text||""),updated:Date.now()};RF.dirty[c.date]=1;n++}});if(n){rfStore();rfFlush()}return n}
 /* ---------- App passcode (started as the Reflect lock, now guards the whole app) ----------
@@ -878,7 +879,59 @@ function restoreFrom(d,label){
   keepCopy(S,"Before restoring "+label);change(()=>{const th=S.theme;S=fix(y);if(!S.theme)S.theme=th},from?"Moved your data into this account":"Restored "+label);
   if(from)moveIn(from,d.chat);
 }
-function setSync(t){document.getElementById("sync").textContent=t}
+function setSync(t){const el=document.getElementById("sync");el.textContent=t;el.classList.toggle("stuck",!!LIVE.stuck)}
+/* ---------- staying live on phones ----------
+   A phone freezes a backgrounded app, and its connection to Firestore can die without any error: the listeners
+   just stop and nothing new arrives until a reload. So: a listener that errors restarts itself (with back-off);
+   coming back to the app, the internet coming back, or a page restored from the back/forward cache checks the
+   server, and if the app has been away or the check hangs, the connection is restarted (the listeners then catch up on
+   everything they missed). If it's still stuck, or the database layer itself broke (iOS can kill IndexedDB under it),
+   the page reloads by itself, but only while the network is up and you're not in the middle of typing something.
+   Your data is in localStorage before any of this, and the reload's normal start-up pushes anything unsynced. */
+const LIVE={ok:0,err:0,t:null,hid:0,busy:false,stuck:false,tries:0,relisten:null,fdb:null};
+function liveOk(){LIVE.ok=Date.now();LIVE.err=0;LIVE.tries=0;if(LIVE.stuck){LIVE.stuck=false;setSync("Synced")}}
+const liveBroken=e=>/AsyncQueue|INTERNAL ASSERTION|IndexedDB|Indexed Database/i.test(String(e&&(e.message||e)||""));
+const liveWait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Object.assign(new Error("timed out"),{code:"timeout"})),ms))]);
+function liveErr(e){
+  if(!me||!LIVE.relisten||(e&&e.code==="permission-denied"))return;
+  if(liveBroken(e))return liveStuck();
+  if(LIVE.t)return;const wait=Math.min(6e4,3e3*Math.pow(2,LIVE.err++));
+  LIVE.t=setTimeout(()=>{LIVE.t=null;if(me&&LIVE.relisten)LIVE.relisten()},wait);
+}
+async function liveCheck(away){
+  if(!db||!me||!LIVE.fdb||LIVE.busy||denied)return;LIVE.busy=true;
+  const ref=db.doc("people/"+me),label=document.getElementById("sync").textContent;
+  try{
+    if(navigator.onLine===false){setSync("Offline, showing saved data");return}
+    if(away||!/^Synced$/.test(label))setSync("Refreshing…");
+    let ok=false;
+    if(!away){try{await liveWait(ref.get({source:"server"}),8e3);ok=true}catch(e){if(liveBroken(e))throw e}}
+    if(!ok){await liveWait(LIVE.fdb.disableNetwork().then(()=>LIVE.fdb.enableNetwork()),6e3).catch(e=>{if(liveBroken(e))throw e});
+      await liveWait(ref.get({source:"server"}),12e3)}
+    liveOk();setSync(saving||saveT?"Saving…":"Synced");
+  }catch(e){
+    if(navigator.onLine===false)setSync("Offline, showing saved data");
+    else if(liveBroken(e)||++LIVE.tries>=2)liveStuck();
+    else{setSync("Can't reach sync, trying again");setTimeout(()=>liveCheck(true),15e3)}
+  }finally{LIVE.busy=false}
+}
+function liveSafe(){
+  if(saveT||document.getElementById("focus"))return false;
+  return ![...document.querySelectorAll("input,textarea")].some(el=>!/^(checkbox|radio|range|button|submit|hidden|color|file)$/.test(el.type)&&el.value&&el.value!==el.defaultValue);
+}
+async function liveStuck(){
+  LIVE.stuck=true;setSync("Sync is stuck. Tap here to reload");
+  let net=false;try{net=(await liveWait(fetch(location.href,{method:"HEAD",cache:"no-store"}),6e3)).ok}catch(e){}
+  if(!net){LIVE.stuck=false;setSync("Offline, showing saved data");return}
+  let lastAuto=0;try{lastAuto=+sessionStorage.getItem("duoLiveReload")||0}catch(e){}
+  if(liveSafe()&&Date.now()-lastAuto>2*6e4){try{sessionStorage.setItem("duoLiveReload",Date.now())}catch(e){}location.reload()}
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){LIVE.hid=Date.now();return}const away=LIVE.hid&&Date.now()-LIVE.hid>=8e3;LIVE.hid=0;if(away)liveCheck(true);else if(LIVE.stuck)liveStuck()});
+addEventListener("online",()=>liveCheck(true));
+addEventListener("offline",()=>{if(db&&me)setSync("Offline, showing saved data")});
+addEventListener("pageshow",e=>{if(e.persisted)liveCheck(true)});
+setInterval(()=>{if(document.visibilityState==="visible"&&db&&me&&Date.now()-LIVE.ok>12e4)liveCheck(false)},3e4);
+document.addEventListener("click",e=>{if(e.target.id!=="sync"||!db||!me)return;if(LIVE.stuck)location.reload();else liveCheck(true)});
 function change(fn,msg){last=JSON.stringify(S);fn();save();render();if(msg)toast(msg,true);setTimeout(gAuto,1200)}
 function toast(m,undo){const t=document.getElementById("toast");document.getElementById("toastMsg").textContent=m;document.getElementById("undo").style.display=undo?"":"none";t.style.display="flex";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",5000)}
 document.getElementById("undo").onclick=()=>{if(last){S=fix(JSON.parse(last));last=null;save();render()}document.getElementById("toast").style.display="none"};
@@ -2218,7 +2271,7 @@ function presWrite(force){
   if(!on&&presSent.startsWith("false"))return;
   if(!force&&sig===presSent&&Date.now()-presAt<HB-3e3)return;
   presAt=Date.now();presSent=sig;
-  db.doc("people/"+me).set({seen:{on,tab:t,act,at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).catch(()=>{});
+  db.doc("people/"+me).set({seen:{on,tab:t,act,at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).then(liveOk,()=>{});
 }
 function presSoon(){clearTimeout(presT);presT=setTimeout(()=>presWrite(),1500)}
 /* typing: people/<uid>.typing {at} while your message box has text (refreshed every ~4s, removed on send/clear/leave).
@@ -2264,7 +2317,7 @@ addEventListener("pagehide",()=>{if(db&&me){presSent="false|";db.doc("people/"+m
 const CHAT={},CHAT_MAX=800,CHAT_SHOW=150;let chatReadSent=0,chatReady=false;
 const chatRef=()=>db.doc("people/"+me+"/parts/chat");
 function chatTake(id,doc){const d=doc&&doc.exists?doc.data()||{}:{};CHAT[id]={m:(Array.isArray(d.m)?d.m:[]).filter(x=>x&&x.id&&typeof x.x==="string"&&+x.t>0),read:+d.read||0,clr:+d.clr||0,uns:+d.uns||0,pending:!!(doc&&doc.metadata&&doc.metadata.hasPendingWrites),server:!!(doc&&doc.metadata&&!doc.metadata.fromCache)}}
-function chatListen(){chatRef().onSnapshot({includeMetadataChanges:true},d=>{const was=CHAT[me];chatTake(me,d);if(was&&was.server&&!CHAT[me].server)CHAT[me].server=true;chatReady=true;chatPaint()},()=>{chatReady=true;chatPaint()})}
+function chatListen(){return chatRef().onSnapshot({includeMetadataChanges:true},d=>{const was=CHAT[me];chatTake(me,d);if(was&&was.server&&!CHAT[me].server)CHAT[me].server=true;chatReady=true;chatPaint()},e=>{chatReady=true;chatPaint();liveErr(e)})}
 function chatIn(id,doc){
   const old=CHAT[id];chatTake(id,doc);
   if(old&&chatReady&&(tab!=="chat"||document.visibilityState!=="visible")){const top=Math.max(0,...old.m.map(x=>+x.t)),r=(CHAT[me]||{}).read||0,nw=CHAT[id].m.filter(x=>+x.t>top&&+x.t>r);
@@ -2478,7 +2531,7 @@ function themeMaker(){const d=ui.themeDraft;if(!d)return "";const T=customTheme(
   ${cr<2.2||ci<4.5?`<p class="tm-warn">Heads up: ${cr<2.2?"the main accent is hard to see on this background":"text may be hard to read on this background"}. Try a ${T.dark?"brighter":"darker"} colour.</p>`:""}
   <div class="row" style="margin-top:10px"><button class="go" data-act="tmSave">Use my theme</button><button data-act="tmCancel">Cancel</button></div></div>`}
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&(S.theme||"ocean")===k)).join("")}${S.customTheme?themeTile("custom",customTheme(S.customTheme),!ui.themeDraft&&S.theme==="custom"):""}<button class="tile tm-new" data-act="tmOpen"><b>${S.customTheme?"Edit my theme":"Make your own"}</b><span style="display:flex;gap:4px">${["#f472b6","#facc15","#4ade80","#38bdf8","#a78bfa"].map(c=>`<i style="width:18px;height:18px;border-radius:50%;background:${c}"></i>`).join("")}</span><span class="mute" style="font-size:12px">Colour palette</span></button></div>${themeMaker()}</section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Name your duo sees <span class="mute">(blank = your Google name)</span><br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: move-3 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<p class="mute">App version: live-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 <section class="card"><h2>Home page</h2><p class="mute" style="margin-top:-6px">A soft Krishna and lotus glow behind the dots on Today.</p><button data-act="heroK" aria-pressed="${S.heroKrishna!==false}">${S.heroKrishna===false?"Show Krishna on Today":"Hide Krishna on Today"}</button></section><section class="card"><h2>Chat</h2><p class="mute" style="margin-top:-6px">${chatOff()?"Chat is hidden: no tab, no popups, no unread count. Messages still arrive and wait for you.":"Hide the Chat tab, popups and unread count while you focus. Messages still arrive, and you'll see them all when you turn it back on."}</p><div class="row"><button class="${chatOff()?"go":""}" data-act="chatHide" aria-pressed="${chatOff()}">${chatOff()?"Show Chat again":"Hide Chat"}</button></div><p class="mute">Just for you. ${esc(chatWho())} can still text you.</p></section>${rlSettings()}
 <section class="card"><h2>Micro goals</h2><p class="mute" style="margin-top:-6px">When you start studying, the app picks one small goal from your assignment. Chat and its unread count stay hidden till you tick it off.</p><button class="${S.mgOn?"go":""}" data-act="mgToggle" aria-pressed="${!!S.mgOn}">${S.mgOn?"On · turn off":"Turn on"}</button>
  <details class="rules"><summary>When does it unlock?</summary><ol><li>You tick the goal off.</li><li>You hit <b>Unlock anyway</b>. ${esc(capW())} gets a message saying you did.</li><li>You pause, go on a break or stop the timer.</li><li>The focus block runs out (plus 10 minutes), and never more than 2 hours after you set the goal. So a session you forget to stop, or the app closing, can't keep it locked.</li></ol><p class="mute" style="font-size:13px">While it's locked you won't see chat or the unread count. The app suggests the goal from the assignment you're studying for; you can swap or edit it. If ${esc(capW())} tags a message <b>❗ Important</b> (or calls), that one message pops up on your study screen and sits pinned on the lock, but the rest of chat stays locked. They get ${IMP_MAX} Important tags per session.</p><p class="mute" style="font-size:13px">No goal, no lock. It never locks outside a study session. Just for you: ${esc(capW())} turns theirs on for themselves. Calls always work.</p></details></section>
@@ -3698,10 +3751,15 @@ render();
 (()=>{
   if(!window.firebase||String(FIREBASE_CONFIG.apiKey).startsWith("PASTE")){authReady=true;document.getElementById("main").innerHTML=`<section class="card"><h2>Setup needed</h2><p>Paste your Firebase config at the top of index.html.</p></section>`;return}
   firebase.initializeApp(FIREBASE_CONFIG);
-  const fdb=firebase.firestore();try{fdb.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
-  const subs={};
+  /* Offline cache for one tab only. With synchronizeTabs, every tab shared the one connection of a "primary" tab, and a phone
+     that froze that tab in the background left the tab you were looking at with no updates. A second tab now runs
+     without the cache (enablePersistence fails there) but with its own connection. */
+  const fdb=firebase.firestore();try{fdb.enablePersistence().catch(()=>{})}catch(e){}
+  const subs={};let offs=[];LIVE.fdb=fdb;
+  const unlistenAll=()=>{offs.forEach(f=>{try{f()}catch(e){}});offs=[];for(const k in subs){try{subs[k]()}catch(e){}delete subs[k]}};
   firebase.auth().onAuthStateChanged(async u=>{
     authReady=true;authUser=u;bdPrev=false;bdHer=null;try{bdClose();bdAmbStop()}catch(e){}
+    unlistenAll();LIVE.relisten=null;
     if(!u){me=null;render();return}
     me=u.uid;KEY="duoTracker.v1."+me;rfLoad();rlLoad();bdHer=null;bdBoxNote="";bdWho(u.email).then(async v=>{await bdOpenBox(u.email,v?BD.box:BD.box2);if(me!==u.uid)return;bdHer=v;bdCheck();bdHash()});
     try{S=fix(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=blank()}
@@ -3709,28 +3767,34 @@ render();
     try{
       const wait=setTimeout(()=>{setSync("Can't reach sync yet, still trying");if(loading){loading=false;render()}},10000);
       const mine=await fdb.collection("people/"+me+"/parts").get();clearTimeout(wait);
-      db=fdb;fdb.doc("people/"+me).set({name:S.nick||authUser?.displayName||"",photo:authUser?.photoURL||"",email:authUser?.email||""},{merge:true}).catch(()=>{});try{rfListen();rlCheck()}catch(e){}try{chatListen()}catch(e){}
+      db=fdb;fdb.doc("people/"+me).set({name:S.nick||authUser?.displayName||"",photo:authUser?.photoURL||"",email:authUser?.email||""},{merge:true}).catch(()=>{});try{rlCheck()}catch(e){}
       mine.docs.forEach(x=>{if(x.id!=="chat")written[x.id]=x.data().json});
       const R=assemble(mine.docs),ru=R?(R.updated||0):0,lu=S.updated||0;
       if(!R){if(lu)flush()}
       else if(lu>ru&&getBase()===ru){flush()}
       else if(lu>ru){keepCopy(S,"Unsynced changes on this device");S=R;setBase(ru);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setTimeout(()=>toast("This device had old changes that never synced. Loaded your synced data and kept a copy in Settings → Backups."),500)}
       else{S=R;setBase(ru);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-      loading=false;setSync("Synced");render();
-      fdb.collection("people/"+me+"/parts").onSnapshot(ps=>{
+      loading=false;setSync("Synced");render();liveOk();
+      const uid=me,listenAll=()=>{if(me!==uid)return;
+      try{offs.push(rfListen())}catch(e){}try{offs.push(chatListen())}catch(e){}
+      /* tells the header the truth: fromCache means Firestore thinks it's offline */
+      offs.push(fdb.doc("people/"+me).onSnapshot({includeMetadataChanges:true},d=>{if(d.metadata.fromCache){if(/^(Synced|Refreshing…)$/.test(document.getElementById("sync").textContent))setSync(navigator.onLine===false?"Offline, showing saved data":"Reconnecting…")}else{liveOk();if(/^(Reconnecting…|Offline, showing saved data|Can't reach sync)/.test(document.getElementById("sync").textContent))setSync(saving||saveT?"Saving…":"Synced")}},liveErr));
+      offs.push(fdb.collection("people/"+me+"/parts").onSnapshot(ps=>{
         if(ps.metadata&&ps.metadata.hasPendingWrites)return;
         const X=assemble(ps.docs);if(!X||saving||saveT||(X.updated||0)<=(S.updated||0))return;
         ps.docs.forEach(x=>{if(x.id!=="chat")written[x.id]=x.data().json});S=X;setBase(X.updated);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();
-      },()=>{});
-      fdb.collection("people").onSnapshot(snap=>{
+      },liveErr));
+      offs.push(fdb.collection("people").onSnapshot(snap=>{
         let mv=false;snap.docs.forEach(p=>{try{if(moveSeen(p,p.data()||{}))mv=true}catch(e){}});
         for(const w in movedTo)if(w!==me&&subs[w]){subs[w]();subs[w]=()=>{}}
         if(mv)render();
         snap.docs.forEach(p=>{if(movedTo[p.id]&&p.id!==me){if(!subs[p.id])subs[p.id]=()=>{};return}const d=p.data()||{};if(d.name)names[p.id]=d.name;if(typeof d.email==="string"&&d.email.includes("@"))mails[p.id]=d.email.split("@")[0];try{presTake(p)}catch(e){}if(p.id===me||subs[p.id])return;
-          subs[p.id]=fdb.collection("people/"+p.id+"/parts").onSnapshot(ps=>{const ch=ps.docChanges(),c=ch.find(x=>x.doc.id==="chat");if(c){try{chatIn(p.id,c.type==="removed"?null:c.doc)}catch(e){}if(ch.length===1&&buddies[p.id])return}else if(!CHAT[p.id])CHAT[p.id]={m:[],read:0};const X=assemble(ps.docs)||(ps.docs.length?fix(blank()):null);if(X){const fresh=!buddies[p.id];buddies[p.id]=X;takeDuoLogs();const lk=JSON.stringify(mgLock(X,p.id)),lkCh=lk!==(chatLockKey[p.id]||"null");chatLockKey[p.id]=lk;if(["today","duo"].includes(tab)||(fresh&&tab==="sleep")||(tab==="chat"&&!peek&&(fresh||lkCh))||(tab==="dharma"&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))))render()}},()=>{});
+          subs[p.id]=fdb.collection("people/"+p.id+"/parts").onSnapshot(ps=>{const ch=ps.docChanges(),c=ch.find(x=>x.doc.id==="chat");if(c){try{chatIn(p.id,c.type==="removed"?null:c.doc)}catch(e){}if(ch.length===1&&buddies[p.id])return}else if(!CHAT[p.id])CHAT[p.id]={m:[],read:0};const X=assemble(ps.docs)||(ps.docs.length?fix(blank()):null);if(X){const fresh=!buddies[p.id];buddies[p.id]=X;takeDuoLogs();const lk=JSON.stringify(mgLock(X,p.id)),lkCh=lk!==(chatLockKey[p.id]||"null");chatLockKey[p.id]=lk;if(["today","duo"].includes(tab)||(fresh&&tab==="sleep")||(tab==="chat"&&!peek&&(fresh||lkCh))||(tab==="dharma"&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))))render()}},e=>{if(e&&e.code==="permission-denied")return;delete subs[p.id];liveErr(e)});
         });
         presPaint();
-      },()=>{});
+      },liveErr));
+      };
+      LIVE.relisten=()=>{if(me!==uid)return;unlistenAll();listenAll()};listenAll();
       presWrite(true);
     }catch(e){loading=false;if(e&&e.code==="permission-denied"){denied=true;S=blank()}render();setSync(e&&e.code==="permission-denied"?"This Google account isn't allowed. Ask Arjun to add it.":"Saved on this device, sync failed")}
   });
