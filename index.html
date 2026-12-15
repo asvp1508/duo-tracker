@@ -133,6 +133,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @keyframes tdot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
 .pres{font-size:12px;font-weight:600;color:var(--mute)}.pres.on{color:var(--ok)}.pres.on.refl{color:var(--blue)}.pres:empty{display:none}
 .pdot.on.refl{background:var(--blue);animation:none}
+.rfwarn{border:1px solid var(--warn)}.rfwarn b{display:block}
 .reflnote{font-size:13px;font-weight:600;color:var(--blue);padding:2px 4px;margin:-4px 0 10px}.reflnote[hidden]{display:none}
 .who{display:flex;align-items:center;gap:10px}
 .side button{position:relative}.nbadge{position:absolute;top:4px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:var(--on);font:800 11px/18px Manrope,sans-serif;padding:0 5px;text-align:center}.nbadge:empty{display:none}
@@ -504,6 +505,7 @@ body.rlocked{overflow:hidden}body.rlocked #toast{display:none!important}
 .rlock{text-align:center;width:100%;max-width:440px;padding-top:28px;padding-bottom:24px}.rlbrand{font-weight:800;font-size:15px;color:var(--mute);margin-bottom:14px;letter-spacing:.02em}
 .rlock .rlicon{font-size:40px;line-height:1;margin-bottom:8px}.rlock h2{margin:0 0 6px}
 .rlform{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}.rlform input{flex:1 1 200px;max-width:280px;text-align:center;font-size:18px;letter-spacing:.12em}
+.rlabc{display:block;margin:10px auto 0;font-size:13px!important;font-weight:500!important;opacity:.7}
 .rlset{flex-direction:column;align-items:center}.rlset input{width:100%;max-width:280px;flex:none}
 .rlerr{color:var(--late,#fb7185);font-weight:700;margin:10px 0 0}.rlfoot{margin-top:16px;font-size:13px}
 .linkb{background:none;border:0;padding:0;min-height:0;color:var(--blue);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
@@ -672,10 +674,22 @@ section.kqboss{margin-top:0}
 .kqpm{display:flex;flex-direction:column;gap:3px;width:100%;margin-top:auto;padding-top:4px}.kqpm i{height:5px;border-radius:3px;background:var(--line)}.kqpm i.on{background:color-mix(in srgb,var(--sun1) 45%,var(--line))}.kqpm i.lv{background:var(--ok)}
 .kqlg{display:flex;gap:12px;font-size:.78rem;font-weight:600;flex-wrap:wrap}.kqlg span{display:inline-flex;align-items:center;gap:5px}.kqlg i{width:14px;height:5px;border-radius:3px;background:var(--line)}.kqlg i.on{background:color-mix(in srgb,var(--sun1) 45%,var(--line))}.kqlg i.lv{background:var(--ok)}
 .kqmirror{margin:8px 0 4px;font-size:.9rem}
+.kqstages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 0}.kqstages span{display:flex;flex-direction:column;gap:1px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);font-size:.74rem;font-weight:700;color:var(--mute)}.kqstages span small{font-size:.66rem;font-weight:800;opacity:.8}.kqstages span.done{color:var(--ink);border-color:color-mix(in srgb,var(--ok) 50%,var(--line))}.kqstages span.cur{color:var(--ink);border-color:var(--sun1);box-shadow:0 0 0 1px var(--sun1) inset;background:color-mix(in srgb,var(--sun1) 12%,transparent)}
+.kqact{margin-top:10px;font-size:.9rem}.kqact b{font-size:.95rem}
+.kqpd.done{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}.kqpd.done small{color:var(--ok)}.kqpd.next{border-style:dashed;border-color:var(--blue)}.kqpd.next small{color:var(--blue)}.kqpd .kqpl{font-size:.7rem;font-weight:700;color:var(--mute);margin-top:auto}
+.kqlg i.dn{background:var(--ok)}.kqlg i.nw{background:var(--sun1)}.kqlg i.nx{background:var(--blue)}
+.kqnextpick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 14px;border-radius:12px;border:1px dashed var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent);font-size:.92rem}
+.kqbrbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.kqcall2{display:flex;flex-direction:column;gap:10px}.kqcall2 .kqk{color:var(--sun1)}
+.kqcks{display:flex;flex-wrap:wrap;gap:6px}.kqcks button{min-height:38px;padding:6px 12px;font-weight:700;font-size:.88rem}.kqcks button.on{border-color:var(--sun1);box-shadow:0 0 0 1px var(--sun1) inset;background:color-mix(in srgb,var(--sun1) 14%,transparent)}.kqcks button small{font-weight:600;color:var(--mute);margin-left:4px}
+.kqcallv{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.kqcallv input{max-width:150px}.kqcallv input[name=v][type=text]{max-width:none;flex:1;min-width:200px}
+.kqshot{font-size:1.25rem;font-weight:800;line-height:1.3}.kqbar2{height:8px;border-radius:5px;background:var(--line);overflow:hidden;max-width:420px}.kqbar2 i{display:block;height:100%;background:var(--sun1);border-radius:5px}
+.kqres{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--panel2) 70%,transparent);border:1px solid var(--line)}.kqres.hit{border-color:color-mix(in srgb,var(--ok) 60%,var(--line))}.kqres b.pts{font-size:1.1rem}
+.kqtodaycall{padding:14px 16px}
 .kqtodaytr{display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap}.kqtodaytr .grow{min-width:200px}.kqtodaytr .kqk{color:var(--sun1)}.kqtodaytr b{font-size:1.02rem}
 @media (max-width:720px){
  .kqtrgrid{grid-template-columns:1fr;gap:14px}.kqtrl h2{font-size:1.45rem}.kqsit{padding:14px 12px;margin:0 -4px}.kqsq{font-size:1.08rem}
- .kqpath{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .kqpath{grid-template-columns:repeat(3,minmax(0,1fr))}.kqstages{grid-template-columns:repeat(2,minmax(0,1fr))}
  .kqscore{align-items:flex-start;text-align:left;flex-direction:row;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.kqscore .big{font-size:2rem}
  .kqsteps{grid-template-columns:repeat(2,minmax(0,1fr))}
  .kqgs{grid-template-columns:1fr}.kqgcol{flex-direction:row;flex-wrap:wrap;align-items:center}.kqgcol small{width:64px}.kqgcol button{flex:1}
@@ -684,6 +698,7 @@ section.kqboss{margin-top:0}
  .kqseason{grid-template-columns:repeat(9,minmax(0,1fr))}
  .kqscene{margin:12px -10px 4px}
 }
+#sync{cursor:pointer}#sync.stuck{color:var(--red);font-weight:700}
 </style>
 </head>
 <body>
@@ -716,6 +731,14 @@ const fmtClock=ms=>{const s=Math.max(0,Math.floor(ms/1e3));return Math.floor(s/3
 const niceDate=s=>parseD(s).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
 const whenTxt=n=>n===0?"today":n===1?"tomorrow":n<0?(-n)+"d ago":"in "+n+" days";
 const inLast=(date,days,X)=>{const n=daysUntil(date,X);return n<=0&&n>-days};
+/* Weeks run Monday to Sunday on the app's day clock (a day starts at 3 AM), so a week starts 3 AM Monday and
+   every weekly score starts fresh then. Nothing is deleted: last week's logs just fall in last week's window.
+   win(X,n) gives a window of days {a,b} (inclusive date keys): a number n = the last n days up to today,
+   "wk" = this week so far (Monday to today), "lwk" = last week (Monday to Sunday). */
+const monOf=d=>{const g=parseD(d).getDay();return addDays(d,g===0?-6:1-g)};
+const win=(X,n)=>{if(n&&typeof n==="object")return n;const t=today(X);if(n==="wk")return {a:monOf(t),b:t};if(n==="lwk"){const m=monOf(t);return {a:addDays(m,-7),b:addDays(m,-1)}}return {a:addDays(t,-n+1),b:t}};
+const inWin=(d,w)=>!!d&&d>=w.a&&d<=w.b;
+const winDays=w=>{const a=[];for(let d=w.a;d<=w.b;d=addDays(d,1))a.push(d);return a};
 
 const blank=()=>({subjects:[],events:[],todos:[],food:[],sets:[],moves:[],time:[],sleep:[],skills:[],goals:[],water:{},nudges:[],seenNudge:0,care:[],duoLogs:[],gotDuo:[],studyGoal:120,dayStart:3,gcalOn:false,gcalDel:[],canvasMap:{},
   foodGoal:{kcal:2400,p:150},waterGoal:8,sleepGoal:8,unit:"kg",nick:"",timer:null,paused:null,updated:0});
@@ -752,8 +775,8 @@ async function flush(){
     for(const id of ids)if(written[id]!==p[id]){await col.doc(id).set({json:p[id]});written[id]=p[id]}
     setBase(JSON.parse(p.core).updated||upd);
     await db.doc("people/"+me).set({updated:S.updated,name:S.nick||authUser?.displayName||"",photo:authUser?.photoURL||"",email:authUser?.email||""},{merge:true});
-    setSync("Synced");
-  }catch(e){setSync(e&&e.code==="quota_exceeded"?"Storage full, sync stopped":"Saved on this device, sync failed")}
+    liveOk();setSync("Synced");
+  }catch(e){liveErr(e);setSync(e&&e.code==="quota_exceeded"?"Storage full, sync stopped":"Saved on this device, sync failed")}
   saving=false;if(again){again=false;flush()}
 }
 function save(){
@@ -781,22 +804,57 @@ function rfLoad(){RF=lsGet(".refl",null)||{};RF.e=RF.e||{};RF.dirty=RF.dirty||{}
 const rfStore=()=>lsSet(".refl",RF);
 const rfCol=()=>db.collection("people/"+me+"/private");
 const rfHas=x=>!!(x&&!x.del&&(x.mood||String(x.went||"").trim()||String(x.change||"").trim()||String(x.text||"").trim()));
-function rfMsg(){const n=Object.keys(RF.dirty).length;return rfState==="rules"?"Saved on this device only. Private syncing needs a one-time Firebase rules update.":rfState==="off"?"Saved on this device. It syncs when you're back online.":n?"Saving…":"Saved privately"}
+function rfMsg(){const n=Object.keys(RF.dirty).length;if(n&&rfStuck().length&&rfState!=="rules")return "Not in your account yet, only on this device. Trying again…";return rfState==="rules"?"Saved on this device only. Private syncing needs a one-time Firebase rules update.":rfState==="off"?"Saved on this device. It syncs when you're back online.":n?"Saving…":"Saved privately"}
 function rfMark(){const el=document.getElementById("rfMark");if(el)el.textContent=rfMsg()}
 function rfEdit(d,f,v){const x=RF.e[d]=RF.e[d]&&!RF.e[d].del?RF.e[d]:{date:d};x[f]=v;x.updated=Date.now();RF.dirty[d]=1;rfStore();rfMark();clearTimeout(rfT);rfT=setTimeout(rfFlush,1200)}
+/* A write that never gets an answer (phone froze, connection died quietly) used to keep rfBusy on for good, so every
+   later entry just waited behind it and never went out. Now each write gives up after 20s and the whole flush tries
+   again in 30s (writing the same entry twice is harmless). Anything still unsent after a few minutes shows a warning. */
 async function rfFlush(){
-  if(!db||!me)return;if(rfBusy){clearTimeout(rfT);rfT=setTimeout(rfFlush,800);return}rfBusy=true;
+  if(!db||!me)return;if(rfBusy){clearTimeout(rfT);rfT=setTimeout(rfFlush,800);return}rfBusy=true;const uid0=me,R=RF;
   try{
-    for(const d of Object.keys(RF.dirty)){const x=RF.e[d],u=x&&x.updated,ref=rfCol().doc("r-"+d);
-      if(rfHas(x))await ref.set({date:d,mood:x.mood||"",went:x.went||"",change:x.change||"",text:x.text||"",updated:u});else await ref.delete();
-      if(RF.e[d]===x&&(!x||x.updated===u)){delete RF.dirty[d];if(!rfHas(x))delete RF.e[d]}
+    for(const d of Object.keys(R.dirty)){if(me!==uid0)break;const x=R.e[d],u=x&&x.updated,ref=db.collection("people/"+uid0+"/private").doc("r-"+d);
+      await liveWait(rfHas(x)?ref.set({date:d,mood:x.mood||"",went:x.went||"",change:x.change||"",text:x.text||"",updated:u}):ref.delete(),2e4);
+      if(R.e[d]===x&&(!x||x.updated===u)){delete R.dirty[d];if(!rfHas(x))delete R.e[d]}
     }
-    rfState="";
-  }catch(e){rfState=e&&e.code==="permission-denied"?"rules":"off"}
-  rfStore();rfBusy=false;rfMark();
+    if(R===RF)rfState="";
+  }catch(e){if(R===RF)rfState=e&&e.code==="permission-denied"?"rules":"off";clearTimeout(rfT);rfT=setTimeout(rfFlush,3e4)}
+  rfBusy=false;if(R!==RF||me!==uid0)return;rfStore();rfMark();const was=rfStuckN;if(tab==="today"&&!peek&&rfStuck().length!==was)render();
 }
+setInterval(()=>{if(db&&me&&!rfBusy&&Object.keys(RF.dirty).length)rfFlush()},6e4);
+/* entries this device still hasn't got into your account, a few minutes after you wrote them */
+let rfStuckN=0;
+function rfStuck(){const n=Date.now(),l=Object.keys(RF.dirty).filter(d=>rfHas(RF.e[d])&&n-(RF.e[d].updated||0)>18e4).sort();rfStuckN=l.length;return l}
+function rfStuckCard(){
+  if(peek)return "";const l=rfStuck();if(!l.length)return "";
+  return `<div class="card wide rfwarn" role="alert"><b>🪷 Your reflection${l.length>1?"s":""} for ${esc(l.map(niceDate).join(", "))} ${l.length>1?"haven't":"hasn't"} reached your account yet</b><p class="mute" style="margin:4px 0 10px">${rfState==="rules"?"Your account was refused permission to save it.":"This device couldn't get it through."} It's safe on this device, so don't clear the browser or sign out here. Keep the app open while online and tap Try again.</p><button class="go" data-act="rfRetry">Try again</button></div>`;
+}
+/* Reflections an earlier Google account left on this device (written there but never in your restore, e.g. on the day you
+   moved). Only offered when this account's data came from that account (they share item ids, which are random), so
+   someone else who once signed in on this device can't pull another person's reflections into theirs. */
+const pplIds=new Set();let pplReady=false;
+function rfStray(){
+  if(!me||!pplReady||loading)return [];const out=[],done=lsGet(".strayDone",{}),mine=sIds(S);if(mine.size<3)return out;
+  let keys=[];try{keys=Object.keys(localStorage)}catch(e){return out}
+  keys.forEach(k=>{const m=/^duoTracker\.v1\.([^.]+)\.refl$/.exec(k);if(!m||m[1]===me)return;const u=m[1];
+    if(pplIds.has(u)&&movedTo[u]!==me)return;
+    const v=lsGetRaw(k),es=v&&v.e?Object.values(v.e).filter(x=>rfHas(x)&&/^\d{4}-\d\d-\d\d$/.test(x.date||"")):[];
+    const fresh=es.filter(x=>{const l=RF.e[x.date];return (+x.updated||0)>(+done[u]||0)&&(!rfHas(l)||(+x.updated||0)>(+l.updated||0))});
+    if(!fresh.length)return;
+    let old=null;try{old=JSON.parse(localStorage.getItem("duoTracker.v1."+u))}catch(e){}
+    const o=sIds(old||{});let same=0;o.forEach(i=>{if(mine.has(i))same++});if(same<3)return;
+    out.push({u,e:fresh.sort((a,b)=>a.date<b.date?-1:1)});
+  });
+  return out;
+}
+function sIds(X){const s=new Set();for(const k in X){const a=X[k];if(Array.isArray(a))a.forEach(o=>{if(o&&typeof o.id==="string"&&o.id.length>=6)s.add(o.id)})}return s}
+function rfStrayCard(){
+  if(peek)return "";const st=rfStray();if(!st.length)return "";const ds=[...new Set(st.flatMap(x=>x.e.map(e=>e.date)))].sort();
+  return `<div class="card wide rfwarn"><b>🪷 Found ${ds.length} reflection${ds.length>1?"s":""} from your old Google account on this device</b><p class="mute" style="margin:4px 0 10px">${esc(ds.map(niceDate).join(", "))}. ${ds.length>1?"They were":"It was"} written on the old account and never made it into this one. Bring ${ds.length>1?"them":"it"} in? ${ds.length>1?"They stay":"It stays"} private to you.</p><div class="row"><button class="go" data-act="rfStrayIn">Bring ${ds.length>1?"them":"it"} in</button><button data-act="rfStrayNo">Not now</button></div></div>`;
+}
+function rfStrayDone(st){const done=lsGet(".strayDone",{});st.forEach(x=>{done[x.u]=Math.max(+done[x.u]||0,...x.e.map(e=>+e.updated||0))});lsSet(".strayDone",done)}
 function rfListen(){
-  rfCol().onSnapshot(ps=>{
+  return rfCol().onSnapshot(ps=>{
     if(ps.metadata&&ps.metadata.hasPendingWrites)return;
     const seen={};let ch=false;
     const lk=ps.docs.find(doc=>doc.id==="lock"),hadL=rlHas(),knew=rlKnown,wasO=rlOpen;rlTake(lk?lk.data():null,!!(ps.metadata&&ps.metadata.fromCache));if((rlHas()!==hadL||rlKnown!==knew||wasO!==rlOpen)&&!rlOpen)setTimeout(render,0);
@@ -805,7 +863,7 @@ function rfListen(){
     const was=rfState;rfState="";if(ch)rfStore();
     if(Object.keys(RF.dirty).length)rfFlush();
     if(tab==="reflect"&&(ch||was)){const ae=document.activeElement;if(ae&&ae.dataset&&ae.dataset.rf&&ae.tagName==="TEXTAREA")rfMark();else if(!(ae&&ae.closest&&ae.closest(".rlform")))render()}
-  },e=>{rfState=e&&e.code==="permission-denied"?"rules":"off";if(rfState==="rules"&&!rlKnown){rlKnown=true;render()}if(tab==="reflect")rfMark()});
+  },e=>{rfState=e&&e.code==="permission-denied"?"rules":"off";if(rfState==="rules"&&!rlKnown){rlKnown=true;render()}if(tab==="reflect")rfMark();liveErr(e)});
 }
 function rfMerge(arr){if(!Array.isArray(arr))return 0;let n=0;arr.forEach(c=>{if(!c||!/^\d{4}-\d\d-\d\d$/.test(c.date||""))return;const l=RF.e[c.date];if(!rfHas(l)||(c.updated||0)>(l.updated||0)){RF.e[c.date]={date:c.date,mood:String(c.mood||""),went:String(c.went||""),change:String(c.change||""),text:String(c.text||""),updated:Date.now()};RF.dirty[c.date]=1;n++}});if(n){rfStore();rfFlush()}return n}
 /* ---------- App passcode (started as the Reflect lock, now guards the whole app) ----------
@@ -836,19 +894,23 @@ function rlLock(){if(!rlOpen)return;rlOpen=false;rlFresh=false;rlErr="";const ae
 function rlTick(){if(!rlOpen)return;const n=Date.now();if(n-lastAct>RL_IDLE&&!S.timer)return rlLock();if(document.hidden&&rlHid&&n-rlHid>RL_AWAY)return rlLock()}
 setInterval(rlTick,5e3);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)rlHid=Date.now();else{rlTick();rlHid=0}});
+/* passcode fields: digit pad on phones, no autocorrect/caps/autofill. "ABC" swaps to letters (remembered per device) for codes with letters. */
+const rlAbc=()=>{try{return localStorage.getItem(KEY+".rlabc")==="1"}catch(e){return false}};
+const rlPadA=()=>` inputmode="${rlAbc()?"text":"numeric"}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" enterkeyhint="done"`;
+const rlAbcBtn=()=>`<button type="button" class="linkb rlabc" data-act="rlAbc">${rlAbc()?"Use number pad":"Has letters? Use the ABC keyboard"}</button>`;
 function rlView(){
   const can=!!(window.crypto&&crypto.subtle);
   const head=(h,p)=>`<section class="card rlock"><div class="rlbrand">Duo Tracker</div><div class="rlicon" aria-hidden="true">🔒</div><h2>${h}</h2><p class="mute">${p}</p>`;
   const err=rlErr?`<p class="rlerr" role="alert">${esc(rlErr)}</p>`:"";
   if(!can)return head("Duo Tracker needs a newer browser","This browser can't do the passcode check, so the app stays closed here. Try Chrome, Safari or Edge.")+`</section>`;
   if(rlHas()&&!rlFresh){const wait=Math.ceil((rlUntil-Date.now())/1e3);
-    return head("Locked","Type your passcode to open the app.")+`<form class="rlform" data-form="rlUnlock" autocomplete="off"><input type="password" name="code" autocomplete="current-password" placeholder="Passcode" aria-label="Passcode" required${wait>0?" disabled":""}><button class="go"${wait>0?" disabled":""}>Unlock</button></form>${err}${wait>0?`<p class="mute">Too many tries. Wait ${wait}s.</p>`:""}<p class="mute rlfoot">Forgot it? <button class="linkb" data-act="rlForgot">Reset with Google</button> · <button class="linkb" data-act="signout">Sign out</button></p></section>`}
+    return head("Locked","Type your passcode to open the app.")+`<form class="rlform" data-form="rlUnlock" autocomplete="off"><input type="password"${rlPadA()} name="code" placeholder="Passcode" aria-label="Passcode" required${wait>0?" disabled":""}><button class="go"${wait>0?" disabled":""}>Unlock</button></form>${err}${wait>0?`<p class="mute">Too many tries. Wait ${wait}s.</p>`:""}<p class="mute rlfoot">Forgot it? <button class="linkb" data-act="rlForgot">Reset with Google</button> · <button class="linkb" data-act="signout">Sign out</button></p>${rlAbcBtn()}</section>`}
   if(!rlKnown&&!rlFresh){setTimeout(rlCheck,0);return head("Checking your passcode…",rfState==="off"?"You need to be online once on this device so the app can check whether you already set one.":"One moment.")+`</section>`}
-  return head(rlFresh&&rlHas()?"Pick a new passcode":"Set a passcode","You'll type it each time you open the app. It works on every device you sign in on. At least 4 characters: numbers, a word, anything.")+`<form class="rlform rlset" data-form="rlSet" autocomplete="off"><input type="password" name="a" autocomplete="new-password" placeholder="New passcode" aria-label="New passcode" minlength="4" maxlength="64" required><input type="password" name="b" autocomplete="new-password" placeholder="Type it again" aria-label="Type it again" minlength="4" maxlength="64" required><button class="go">Save passcode</button></form>${err}<p class="mute rlfoot">It locks again when you reopen or reload the app, after 15 minutes without a tap (not while a study timer runs), or after 5 minutes in the background. If you forget it, you can reset it by signing in with Google again.</p></section>`;
+  return head(rlFresh&&rlHas()?"Pick a new passcode":"Set a passcode","You'll type it each time you open the app. It works on every device you sign in on. At least 4 digits.")+`<form class="rlform rlset" data-form="rlSet" autocomplete="off"><input type="password"${rlPadA()} name="a" placeholder="New passcode" aria-label="New passcode" minlength="4" maxlength="64" required><input type="password"${rlPadA()} name="b" placeholder="Type it again" aria-label="Type it again" minlength="4" maxlength="64" required><button class="go">Save passcode</button></form>${err}${rlAbcBtn()}<p class="mute rlfoot">It locks again when you reopen or reload the app, after 15 minutes without a tap (not while a study timer runs), or after 5 minutes in the background. If you forget it, you can reset it by signing in with Google again.</p></section>`;
 }
 function rlSettings(){
   if(!rlHas())return `<section class="card"><h2>App passcode</h2><p class="mute" style="margin-top:-6px">Not set yet.</p></section>`;
-  return `<section class="card"><h2>App passcode</h2><p class="mute" style="margin-top:-6px">The app asks for it each time you open it, after 15 minutes idle, or after 5 minutes in the background.</p>${ui.rlChg?`<form style="display:grid;gap:8px" data-form="rlChange" autocomplete="off"><input type="password" name="cur" autocomplete="current-password" placeholder="Current passcode" aria-label="Current passcode" required><input type="password" name="a" autocomplete="new-password" placeholder="New passcode" aria-label="New passcode" minlength="4" maxlength="64" required><input type="password" name="b" autocomplete="new-password" placeholder="New passcode again" aria-label="New passcode again" minlength="4" maxlength="64" required><div class="row"><button class="go">Change passcode</button><button type="button" data-act="rlChg">Cancel</button></div></form>${rlErr&&ui.rlChg?`<p class="rlerr" role="alert">${esc(rlErr)}</p>`:""}`:`<div class="row"><button data-act="rlChg">Change passcode</button><button data-act="rlLockNow">Lock now</button></div>`}<p class="mute">Forgot it? Tap "Reset with Google" on the lock screen.</p></section>`;
+  return `<section class="card"><h2>App passcode</h2><p class="mute" style="margin-top:-6px">The app asks for it each time you open it, after 15 minutes idle, or after 5 minutes in the background.</p>${ui.rlChg?`<form style="display:grid;gap:8px" data-form="rlChange" autocomplete="off"><input type="password"${rlPadA()} name="cur" placeholder="Current passcode" aria-label="Current passcode" required><input type="password"${rlPadA()} name="a" placeholder="New passcode" aria-label="New passcode" minlength="4" maxlength="64" required><input type="password"${rlPadA()} name="b" placeholder="New passcode again" aria-label="New passcode again" minlength="4" maxlength="64" required><div class="row"><button class="go">Change passcode</button><button type="button" data-act="rlChg">Cancel</button></div>${rlAbcBtn()}</form>${rlErr&&ui.rlChg?`<p class="rlerr" role="alert">${esc(rlErr)}</p>`:""}`:`<div class="row"><button data-act="rlChg">Change passcode</button><button data-act="rlLockNow">Lock now</button></div>`}<p class="mute">Forgot it? Tap "Reset with Google" on the lock screen.</p></section>`;
 }
 function downloadBackup(){
   const c=CHAT[me]||{},chat={m:c.m||[],read:c.read||0,clr:c.clr||0,uns:c.uns||0};
@@ -866,7 +928,59 @@ function restoreFrom(d,label){
   keepCopy(S,"Before restoring "+label);change(()=>{const th=S.theme;S=fix(y);if(!S.theme)S.theme=th},from?"Moved your data into this account":"Restored "+label);
   if(from)moveIn(from,d.chat);
 }
-function setSync(t){document.getElementById("sync").textContent=t}
+function setSync(t){const el=document.getElementById("sync");el.textContent=t;el.classList.toggle("stuck",!!LIVE.stuck)}
+/* ---------- staying live on phones ----------
+   A phone freezes a backgrounded app, and its connection to Firestore can die without any error: the listeners
+   just stop and nothing new arrives until a reload. So: a listener that errors restarts itself (with back-off);
+   coming back to the app, the internet coming back, or a page restored from the back/forward cache checks the
+   server, and if the app has been away or the check hangs, the connection is restarted (the listeners then catch up on
+   everything they missed). If it's still stuck, or the database layer itself broke (iOS can kill IndexedDB under it),
+   the page reloads by itself, but only while the network is up and you're not in the middle of typing something.
+   Your data is in localStorage before any of this, and the reload's normal start-up pushes anything unsynced. */
+const LIVE={ok:0,err:0,t:null,hid:0,busy:false,stuck:false,tries:0,relisten:null,fdb:null};
+function liveOk(){LIVE.ok=Date.now();LIVE.err=0;LIVE.tries=0;if(LIVE.stuck){LIVE.stuck=false;setSync("Synced")}}
+const liveBroken=e=>/AsyncQueue|INTERNAL ASSERTION|IndexedDB|Indexed Database/i.test(String(e&&(e.message||e)||""));
+const liveWait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Object.assign(new Error("timed out"),{code:"timeout"})),ms))]);
+function liveErr(e){
+  if(!me||!LIVE.relisten||(e&&e.code==="permission-denied"))return;
+  if(liveBroken(e))return liveStuck();
+  if(LIVE.t)return;const wait=Math.min(6e4,3e3*Math.pow(2,LIVE.err++));
+  LIVE.t=setTimeout(()=>{LIVE.t=null;if(me&&LIVE.relisten)LIVE.relisten()},wait);
+}
+async function liveCheck(away){
+  if(!db||!me||!LIVE.fdb||LIVE.busy||denied)return;LIVE.busy=true;
+  const ref=db.doc("people/"+me),label=document.getElementById("sync").textContent;
+  try{
+    if(navigator.onLine===false){setSync("Offline, showing saved data");return}
+    if(away||!/^Synced$/.test(label))setSync("Refreshing…");
+    let ok=false;
+    if(!away){try{await liveWait(ref.get({source:"server"}),8e3);ok=true}catch(e){if(liveBroken(e))throw e}}
+    if(!ok){await liveWait(LIVE.fdb.disableNetwork().then(()=>LIVE.fdb.enableNetwork()),6e3).catch(e=>{if(liveBroken(e))throw e});
+      await liveWait(ref.get({source:"server"}),12e3)}
+    liveOk();setSync(saving||saveT?"Saving…":"Synced");
+  }catch(e){
+    if(navigator.onLine===false)setSync("Offline, showing saved data");
+    else if(liveBroken(e)||++LIVE.tries>=2)liveStuck();
+    else{setSync("Can't reach sync, trying again");setTimeout(()=>liveCheck(true),15e3)}
+  }finally{LIVE.busy=false}
+}
+function liveSafe(){
+  if(saveT||document.getElementById("focus"))return false;
+  return ![...document.querySelectorAll("input,textarea")].some(el=>!/^(checkbox|radio|range|button|submit|hidden|color|file)$/.test(el.type)&&el.value&&el.value!==el.defaultValue);
+}
+async function liveStuck(){
+  LIVE.stuck=true;setSync("Sync is stuck. Tap here to reload");
+  let net=false;try{net=(await liveWait(fetch(location.href,{method:"HEAD",cache:"no-store"}),6e3)).ok}catch(e){}
+  if(!net){LIVE.stuck=false;setSync("Offline, showing saved data");return}
+  let lastAuto=0;try{lastAuto=+sessionStorage.getItem("duoLiveReload")||0}catch(e){}
+  if(liveSafe()&&Date.now()-lastAuto>2*6e4){try{sessionStorage.setItem("duoLiveReload",Date.now())}catch(e){}location.reload()}
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){LIVE.hid=Date.now();return}const away=LIVE.hid&&Date.now()-LIVE.hid>=8e3;LIVE.hid=0;if(away)liveCheck(true);else if(LIVE.stuck)liveStuck()});
+addEventListener("online",()=>liveCheck(true));
+addEventListener("offline",()=>{if(db&&me)setSync("Offline, showing saved data")});
+addEventListener("pageshow",e=>{if(e.persisted)liveCheck(true)});
+setInterval(()=>{if(document.visibilityState==="visible"&&db&&me&&Date.now()-LIVE.ok>12e4)liveCheck(false)},3e4);
+document.addEventListener("click",e=>{if(e.target.id!=="sync"||!db||!me)return;if(LIVE.stuck)location.reload();else liveCheck(true)});
 function change(fn,msg){last=JSON.stringify(S);fn();save();render();if(msg)toast(msg,true);setTimeout(gAuto,1200)}
 function toast(m,undo){const t=document.getElementById("toast");document.getElementById("toastMsg").textContent=m;document.getElementById("undo").style.display=undo?"":"none";t.style.display="flex";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",5000)}
 document.getElementById("undo").onclick=()=>{if(last){S=fix(JSON.parse(last));last=null;save();render()}document.getElementById("toast").style.display="none"};
@@ -881,7 +995,7 @@ const wOf=e=>hasW(e)?(WT[e.w]?e.w:guessW(e.title,e.type)):"";
 function wPick(e){const w=wOf(e);if(!w)return `<span class="tag ${esc(e.type)}">${esc(e.type)}</span>`;return peek?`<span class="tag wsel w-${w}">${WT[w]}</span>`:`<select class="wsel w-${w}" data-w="${esc(e.id)}" aria-label="Major, minor or practice">${Object.entries(WT).map(([k,l])=>`<option value="${k}"${k===w?" selected":""}>${l}</option>`).join("")}</select>`}
 const subjOpts=(sel,none)=>(none?`<option value="">${none}</option>`:"")+S.subjects.map(s=>`<option value="${esc(s.id)}"${s.id===sel?" selected":""}>${esc(s.name)}</option>`).join("");
 const entryMs=e=>(e.end||Date.now())-e.start;
-function timeIn(X,days,filter){const from=dayBegin(addDays(today(X),-days+1),X);return X.time.concat(X.timer?[X.timer]:[]).filter(e=>e.start>=from&&(!filter||filter(e))).reduce((a,e)=>a+entryMs(e),0)}
+function timeIn(X,days,filter){const w=win(X,days),from=dayBegin(w.a,X),to=dayBegin(addDays(w.b,1),X);return X.time.concat(X.timer?[X.timer]:[]).filter(e=>e.start>=from&&e.start<to&&(!filter||filter(e))).reduce((a,e)=>a+entryMs(e),0)}
 const studyMs=(X,d)=>timeIn(X,d,e=>e.cat==="Study");
 /* Gym: strength sets live in X.sets (monthly parts); everything else (cardio, yoga, meditation, stretching, sports) in X.moves {id,date,kind,type,min,dist,int} */
 const MOVES={cardio:{l:"Cardio",ic:"🏃",types:["Run","Walk","Bike","Swim","Row","Elliptical","Stairs","HIIT","Jump rope"]},yoga:{l:"Yoga",ic:"🧘",types:["Vinyasa","Hatha","Power","Yin","Sun salutations"]},meditate:{l:"Meditation",ic:"🪷",types:["Breathing","Guided","Silent","Japa / mantra","Body scan"]},stretch:{l:"Stretch & mobility",ic:"🤸",types:["Full body","Hips","Hamstrings","Shoulders","Back","Foam rolling"]},sport:{l:"Sports",ic:"🏀",types:["Basketball","Soccer","Tennis","Badminton","Cricket","Volleyball","Climbing","Dance","Martial arts"]}};
@@ -889,40 +1003,41 @@ const PARTS={Chest:["Bench press","Incline bench press","Dumbbell press","Push-u
 function partOf(x){if(x.part&&PARTS[x.part])return x.part;const n=String(x.ex||"").toLowerCase();for(const p in PARTS)if(PARTS[p].some(e=>e.toLowerCase()===n))return p;
   return /bench|chest|pec|push-?up|fly|dip/.test(n)?"Chest":/row|pull|lat|deadlift|chin|back/.test(n)?"Back":/press|raise|delt|shoulder|shrug|ohp/.test(n)?"Shoulders":/curl|tricep|bicep|skull|arm/.test(n)?"Arms":/glute|hip thrust|kickback|bridge/.test(n)?"Glutes":/squat|leg|lunge|calf|quad|hamstring|rdl/.test(n)?"Legs":/plank|crunch|ab|core|twist|sit-?up/.test(n)?"Core":/clean|snatch|burpee|thruster|swing/.test(n)?"Full body":""}
 const movesOf=X=>Array.isArray(X.moves)?X.moves:[];
-const gymDays=(X,d)=>new Set(X.sets.filter(s=>inLast(s.date,d,X)).map(s=>s.date).concat(movesOf(X).filter(m=>m.kind!=="meditate"&&inLast(m.date,d,X)).map(m=>m.date))).size;
+const gymDays=(X,d)=>{const w=win(X,d);return new Set(X.sets.filter(s=>inWin(s.date,w)).map(s=>s.date).concat(movesOf(X).filter(m=>m.kind!=="meditate"&&inWin(m.date,w)).map(m=>m.date))).size};
 const sleepHrs=e=>{let a=e.bed.split(":").map(Number),b=e.wake.split(":").map(Number);let m=(b[0]*60+b[1])-(a[0]*60+a[1]);if(m<=0)m+=1440;return m/60};
-const sleepAvg=(X,d)=>{const s=X.sleep.filter(e=>inLast(e.date,d,X));return s.length?s.reduce((a,e)=>a+sleepHrs(e),0)/s.length:0};
-const skillChecks=(X,d)=>X.skills.reduce((a,s)=>a+Object.keys(s.days).filter(k=>inLast(k,d,X)).length,0);
-const todosDone=(X,d)=>X.todos.filter(t=>t.done&&t.doneOn&&inLast(t.doneOn,d,X)).length;
+const sleepAvg=(X,d)=>{const w=win(X,d),s=X.sleep.filter(e=>inWin(e.date,w));return s.length?s.reduce((a,e)=>a+sleepHrs(e),0)/s.length:0};
+const skillChecks=(X,d)=>{const w=win(X,d);return X.skills.reduce((a,s)=>a+Object.keys(s.days).filter(k=>inWin(k,w)).length,0)};
+const todosDone=(X,d)=>{const w=win(X,d);return X.todos.filter(t=>t.done&&t.doneOn&&inWin(t.doneOn,w)).length};
 /* ---------- points (rules v2) ----------
-   Duo points = categories won over the last 7 days. Two categories changed on RULES_FROM; days before it aren't scored for them
+   Duo points = categories won this week (Monday 3 AM on; p="lwk" scores last week). Two categories changed on RULES_FROM; days before it aren't scored for them
    (old days were logged under the old rules, so they're left out instead of being re-scored).
    To-dos: your plan for a day = to-dos due that day. Score = done ÷ planned, pooled over the days that count.
    Any day with at least one planned to-do counts (the 3+ minimum was dropped 2026-12-10: a light day of 2/2 should score). To-dos added and ticked within 10 minutes count neither way. Pushing a to-do off a day
    it was already planned for (or deleting it) still counts it as missed for that day.
    Study: only study time logged against a to-do that's linked to an assignment or test (entry.ev). */
 const RULES_FROM="2026-12-10",PLAN_MIN=1,QUICK_MS=10*6e4;
-const rulesStart=X=>{const w=addDays(today(X),-6);return w>RULES_FROM?w:RULES_FROM};
-const rulesDays=X=>{const t=today(X),a=[];for(let d=rulesStart(X);d<=t;d=addDays(d,1))a.push(d);return a};
+const rulesStart=(X,p="wk")=>{const a=win(X,p).a;return a>RULES_FROM?a:RULES_FROM};
+const rulesDays=(X,p="wk")=>{const t=win(X,p).b,a=[];for(let d=rulesStart(X,p);d<=t;d=addDays(d,1))a.push(d);return a};
 const planOf=t=>[t.due].concat(Array.isArray(t.miss)?t.miss:[]).filter(Boolean);
 const quickTodo=t=>t.done&&+t.at>0&&+t.doneAt>0&&t.doneAt-t.at<QUICK_MS;
 function planDay(X,d){let p=0,n=0;const end=dayBegin(d,X)+864e5;
   X.todos.concat(Array.isArray(X.todoArch)?X.todoArch:[]).forEach(t=>{if(!planOf(t).includes(d)||quickTodo(t)||(+t.at>0&&t.at>=end))return;p++;if(t.done&&t.doneOn&&t.doneOn<=d&&!(t.miss||[]).includes(d))n++});return {p,n}}
-function planScore(X){let p=0,n=0,days=0;rulesDays(X).forEach(d=>{const x=planDay(X,d);if(x.p>=PLAN_MIN){p+=x.p;n+=x.n;days++}});return {p,n,days,pct:p?n/p:null}}
+function planScore(X,P){let p=0,n=0,days=0;rulesDays(X,P).forEach(d=>{const x=planDay(X,d);if(x.p>=PLAN_MIN){p+=x.p;n+=x.n;days++}});return {p,n,days,pct:p?n/p:null}}
 const evOf=(X,id)=>id&&X.events.find(e=>e.id===id);
 const linkable=e=>e&&(e.type==="assignment"||e.type==="test");
-function workMs(X){const from=dayBegin(rulesStart(X),X),run=X.timer&&X.timer.cat==="Study"&&X.sess&&X.sess.ev?[{...X.timer,ev:X.sess.ev}]:[];
-  return X.time.concat(run).filter(e=>e.cat==="Study"&&e.ev&&e.start>=from).reduce((a,e)=>a+entryMs(e),0)}
+function workMs(X,p){const from=dayBegin(rulesStart(X,p),X),to=dayBegin(addDays(win(X,p||"wk").b,1),X),run=X.timer&&X.timer.cat==="Study"&&X.sess&&X.sess.ev?[{...X.timer,ev:X.sess.ev}]:[];
+  return X.time.concat(run).filter(e=>e.cat==="Study"&&e.ev&&e.start>=from&&e.start<to).reduce((a,e)=>a+entryMs(e),0)}
 /* when a to-do's due day moves, or it's deleted, while undone: keep the days it was already planned for */
 function todoMoveOff(t,newDue){if(t.done||!t.due||t.due===newDue||t.due>today())return;if(+t.at>0&&(Date.now()-t.at<QUICK_MS||t.at>=dayBegin(t.due)+864e5))return;t.miss=[...new Set((t.miss||[]).concat(t.due))].slice(-10)}
 function todoArchive(list){const keep=addDays(today(),-21),arch=list.map(t=>{const x={at:t.at||0,due:t.due||"",miss:(t.miss||[]).slice(),done:!!t.done,doneOn:t.doneOn||"",doneAt:t.doneAt||0};if(!x.done){todoMoveOff(x,"");x.due=""}return x});
   S.todoArch=(Array.isArray(S.todoArch)?S.todoArch:[]).concat(arch).filter(x=>planOf(x).some(d=>d>=keep)).slice(-300)}
 const kcalOn=(X,d)=>X.food.filter(f=>f.date===d).reduce((a,f)=>a+ +f.kcal,0);
-const calDays=(X,d)=>{let n=0;for(let i=0;i<d;i++){const k=addDays(today(X),-i),v=kcalOn(X,k);if(v>0&&Math.abs(v-X.foodGoal.kcal)<=X.foodGoal.kcal*.1)n++}return n};
-const waterDays=(X,d)=>{let n=0;for(let i=0;i<d;i++)if((X.water[addDays(today(X),-i)]||0)>=X.waterGoal)n++;return n};
-function streak(sk,X){let n=0,d=today(X);if(!sk.days[d])d=addDays(d,-1);while(sk.days[d]){n++;d=addDays(d,-1)}return n}
+const calDays=(X,d)=>winDays(win(X,d)).filter(k=>{const v=kcalOn(X,k);return v>0&&Math.abs(v-X.foodGoal.kcal)<=X.foodGoal.kcal*.1}).length;
+const waterDays=(X,d)=>winDays(win(X,d)).filter(k=>(X.water[k]||0)>=X.waterGoal).length;
+function streak(sk,X,end){let n=0,d=end||today(X);if(!end&&!sk.days[d])d=addDays(d,-1);while(sk.days[d]){n++;d=addDays(d,-1)}return n}
 function best(sk){const ks=Object.keys(sk.days).sort();let b=0,c=0,prev=null;for(const k of ks){c=prev&&addDays(prev,1)===k?c+1:1;b=Math.max(b,c);prev=k}return b}
-const topStreak=X=>Math.max(0,...X.skills.map(sk=>streak(sk,X)));
+/* p="lwk": the streak as it stood at the end of last week (Sunday) */
+const topStreak=(X,p)=>Math.max(0,...X.skills.map(sk=>streak(sk,X,p==="lwk"?win(X,p).b:"")));
 const e1rm=(w,r)=>w*(1+r/30);
 function recs(){
   const W={test:3,assignment:2,other:1};
@@ -970,13 +1085,53 @@ const buddyIds=()=>Object.keys(buddies).filter(id=>buddies[id]&&!movedTo[id]);
    Every app then hides the old profile and points its own data at the new uid.
    Once that's there, the old account can delete itself from Settings. */
 let movedTo={};
-function moveSeen(p,d){
-  const w=typeof d.was==="string"&&/^[\w-]{6,128}$/.test(d.was)&&d.was!==p.id?d.was:"";
-  if(!w||movedTo[w]===p.id)return false;
-  movedTo[w]=p.id;
-  if(w!==me){delete buddies[w];delete CHAT[w];delete names[w];
-    if(S&&!loading&&JSON.stringify(S).includes(w))change(()=>{S=fix(JSON.parse(JSON.stringify(S).split(w).join(p.id)))})}
+const UID_RE=/^[\w-]{6,128}$/;
+/* Old accounts get linked two ways: the new account writes people/<new>.was = <old> when it restores a backup,
+   or anyone in the app taps "that's X's old account", which writes people/<me>.olds = {<old>: <new>} (2026-12-14:
+   Dhiya's move never linked her old account, so Arjun saw "Dhiya & Durham", with the dead account's "Last seen",
+   Call button and "Message Dhiya"). Either way every app hides the old profile, and its messages show as the new account's. */
+function moveLink(w,to){
+  if(!UID_RE.test(w)||!UID_RE.test(to)||w===to||movedTo[w]===to)return false;
+  movedTo[w]=to;
+  if(w!==me){delete buddies[w];delete names[w];
+    if(S&&!loading&&JSON.stringify(S).includes(w))change(()=>{S=fix(JSON.parse(JSON.stringify(S).split(w).join(to)))})}
   return true;
+}
+function moveSeen(p,d){
+  let mv=false;
+  if(typeof d.was==="string"&&d.was!==p.id&&moveLink(d.was,p.id))mv=true;
+  if(d.olds&&typeof d.olds==="object")for(const w in d.olds){const to=d.olds[w];if(typeof to==="string"&&movedTo[to]!==w&&moveLink(w,to))mv=true}
+  return mv;
+}
+// whose messages a chat doc holds: an old account's count as its new account's
+const chatFrom=id=>{let x=id;for(let i=0;i<4&&movedTo[x]&&movedTo[x]!==x;i++)x=movedTo[x];return x};
+const oldKey=(a,b)=>[a,b].sort().join("|");
+// two accounts in my duo and one has gone quiet: probably the same person on a new Gmail
+function oldGuess(){
+  const ids=buddyIds();if(ids.length<2)return null;const no=S.notOld||[],at=id=>(PRES[id]&&PRES[id].at)||0;
+  const by=ids.slice().sort((a,b)=>at(b)-at(a)),fresh=by[0],old=by[by.length-1];
+  if(no.includes(oldKey(old,fresh))||Date.now()-at(old)<6*36e5)return null;
+  return {old,fresh};
+}
+function oldBanner(){
+  const g=oldGuess();if(!g)return "";const o=esc(firstName(g.old)),f=esc(firstName(g.fresh)),p=presInfo(g.old);
+  return `<div class="card wide oldban"><b>Is ${o} ${f}'s old Google account?</b><p class="mute" style="margin:4px 0 10px">${o} was ${p?esc(p.txt.replace(/^Last seen /,"last on ")):"last on a while ago"}. If ${f} moved to a new Gmail, hide the old one: its messages show as ${f}'s, and Call, "Last seen" and the chat box go to ${f}.</p><div class="row"><button class="go" data-act="oldLink" data-id="${esc(g.old+"|"+g.fresh)}">Yes, hide ${o}</button><button data-act="oldNo" data-id="${esc(oldKey(g.old,g.fresh))}">No, two different people</button></div></div>`;
+}
+async function oldLink(w,to){
+  if(!db||!me)return toast("Get online first");const n=firstName(w);
+  try{await db.doc("people/"+me).set({olds:{[w]:to}},{merge:true})}catch(e){return toast("Couldn't save that. Check your connection.")}
+  moveLink(w,to);oldChat(w);toast("Hid "+n+". You just see "+firstName(to)+" now.");render();
+}
+async function oldUnlink(w){
+  if(!db||!me)return toast("Get online first");
+  try{await db.doc("people/"+me).set({olds:{[w]:firebase.firestore.FieldValue.delete()}},{merge:true})}catch(e){return toast("Couldn't save that. Check your connection.")}
+  location.reload();
+}
+// read an old account's chat once, so its history stays in the conversation
+function oldChat(w){if(!db||w===me||(CHAT[w]&&CHAT[w].old))return;db.doc("people/"+w+"/parts/chat").get().then(d=>{chatTake(w,d);CHAT[w].old=1;chatPaint()}).catch(()=>{})}
+function oldCard(){
+  const hid=Object.keys(movedTo).filter(w=>w!==me&&movedTo[w]!==me),ids=buddyIds();if(ids.length<2&&!hid.length)return "";
+  return `<section class="card"><h2>Old accounts</h2><p class="mute" style="margin-top:-6px">If someone moved to a new Gmail and you still see their old account, hide it here. Its messages then show under their new account.</p><ul class="list">${ids.length>1?ids.map(a=>`<li><span class="grow"><b>${esc(nameOf(a))}</b>${mails[a]?` <span class="mute">${esc(mails[a])}</span>`:""}</span>${ids.filter(b=>b!==a).map(b=>`<button data-act="oldLink" data-id="${esc(a+"|"+b)}">Old account of ${esc(firstName(b))}</button>`).join("")}</li>`).join(""):""}${hid.map(w=>`<li><span class="grow mute">An old account, now shown as <b>${esc(nameOf(movedTo[w]))}</b></span><button data-act="oldUnlink" data-id="${esc(w)}">Show it again</button></li>`).join("")}</ul></section>`;
 }
 async function moveIn(from,ch){
   try{
@@ -1322,7 +1477,8 @@ const STATS=[
 const ST_RANGES=[[7,"7 days"],[28,"4 weeks"],[84,"12 weeks"]];
 function stSeries(m,X,days,end){const out=[];for(let i=days-1;i>=0;i--){const d=addDays(end,-i);out.push({d,v:m.v(X,d)})}return out}
 const stMean=(arr,sparse)=>{const xs=sparse?arr.filter(x=>x.v!=null):arr;return xs.length?xs.reduce((a,x)=>a+(x.v||0),0)/xs.length:null};
-function stBuckets(ser,days,sparse){if(days<=28)return ser.map(x=>({from:x.d,v:x.v}));const out=[];for(let i=0;i<ser.length;i+=7){const w=ser.slice(i,i+7);out.push({from:w[0].d,to:w[w.length-1].d,v:stMean(w,sparse)})}return out}
+/* 12 weeks: one bar per Monday-to-Sunday week (the first can be partial), so the last bar really is this week */
+function stBuckets(ser,days,sparse){if(days<=28)return ser.map(x=>({from:x.d,v:x.v}));const g={};ser.forEach(x=>(g[monOf(x.d)]=g[monOf(x.d)]||[]).push(x));return Object.keys(g).sort().map(k=>{const w=g[k];return {from:w[0].d,to:w[w.length-1].d,v:stMean(w,sparse)}})}
 const shortD=d=>parseD(d).toLocaleDateString(undefined,{month:"short",day:"numeric"});
 function stChart(m,bs,goal){
   const W=320,H=128,T=14,B=20,L=2,R=2,ih=H-T-B,n=bs.length,slot=(W-L-R)/n,bw=Math.min(24,Math.max(2,slot-2)),max=Math.max(goal||0,...bs.map(b=>b.v||0))*1.08||1;
@@ -1760,7 +1916,7 @@ let bookState=null;
 const subjSessions=id=>S.time.filter(e=>e.cat==="Study"&&e.subjectId===id&&e.end).sort((a,b)=>b.start-a.start);
 function subjStreak(id){const days=new Set(subjSessions(id).map(e=>dayOf(e.start)));let d=today();if(!days.has(d))d=addDays(d,-1);let n=0;while(days.has(d)){n++;d=addDays(d,-1)}return n}
 const weekStart=ms=>{const d=parseD(dayOf(ms));d.setDate(d.getDate()-((d.getDay()+6)%7));return dk(d)};
-function bookPages(id){const s=subjOf(S,id);if(!s)return [];const ses=subjSessions(id),tot=ses.reduce((a,e)=>a+entryMs(e),0),wk=timeIn(S,7,e=>e.cat==="Study"&&e.subjectId===id);
+function bookPages(id){const s=subjOf(S,id);if(!s)return [];const ses=subjSessions(id),tot=ses.reduce((a,e)=>a+entryMs(e),0),wk=timeIn(S,"wk",e=>e.cat==="Study"&&e.subjectId===id);
   const byDay={};ses.forEach(e=>{const k=dayOf(e.start);byDay[k]=(byDay[k]||0)+entryMs(e)});const best=Object.entries(byDay).sort((a,b)=>b[1]-a[1])[0];
   const tests=S.events.filter(e=>!e.done&&e.subjectId===id&&daysUntil(e.date)>=0).sort((a,b)=>a.date<b.date?-1:1).slice(0,4);
   const course=(S.grades&&S.grades.courses||[]).find(c=>c.subjectId===id);const g=course?courseGrade(course,"actual"):null;
@@ -1974,20 +2130,20 @@ V.today=()=>{
   const inbox=buddyIds().flatMap(id=>(buddies[id].nudges||[]).filter(n=>n.to===me&&n.at>S.seenNudge).map(n=>({...n,from:id})));
   const kc=kcalOn(S,t),w=S.water[t]||0,lastSleep=S.sleep.find(e=>e.date===t),studied=studyMs(S,1),goalMin=S.studyGoal||120;
   const next=upcoming()[0],openTodos=todoSort(S.todos.filter(x=>!x.done));
-  const week=[...Array(7)].map((_,i)=>{const k=addDays(t,i-6),from=dayBegin(k),to=dayBegin(addDays(k,1));return {k,v:S.time.concat(S.timer?[S.timer]:[]).filter(e=>e.cat==="Study"&&e.start>=from&&e.start<to).reduce((a,e)=>a+entryMs(e),0)/36e5}}),wmx=Math.max(goalMin/60,...week.map(x=>x.v),.5);
+  const week=[...Array(7)].map((_,i)=>{const k=addDays(monOf(t),i),from=dayBegin(k),to=dayBegin(addDays(k,1));return {k,v:S.time.concat(S.timer?[S.timer]:[]).filter(e=>e.cat==="Study"&&e.start>=from&&e.start<to).reduce((a,e)=>a+entryMs(e),0)/36e5}}),wmx=Math.max(goalMin/60,...week.map(x=>x.v),.5);
   const hour=new Date().getHours(),greet=bdLive()&&bdShowHer()?"Happy birthday":hour<dayStartH()?"Up late":hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";
   const sub=next?`${next.title} ${whenTxt(daysUntil(next.date))}.`:"No deadlines coming up.";
   const empty=!S.subjects.length&&!S.skills.length&&!S.events.length;
   const shorts=[[top?"startStudy":"", top?top.s.id:"", "play", top?"Study "+top.s.name:"Study"],["", "food","food","Log food"],["","gym","gym","Log a set"],["","sleep","sleep","Log sleep"],["","todo","todo","Add to-do"],["","reflect","reflect","Reflect"],["water","","drop","+1 water"]];
   const mem=id=>{const X=id===me?S:buddies[id],live=!!X.timer;return `<button class="mem" ${id===me?'data-tab="settings"':`data-act="peek" data-id="${esc(id)}"`}><span class="av${id===me?"":" b"}${live?" live":""}">${initial(id)}${id===me?"":pdot(id)}</span>${esc(id===me?"You":firstName(id))}${id===me?"":`<small class="pres" data-pres="${esc(id)}"></small>`}<small>${live?esc(timerLabel(X,X.timer)):"🔥 "+topStreak(X)+" · "+fmtDur(studyMs(X,1))}</small></button>`};
   const unread=chatOff()||myLock()?0:chatUnread();
-  return `${bdCard()}${careCard()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
+  return `${rfStuckCard()}${rfStrayCard()}${bdCard()}${careCard()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
   ${!Object.values(movedTo).includes(me)&&!S.subjects.length&&!S.time.length&&!S.sleep.length&&!S.food.length?`<div class="card row"><span class="grow">New Google account? If you used Duo Tracker on another Gmail, bring everything over: Settings → Backups → <b>Restore from file</b> with the backup you downloaded there.</span><button class="go" data-tab="settings">Open Settings</button></div>`:""}
   ${S.updated&&Date.now()-lsGet(".lastDownload",0)>14*864e5&&S.subjects.length+S.skills.length+S.food.length>3?`<div class="card row"><span class="grow">It's been a while since your last backup file.</span><button data-act="download">Download backup</button></div>`:""}
   ${S.gcalOn&&gPending()?`<div class="card row"><span class="grow">${gPending()} date${gPending()>1?"s":""} not in Google Calendar yet.</span><button class="go" data-act="gsync">Sync now</button></div>`:""}
   <section class="card hero" id="hero">${S.heroKrishna===false?"":`<canvas class="hero-k" id="heroK" aria-hidden="true"></canvas>`}<canvas id="heroCv" aria-hidden="true"></canvas><div class="tip" id="heroTip"></div>
    <div class="over"><span class="mute" style="font-weight:700">${parseD(today()).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</span><h1>${greet},<br><em>${esc(bdLive()&&bdShowHer()?BD.name:firstName(me))}.</em></h1><p style="margin:0;font-weight:600;max-width:40ch">${esc(sub)} ${S.skills.filter(s=>s.days[t]).length} of ${S.skills.length} skills done today.</p>
-   <div class="chips"><div class="chip"><b>${fmtDur(studied)}</b><span>studied today</span></div><div class="chip"><b>🔥 ${topStreak(S)}</b><span>best streak</span></div><div class="chip"><b>${gymDays(S,7)}</b><span>gym days this week</span></div><div class="chip"><b>${heroCount(S)}</b><span>wins in 4 weeks</span></div></div></div>
+   <div class="chips"><div class="chip"><b>${fmtDur(studied)}</b><span>studied today</span></div><div class="chip"><b>🔥 ${topStreak(S)}</b><span>best streak</span></div><div class="chip"><b>${gymDays(S,"wk")}</b><span>gym days this week</span></div><div class="chip"><b>${heroCount(S)}</b><span>wins in 4 weeks</span></div></div></div>
    <div class="legend"><span><i style="background:var(--red)"></i>You</span>${buddyIds().map(b=>`<span><i style="background:var(--blue)"></i>${esc(firstName(b))}</span>`).join("")}<span class="desc">Each dot is a study session, workout, night of sleep, skill day or meal day from the last 4 weeks. Drag to spin.</span></div></section>
   ${ckCard()}${kqToday()}${talkCard("today")}${remindHTML(due,todoDue)}
   <div class="dash"><div class="stack">
@@ -1997,7 +2153,7 @@ V.today=()=>{
    <div class="pair">
     <section class="card"><h2>Study today</h2>${dial(studied/(goalMin*6e4),fmtDur(studied),"of "+fmtDur(goalMin*6e4)+" goal","s")}
      ${top?`<p style="text-align:center;margin:10px 0 8px"><span class="mute">Study this first</span><br><b style="font-size:20px">${esc(top.s.name)}</b><br><span class="mute">${esc(top.why)}</span></p>${S.timer&&S.timer.cat==="Study"&&S.timer.subjectId===top.s.id?`<button class="red" data-act="stop" style="width:100%">Stop timer</button>`:`<button class="red" data-act="startStudy" data-id="${esc(top.s.id)}" style="width:100%">Start ${esc(top.s.name)}</button>`}`:`<p class="mute" style="text-align:center">Add subjects to get a pick.</p>`}</section>
-    <section class="card"><h2>This week</h2><p class="mute" style="margin-top:-6px">Study hours per day</p><div class="cols">${week.map(x=>`<div><b style="height:${x.v/wmx*100}%"></b>${parseD(x.k).toLocaleDateString(undefined,{weekday:"narrow"})}</div>`).join("")}</div>
+    <section class="card"><h2>This week</h2><p class="mute" style="margin-top:-6px">Study hours per day, Monday to Sunday</p><div class="cols">${week.map(x=>`<div><b style="height:${x.v/wmx*100}%"></b>${parseD(x.k).toLocaleDateString(undefined,{weekday:"narrow"})}</div>`).join("")}</div>
      <div style="margin-top:14px;display:grid;gap:10px">
       <div><div class="row mute"><span class="grow">Calories</span><b class="num" style="color:var(--ink)">${kc} / ${S.foodGoal.kcal}</b></div><div class="bar"><i style="width:${Math.min(100,kc/S.foodGoal.kcal*100)}%"></i></div></div>
       <div><div class="row mute"><span class="grow">Water</span><b class="num" style="color:var(--ink)">${w} / ${S.waterGoal}</b></div><div class="bar b"><i style="width:${Math.min(100,w/S.waterGoal*100)}%"></i></div></div>
@@ -2010,13 +2166,13 @@ V.today=()=>{
     <div class="tile"><h2>${icon("todo")}To-do</h2>${openTodos.slice(0,4).map(x=>`<button class="sw" data-act="todo" data-id="${esc(x.id)}" role="switch" aria-checked="false"><i></i><span class="grow">${subj(x.subjectId)?`<span class="dot" style="display:inline-block;width:9px;height:9px;margin-right:6px;vertical-align:middle;background:${esc(subj(x.subjectId).color)}"></span>`:""}${esc(x.text)}${x.due?` <span class="mute"${daysUntil(x.due)<0?' style="color:var(--red)"':""}>· ${daysUntil(x.due)<0?"overdue":whenTxt(daysUntil(x.due))}</span>`:""}</span></button>`).join("")||`<p class="mute" style="margin:0">All clear.</p>`}<span class="foot">${openTodos.length} open · ${todosDone(S,1)} done today</span></div>
     <div class="tile"><h2>${icon("skills")}Daily skills</h2>${S.skills.slice(0,4).map(s=>`<button class="sw${s.days[t]?" on":""}" data-act="skill" data-id="${esc(s.id)}" role="switch" aria-checked="${!!s.days[t]}"><i></i><span class="grow">${esc(s.name)}</span><span class="mute">🔥${streak(s)}</span></button>`).join("")||`<p class="mute" style="margin:0">No skills yet.</p>`}<span class="foot">${S.skills.filter(s=>s.days[t]).length} / ${S.skills.length} done</span></div>
     <div class="tile"><h2>${icon("calendar")}Coming up</h2>${upcoming().slice(0,3).map(e=>`<div><b style="font-size:14px">${esc(e.title)}</b>${newPill(e)}<br><span class="mute">${whenTxt(daysUntil(e.date))}</span></div>`).join("")||`<p class="mute" style="margin:0">Nothing due.</p>`}<span class="foot"><a href="#calendar">Open calendar</a></span></div>
-    <div class="tile"><h2>${icon("goals")}Goals</h2>${S.goals.slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)).slice(0,3).map(g=>`<div><div class="row" style="font-size:14px"><span class="grow">${esc(g.title)}</span><span class="mute num">${Math.round(Math.min(100,g.target?g.cur/g.target*100:0))}%</span></div><div class="bar"><i style="width:${Math.min(100,g.target?g.cur/g.target*100:0)}%"></i></div></div>`).join("")||`<p class="mute" style="margin:0">No goals yet.</p>`}<span class="foot">Gym ${gymDays(S,7)} day${gymDays(S,7)===1?"":"s"} this week</span></div>
+    <div class="tile"><h2>${icon("goals")}Goals</h2>${S.goals.slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)).slice(0,3).map(g=>`<div><div class="row" style="font-size:14px"><span class="grow">${esc(g.title)}</span><span class="mute num">${Math.round(Math.min(100,g.target?g.cur/g.target*100:0))}%</span></div><div class="bar"><i style="width:${Math.min(100,g.target?g.cur/g.target*100:0)}%"></i></div></div>`).join("")||`<p class="mute" style="margin:0">No goals yet.</p>`}<span class="foot">Gym ${gymDays(S,"wk")} day${gymDays(S,"wk")===1?"":"s"} this week</span></div>
    </div></section>
    <section class="card"><h2>Members</h2><p class="reflnote" data-refl hidden></p><div class="members">${[me,...buddyIds()].map(mem).join("")}<button class="mem" data-tab="duo"><span class="av add">+</span>Invite<small>Share the link</small></button></div></section>
   </div></div>`;
 };
-function rulesBox(){const fresh=rulesStart(S)>addDays(today(),-6);return `<details class="rules" id="rules"${ui.rulesOpen?" open":""}><summary>How points work</summary>
- <p style="margin:8px 0 0;font-size:14px">8 categories, last 7 days (a day starts at 3 AM). Whoever's ahead in a category gets its point. Ties get nothing.</p><ol>
+function rulesBox(){const fresh=rulesStart(S)>monOf(today());return `<details class="rules" id="rules"${ui.rulesOpen?" open":""}><summary>How points work</summary>
+ <p style="margin:8px 0 0;font-size:14px">8 categories, scored over this week. A week runs Monday to Sunday and starts fresh at 3 AM every Monday (a day starts at 3 AM). Whoever's ahead in a category gets its point. Ties get nothing. Last week's final score stays under the score.</p><ol>
  <li><b>Study on assignments.</b> Hours studied on a to-do that's linked to a Canvas assignment or test. Link one in To-do, then hit ▶ Study on it (or pick it when you start a timer). Other study still shows in your totals but doesn't score.</li>
  <li><b>To-dos: % of plan.</b> Your plan for a day is the to-dos due that day. Score is done ÷ planned over the week. Any day with at least one to-do planned counts, so a light day with 2 planned and both done is 100%. Days you plan nothing don't count against you, but a week with no counting days shows – and loses to anyone who planned. Adding and ticking a to-do within 10 minutes doesn't count either way. Moving or deleting an unfinished one off a day that's already started still counts as missed. Finishing early counts.</li>
  <li><b>Gym days.</b> Days with a lift, cardio, yoga, stretching or sport logged.</li><li><b>Avg sleep.</b> Average hours over the nights you logged.</li><li><b>Skill check-ins.</b> Every daily skill ticked.</li><li><b>Best streak now.</b> Your longest running skill streak.</li><li><b>Days on calorie target.</b> Within 10% of your calorie goal.</li><li><b>Days hit water goal.</b></li></ol>
@@ -2024,17 +2180,19 @@ function rulesBox(){const fresh=rulesStart(S)>addDays(today(),-6);return `<detai
 V.duo=()=>{
   const ids=buddyIds();
   if(!ids.length)return `<section class="card"><h2>Bring your friend in</h2><p>Send your friend this page's link. Once they sign in with their Google account and log anything, they show up here.</p><p class="mute">Only the Gmail accounts on the allowed list can sign in. Everything you log is visible to them, except Reflect, which stays private.</p></section>`;
-  const rows=[["Study on assignments",X=>workMs(X)/36e5,v=>v.toFixed(1)+"h"],["To-dos: % of plan",X=>{const p=planScore(X);return p.pct==null?-1:p.pct},v=>v<0?"–":Math.round(v*100)+"%"],["Gym days",X=>gymDays(X,7),v=>v],["Avg sleep",X=>sleepAvg(X,7),v=>v?v.toFixed(1)+"h":"–"],["Skill check-ins",X=>skillChecks(X,7),v=>v],["Best streak now",topStreak,v=>"🔥 "+v],["Days on calorie target",X=>calDays(X,7),v=>v],["Days hit water goal",X=>waterDays(X,7),v=>v]];
-  return talkCard("duo")+ids.map(b=>{const B=buddies[b];let a=0,c=0;rows.forEach(([,f])=>{const x=f(S),y=f(B);if(x>y)a++;else if(y>x)c++});
-   const sMe=studyMs(S,7),sB=studyMs(B,7),wk=Math.max(sMe,sB,36e5);
-   return `${careSend(b)}<section class="card wide"><div class="face"><div><span class="av">${initial(me)}</span><b>${esc(firstName(me))}</b><br><span class="mute">${S.timer?esc(timerLabel(S,S.timer))+" now":"Not tracking"}</span></div><div><div class="score">${a} : ${c}</div><span class="mute">categories won this week</span>${rulesStart(S)>addDays(today(),-6)?`<br><span class="mute" style="font-size:12px">New rules since ${esc(niceDate(RULES_FROM))}</span>`:""}</div><div><button class="av b" data-act="peek" data-id="${esc(b)}" aria-label="See all of ${esc(firstName(b))}'s stuff" style="border:0;padding:0;min-height:0">${initial(b)}${pdot(b)}</button><b>${esc(firstName(b))}</b><br><span class="pres" data-pres="${esc(b)}"></span><br><span class="mute">${B.timer?esc(timerLabel(B,B.timer))+", "+fmtDur((B.timer.acc||0)+Date.now()-B.timer.start):"Not tracking"}</span><br><button class="go seeall" data-act="peek" data-id="${esc(b)}">See all of ${esc(firstName(b))}'s stuff</button> ${callBtn(b)}</div></div>${rulesBox()}</section>
-   <section class="card"><h2>Study this week</h2><p class="mute" style="margin-top:-6px">All study. Only time on assignments scores.</p><div class="pair">${[[me,sMe,"m"],[b,sB,"b"+b.slice(0,4)]].map(([id,ms,k])=>`<div style="text-align:center">${dial(ms/wk,fmtDur(ms),firstName(id),k)}</div>`).join("")}</div></section>
-   <section class="card"><h2>Head to head</h2><p class="mute" style="margin-top:-6px">Last 7 days. <span style="color:var(--red)">■</span> ${esc(firstName(me))} <span style="color:var(--blue)">■</span> ${esc(firstName(b))}</p><div class="duel">${rows.map(([l,f,fmt])=>{const x=f(S),y=f(B),mx=Math.max(x,y)||1;return `<div class="l"><span class="num${x>y?" win":""}" style="color:var(--red)">${fmt(x)}</span><span class="mute">${l}</span><span class="num${y>x?" win":""}" style="color:var(--blue)">${fmt(y)}</span></div><div class="bar o me"><i style="width:${Math.max(0,x)/mx*100}%"></i></div><div class="bar b"><i style="width:${Math.max(0,y)/mx*100}%"></i></div>`}).join("")}</div></section>
+  const rows=[["Study on assignments",(X,p)=>workMs(X,p)/36e5,v=>v.toFixed(1)+"h"],["To-dos: % of plan",(X,P)=>{const p=planScore(X,P);return p.pct==null?-1:p.pct},v=>v<0?"–":Math.round(v*100)+"%"],["Gym days",(X,p)=>gymDays(X,p),v=>v],["Avg sleep",(X,p)=>sleepAvg(X,p),v=>v?v.toFixed(1)+"h":"–"],["Skill check-ins",(X,p)=>skillChecks(X,p),v=>v],["Best streak now",(X,p)=>topStreak(X,p),v=>"🔥 "+v],["Days on calorie target",(X,p)=>calDays(X,p),v=>v],["Days hit water goal",(X,p)=>waterDays(X,p),v=>v]];
+  /* categories won in a week: p="wk" this week, "lwk" last week */
+  const tally=(B,p)=>{let a=0,c=0;rows.forEach(([,f])=>{const x=f(S,p),y=f(B,p);if(x>y)a++;else if(y>x)c++});return [a,c]};
+  return oldBanner()+talkCard("duo")+ids.map(b=>{const B=buddies[b],[a,c]=tally(B,"wk"),[la,lc]=tally(B,"lwk");
+   const sMe=studyMs(S,"wk"),sB=studyMs(B,"wk"),wk=Math.max(sMe,sB,36e5);
+   return `${careSend(b)}<section class="card wide"><div class="face"><div><span class="av">${initial(me)}</span><b>${esc(firstName(me))}</b><br><span class="mute">${S.timer?esc(timerLabel(S,S.timer))+" now":"Not tracking"}</span></div><div><div class="score">${a} : ${c}</div><span class="mute">categories won this week</span><br><span class="mute" style="font-size:12px">Since Mon 3 AM · last week ${la} : ${lc}${la>lc?", you won":lc>la?", "+esc(firstName(b))+" won":la||lc?", a tie":""}</span></div><div><button class="av b" data-act="peek" data-id="${esc(b)}" aria-label="See all of ${esc(firstName(b))}'s stuff" style="border:0;padding:0;min-height:0">${initial(b)}${pdot(b)}</button><b>${esc(firstName(b))}</b><br><span class="pres" data-pres="${esc(b)}"></span><br><span class="mute">${B.timer?esc(timerLabel(B,B.timer))+", "+fmtDur((B.timer.acc||0)+Date.now()-B.timer.start):"Not tracking"}</span><br><button class="go seeall" data-act="peek" data-id="${esc(b)}">See all of ${esc(firstName(b))}'s stuff</button> ${callBtn(b)}</div></div>${rulesBox()}</section>
+   <section class="card"><h2>Study this week</h2><p class="mute" style="margin-top:-6px">All study since Monday 3 AM. Only time on assignments scores.</p><div class="pair">${[[me,sMe,"m"],[b,sB,"b"+b.slice(0,4)]].map(([id,ms,k])=>`<div style="text-align:center">${dial(ms/wk,fmtDur(ms),firstName(id),k)}</div>`).join("")}</div></section>
+   <section class="card"><h2>Head to head</h2><p class="mute" style="margin-top:-6px">This week, since Monday 3 AM. <span style="color:var(--red)">■</span> ${esc(firstName(me))} <span style="color:var(--blue)">■</span> ${esc(firstName(b))}</p><div class="duel">${rows.map(([l,f,fmt])=>{const x=f(S,"wk"),y=f(B,"wk"),mx=Math.max(x,y)||1;return `<div class="l"><span class="num${x>y?" win":""}" style="color:var(--red)">${fmt(x)}</span><span class="mute">${l}</span><span class="num${y>x?" win":""}" style="color:var(--blue)">${fmt(y)}</span></div><div class="bar o me"><i style="width:${Math.max(0,x)/mx*100}%"></i></div><div class="bar b"><i style="width:${Math.max(0,y)/mx*100}%"></i></div>`}).join("")}</div></section>
    <section class="card wide"><h2>Send ${esc(firstName(b))} a nudge</h2><div class="shorts">${[["bell","👋 Get to work!"],["skills","🔥 Nice streak"],["study","📚 Study session?"],["gym","💪 Gym today?"],["sleep","😴 Go to sleep"]].map(([ic,t])=>`<button data-act="nudge" data-id="${esc(b)}" data-n="${esc(t)}">${icon(ic)}${esc(t.slice(t.indexOf(" ")+1))}</button>`).join("")}</div></section>
    <section class="card wide"><h2>${esc(firstName(b))}'s day</h2><div class="tiles">
     <div class="tile"><h2>${icon("skills")}Skills</h2>${B.skills.map(s=>`<div class="sw${s.days[today(B)]?" on":""}"><i></i><span class="grow">${esc(s.name)}</span><span class="mute">🔥${streak(s)}</span></div>`).join("")||`<p class="mute" style="margin:0">No skills yet.</p>`}</div>
     <div class="tile"><h2>${icon("goals")}Goals</h2>${B.goals.map(g=>{const p=Math.min(100,g.target?g.cur/g.target*100:0);return `<div><div class="row" style="font-size:14px"><span class="grow">${esc(g.title)}</span><span class="mute num">${+g.cur}/${+g.target} ${esc(g.unit)}</span></div><div class="bar b"><i style="width:${p}%"></i></div></div>`}).join("")||`<p class="mute" style="margin:0">No goals yet.</p>`}</div>
-    <div class="tile"><h2>${icon("study")}Subjects</h2>${B.subjects.map(s=>`<div class="row" style="font-size:14px"><span class="dot" style="background:${/^#[0-9a-f]{6}$/i.test(s.color)?s.color:"#888"}"></span><span class="grow">${esc(s.name)}</span><span class="num mute">${fmtDur(timeIn(B,7,e=>e.cat==="Study"&&e.subjectId===s.id))}</span></div>`).join("")||`<p class="mute" style="margin:0">No subjects yet.</p>`}</div>
+    <div class="tile"><h2>${icon("study")}Subjects</h2>${B.subjects.map(s=>`<div class="row" style="font-size:14px"><span class="dot" style="background:${/^#[0-9a-f]{6}$/i.test(s.color)?s.color:"#888"}"></span><span class="grow">${esc(s.name)}</span><span class="num mute" title="This week">${fmtDur(timeIn(B,"wk",e=>e.cat==="Study"&&e.subjectId===s.id))}</span></div>`).join("")||`<p class="mute" style="margin:0">No subjects yet.</p>`}</div>
    </div></section>`}).join("");
 };
 function shelfPlate(id){
@@ -2070,7 +2228,7 @@ V.study=()=>{
   const r=recs(),mx=Math.max(1,...S.subjects.map(z=>timeIn(S,7,e=>e.cat==="Study"&&e.subjectId===z.id)));
   return `${methodCard()}${shelf()}<section class="card wide"><h2>What to study first</h2><p class="mute">Ranked by how soon tests and assignments are due (tests count most), minus how much you've already studied that subject in the last 7 days. Book spines show all-time hours.</p><ul class="list">${r.map((x,i)=>{const run=S.timer&&S.timer.cat==="Study"&&S.timer.subjectId===x.s.id;if(ui.editSubj===x.s.id)return `<li><form class="row grow" data-form="editSubj" autocomplete="off"><input type="hidden" name="id" value="${esc(x.s.id)}"><input autocomplete="off" name="label" value="${esc(x.s.name)}" required class="grow" aria-label="Subject name" id="editSubjName"><input type="color" name="color" value="${/^#[0-9a-f]{6}$/i.test(x.s.color)?x.s.color:"#2251d6"}" aria-label="Colour"><button class="go">Save</button><button type="button" data-act="cancelEdit">Cancel</button></form></li>`;return `<li><b class="num" style="width:1.5em">${i+1}</b><span class="dot" style="background:${esc(x.s.color)}"></span><span class="grow"><b>${esc(x.s.name)}</b><br><span class="mute">${esc(x.why)} · ${x.hrs.toFixed(1)}h last 7 days · ${x.tot.toFixed(1)}h all time</span></span>${run?`<button class="red" data-act="stop" data-live="study">Stop ${fmtClock(elapsed())}</button>`:`<button class="go" data-act="startStudy" data-id="${esc(x.s.id)}">Start</button>`}<button class="x" data-act="editSubj" data-id="${esc(x.s.id)}" aria-label="Edit subject">✎</button><button class="x" data-act="delSubj" data-id="${esc(x.s.id)}" aria-label="Delete subject">✕</button></li>`}).join("")||`<li class="mute">No subjects yet. Add your first one below.</li>`}</ul>
   <form autocomplete="off" class="row" data-form="subj" style="margin-top:12px"><input autocomplete="off" name="label" id="subjName" placeholder="New subject, e.g. Physics" required class="grow"><input type="color" name="color" value="#2251d6" aria-label="Colour"><button class="go">Add subject</button></form></section>
-  <section class="card"><h2>This week by subject</h2>${S.subjects.map(s=>{const ms=timeIn(S,7,e=>e.cat==="Study"&&e.subjectId===s.id);return `<div style="margin:10px 0"><div class="row"><span class="grow">${esc(s.name)}</span><b class="num">${fmtDur(ms)}</b></div><div class="bar"><i style="width:${ms/mx*100}%;background:${esc(s.color)}"></i></div></div>`}).join("")||`<p class="mute">Start a timer to see this fill up.</p>`}</section>
+  <section class="card"><h2>This week by subject</h2><p class="mute" style="margin-top:-6px">Since Monday 3 AM.</p>${S.subjects.map(s=>{const ms=timeIn(S,"wk",e=>e.cat==="Study"&&e.subjectId===s.id);return `<div style="margin:10px 0"><div class="row"><span class="grow">${esc(s.name)}</span><b class="num">${fmtDur(ms)}</b></div><div class="bar"><i style="width:${ms/mx*100}%;background:${esc(s.color)}"></i></div></div>`}).join("")||`<p class="mute">Start a timer to see this fill up.</p>`}</section>
   <section class="card"><h2>Recent sessions</h2><ul class="list">${S.time.filter(e=>e.cat==="Study").slice(-8).reverse().map(e=>`<li style="flex-wrap:wrap"><span class="dot" style="background:${esc(subj(e.subjectId)?.color||"#888")}"></span><span class="grow">${esc(subj(e.subjectId)?.name||"Study")}<br><span class="mute">${niceDate(dayOf(e.start))}</span>${sessFor(e)}</span><b class="num">${fmtDur(entryMs(e))}</b><button class="x" data-act="delTime" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`).join("")||`<li class="mute">No sessions yet.</li>`}</ul></section>`;
 };
 V.calendar=()=>{
@@ -2129,8 +2287,8 @@ V.gym=()=>{
   const pts=Object.entries(S.sets.filter(s=>s.ex===prog).reduce((a,s)=>{a[s.date]=Math.max(a[s.date]||0,e1rm(+s.w,+s.r));return a},{})).sort();
   const prSet=S.sets.filter(s=>s.ex===prog).sort((a,b)=>b.w-a.w||b.r-a.r)[0];
   let chart="";if(pts.length>1){const vs=pts.map(p=>p[1]),lo=Math.min(...vs)*.95,hi=Math.max(...vs)*1.05||1;const xy=pts.map((p,i)=>[i/(pts.length-1)*600,200-(p[1]-lo)/((hi-lo)||1)*200]);chart=`<div class="fig"><svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-label="Strength trend"><polyline fill="none" style="stroke:var(--red)" stroke-width="3" vector-effect="non-scaling-stroke" points="${xy.map(p=>p.join(",")).join(" ")}"/></svg></div><div class="row mute"><span class="grow">${niceDate(pts[0][0])}: ${vs[0].toFixed(1)} ${esc(S.unit)}</span><span>${niceDate(pts.at(-1)[0])}: ${vs.at(-1).toFixed(1)} ${esc(S.unit)}</span></div>`}
-  const wk={},wkSets=S.sets.filter(s=>inLast(s.date,7));wkSets.forEach(s=>{const p=partOf(s);if(p)wk[p]=(wk[p]||0)+1});
-  const minIn=k=>mv.filter(m=>m.kind===k&&inLast(m.date,7)).reduce((a,m)=>a+(+m.min||0),0);
+  const wk={},gw=win(S,"wk"),wkSets=S.sets.filter(s=>inWin(s.date,gw));wkSets.forEach(s=>{const p=partOf(s);if(p)wk[p]=(wk[p]||0)+1});
+  const minIn=k=>mv.filter(m=>m.kind===k&&inWin(m.date,gw)).reduce((a,m)=>a+(+m.min||0),0);
   const part=PARTS[ui.gymPart]?ui.gymPart:"",kinds=[["strength","🏋️","Strength"]].concat(Object.entries(MOVES).map(([k,M])=>[k,M.ic,M.l]));
   const dU=S.unit==="lb"?"mi":"km";
   const form=kind==="strength"?`<p class="mute" style="margin:0 0 6px">Body part</p><div class="fchips gparts">${Object.keys(PARTS).map(p=>`<button class="${part===p?"on":""}" data-act="gymPart" data-id="${esc(p)}" aria-pressed="${part===p}">${esc(p)}</button>`).join("")}</div>
@@ -2142,20 +2300,20 @@ V.gym=()=>{
   const mvTxt=m=>`${MOVES[m.kind]?.ic||""} ${esc(m.type||MOVES[m.kind]?.l||"")}`,mvSub=m=>[(+m.min||0)+" min",m.dist?(+m.dist)+" "+dU:"",m.int||""].filter(Boolean).join(" · ");
   return `<section class="card"><h2>Log a workout</h2><div class="fchips gkinds" role="group" aria-label="Kind of workout">${kinds.map(([k,ic,l])=>`<button class="${kind===k?"on":""}" data-act="gymKind" data-id="${k}" aria-pressed="${kind===k}">${ic} ${esc(l)}</button>`).join("")}</div>${form}
   <h2 style="margin-top:20px">Recent workouts</h2>${dates.map(d=>`<h3>${niceDate(d)}</h3><ul class="list">${byDate[d].moves.map(m=>`<li><span class="grow">${mvTxt(m)}<br><span class="mute">${esc(MOVES[m.kind]?.l||"")}</span></span><span class="num">${esc(mvSub(m))}</span><button class="x" data-act="delMove" data-id="${esc(m.id)}" aria-label="Delete">✕</button></li>`).join("")}${byDate[d].sets.map(s=>{const p=partOf(s);return `<li><span class="grow">${esc(s.ex)}${p?`<br><span class="mute">${esc(p)}</span>`:""}</span><span class="num">${+s.w} ${esc(S.unit)} × ${+s.r}</span><button class="x" data-act="delSet" data-id="${esc(s.id)}" aria-label="Delete">✕</button></li>`}).join("")}</ul>`).join("")||`<p class="mute">Nothing logged yet.</p>`}</section>
-  <section class="card"><h2>This week</h2><p class="mute" style="margin-top:-6px">Body parts you've hit in the last 7 days, by sets.</p><div class="gmap">${Object.keys(PARTS).map(p=>`<span class="${wk[p]?"on":""}"><b>${esc(p)}</b><small>${wk[p]?wk[p]+" set"+(wk[p]>1?"s":""):"not yet"}</small></span>`).join("")}</div>
+  <section class="card"><h2>This week</h2><p class="mute" style="margin-top:-6px">Body parts you've hit since Monday, by sets.</p><div class="gmap">${Object.keys(PARTS).map(p=>`<span class="${wk[p]?"on":""}"><b>${esc(p)}</b><small>${wk[p]?wk[p]+" set"+(wk[p]>1?"s":""):"not yet"}</small></span>`).join("")}</div>
    <div class="gmins">${Object.entries(MOVES).map(([k,M])=>`<div><span>${M.ic}</span><b class="num">${minIn(k)}</b><small>min ${esc(M.l.toLowerCase())}</small></div>`).join("")}</div>
-   <p class="mute">Workout days this week: ${gymDays(S,7)}${minIn("meditate")?" · meditation counts separately":""}</p>
+   <p class="mute">Workout days this week: ${gymDays(S,"wk")}${minIn("meditate")?" · meditation counts separately":""}</p>
   <h2 style="margin-top:20px">Strength progress</h2>${exs.length?`<select data-act="gymEx" aria-label="Exercise">${exs.map(e=>`<option${e===prog?" selected":""}>${esc(e)}</option>`).join("")}</select>
   ${prSet?`<p><span class="mute">Heaviest set</span><br><span class="big">${+prSet.w} ${esc(S.unit)}</span> <span class="mute">× ${+prSet.r}</span></p>`:""}
   <p class="mute">Estimated one-rep max per session:</p>${chart||`<p class="mute">Log this exercise on two different days to see a trend.</p>`}`:`<p class="mute">Log sets to see progress.</p>`}</section>`;
 };
 V.sleep=()=>{
   const wk=[...Array(14)].map((_,i)=>{const k=addDays(today(),i-13),e=S.sleep.find(s=>s.date===k);return {k,v:e?sleepHrs(e):0}}),mx=Math.max(S.sleepGoal*1.25,...wk.map(x=>x.v));
-  const avg=sleepAvg(S,7);
+  const avg=sleepAvg(S,"wk");
   return `<section class="card"><h2>Log a night</h2><form autocomplete="off" data-form="sleep" id="sleepForm" style="display:grid;gap:8px">${buddyIds().length?`<label>Who slept<br><select name="for" style="width:100%"><option value="">Me</option>${buddyIds().map(b=>`<option value="${esc(b)}">${esc(firstName(b))} (fills it in for them)</option>`).join("")}</select></label>`:""}<div class="row"><label class="grow">Went to bed<br><input autocomplete="off" type="time" name="bed" value="23:30" required style="width:100%"></label><label class="grow">Woke up<br><input autocomplete="off" type="time" name="wake" value="07:30" required style="width:100%"></label></div>
   <div class="row"><label class="grow">Morning of<br><input autocomplete="off" type="date" name="date" value="${ui.sleepPre?(catchUp().nights[0]||calToday()):calToday()}" max="${calToday()}" style="width:100%"></label><label class="grow">How rested?<br><select name="q" style="width:100%"><option value="1">1, wrecked</option><option value="2">2</option><option value="3" selected>3, okay</option><option value="4">4</option><option value="5">5, great</option></select></label></div><button class="go">Save</button><p class="mute" style="margin:0;font-size:13px">Missed a night? Change "Morning of" to that day. Saving over a day replaces it.</p></form>
   <details style="margin-top:12px"><summary>Sleep target</summary><form autocomplete="off" class="row" data-form="sleepGoal" style="margin-top:8px"><input autocomplete="off" type="number" name="h" step="0.5" value="${S.sleepGoal}" style="width:90px" aria-label="Hours"> hours <button>Save</button></form></details></section>
-  <section class="card"><h2>This week</h2><p class="big">${avg?avg.toFixed(1)+"h":"–"}</p><p class="mute">Average per night over the last 7 days. Target ${S.sleepGoal}h.</p>
+  <section class="card"><h2>This week</h2><p class="big">${avg?avg.toFixed(1)+"h":"–"}</p><p class="mute">Average per night since Monday. Target ${S.sleepGoal}h.</p>
   <div class="cols">${wk.map(x=>`<div><b class="${x.v&&x.v<S.sleepGoal-0.5?"over":""}" style="height:${x.v/mx*100}%"></b>${parseD(x.k).toLocaleDateString(undefined,{weekday:"narrow"})}</div>`).join("")}</div><p class="mute">Last 14 nights. Dark bars were more than 30 minutes short of your target.</p></section>
   <section class="card wide"><h2>Recent nights</h2><ul class="list">${S.sleep.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,10).map(e=>`<li><span class="grow">${niceDate(e.date)}<br><span class="mute">${esc(e.bed)} to ${esc(e.wake)} · rested ${+e.q}/5${e.by?" · added by "+esc(firstName(e.by)):""}</span></span><b class="num">${sleepHrs(e).toFixed(1)}h</b><button data-act="editSleep" data-id="${esc(e.id)}">Edit</button><button class="x" data-act="delSleep" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`).join("")||`<li class="mute">No nights logged yet.</li>`}</ul></section>`;
 };
@@ -2182,7 +2340,7 @@ V.reflect=()=>{
   const emo=e=>e&&e.mood&&MOODS[+e.mood-1]?MOODS[+e.mood-1][1]:"";
   const snip=e=>{const s=[e.went,e.change,e.text].map(v=>String(v||"").trim()).find(Boolean)||"";return s.length>90?s.slice(0,90)+"…":s};
   const ta=(f,q,ph,rows)=>`<label class="rq">${q}<textarea data-f="${f}" data-rf="${f}" rows="${rows}" maxlength="5000" placeholder="${ph}">${esc(x[f]||"")}</textarea></label>`;
-  return `<section class="card wide refl" data-item="refl"><div class="row"><h2 class="grow" style="margin:0">${rfDay===t?"Today":esc(niceDate(rfDay))}</h2><button data-act="rfDay" data-id="-1" aria-label="Day before">‹</button><input type="date" data-rf="day" value="${rfDay}" max="${t}" aria-label="Pick a day"><button data-act="rfDay" data-id="1" aria-label="Day after"${rfDay>=t?" disabled":""}>›</button></div>
+  return `${rfStrayCard()}<section class="card wide refl" data-item="refl"><div class="row"><h2 class="grow" style="margin:0">${rfDay===t?"Today":esc(niceDate(rfDay))}</h2><button data-act="rfDay" data-id="-1" aria-label="Day before">‹</button><input type="date" data-rf="day" value="${rfDay}" max="${t}" aria-label="Pick a day"><button data-act="rfDay" data-id="1" aria-label="Day after"${rfDay>=t?" disabled":""}>›</button></div>
   <p class="mute lock">🔒 Just for you. This never shows in Duo, and ${esc(bud)} can't open it. While you're on this page ${esc(bud)} only sees that you're reflecting, never what you write.</p>
   <span class="rq">How are you feeling?</span><div class="moods" role="group" aria-label="Mood">${MOODS.map(([v,e,l])=>`<button type="button" data-act="rfMood" data-id="${v}" aria-pressed="${x.mood===v}" class="${x.mood===v?"on":""}"><span aria-hidden="true">${e}</span>${l}</button>`).join("")}</div>
   ${ta("went","How did the day go?","What happened, what felt good, what didn't",3)}
@@ -2195,19 +2353,27 @@ V.reflect=()=>{
 /* ---------- presence: is your duo on the app right now? ----------
    Stored as people/<uid>.seen {on,tab,at} in your own profile doc, so the existing rules cover it.
    Writes only while you're active: one every ~45s, plus one when you switch tabs or leave. Nothing while away.
+   "Active" means the app is on screen AND you touched, clicked, typed, scrolled or moved the mouse in it in the
+   last 2 minutes. Just bringing it on screen (opening a laptop with the tab in front) counts for 1 minute only,
+   and a running study timer no longer keeps you "online" by itself.
+   seen.lt = when you actually last used the app, in server time (your clock + your measured skew). The server's
+   `at` is when the write landed, which can be later than the real moment: the "gone idle" write lands minutes
+   after your last touch, and a write queued offline lands whenever the phone reconnects. Readers show the
+   earlier of the two, so "Last seen" is never later than the last time you really used the app (2026-12-14).
    Reflect is never named as a tab. Instead seen.act="reflect" says you're on it right now, so your duo sees
    "Reflecting right now". Only that flag goes out: no text, no mood, no length, no day. The entries themselves
    stay in people/<uid>/private, which only you can read. */
-const PRES={},HB=45e3,STALE=150e3,IDLE=5*6e4;let presAt=0,presSent="",presT=null,lastAct=Date.now(),skew=0;
+const PRES={},HB=45e3,STALE=150e3,IDLE=2*6e4,PEEK_ON=6e4;let presAt=0,presSent="",presT=null,lastAct=Date.now(),useAt=Date.now(),skew=0;
 function presTab(){if(focusOn)return "Study focus";return tab==="reflect"?"":(TABS.find(t=>t[0]===tab)||[])[1]||""}
 const presAct=()=>!focusOn&&tab==="reflect"&&!peek&&rlOpen?"reflect":"";
-function presActive(){return document.visibilityState==="visible"&&(Date.now()-lastAct<IDLE||!!S.timer)}
+function presActive(){return document.visibilityState==="visible"&&Date.now()-lastAct<IDLE}
 function presWrite(force){
   if(!db||!me)return;const on=presActive(),t=on?presTab():"",act=on?presAct():"",sig=on+"|"+t+"|"+act;
   if(!on&&presSent.startsWith("false"))return;
   if(!force&&sig===presSent&&Date.now()-presAt<HB-3e3)return;
   presAt=Date.now();presSent=sig;
-  db.doc("people/"+me).set({seen:{on,tab:t,act,at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).catch(()=>{});
+  const lt=Math.round((on?Date.now():Math.min(Date.now(),useAt))+skew);
+  db.doc("people/"+me).set({seen:{on,tab:t,act,lt,at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).then(liveOk,()=>{});
 }
 function presSoon(){clearTimeout(presT);presT=setTimeout(()=>presWrite(),1500)}
 /* typing: people/<uid>.typing {at} while your message box has text (refreshed every ~4s, removed on send/clear/leave).
@@ -2223,8 +2389,10 @@ function presTake(doc){
   const d=doc.data({serverTimestamps:"estimate"})||{};
   if(doc.id!==me){const ty=d.typing;if(ty&&ty.at&&ty.at.toMillis)TYP[doc.id]=ty.at.toMillis();else delete TYP[doc.id]}
   const x=d.seen;if(!x||!x.at||!x.at.toMillis)return;
-  const at=x.at.toMillis();
-  if(doc.id===me){if(!doc.metadata.hasPendingWrites&&presAt&&Math.abs(at-presAt)<6e5)skew=at-presAt;return}
+  let at=x.at.toMillis();
+  if(doc.id===me){if(!doc.metadata.hasPendingWrites&&presAt&&Math.abs(at-presAt)<3e4)skew=at-presAt;return}
+  // the real moment of use, if the writer sent it and it's earlier than when the write landed (see seen.lt above)
+  const lt=+x.lt;if(isFinite(lt)&&lt<at&&at-lt<864e5)at=lt;
   PRES[doc.id]={on:!!x.on,tab:String(x.tab||""),act:x.act==="reflect"?"reflect":"",at};
 }
 function presInfo(id){
@@ -2241,10 +2409,10 @@ function presPaint(){
 }
 const pdot=id=>`<i class="pdot" data-pdot="${esc(id)}" aria-hidden="true"></i>`;
 setInterval(()=>{presWrite();presPaint();if(me&&!peek){const lk=!!myLock();if(lk!==!!ui.wasLk){ui.wasLk=lk;chatBadge();impPop();if(tab==="chat")render()}}const ae=document.activeElement;const cuL=cuLevel();if(ui.cuLv===undefined)ui.cuLv=cuL;if(me&&!peek&&!loading&&(today()!==ui.dayAt||cuL!==ui.cuLv)&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))&&!document.getElementById("focus")){ui.cuLv=cuL;render()}},15e3);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")lastAct=Date.now();presWrite();chatMarkRead()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){useAt=Date.now();lastAct=Math.max(lastAct,useAt-IDLE+PEEK_ON)}presWrite();chatMarkRead()});
 document.addEventListener("focusout",e=>{if(e.target.id==="chatIn")typingSend(false)});
-addEventListener("pagehide",()=>{if(db&&me){presSent="false|";db.doc("people/"+me).set({seen:{on:false,tab:"",act:"",at:firebase.firestore.FieldValue.serverTimestamp()},...(typSent?{typing:firebase.firestore.FieldValue.delete()}:{})},{merge:true}).catch(()=>{})}});
-["pointerdown","keydown","wheel","touchstart"].forEach(ev=>addEventListener(ev,()=>{const was=Date.now()-lastAct>=IDLE;lastAct=Date.now();if(was)presWrite()},{passive:true,capture:true}));
+addEventListener("pagehide",()=>{if(db&&me){presSent="false|";db.doc("people/"+me).set({seen:{on:false,tab:"",act:"",lt:Math.round(Math.min(Date.now(),useAt)+skew),at:firebase.firestore.FieldValue.serverTimestamp()},...(typSent?{typing:firebase.firestore.FieldValue.delete()}:{})},{merge:true}).catch(()=>{})}});
+["pointerdown","keydown","wheel","touchstart","pointermove"].forEach(ev=>addEventListener(ev,()=>{const n=Date.now();if(ev==="pointermove"&&n-lastAct<5e3)return;const was=n-lastAct>=IDLE;lastAct=useAt=n;if(was)presWrite()},{passive:true,capture:true}));
 /* ---------- chat: text your duo ----------
    Your messages live in your own doc people/<uid>/parts/chat {json:"[]", m:[{id,t,x}], read}, so the existing rules cover it
    (you write only your own, your duo can read it). The app merges both people's m into one conversation.
@@ -2253,7 +2421,7 @@ addEventListener("pagehide",()=>{if(db&&me){presSent="false|";db.doc("people/"+m
 const CHAT={},CHAT_MAX=800,CHAT_SHOW=150;let chatReadSent=0,chatReady=false;
 const chatRef=()=>db.doc("people/"+me+"/parts/chat");
 function chatTake(id,doc){const d=doc&&doc.exists?doc.data()||{}:{};CHAT[id]={m:(Array.isArray(d.m)?d.m:[]).filter(x=>x&&x.id&&typeof x.x==="string"&&+x.t>0),read:+d.read||0,clr:+d.clr||0,uns:+d.uns||0,pending:!!(doc&&doc.metadata&&doc.metadata.hasPendingWrites),server:!!(doc&&doc.metadata&&!doc.metadata.fromCache)}}
-function chatListen(){chatRef().onSnapshot({includeMetadataChanges:true},d=>{const was=CHAT[me];chatTake(me,d);if(was&&was.server&&!CHAT[me].server)CHAT[me].server=true;chatReady=true;chatPaint()},()=>{chatReady=true;chatPaint()})}
+function chatListen(){return chatRef().onSnapshot({includeMetadataChanges:true},d=>{const was=CHAT[me];chatTake(me,d);if(was&&was.server&&!CHAT[me].server)CHAT[me].server=true;chatReady=true;chatPaint()},e=>{chatReady=true;chatPaint();liveErr(e)})}
 function chatIn(id,doc){
   const old=CHAT[id];chatTake(id,doc);
   if(old&&chatReady&&(tab!=="chat"||document.visibilityState!=="visible")){const top=Math.max(0,...old.m.map(x=>+x.t)),r=(CHAT[me]||{}).read||0,nw=CHAT[id].m.filter(x=>+x.t>top&&+x.t>r);
@@ -2298,7 +2466,7 @@ const chatLockKey={};
 const capW=()=>{const w=chatWho();return w.charAt(0).toUpperCase()+w.slice(1)};
 const chatWho=()=>buddyIds().map(firstName).filter(Boolean).join(" & ")||"your duo";
 const chatClr=()=>(CHAT[me]&&CHAT[me].clr)||0;
-function chatAll(){const a=[],c=chatClr();for(const id in CHAT)if(id===me||buddies[id])CHAT[id].m.forEach(x=>{if(+x.t>c)a.push({...x,from:id})});return a.sort((p,q)=>p.t-q.t||(p.id<q.id?-1:1))}
+function chatAll(){const a=[],c=chatClr(),got=new Set();for(const id in CHAT){const f=chatFrom(id);if(f===me||buddies[f])CHAT[id].m.forEach(x=>{if(+x.t>c&&!got.has(x.id)){got.add(x.id);a.push({...x,from:f})}})}return a.sort((p,q)=>p.t-q.t||(p.id<q.id?-1:1))}
 function chatUnread(){if(!chatReady||!CHAT[me])return 0;const r=CHAT[me].read||0;let n=0;for(const id in CHAT)if(id!==me&&buddies[id])n+=CHAT[id].m.filter(x=>+x.t>r&&+x.t>chatClr()).length;return n}
 function chatBadge(){const n=chatOff()||myLock()?0:chatUnread(),b=document.getElementById("chatBadge");if(b)b.textContent=n?(n>99?"99+":String(n)):"";document.title=(n?"("+n+") ":"")+"Duo Tracker"}
 function chatMarkRead(){
@@ -2353,7 +2521,7 @@ const chatWhoIs=id=>id===me?"You":firstName(id)||"Them";
 const clip=(t,n)=>{t=String(t||"").replace(/\s+/g," ").trim();return t.length>n?t.slice(0,n-1)+"…":t};
 function chatQuote(r,byId){
   if(!r||typeof r!=="object"||typeof r.id!=="string")return "";
-  const o=byId[r.id],who=o?o.from:typeof r.f==="string"?r.f:"",gone=!o&&who&&CHAT[who]&&CHAT[who].uns&&+r.at<=CHAT[who].uns,txt=o?msgTxt(o):gone?"Unsent message":r.x;
+  const o=byId[r.id],who=o?o.from:typeof r.f==="string"&&r.f?chatFrom(r.f):"",gone=!o&&who&&CHAT[who]&&CHAT[who].uns&&+r.at<=CHAT[who].uns,txt=o?msgTxt(o):gone?"Unsent message":r.x;
   return `<button type="button" class="rq" data-act="chatJump" data-id="${esc(r.id)}" aria-label="Go to the message this replies to"><b>${esc(who?chatWhoIs(who):"Message")}</b><span>${esc(clip(txt||"Original message",140))}</span></button>`;
 }
 function chatReBar(){
@@ -2402,7 +2570,7 @@ V.chat=()=>{
   const head=`<div class="row chathead">${b.length?b.map(id=>`<span class="av b">${initial(id)}${pdot(id)}</span>`).join(""):`<span class="av b">?</span>`}<span class="grow"><b>${esc(chatWho())}</b><br><span class="pres" data-pres="${esc(first)}"></span></span>${first?callBtn(first):""}${first&&!lk?`<button class="clrbtn" data-act="chatClear" title="Clear chat" aria-label="Clear chat"${chatAll().length?"":" disabled"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Clear</span></button>`:""}</div>`;
   if(lk){const imp=impFor(lk);return `<section class="card wide chat" data-item="chat">${head}${imp.length?`<div class="imppin">${imp.slice().reverse().map(x=>`<div class="impm"><div class="imph">❗ Important from ${esc(firstName(x.from))}<small>${chatTime(x.t)}</small></div><div class="impx">${x.s?esc(firstName(x.from))+" ":""}${chatText(msgTxt(x))}</div></div>`).join("")}</div>`:""}<div class="lockcard"><div class="lk">🔒</div><p class="mute" style="margin:10px 0 0">Chat's locked till you finish</p><p class="goal">${esc(lk.text)}</p><p class="mute" style="margin:0">Opens by itself at ${chatTime(lk.until)}. Anything ${esc(chatWho())} tags Important shows up here and on your study screen.</p>
    <div class="row"><button class="go" data-act="mgDone">✓ I finished it</button><button data-act="mgOff">Unlock anyway</button></div><p class="mute" style="font-size:12.5px;margin-top:10px">Unlock anyway opens chat now and tells ${esc(chatWho())} you did. Calls always work.</p></div></section>`}
-  return `<section class="card wide chat" data-item="chat">${head}
+  return `${oldBanner()}<section class="card wide chat" data-item="chat">${head}
   <div class="chatlog" id="chatLog" role="log" aria-live="polite" aria-label="Messages">${chatHTML()}</div>
   <div class="typing" id="chatTyping" aria-live="polite"></div>
   ${bl.map(([id,l])=>`<div class="lockban">🔒 <b>${esc(firstName(id))}</b> is working on a micro goal (“${esc(l.text)}”), so their chat's locked till about ${chatTime(l.until)}. Your messages wait for them. Tag <b>❗ Important</b> to break through (${Math.max(0,IMP_MAX-impUsed(id,l))} of ${IMP_MAX} left), or call.</div>`).join("")}
@@ -2467,14 +2635,14 @@ function themeMaker(){const d=ui.themeDraft;if(!d)return "";const T=customTheme(
   ${cr<2.2||ci<4.5?`<p class="tm-warn">Heads up: ${cr<2.2?"the main accent is hard to see on this background":"text may be hard to read on this background"}. Try a ${T.dark?"brighter":"darker"} colour.</p>`:""}
   <div class="row" style="margin-top:10px"><button class="go" data-act="tmSave">Use my theme</button><button data-act="tmCancel">Cancel</button></div></div>`}
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&(S.theme||"ocean")===k)).join("")}${S.customTheme?themeTile("custom",customTheme(S.customTheme),!ui.themeDraft&&S.theme==="custom"):""}<button class="tile tm-new" data-act="tmOpen"><b>${S.customTheme?"Edit my theme":"Make your own"}</b><span style="display:flex;gap:4px">${["#f472b6","#facc15","#4ade80","#38bdf8","#a78bfa"].map(c=>`<i style="width:18px;height:18px;border-radius:50%;background:${c}"></i>`).join("")}</span><span class="mute" style="font-size:12px">Colour palette</span></button></div>${themeMaker()}</section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Name your duo sees <span class="mute">(blank = your Google name)</span><br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: move-3 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<p class="mute">App version: week-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 <section class="card"><h2>Home page</h2><p class="mute" style="margin-top:-6px">A soft Krishna and lotus glow behind the dots on Today.</p><button data-act="heroK" aria-pressed="${S.heroKrishna!==false}">${S.heroKrishna===false?"Show Krishna on Today":"Hide Krishna on Today"}</button></section><section class="card"><h2>Chat</h2><p class="mute" style="margin-top:-6px">${chatOff()?"Chat is hidden: no tab, no popups, no unread count. Messages still arrive and wait for you.":"Hide the Chat tab, popups and unread count while you focus. Messages still arrive, and you'll see them all when you turn it back on."}</p><div class="row"><button class="${chatOff()?"go":""}" data-act="chatHide" aria-pressed="${chatOff()}">${chatOff()?"Show Chat again":"Hide Chat"}</button></div><p class="mute">Just for you. ${esc(chatWho())} can still text you.</p></section>${rlSettings()}
 <section class="card"><h2>Micro goals</h2><p class="mute" style="margin-top:-6px">When you start studying, the app picks one small goal from your assignment. Chat and its unread count stay hidden till you tick it off.</p><button class="${S.mgOn?"go":""}" data-act="mgToggle" aria-pressed="${!!S.mgOn}">${S.mgOn?"On · turn off":"Turn on"}</button>
  <details class="rules"><summary>When does it unlock?</summary><ol><li>You tick the goal off.</li><li>You hit <b>Unlock anyway</b>. ${esc(capW())} gets a message saying you did.</li><li>You pause, go on a break or stop the timer.</li><li>The focus block runs out (plus 10 minutes), and never more than 2 hours after you set the goal. So a session you forget to stop, or the app closing, can't keep it locked.</li></ol><p class="mute" style="font-size:13px">While it's locked you won't see chat or the unread count. The app suggests the goal from the assignment you're studying for; you can swap or edit it. If ${esc(capW())} tags a message <b>❗ Important</b> (or calls), that one message pops up on your study screen and sits pinned on the lock, but the rest of chat stays locked. They get ${IMP_MAX} Important tags per session.</p><p class="mute" style="font-size:13px">No goal, no lock. It never locks outside a study session. Just for you: ${esc(capW())} turns theirs on for themselves. Calls always work.</p></details></section>
 <section class="card"><h2>Calls</h2><p class="mute" style="margin-top:-6px">The 📞 Call button in Chat and Duo opens your phone's dialler or a Google Meet. The app itself doesn't carry voice.</p><form autocomplete="off" data-form="calls" style="display:grid;gap:10px"><label>My phone number <span class="mute">(only ${esc(chatWho())} sees it)</span><br><input name="phone" type="tel" inputmode="tel" value="${esc(S.phone||"")}" placeholder="e.g. +1 555 123 4567"></label><label>Our Google Meet room <span class="mute">(optional)</span><br><input name="meet" value="${esc(S.meet||"")}" placeholder="meet.google.com/abc-defg-hij"></label><p class="mute" style="margin:0;font-size:13px">To make one: open meet.google.com, New meeting → Create a meeting for later, copy the link. It works forever, so you only do this once. Either of you can save it.</p><button class="go">Save</button></form></section>
 <section class="card"><h2>My day starts at</h2><p class="mute" style="margin-top:-6px">Up late? Anything you do before this time counts for the day before, so your streaks, study time, food and to-dos keep going until you sleep. Sleep still uses the morning you woke up.</p><div class="row">${[0,1,2,3,4,5,6].map(h=>`<button class="${dayStartH()===h?"go":""}" data-act="dayStart" data-id="${h}" aria-pressed="${dayStartH()===h}">${hourTxt(h)}</button>`).join("")}</div><p class="mute">Just for you. Your buddy has their own, and their stats on Duo follow their setting.</p></section>
 <section class="card"><h2>College</h2><p class="mute" style="margin-top:-6px">Sets up the College tab for your year. Your College stuff stays on your own screen, it isn't shown in Duo.</p><div class="row">${["9","10","11","12"].map(y=>`<button class="${CO().year===y?"go":""}" data-act="colYear" data-id="${y}">${yrName(y)}</button>`).join("")}</div></section>
-<section class="card"><h2>Backups</h2>${backupCard()}</section>${moveCard()}`;
+<section class="card"><h2>Backups</h2>${backupCard()}</section>${moveCard()}${oldCard()}`;
 
 function gate(){return `<section class="card" style="max-width:440px;margin:8vh auto;text-align:center"><img src="icons/icon-192.png" alt="" width="104" height="104" style="display:block;margin:0 auto 4px;border-radius:24px"><h2 style="font-size:32px">Duo Tracker</h2><p class="mute">Study, gym, food, sleep and streaks, side by side with your friend.</p>${authReady?`<button class="red" data-act="signin" style="width:100%">Sign in with Google</button><p class="mute" id="authErr"></p>`:`<p class="mute">Loading…</p>`}</section>`}
 /* when "today" moves (your day rolled over, or your day-start setting loaded or changed), move pickers that were on the old today */
@@ -2762,6 +2930,10 @@ const find=(arr,id)=>S[arr].find(x=>x.id===id);
 const del=(arr,id,msg)=>change(()=>{const it=S[arr].find(x=>x.id===id);if(it&&it.gid)S.gcalDel.push(it.gid);S[arr]=S[arr].filter(x=>x.id!==id)},msg);
 const ACT={
   rlChg:()=>{ui.rlChg=!ui.rlChg;rlErr="";render()},
+  rlAbc:()=>{const on=!rlAbc();try{localStorage.setItem(KEY+".rlabc",on?"1":"0")}catch(e){}
+    const ins=[...document.querySelectorAll('input[type="password"]')];ins.forEach(i=>i.setAttribute("inputmode",on?"text":"numeric"));
+    document.querySelectorAll(".rlabc").forEach(b=>b.textContent=on?"Use number pad":"Has letters? Use the ABC keyboard");
+    const f=ins.find(i=>!i.value)||ins[0];if(f&&!f.disabled){f.blur();setTimeout(()=>f.focus(),30)}},
   rlLockNow:()=>{rlLock()},
   rlForgot:async()=>{if(!confirm("Reset your passcode? You'll sign in with Google again to prove it's you, then pick a new one. Your data stays as it is."))return;
     const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:"select_account",login_hint:authUser?.email||""});
@@ -2836,10 +3008,16 @@ const ACT={
   unpeek:()=>{peek=null;render();scrollTo(0,0)},
   rfDay:id=>{const d=addDays(rfDay,+id);if(d<=today()){rfDay=d;render()}},
   rfOpen:id=>{rfDay=id;render();scrollTo(0,0)},
+  rfRetry:()=>{if(!db||!me)return toast("Get online first");if(navigator.onLine===false)return toast("You're offline. Try again once you're back online.");rfBusy=false;clearTimeout(rfT);toast("Trying again…");rfFlush();liveCheck(true)},
+  rfStrayIn:()=>{const st=rfStray();if(!st.length)return render();const n=rfMerge(st.flatMap(x=>x.e));rfStrayDone(st);render();toast(n?"Brought "+n+" reflection"+(n>1?"s":"")+" into this account":"Nothing new to bring in")},
+  rfStrayNo:()=>{rfStrayDone(rfStray());render()},
   rfAll:()=>{ui.rfAll=true;render()},
   rfMood:id=>{const x=RF.e[rfDay];rfEdit(rfDay,"mood",rfHas(x)&&x.mood===id?"":id);render()},
   rfDel:()=>{if(!confirm("Delete the reflection for "+niceDate(rfDay)+"? This can't be undone."))return;RF.e[rfDay]={date:rfDay,del:true,updated:Date.now()};RF.dirty[rfDay]=1;rfStore();rfFlush();render();toast("Entry deleted")},
   moveOut:()=>moveOut(),
+  oldLink:v=>{const[w,to]=String(v).split("|");if(buddies[w]&&buddies[to])oldLink(w,to)},
+  oldUnlink:w=>oldUnlink(w),
+  oldNo:k=>change(()=>{S.notOld=[...new Set([...(S.notOld||[]),k])].slice(-20)}),
   restoreSnap:k=>{const sn=lsGet(".snaps",{});if(sn[k])restoreFrom(JSON.parse(sn[k]),"the snapshot from "+niceDate(k))},
   restoreCopy:i=>{const c=lsGet(".copies",[])[+i];if(c)restoreFrom(JSON.parse(c.json),"the saved copy")},
   closeBook:()=>closeBook(),bookTurn:d=>{if(!bookState)return;bookState.k+=+d;drawBook(+d)},openBook:id=>openBook(id),
@@ -3280,8 +3458,8 @@ const kqLean=(tr,i)=>{const s=kqLT(tr).s[i];return Array.isArray(s)?s[0]:0};
 const kqView=(tr,i)=>{const s=kqLT(tr).s[i];return Array.isArray(s)?s[1]:s};
 const kqGuna=w=>(KQ_G.find(g=>g[2].includes(w))||[""])[0];
 const KQ_PAUSE=10*6e4;
-const kqOf=X=>{const k=X&&X.kq||{};return {wk:k.wk||{},n:k.n||{},pz:k.pz||{},bet:k.bet||{},ver:k.ver||{},calls:Array.isArray(k.calls)?k.calls:[],ans:k.ans||{},steady:k.steady||{},boss:k.boss||{},nudged:k.nudged||{},pause:k.pause||null,skip:k.skip||"",tr:k.tr||{}}};
-const kqMe=()=>{S.kq=Object.assign({wk:{},n:{},pz:{},bet:{},ver:{},calls:[],ans:{},steady:{},boss:{},nudged:{},tr:{}},S.kq||{});["wk","n","pz","bet","ver","ans","steady","boss","nudged","tr"].forEach(k=>{if(!S.kq[k]||typeof S.kq[k]!=="object")S.kq[k]={}});if(!Array.isArray(S.kq.calls))S.kq.calls=[];return S.kq};
+const kqOf=X=>{const k=X&&X.kq||{};return {wk:k.wk||{},n:k.n||{},pz:k.pz||{},bet:k.bet||{},ver:k.ver||{},calls:Array.isArray(k.calls)?k.calls:[],ans:k.ans||{},steady:k.steady||{},boss:k.boss||{},nudged:k.nudged||{},pause:k.pause||null,skip:k.skip||"",tr:k.tr||{},wt:k.wt||{},call:k.call||{}}};
+const kqMe=()=>{S.kq=Object.assign({wk:{},n:{},pz:{},bet:{},ver:{},calls:[],ans:{},steady:{},boss:{},nudged:{},tr:{},wt:{},call:{}},S.kq||{});["wk","n","pz","bet","ver","ans","steady","boss","nudged","tr","wt","call"].forEach(k=>{if(!S.kq[k]||typeof S.kq[k]!=="object")S.kq[k]={}});if(!Array.isArray(S.kq.calls))S.kq.calls=[];return S.kq};
 const kqW=(K,w)=>K.wk[w]||{};
 const kqWeekOf=d=>{const g=parseD(d).getDay();return addDays(d,g===0?-6:1-g)};
 const kqDow=d=>parseD(d).getDay();
@@ -3294,20 +3472,89 @@ const kqMult=s=>s>=7?2:s>=3?1.5:1;
 const kqReinsOf=(K,w)=>{for(let i=0;i<8;i++){const x=kqW(K,addDays(w,-7*i));if(x.reins!=null)return {t:x.reins,h:x.horse||""}}return {t:"",h:""}};
 function kqRule(K,w,B){const own=kqW(K,w).self;if(own&&own.rule)return {...own,by:"self"};const g=B&&kqW(B,w).give;return g&&g.rule?{...g,by:"duo"}:null}
 const kqStarted=K=>Object.keys(K.wk).length>0||Object.keys(K.n).length>0||Object.keys(K.tr||{}).length>0;
+/* the Dharma tab went live on 9 Dec 2026, so nothing can start a season before then. A battlefield named mid-week used to
+   count from the Sunday before its week, which backdated the season (Arjun saw "day 8" on 13 Dec instead of day 5). */
+const KQ_LAUNCH="2026-12-09";
 /* season: starts on the first day either of you played; 18 days each, then the next season begins */
-function kqSeason(d){d=d||today();const all=[kqOf(S),...buddyIds().map(b=>kqOf(buddies[b]))].flatMap(K=>Object.keys(K.n).concat(Object.keys(K.tr),Object.keys(K.wk).filter(w=>K.wk[w].area).map(w=>addDays(w,-1)))).sort();
+function kqSeason(d){d=d||today();const all=[kqOf(S),...buddyIds().map(b=>kqOf(buddies[b]))].flatMap(K=>Object.keys(K.n).concat(Object.keys(K.tr),Object.keys(K.wk).filter(w=>K.wk[w].area).map(w=>K.wk[w].aAt?dayOf(K.wk[w].aAt):addDays(w,-1)).map(d=>d<KQ_LAUNCH?KQ_LAUNCH:d))).sort();
   if(!all.length)return {on:false,num:1,day:1,start:d};const f=all[0]<=d?all[0]:d,k=kqDiff(f,d),num=Math.floor(k/18);return {on:true,num:num+1,day:k%18+1,start:addDays(f,num*18)}}
 const kqPhase=day=>KQ_PH.filter(p=>day>=p[0]).pop();
 const kqDayOfSeason=d=>kqSeason(d).day;
-function kqPts(K,w,B,upto){let p=0;for(let i=0;i<(upto??7);i++){const d=addDays(w,i),x=K.n[d],sd=kqStarted(K)?kqDayOfSeason(d):1;
-    if(x){p+=10;if(x.h===1)p+=5*kqMult(kqStreakAt(K,d))*(sd>=13?2:1);if(x.t===1)p+=10}
+/* ---------- One trait a week (from Monday 14 Dec 2026) ----------
+   Each Monday-to-Sunday week works one trait instead of one a day. You pick next week's on the weekend; if you don't,
+   it's the next one in line you haven't done yet this round. Days 1-2 notice it, 3-5 do it on purpose, 6 take it where
+   it's hard, 7 look back. One situation opens each day Mon to Sat (missed ones stay open to catch up).
+   Data: S.kq.wt{<monday>:traitId} (only weeks you picked), S.kq.wk[w].act (your one action that week). Older days keep the 18-day season. */
+const KQ_WSTART="2026-12-14";
+const kqIsWk=d=>(d||today())>=KQ_WSTART;
+const kqWD=d=>kqDiff(kqWeekOf(d),d)+1;
+const KQ_ST=[[1,"Notice it","Days 1-2"],[3,"Do it on purpose","Days 3-5"],[6,"Where it's hard","Day 6"],[7,"Look back","Sunday"]];
+const kqStage=wd=>KQ_ST.filter(s=>wd>=s[0]).pop();
+const kqTrById=id=>KQ_TR.find(x=>x.id===id);
+/* every week from the start up to w: its trait, whether you picked it, its place in the round */
+function kqWeeks(K,w){const out=[];let used=new Set(),num=1,last=-1;
+  for(let x=KQ_WSTART;x<=w;x=addDays(x,7)){if(used.size>=18){used=new Set();num++}
+    let tr=K.wt[x]&&kqTrById(K.wt[x]),picked=!!tr;
+    if(!tr){for(let k=1;k<=18;k++){const c=KQ_TR[(last+k+18)%18];if(!used.has(c.id)){tr=c;break}}}
+    used.add(tr.id);last=KQ_TR.indexOf(tr);out.push({w:x,tr,picked,n:used.size,num,used:new Set(used)})}
+  return out}
+const kqWI=(K,w)=>kqWeeks(K,w<KQ_WSTART?KQ_WSTART:w).pop();
+/* the trait a given day counts toward */
+const kqTrOn=(d,K)=>kqIsWk(d)?kqWI(K||kqOf(S),kqWeekOf(d)).tr:kqTrOf(kqDayOfSeason(d));
+/* doubles: pauses in the middle stretch, reins at the end */
+const kqPzX=d=>kqIsWk(d)?(kqWD(d)>=3&&kqWD(d)<=5?2:1):(()=>{const sd=kqDayOfSeason(d);return sd>=7&&sd<13?2:1})();
+const kqRnX=d=>kqIsWk(d)?(kqWD(d)>=6?2:1):(kqDayOfSeason(d)>=13?2:1);
+/* your answers to this week's trait, gathered across the week's days */
+function kqWAns(K,w,id){const a={};for(let i=0;i<7;i++){const q=K.tr[addDays(w,i)];if(q&&q.t===id)Object.assign(a,q.a||{})}return a}
+/* what the day asks of you, by stage */
+function kqStageDo(tr,wd,act){const n=tr.n.toLowerCase(),A=act||tr.do;
+  return wd<=2?[`Just notice it. Catch the moments today where ${n} was on the line. No fixing yet.`,`Did you catch a moment where ${n} was on the line?`]
+   :wd<=5?[A,tr.ask]:wd===6?[`Take it where it's hardest: ${A.replace(/^./,c=>c.toLowerCase())}`,`Did you do it even where it was hard?`]
+   :[`Look back: where did ${n} show up this week, and where didn't it?`,tr.ask]}
+/* ---------- Call your shot ----------
+   Before noon (or the evening before) you call one thing about your day that the app can check against what it already logs.
+   It doesn't score whether you were good; it scores whether you knew yourself. Called it (close): +15. Did a lot more than you
+   called: +5. Fell short: 0, never minus. A "my word" call the app can't see scores +5 whichever way you answer, so it can't be gamed
+   and honesty never costs. Data: S.kq.call{day:{k,v,sub,at,kept}}. Bedtime settles once the next morning's sleep is logged. */
+const KQ_CK={study:["Study minutes","Minutes of study, from your timer"],bed:["In bed by","From your sleep log"],todo:["To-dos finished","Ticked off that day"],gym:["Workout","Any gym set or workout logged"],word:["My word","The app can't check this one"]};
+const KQ_TRCK={fear:["word","todo"],truth:["word","todo"],control:["bed","study"],learn:["study","todo"],show:["study","gym"],effort:["study","todo"],steady:["bed","study"],calm:["word","bed"],patience:["word","study"],forgive:["word"],speech:["word"],gossip:["word"],compassion:["word","todo"],humble:["word","todo"],content:["word","gym"],resolve:["todo","gym"],give:["word","todo"],serve:["todo","word"]};
+const kqCkFor=tr=>{const a=KQ_TRCK[tr.id]||["study"];return [...a,...Object.keys(KQ_CK).filter(k=>!a.includes(k))]};
+const kqBm=t=>{const m=/^(\d{1,2}):(\d\d)/.exec(t||"");if(!m)return null;let v=+m[1]*60+ +m[2];if(v<12*60)v+=1440;return v};
+const kqHm=v=>{v=((v%1440)+1440)%1440;const h=Math.floor(v/60),m=v%60;return `${h%12||12}:${String(m).padStart(2,"0")} ${h<12?"AM":"PM"}`};
+const kqStudyMin=(X,d,sub)=>Math.round((X.time||[]).concat(X===S&&S.timer?[S.timer]:[]).filter(e=>e.cat==="Study"&&(!sub||e.subjectId===sub)&&dayOf(e.start,X)===d).reduce((a,e)=>a+entryMs(e),0)/6e4);
+const kqTodoN=(X,d)=>(X.todos||[]).filter(x=>x.done&&x.doneOn===d).length;
+const kqGymN=(X,d)=>(X.sets||[]).filter(x=>x.date===d).length+movesOf(X).filter(x=>x.date===d).length;
+const kqCallTxt=(c,X)=>c.k==="study"?`${c.v} min of study${c.sub&&subjOf(X||S,c.sub)?" on "+subjOf(X||S,c.sub).name:""}`:c.k==="bed"?`In bed by ${kqHm(kqBm(c.v))}`:c.k==="todo"?`${c.v} to-do${+c.v===1?"":"s"} finished`:c.k==="gym"?"A workout logged":`“${c.v}”`;
+/* where a call stands: live (day still going), wait (needs a log), open (word call, answer it), hit / over / short / word (settled) */
+function kqCallRes(X,d){const K=kqOf(X),c=K.call[d];if(!c)return null;const t=today(X),past=d<t;
+  if(c.k==="word")return c.kept===0||c.kept===1?{st:"word",pts:5}:{st:"open",pts:0};
+  if(c.k==="bed"){const e=(X.sleep||[]).find(x=>x.date===addDays(d,1)),v=kqBm(c.v);if(!e||kqBm(e.bed)==null)return {st:past?"wait":"live",pts:0};const a=kqBm(e.bed);
+    return {a:kqHm(a),...(a<=v+15&&a>=v-60?{st:"hit",pts:15}:a<v-60?{st:"over",pts:5}:{st:"short",pts:0})}}
+  if(c.k==="gym"){const a=kqGymN(X,d);return a?{a,st:"hit",pts:15}:{a,st:past?"short":"live",pts:0}}
+  const v=+c.v||0,a=c.k==="study"?kqStudyMin(X,d,c.sub):kqTodoN(X,d);
+  if(!past)return {a,st:"live",pts:0};
+  const lo=c.k==="study"?v-Math.max(10,v*.15):v,hi=c.k==="study"?v+Math.max(15,v*.3):v+1;
+  return {a,...(a>=lo&&a<=hi?{st:"hit",pts:15}:a>hi?{st:"over",pts:5}:{st:"short",pts:0})}}
+const kqCallPts=(X,d)=>{const r=kqCallRes(X,d);return r?r.pts:0};
+const kqCallStreak=K=>{const t=today();let d=K.call[t]?t:addDays(t,-1),n=0;while(K.call[d]){n++;d=addDays(d,-1)}return n};
+/* your usual, from the last 14 days, shown as a hint next to the box (not prefilled, so it doesn't anchor you) */
+function kqUsual(X,k,sub){const t=today(X),ds=[...Array(14)].map((_,i)=>addDays(t,-1-i));
+  if(k==="study"){const v=ds.map(d=>kqStudyMin(X,d,sub)).filter(x=>x>0);return v.length?`usually ${Math.round(v.reduce((a,b)=>a+b,0)/v.length/5)*5} min on days you study`:""}
+  if(k==="todo"){const v=ds.map(d=>kqTodoN(X,d));const n=v.reduce((a,b)=>a+b,0);return n?`usually ${(n/14).toFixed(1)} a day`:""}
+  if(k==="bed"){const v=(X.sleep||[]).filter(e=>ds.includes(addDays(e.date,-1))).map(e=>kqBm(e.bed)).filter(x=>x!=null);return v.length?`usually in bed around ${kqHm(Math.round(v.reduce((a,b)=>a+b,0)/v.length/5)*5)}`:""}
+  if(k==="gym"){const n=ds.filter(d=>kqGymN(X,d)).length;return `worked out ${n} of the last 14 days`}return ""}
+const KQ_RES={hit:["Called it","You knew yourself. That's the game."],over:["Did more than you called","Good day, but you sold yourself short. Call it higher next time."],short:["Fell short of your call","Nothing lost. Call what you'll really do: calling a rough day right still scores full."],word:["Answered","Your word, your answer. Same points either way."],wait:["Waiting on your sleep log","Log last night's sleep and this settles."],live:["Still going",""],open:["Did you keep your word?",""]};
+function kqPts(K,w,B,upto){let p=0;for(let i=0;i<(upto??7);i++){const d=addDays(w,i),x=K.n[d],st=kqStarted(K);
+    const wk=kqIsWk(d);
+    if(x&&!wk){p+=10;if(x.h===1)p+=5*kqMult(kqStreakAt(K,d))*(st?kqRnX(d):1);if(x.t===1)p+=10}
+    if(wk&&K.call[d])p+=kqCallPts(S,d);
     const tq=K.tr[d];if(tq&&tq.a)p+=5*Math.min(3,Object.keys(tq.a).length);
-    p+=5*(sd>=7&&sd<13?2:1)*Math.min(3,+K.pz[d]||0);
-    const bt=K.bet[d];if(bt&&bt.done){p+=10;if(B&&B.ver[d])p+=5}
+    p+=5*(st?kqPzX(d):1)*Math.min(3,+K.pz[d]||0);
+    const bt=!wk&&K.bet[d];if(bt&&bt.done){p+=10;if(B&&B.ver[d])p+=5}
     if(B){if(Object.keys(K.ver).includes(d)&&B.bet[d])p+=5;if(K.steady[d])p+=5}
     p+=5*Math.min(3,Object.values(K.ans).filter(a=>a&&a.at&&dayOf(a.at)===d).length)}
-  const W=kqW(K,w);if(W.area)p+=5;if(W.give&&W.give.rule)p+=5;if(W.deb&&W.deb.f)p+=10;if(K.boss[w])p+=10;return Math.round(p)}
-function kqTotal(K,B){const ws=new Set(Object.keys(K.wk));Object.keys(K.n).concat(Object.keys(K.pz),Object.keys(K.bet),Object.keys(K.tr)).forEach(d=>ws.add(kqWeekOf(d)));let t=0;ws.forEach(w=>t+=kqPts(K,w,B));return t}
+  const W=kqW(K,w);if(W.area||W.act)p+=5;if(W.give&&W.give.rule)p+=5;if(W.deb&&W.deb.f)p+=10;if(K.boss[w])p+=10;return Math.round(p)}
+function kqTotal(K,B){const ws=new Set(Object.keys(K.wk));Object.keys(K.n).concat(Object.keys(K.pz),Object.keys(K.bet),Object.keys(K.tr),Object.keys(K.call)).forEach(d=>ws.add(kqWeekOf(d)));let t=0;ws.forEach(w=>t+=kqPts(K,w,B));return t}
 const kqLastReport=K=>Object.keys(K.n).sort().pop()||"";
 const kqShort=d=>parseD(d).toLocaleDateString(undefined,{weekday:"short"});
 const kqTag=p=>KQ_P[p]?`<span class="kqtag kq-${p}">${esc(KQ_P[p].n)}</span>`:"";
@@ -3328,15 +3575,15 @@ function kqBossFor(w){const ks=[kqOf(S),...buddyIds().slice(0,1).map(b=>kqOf(bud
 const KQ_HORSE=`<path class="hb" d="M10 20c0-6 6-9 16-9 6 0 10-2 13-6l3-3 5 1 3 3-1 3-5 1-3 5c0 6-3 9-8 10H18c-5 0-8-2-8-5z"/><path class="hm" d="M37 5c1 4 0 8-3 11"/><path class="ht" d="M11 18c-5 1-8 5-9 11 3-2 5-4 8-6"/><g class="hl"><path class="l1" d="M17 26l-3 12"/><path class="l2" d="M21 26l2 12"/><path class="l3" d="M33 25l-2 13"/><path class="l4" d="M37 24l4 13"/></g>`;
 function kqChariot(){const sn=kqSeason(),H=kqHorses(),t=today(),ids=[me,...buddyIds().slice(0,1)];
   const mom=ids.reduce((a,id)=>{const K=id===me?kqOf(S):kqOf(buddies[id]);return a+[0,1,2].filter(i=>K.n[addDays(t,-i)]).length},0)/(3*ids.length);
-  const flags=Object.keys(kqOf(S).boss).filter(w=>w>=kqWeekOf(sn.start)&&w<=addDays(sn.start,18)).length;
-  const tx=40+(sn.day-1)/17*550,x=40+Math.max(6,tx-294),speed=mom>=.66?"fast":mom>=.33?"trot":"walk";
+  const WK=kqIsWk(t),N=WK?7:18,pos=WK?kqWD(t):sn.day,flags=WK?Object.keys(kqOf(S).boss).filter(w=>w>=KQ_WSTART).length:Object.keys(kqOf(S).boss).filter(w=>w>=kqWeekOf(sn.start)&&w<=addDays(sn.start,18)).length;
+  const tx=40+(pos-1)/(N-1)*550,x=40+Math.max(6,tx-294),speed=mom>=.66?"fast":mom>=.33?"trot":"walk";
   const hp=[[100,92],[162,88],[224,92],[132,116],[194,116]];
-  return `<div class="kqscene ${speed}" role="img" aria-label="Your chariot on day ${sn.day} of 18. ${KQ_H.map(([k,l])=>l+" "+H[k].st).join(", ")}.">
+  return `<div class="kqscene ${speed}" role="img" aria-label="Your chariot on day ${pos} of ${N}. ${KQ_H.map(([k,l])=>l+" "+H[k].st).join(", ")}.">
   <svg viewBox="0 0 640 210" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="kqSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sun1);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--sun1);stop-opacity:0"/></linearGradient></defs>
    <rect width="640" height="160" fill="url(#kqSky)"/><circle cx="560" cy="56" r="26" style="fill:var(--sun1)" opacity=".55"/>
    <path d="M0 120 Q120 96 240 112 T480 104 T640 110 V160 H0z" style="fill:var(--line)" opacity=".7"/>
    <rect y="158" width="640" height="52" style="fill:var(--panel2)"/><path d="M0 158H640" style="stroke:var(--line)" stroke-width="2"/>
-   ${[...Array(18)].map((_,i)=>{const px=40+i/17*550;return `<g class="kqtick${i+1<sn.day?" past":i+1===sn.day?" now":""}"><path d="M${px} 176v${i%6===0?14:8}"/>${i%6===0||i===17?`<text x="${px}" y="202">${i+1}</text>`:""}</g>`}).join("")}
+   ${[...Array(N)].map((_,i)=>{const px=40+i/(N-1)*550;return `<g class="kqtick${i+1<pos?" past":i+1===pos?" now":""}"><path d="M${px} 176v${WK||i%6===0?14:8}"/>${WK?`<text x="${px}" y="202">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][i]}</text>`:i%6===0||i===17?`<text x="${px}" y="202">${i+1}</text>`:""}</g>`}).join("")}
    <g class="kqdust">${[0,1,2,3,4].map(i=>`<circle cx="${x-10-i*14}" cy="${152-i%2*4}" r="${5-i*.6}"/>`).join("")}</g>
    <g transform="translate(${x-40} 0)"><g class="kqhorses">${KQ_H.map(([k,l],i)=>{const [hx,hy]=hp[i],st=H[k].st;return `<g class="kqhorse ${st} h${i}" transform="translate(${hx} ${hy}) scale(1.25)"><g class="kqhg">${KQ_HORSE}</g></g>`}).join("")}</g>
     <path d="M60 136L120 128" class="kqpole"/>
@@ -3348,33 +3595,35 @@ function kqChariot(){const sn=kqSeason(),H=kqHorses(),t=today(),ids=[me,...buddy
 /* the nightly check-in: rating, a word, reins (if you have one), effort bet (if you made one), one optional sentence */
 function kqBox(d,mode){const K=kqOf(S),t=today(),w=kqWeekOf(d),x=K.n[d],B=kqBK(),rule=kqRule(K,w,B),reins=kqReinsOf(K,w).t,bet=K.bet[d];
   const dr=ui.kq&&ui.kq.d===d?ui.kq:null,compact=mode==="today",night=d===t?"Tonight":d===addDays(t,-1)?"Last night":niceDate(d);
-  if(x&&!dr){const rough=x.s<=2||x.h===0;return `<div class="kqbox done" data-kqbox="${d}" data-mode="${mode}"><div class="row" style="align-items:flex-start;gap:12px"><span class="kqsealed" aria-hidden="true">${icon("dharma")}</span><div class="grow"><b>${night}: reported</b><p class="mute" style="margin:2px 0 0">${x.s}/5 on your duty · <span class="kqg ${kqGuna(x.g)}">${esc(x.g)}</span>${x.h===1?" · held the reins":x.h===0?" · slipped, owned it":""}${x.t===1?` · lived ${esc(kqTrOf(kqDayOfSeason(d)).n.toLowerCase())}`:x.t===0?` · missed ${esc(kqTrOf(kqDayOfSeason(d)).n.toLowerCase())}, owned it`:""}${bet&&bet.done?" · effort bet done":""}${x.line?` · “${esc(x.line)}”`:""}</p></div><button class="ghost" data-act="kqEdit" data-id="${d}">Edit</button></div>${rough&&!compact?kqDropHTML(kqDrop(d),"Rough one. Coach says"):""}</div>`}
+  if(x&&!dr){const rough=x.s<=2||x.h===0;return `<div class="kqbox done" data-kqbox="${d}" data-mode="${mode}"><div class="row" style="align-items:flex-start;gap:12px"><span class="kqsealed" aria-hidden="true">${icon("dharma")}</span><div class="grow"><b>${night}: reported</b><p class="mute" style="margin:2px 0 0">${x.s}/5 on your duty · <span class="kqg ${kqGuna(x.g)}">${esc(x.g)}</span>${x.h===1?" · held the reins":x.h===0?" · slipped, owned it":""}${x.t===1?` · lived ${esc(kqTrOn(d).n.toLowerCase())}`:x.t===0?` · missed ${esc(kqTrOn(d).n.toLowerCase())}, owned it`:""}${bet&&bet.done?" · effort bet done":""}${x.line?` · “${esc(x.line)}”`:""}</p></div><button class="ghost" data-act="kqEdit" data-id="${d}">Edit</button></div>${rough&&!compact?kqDropHTML(kqDrop(d),"Rough one. Coach says"):""}</div>`}
   const v=dr||{},can=v.s&&v.g,open=!compact||v.s;
   const back=!x&&!dr&&d===t&&(()=>{const L=kqLastReport(K);return L&&L<addDays(t,-2)})();
   return `<form class="kqbox${compact?" compact":""}" data-kqbox="${d}" data-mode="${mode}" data-form="kqNight" autocomplete="off"><input type="hidden" name="d" value="${d}">
-  <div class="kqhd"><span class="kqk">${night}'s check-in</span><span class="mute">${rule?`Your duty: <b class="kqrule">${esc(rule.rule)}</b>`:kqW(K,w).area?`Your battlefield: <b class="kqrule">${esc(kqW(K,w).area)}</b>`:"How did you hold up today?"}</span></div>
+  <div class="kqhd"><span class="kqk">${night}'s ${kqIsWk(d)?"journal":"check-in"}</span><span class="mute">${kqIsWk(d)?`This week: <b class="kqrule">${esc(kqTrOn(d).n)}</b>${kqW(K,w).act?` · your action: <b class="kqrule">${esc(kqW(K,w).act)}</b>`:""}`:rule?`Your duty: <b class="kqrule">${esc(rule.rule)}</b>`:kqW(K,w).area?`Your battlefield: <b class="kqrule">${esc(kqW(K,w).area)}</b>`:"How did you hold up today?"}</span></div>
   ${back?`<p class="kqback">Welcome back. Nothing to make up: your points are all still here, and a new streak starts tonight.</p>`:""}
   <div class="kqq"><span class="kql">How well did you hold your duty?</span><div class="kqs" role="radiogroup" aria-label="How well you held your duty, 1 to 5">${KQ_S.map(([n,l])=>`<button type="button" role="radio" aria-checked="${v.s===n}" class="${v.s===n?"on":""}" data-act="kqS" data-id="${n}"><b>${n}</b><small>${l}</small></button>`).join("")}</div></div>
   ${open?`<div class="kqq kqin"><span class="kql">Your state, in a word</span><div class="kqgs">${KQ_G.map(([k,l,ws])=>`<div class="kqgcol ${k}"><small>${l}</small>${ws.map(wd=>`<button type="button" aria-pressed="${v.g===wd}" class="${v.g===wd?"on":""}" data-act="kqG" data-id="${wd}">${wd}</button>`).join("")}</div>`).join("")}</div></div>
-  ${(()=>{const tr=kqTrOf(kqDayOfSeason(d));return `<div class="kqq kqin kqtrq"><span class="kql">Day ${kqDayOfSeason(d)} · <b>${esc(tr.n)}</b>: ${esc(tr.ask)}</span><div class="row kqh"><button type="button" class="${v.t===1?"on":""}" aria-pressed="${v.t===1}" data-act="kqT" data-id="1">Lived it</button><button type="button" class="${v.t===0?"on":""}" aria-pressed="${v.t===0}" data-act="kqT" data-id="0">Missed it, owning it</button></div></div>`})()}
+  ${(()=>{const tr=kqTrOn(d),wk=kqIsWk(d),wd=kqWD(d),ask=wk?kqStageDo(tr,wd,kqW(K,w).act)[1]:tr.ask;return `<div class="kqq kqin kqtrq"><span class="kql">${wk?`Day ${wd} of 7`:`Day ${kqDayOfSeason(d)}`} · <b>${esc(tr.n)}</b>: ${esc(ask)}</span><div class="row kqh"><button type="button" class="${v.t===1?"on":""}" aria-pressed="${v.t===1}" data-act="kqT" data-id="1">Lived it</button><button type="button" class="${v.t===0?"on":""}" aria-pressed="${v.t===0}" data-act="kqT" data-id="0">Missed it, owning it</button></div></div>`})()}
   ${reins||(bet&&!bet.done)?`<div class="kqq kqin row kqxtra">${reins?`<div><span class="kql">Reins: <b>${esc(reins)}</b></span><div class="row kqh"><button type="button" class="${v.h===1?"on":""}" aria-pressed="${v.h===1}" data-act="kqH" data-id="1">Held it</button><button type="button" class="${v.h===0?"on":""}" aria-pressed="${v.h===0}" data-act="kqH" data-id="0">Slipped, owning it</button></div></div>`:""}
    ${bet&&!bet.done?`<div><span class="kql">Effort bet: <b>${esc(bet.t)}</b></span><div class="row kqh"><button type="button" class="${v.bd?"on":""}" aria-pressed="${!!v.bd}" data-act="kqBD">Did it</button></div></div>`:""}</div>`:""}
   <div class="row kqin kqline"><input name="line" maxlength="160" placeholder="One sentence on your day (optional)" value="${esc(v.line||"")}" data-kqline class="grow" aria-label="One sentence on your day"><button class="go"${can?"":" disabled"}>${x?"Update":"Done"}</button>${compact&&!x?`<button type="button" class="ghost" data-act="kqSkip" data-id="${d}">Not tonight</button>`:""}${x?`<button type="button" class="ghost" data-act="kqCancel">Cancel</button>`:""}</div>`
   :`<div class="row kqin" style="justify-content:flex-end"><button type="button" class="ghost" data-act="kqSkip" data-id="${d}">Not tonight</button></div>`}
-  ${!compact?`<p class="mute kqfine">${esc(firstName(kqBud())||"Your duo")} sees this. Anything private goes in Reflect.</p>`:""}</form>`}
+  ${!compact||kqIsWk(d)?`<p class="mute kqfine">${kqIsWk(d)?"Your journal. No points here, so just be straight. ":""}${esc(firstName(kqBud())||"Your duo")} sees this. Anything private goes in Reflect.</p>`:""}</form>`}
 function kqRedraw(el){const box=el&&el.closest("[data-kqbox]");if(!box){render();return}const n=document.createElement("div");n.innerHTML=kqBox(box.dataset.kqbox,box.dataset.mode);const f=n.firstElementChild;box.replaceWith(f);return f}
 /* On Today: only in the evening (8 PM until the day rolls over), or before noon if last night's is missing. Plus an open "Pull the reins" from your duo. */
 function kqToday(){if(peek)return "";const K=kqOf(S);if(!kqStarted(K))return "";const t=today(),h=new Date().getHours(),y=addDays(t,-1);
   let d="";if((h>=20||h<dayStartH())&&!K.n[t]&&K.skip!==t)d=t;else if(h>=dayStartH()&&h<12&&!K.n[y]&&K.skip!==y&&kqLastReport(K)>=addDays(t,-7))d=y;
   if(ui.kq&&ui.kq.d&&(ui.kq.d===t||ui.kq.d===y)&&ui.kq.today)d=ui.kq.d;
-  const calls=kqOpenCalls(),sn=kqSeason(),tr=kqTrOf(sn.day),q=K.tr[t],nA=q&&q.t===tr.id?Object.keys(q.a||{}).length:0;
-  const line=!d&&!K.n[t]?`<section class="card wide kqtodaytr"><span class="kqsealed" aria-hidden="true">${icon("dharma")}</span><div class="grow"><span class="kqk">Dharma · day ${sn.day} of 18</span><b>${esc(tr.n)}</b><span class="mute"> · ${esc(tr.do)}</span></div><button class="ghost" data-tab="dharma">${nA?"Open Dharma":"Today's situation"}</button></section>`:"";
-  return (calls.length?`<section class="wide kqcallwrap">${kqCallHTML(calls[0])}</section>`:"")+(d?`<section class="card wide kqtoday">${kqBox(d,"today")}</section>`:"")+line}
+  const calls=kqOpenCalls(),sn=kqSeason(),WK=kqIsWk(t),tr=kqTrOn(t,K),q=K.tr[t],wd=kqWD(t),wa=WK?kqWAns(K,kqWeekOf(t),tr.id):{},nA=WK?[...Array(Math.min(wd,6)).keys()].every(i=>wa[i]!=null):q&&q.t===tr.id?Object.keys(q.a||{}).length:0;
+  const line=!d&&!K.n[t]?`<section class="card wide kqtodaytr"><span class="kqsealed" aria-hidden="true">${icon("dharma")}</span><div class="grow"><span class="kqk">${WK?`Dharma · day ${wd} of 7 · ${esc(kqStage(wd)[1])}`:`Dharma · day ${sn.day} of 18`}</span><b>${esc(tr.n)}</b><span class="mute"> · ${esc(WK?kqStageDo(tr,wd,kqW(K,kqWeekOf(t)).act)[0]:tr.do)}</span></div><button class="ghost" data-tab="dharma">${nA?"Open Dharma":"Today's situation"}</button></section>`:"";
+  return (calls.length?`<section class="wide kqcallwrap">${kqCallHTML(calls[0])}</section>`:"")+(kqIsWk(t)?kqCallCard("today"):"")+(d?`<section class="card wide kqtoday">${kqBox(d,"today")}</section>`:"")+line}
 function kqOpenCalls(){const K=kqOf(S);return buddyIds().flatMap(b=>kqOf(buddies[b]).calls.filter(c=>c&&c.to===me&&Date.now()-c.at<36e5*24&&!K.ans[c.id]).map(c=>({...c,from:b})))}
 const kqCallHTML=c=>`<form class="kqcall" data-form="kqAns" autocomplete="off"><input type="hidden" name="id" value="${esc(c.id)}"><span class="kqk">🐎 ${esc(firstName(c.from))} pulled the reins · ${esc(fmtDur(Date.now()-c.at))} ago</span><b>${esc(c.q)}</b><div class="row" style="margin-top:8px"><input name="line" maxlength="160" required placeholder="One line back, whenever you're ready" class="grow" aria-label="Your answer"><button class="go">Send</button></div><p class="mute" style="margin:6px 0 0">No clock on this. Answering is +5; not answering costs nothing.</p></form>`;
 
 function kqWeekDots(K,w,X){const t=today(X);return `<div class="kqdots">${[...Array(7)].map((_,i)=>{const d=addDays(w,i),x=K.n[d],fut=d>t;return `<div class="${x?"on "+kqGuna(x.g):fut?"fut":""}${d===t?" now":""}" title="${esc(niceDate(d))}${x?": "+x.s+"/5, "+esc(x.g):""}"><i>${x?x.s:fut?"":"·"}</i><small>${kqShort(d).slice(0,2)}</small></div>`}).join("")}</div>`}
 function kqSteps(K,w,B){const t=today(),dw=kqDow(t),W=kqW(K,w),rule=kqRule(K,w,B),nights=[...Array(7)].filter((_,i)=>K.n[addDays(w,i)]).length;
+  if(kqIsWk(t)){const I=kqWI(K,w),st=[["This week's trait",I.tr.n+(I.picked?", you picked it":", next in line"),true],["Your one action","Monday",!!W.act],["Nightly check-in",nights+" of 7 nights",!!K.n[t]],["Debrief + next trait","Sunday",!!(W.deb&&W.deb.f)]],cur=!W.act?1:dw===0||dw===6?3:2;
+   return `<ol class="kqsteps">${st.map(([n,s,ok],i)=>`<li class="${ok?"ok":""}${i===cur?" cur":""}"><i>${ok?"✓":i+1}</i><b>${n}</b><small>${esc(s)}</small></li>`).join("")}</ol>`}
   const st=[["Battlefield","Sunday night",!!W.area],["Your rule",B?"Monday, from your Charioteer":"Monday",!!rule],["Nightly check-in",nights+" of 7 nights",!!K.n[t]],["Debrief + boss","Sunday",!!(W.deb&&W.deb.f)]];
   const cur=!W.area?0:!rule?1:dw===0||dw===6?3:2;
   return `<ol class="kqsteps">${st.map(([n,s,ok],i)=>`<li class="${ok?"ok":""}${i===cur?" cur":""}"><i>${ok?"✓":i+1}</i><b>${n}</b><small>${esc(s)}</small></li>`).join("")}</ol>`}
@@ -3408,15 +3657,79 @@ function kqPath(){const K=kqOf(S),t=today(),sn=kqSeason(),b=kqBud(),B=kqBK(),bn=
   const m=x=>x?x.t===1?"lv":"on":"";
   return `<section class="card wide kqpathc"><div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><h2 style="margin:0">Season ${sn.num} · the 18 days</h2><span class="kqlg mute"><span><i class="lv"></i>lived it</span><span><i class="on"></i>reported</span>${b?`<span>top: you · bottom: ${bn}</span>`:""}</span></div>
   <div class="kqpath">${KQ_TR.map((tr,i)=>{const d=addDays(sn.start,i),x=K.n[d],o=B&&B.n[d],st=d===t?"now":d>t?"fut":"past";return `<button type="button" class="kqpd ${st}${ui.kqView===i?" sel":""}" data-act="kqViewTr" data-id="${i}" title="${esc(niceDate(d))}"><small>${i+1}</small><b>${esc(tr.n)}</b><span class="kqpm"><i class="${m(x)}"></i>${b?`<i class="${m(o)}"></i>`:""}</span></button>`}).join("")}</div></section>`}
-V.dharma=()=>{const K=kqOf(S),t=today(),w=kqWeekOf(t),dw=kqDow(t),W=kqW(K,w),b=kqBud(),BX=b?buddies[b]:null,B=BX?kqOf(BX):null,bn=b?esc(firstName(b)):"",sn=kqSeason(),ph=kqPhase(sn.day),H=kqHorses();
+/* the call-your-shot card: make today's call before noon or tomorrow's the evening before, then watch it settle against your logs */
+function kqCallCard(mode){const K=kqOf(S),t=today(),h=new Date().getHours(),early=h>=dayStartH()&&h<12,tm=addDays(t,1),y=addDays(t,-1),c=K.call[t],cT=K.call[tm],yc=K.call[y];
+  const formFor=d=>{const trd=kqTrOn(d,K),ks=kqCkFor(trd),cur=K.call[d],k=ui.kqCk&&ui.kqCk.d===d?ui.kqCk.k:cur?cur.k:ks[0],val=cur&&cur.k===k?esc(cur.v):"",usual=kqUsual(S,k,"");
+    const inp=k==="study"?`<input name="v" type="number" min="5" max="900" step="5" required value="${val}" aria-label="Minutes of study" placeholder="min"><span class="mute">min</span>${S.subjects.length?`<select name="sub" aria-label="Subject"><option value="">any subject</option>${S.subjects.map(x=>`<option value="${esc(x.id)}"${cur&&cur.sub===x.id?" selected":""}>${esc(x.name)}</option>`).join("")}</select>`:""}`
+      :k==="bed"?`<input name="v" type="time" required value="${val}" aria-label="In bed by">`
+      :k==="todo"?`<input name="v" type="number" min="1" max="30" required value="${val}" aria-label="To-dos finished"><span class="mute">to-dos</span>`
+      :k==="gym"?`<input type="hidden" name="v" value="1"><span class="mute">I'll log a workout ${d===t?"today":"tomorrow"}.</span>`
+      :`<input name="v" type="text" maxlength="100" required value="${val}" placeholder="e.g. I won't snap at anyone at home" aria-label="Your word">`;
+    return `<form class="kqcall2" data-form="kqCallF" autocomplete="off"><input type="hidden" name="d" value="${d}"><input type="hidden" name="k" value="${k}">
+     <div><span class="kqk">${d===t?"Call your shot · today":"Call tomorrow's shot"} · ${esc(trd.n)}</span><p class="mute" style="margin:2px 0 0">Call what you'll really do, not what sounds good. Being right about yourself is what scores.</p></div>
+     <div class="kqcks" role="radiogroup" aria-label="What you're calling">${ks.map(x=>`<button type="button" role="radio" aria-checked="${x===k}" class="${x===k?"on":""}" data-act="kqCk" data-id="${d}|${x}">${KQ_CK[x][0]}</button>`).join("")}</div>
+     <div class="kqcallv">${inp}<button class="go">Call it</button>${cur?`<button type="button" class="ghost" data-act="kqCallX">Cancel</button>`:""}</div>
+     <small class="mute">${esc(KQ_CK[k][1])}${k==="word"?`, so it's +5 whichever way you answer ${d===t?"tonight":"tomorrow night"}`:""}${usual?`. You're ${esc(usual)}`:""}.</small></form>`};
+  const show=(d,lbl)=>{const cc=K.call[d],r=kqCallRes(S,d),R0=KQ_RES[r.st],canEdit=(d===t&&early)||d>t;
+    const prog=r.st==="live"&&(cc.k==="study"||cc.k==="todo")?`<div class="kqbar2"><i style="width:${Math.min(100,Math.round(r.a/(+cc.v||1)*100))}%"></i></div><small class="mute">So far: ${r.a}${cc.k==="study"?" min":""} of ${esc(cc.v)}. Settles when the day ends.</small>`:"";
+    const ask=r.st==="open"&&(d<t||h>=18);
+    return `<div class="kqcall2"><span class="kqk">${lbl}</span><div class="row" style="gap:10px;align-items:baseline"><span class="kqshot grow">${esc(kqCallTxt(cc))}</span>${canEdit?`<button class="ghost" data-act="kqCallE" data-id="${d}">Change</button>`:""}</div>
+     ${prog}${["hit","over","short","word","wait"].includes(r.st)?`<div class="kqres ${r.st}"><b class="pts">${r.st==="wait"?"…":"+"+r.pts}</b><span class="grow"><b>${R0[0]}</b>${r.a!=null?` · you logged ${cc.k==="gym"?r.a+" set"+(r.a===1?"":"s"):esc(String(r.a))+(cc.k==="study"?" min":"")}`:""}<br><span class="mute">${R0[1]}</span></span></div>`:""}
+     ${r.st==="open"?ask?`<b>${R0[0]}</b><div class="row kqh"><button class="go" data-act="kqKept" data-id="${d}|1">Kept it · +5</button><button class="go" data-act="kqKept" data-id="${d}|0">Didn't · +5</button></div>`:`<small class="mute">The app can't see this one. Tonight you just say if you kept it. Either answer is +5.</small>`:""}
+     ${r.st==="live"&&cc.k==="bed"?`<small class="mute">Settles tomorrow morning, once you log your sleep.</small>`:""}${r.st==="live"&&cc.k==="gym"?`<small class="mute">Settles the moment you log a set or workout.</small>`:""}</div>`};
+  const parts=[],E=ui.kqCallE;
+  if(E&&((E===t&&early)||E===tm))parts.push(formFor(E));
+  else if(mode==="tab"){if(yc)parts.push(show(y,"Yesterday's call"));
+    if(c)parts.push(show(t,"Today's call"));else if(early)parts.push(formFor(t));else parts.push(`<p class="mute" style="margin:0">No call today. Calls close at noon so they mean something. You can call tomorrow's now.</p>`);
+    if(!early)parts.push(cT?show(tm,"Tomorrow's call"):formFor(tm))}
+  else{if(yc){const r=kqCallRes(S,y);if(r.st==="open"||r.st==="wait"||h<12)parts.push(show(y,"Yesterday's call"))}
+    if(!c&&early)parts.push(formFor(t));else if(c&&kqCallRes(S,t).st==="open"&&h>=18)parts.push(show(t,"Today's call"));
+    if(!early&&!cT&&(h>=20||h<dayStartH()))parts.push(formFor(tm))}
+  if(!parts.length)return "";
+  return `<section class="card wide kqcallc${mode==="today"?" kqtodaycall":""}">${parts.join('<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">')}</section>`}
+/* week mode: the week's trait, its stage today, your one action, and one situation a day */
+function kqTraitCardW(){const K=kqOf(S),t=today(),w=kqWeekOf(t),wd=kqWD(t),I=kqWI(K,w),b=kqBud(),B=kqBK(),bn=b?esc(firstName(b)):"",lens=kqLens(),W=kqW(K,w);
+  const nx=kqWI(K,addDays(w,7)),seen=new Set(kqWeeks(K,w).map(x=>x.tr.id));
+  if(ui.kqView!=null&&KQ_TR[ui.kqView]&&KQ_TR[ui.kqView].id!==I.tr.id){const tr=KQ_TR[ui.kqView],fut=!seen.has(tr.id),L=kqLT(tr),noAns=!Object.keys(kqWAns(K,w,I.tr.id)).length;
+    return `<section class="card wide kqtr browse"><div class="kqtrgrid"><div class="kqtrl"><span class="kqk">${fut?"Preview":"A week you've done"}${nx.tr.id===tr.id?" · next week's trait":""}</span><h2>${esc(tr.n)} <small>${esc(L.w)}</small></h2><p class="kqtrline">${esc(L.line)}</p>${kqDropHTML(L.v,lens.who+" · "+lens.src)}
+     <div class="kqprac"><span class="kql">Its practice</span><b>${esc(tr.do)}</b></div>
+     <div class="kqbrbtns">${nx.tr.id===tr.id&&nx.picked?`<span class="kqtag kq-ok">Next week's trait</span>`:`<button class="go" data-act="kqPickNext" data-id="${tr.id}">Make it next week's trait</button>`}${noAns&&wd<=2?`<button class="ghost" data-act="kqPickNow" data-id="${tr.id}">Switch to it this week</button>`:""}</div></div>
+     <div class="kqsit"><div class="row" style="justify-content:space-between;align-items:baseline"><span class="kqk">${fut?`All 6 situations · answers and ${esc(lens.who)}'s view open in its week`:`All 6 situations · tap one to see ${esc(lens.who)}'s view`}</span><button class="ghost" data-act="kqViewX">Back to this week</button></div>
+     ${tr.sits.map((s,i)=>fut?`<p class="kqbr kqbrf">${esc(s[0])}</p>`:`<details class="kqbr"><summary>${esc(s[0])}</summary><ul>${s[1].map((o,j)=>`<li class="${j===kqLean(tr,i)?"lean":""}">${esc(o)}${j===kqLean(tr,i)?` <span class="kqtag kq-ok">${esc(lens.who)}'s lean</span>`:""}</li>`).join("")}</ul><p>${esc(kqView(tr,i))}</p></details>`).join("")}
+     <p class="mute kqfine">${fut?"Options stay hidden until you work this trait, so your first answer is honest.":"Looking back only. Situations score in their own week."}</p></div></div></section>`}
+  const tr=I.tr,L=kqLT(tr),[todo,ask]=kqStageDo(tr,wd,W.act),stg=kqStage(wd),a=kqWAns(K,w,tr.id),open=Math.min(wd,6),unl=[...Array(open).keys()],q=K.tr[t],nToday=q&&q.t===tr.id?Object.keys(q.a||{}).length:0;
+  const firstOpen=unl.find(i=>a[i]==null),cur=ui.kqSit&&ui.kqSit.d===t&&ui.kqSit.tr===tr.id&&ui.kqSit.i<open?ui.kqSit.i:firstOpen!=null?firstOpen:open-1,S0=tr.sits[cur],picked=a[cur],ans=picked!=null,lean=kqLean(tr,cur),ord=kqOrder(tr.id+cur+I.num);
+  const more=unl.filter(i=>a[i]==null&&i!==cur),bq=B&&kqWI(B,w).tr.id===tr.id?kqWAns(B,w,tr.id)[cur]:undefined,catchUp=cur<wd-1&&!ans;
+  return `<section class="card wide kqtr"><div class="kqtrgrid"><div class="kqtrl"><span class="kqk">This week's trait · ${I.n} of 18${I.num>1?` · round ${I.num}`:""}</span><h2>${esc(tr.n)} <small>${esc(L.w)}</small></h2><p class="kqtrline">${esc(L.line)}</p>
+    ${kqDropHTML(L.v,lens.who+" · "+lens.src)}
+    <div class="kqstages" aria-label="This week's stages">${KQ_ST.map((x,i)=>{const end=(KQ_ST[i+1]||[8])[0]-1;return `<span class="${wd>end?"done":wd>=x[0]?"cur":""}"><small>${x[2]}</small>${x[1]}</span>`}).join("")}</div>
+    <div class="kqprac"><span class="kql">Today · ${esc(stg[1])}</span><b>${esc(todo)}</b><small class="mute">Tonight's check-in asks: ${esc(ask)}</small></div>
+    <div class="kqact">${W.act&&!ui.kqAct?`<span class="kql">Your one action this week</span><div class="row"><b class="grow">${esc(W.act)}</b><button class="ghost" data-act="kqActE">Change</button></div>`
+      :`<form data-form="kqAct" autocomplete="off"><label class="kql" for="kqActI">Your one action for ${esc(tr.n.toLowerCase())} this week${W.act?"":" · +5"}</label><div class="row"><input id="kqActI" name="act" maxlength="120" required value="${esc(W.act||"")}" placeholder="Something concrete you'll do, in your words" class="grow"><button class="go">Set</button></div><div class="kqideas"><button type="button" class="kqidea" data-act="kqFill" data-id="${esc(tr.do)}">${esc(tr.do)}</button></div></form>`}</div></div>
+   <div class="kqsit"><div class="kqsithd"><span class="kqk">Situation ${cur+1} of 6${catchUp?" · catching up":""}</span><span class="mute">${open<6?`one opens each day · ${6-open} still to come`:"all 6 open"}</span></div>
+    <p class="kqsq">${esc(S0[0])}</p><span class="kql">${ans?"You said":"What would you honestly do?"}</span>
+    <div class="kqopts" role="group" aria-label="Your answer">${ord.map(o=>`<button type="button" class="kqopt${picked===o?" on":""}${ans&&o===lean?" lean":""}" data-act="kqPick" data-id="${t}|${cur}|${o}"${ans?" disabled":""}>${esc(S0[1][o])}${ans&&o===lean?`<small>${esc(lens.who)}'s lean</small>`:""}${ans&&b&&bq===o?`<small class="bud">${bn}</small>`:""}</button>`).join("")}</div>
+    ${ans?`<div class="kqview kqin"><span class="kqk">How ${esc(lens.who)} sees it</span><p>${esc(kqView(tr,cur))}</p>
+      ${b?`<p class="mute kqbq">${bq!=null?`${bn} picked “${esc(S0[1][bq])}”. Worth talking about?`:kqWI(B,w).tr.id!==tr.id?`${bn} is on ${esc(kqWI(B,w).tr.n.toLowerCase())} this week.`:`${bn} hasn't answered this one yet. Their pick shows up here once they do.`}</p>`:""}
+      <div class="row">${more.length?`<button class="go" data-act="kqMoreSit">Catch up: situation ${more[0]+1}${nToday<3?" · +5":""}</button>`:open<6?`<span class="mute">Situation ${open+1} opens tomorrow. Now go live it.</span>`:`<span class="mute">That's all 6 for ${esc(tr.n.toLowerCase())}.</span>`}</div></div>`
+    :`<p class="mute kqfine">Every answer scores the same, +5 (up to 3 a day). Pick what you'd really do, not the “right” one.</p>`}</div></div></section>`}
+/* week mode: the 18 traits as a board. Done, this week, next week; tap any to preview or pick it for next week */
+function kqPathW(){const K=kqOf(S),t=today(),w=kqWeekOf(t),dw=kqDow(t),ws=kqWeeks(K,w),I=ws[ws.length-1],nx=kqWI(K,addDays(w,7)),b=kqBud(),B=kqBK(),bn=b?esc(firstName(b)):"";
+  const doneW=id=>ws.filter(x=>x.num===I.num&&x.tr.id===id&&x.w<w),lived=wk=>[...Array(7)].filter((_,i)=>(K.n[addDays(wk,i)]||{}).t===1).length,nDone=new Set(ws.filter(x=>x.num===I.num&&x.w<w).map(x=>x.tr.id)).size;
+  const bud=B?kqWI(B,w).tr:null;
+  return `<section class="card wide kqpathc"><div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><h2 style="margin:0">The 18 traits${I.num>1?` · round ${I.num}`:""} <span class="mute" style="font-size:.85rem;font-weight:600">${nDone} done</span></h2><span class="kqlg mute"><span><i class="nw"></i>this week</span><span><i class="dn"></i>done</span><span><i class="nx"></i>next week</span></span></div>
+  ${dw===0||dw===6?`<div class="kqnextpick"><span class="grow">Next week: <b>${esc(nx.tr.n)}</b> <span class="mute">${nx.picked?"you picked it":"next in line. Tap any trait to pick a different one."}</span></span></div>`:""}
+  <div class="kqpath">${KQ_TR.map((tr,i)=>{const dn=doneW(tr.id),st=tr.id===I.tr.id?"now":tr.id===nx.tr.id?"next":dn.length?"done":"fut";
+    return `<button type="button" class="kqpd ${st}${ui.kqView===i?" sel":""}" data-act="kqViewTr" data-id="${i}"><small>${st==="now"?"This week":st==="next"?"Next week":st==="done"?"✓ Done":i+1}</small><b>${esc(tr.n)}</b><span class="kqpl">${st==="now"?`day ${kqWD(t)} of 7`:dn.length?`lived ${lived(dn[dn.length-1].w)} of 7`:""}${b&&bud&&bud.id===tr.id?` · ${bn} too`:""}</span></button>`}).join("")}</div></section>`}
+V.dharma=()=>{const K=kqOf(S),t=today(),w=kqWeekOf(t),dw=kqDow(t),W=kqW(K,w),b=kqBud(),BX=b?buddies[b]:null,B=BX?kqOf(BX):null,bn=b?esc(firstName(b)):"",sn=kqSeason(),ph=kqPhase(sn.day),H=kqHorses(),WK=kqIsWk(t),WI=kqWI(K,w);
   const pts=kqPts(K,w,B),lastPts=kqPts(K,addDays(w,-7),B,kqDiff(w,t)+1),streak=kqStreak(K),rule=kqRule(K,w,B),rn=kqReinsOf(K,w),reins=rn.t,nxt=addDays(w,7);
   const pz=K.pause,pzLeft=pz?Math.max(0,KQ_PAUSE-(Date.now()-pz.start)):0,bet=K.bet[t];
   const lastW=addDays(w,-7),showDeb=dw===0||dw===6||((dw===1||dw===2)&&kqStarted(K)&&!(kqW(K,lastW).deb||{}).f&&(kqW(K,lastW).area||Object.keys(K.n).some(d=>kqWeekOf(d)===lastW))),dbw=dw===0||dw===6?w:lastW;
   const calls=kqOpenCalls(),wild=KQ_H.map(([k,l])=>({k,l,...H[k]})).filter(h=>h.st==="wild");
 
-  const hero=`<section class="card wide kqhero"><div class="kqtop"><div class="grow"><span class="kqk">Chariot · ${sn.on?`Season ${sn.num} · day ${sn.day} of 18 · ${esc(kqTrOf(sn.day).n)}`:"Season 1 starts with your first situation or battlefield"}</span>
-   <h2>${b?`You and ${bn} are each other's Charioteer.`:"Your own Charioteer, for now."}</h2><p class="mute" style="margin:4px 0 0;max-width:60ch">18 days, 18 traits of a good person, one a day. ${sn.on?esc(ph[2])+" ":""}Five horses pull your chariot. Hold your reins and they run calm. Slip, own it, and yours goes wild until you hold again${b?` or ${bn} steadies it`:""}.</p></div>
-   <div class="kqscore"><b class="big">${pts}</b><span>this week</span><small class="${lastPts&&pts>=lastPts?"up":""}">${lastPts?(pts>=lastPts?"+"+(pts-lastPts):"-"+(lastPts-pts))+` on last week by ${dw===0?"Sunday":kqShort(t)}`:"Last week: none yet"}</small><small>🔥 ${streak} night${streak===1?"":"s"}${kqMult(streak)>1?` · ×${kqMult(streak)} reins`:""}</small></div></div>
+  const hero=`<section class="card wide kqhero"><div class="kqtop"><div class="grow"><span class="kqk">Chariot · ${WK?`${esc(WI.tr.n)} · day ${kqWD(t)} of 7 · ${esc(kqStage(kqWD(t))[1].toLowerCase())}`:sn.on?`Season ${sn.num} · day ${sn.day} of 18 · ${esc(kqTrOf(sn.day).n)}`:"Season 1 starts with your first situation or battlefield"}</span>
+   <h2>${b?`You and ${bn} are each other's Charioteer.`:"Your own Charioteer, for now."}</h2><p class="mute" style="margin:4px 0 0;max-width:60ch">${WK?"One trait a week. Notice it, do it on purpose, take it where it's hard, then look back on Sunday and pick the next. ":`18 days, 18 traits of a good person, one a day. ${sn.on?esc(ph[2])+" ":""}`}Five horses pull your chariot. Hold your reins and they run calm. Slip, own it, and yours goes wild until you hold again${b?` or ${bn} steadies it`:""}.</p></div>
+   <div class="kqscore"><b class="big">${pts}</b><span>this week</span><small class="${lastPts&&pts>=lastPts?"up":""}">${lastPts?(pts>=lastPts?"+"+(pts-lastPts):"-"+(lastPts-pts))+` on last week by ${dw===0?"Sunday":kqShort(t)}`:"Last week: none yet"}</small>${WK?`<small>🎯 ${kqCallStreak(K)} day${kqCallStreak(K)===1?"":"s"} of calls in a row</small>`:`<small>🔥 ${streak} night${streak===1?"":"s"}${kqMult(streak)>1?` · ×${kqMult(streak)} reins`:""}</small>`}</div></div>
    ${kqChariot()}
    ${wild.length?`<div class="kqwild">${wild.map(h=>h.slip&&h.slip.id!==me&&b?`<div class="row"><span class="grow"><b>${esc(h.l)} is running wild.</b> ${bn} slipped and owned it. Steady the horse for them?</span><button class="go" data-act="kqSteady" data-id="${esc(h.slip.d)}">Steady it · +5</button></div>`:`<div class="row"><span class="grow"><b>${esc(h.l)} is running wild.</b> Hold it tonight and it calms down${b?`, or ${bn} can steady it`:""}. No points lost.</span></div>`).join("")}</div>`:""}
    ${kqSteps(K,w,B)}</section>`;
@@ -3424,27 +3737,27 @@ V.dharma=()=>{const K=kqOf(S),t=today(),w=kqWeekOf(t),dw=kqDow(t),W=kqW(K,w),b=k
   const night=!kqStarted(K)&&!calls.length?"":`<section class="card wide kqnight">${calls.map(kqCallHTML).join("")}${kqBox(ui.kq&&ui.kq.d&&ui.kq.d<=t&&ui.kq.d>=addDays(t,-1)?ui.kq.d:t,"tab")}${!K.n[addDays(t,-1)]&&!(ui.kq&&ui.kq.d===addDays(t,-1))&&kqStarted(K)?`<button class="ghost kqmiss" data-act="kqEdit" data-id="${addDays(t,-1)}">Missed last night? Report it</button>`:""}</section>`;
 
   const mine=`<section class="card kqmine"><h2>Your week</h2>
-   <div class="kqfield"><span class="kql">Battlefield</span>${W.area&&!ui.kqArea?`<div class="row"><b class="grow">${esc(W.area)}</b><button class="ghost" data-act="kqArea">Change</button></div>`:kqAreaForm("kqArea",W.area,"Where's your character slipping?")}</div>
+   ${WK?"":`<div class="kqfield"><span class="kql">Battlefield</span>${W.area&&!ui.kqArea?`<div class="row"><b class="grow">${esc(W.area)}</b><button class="ghost" data-act="kqArea">Change</button></div>`:kqAreaForm("kqArea",W.area,"Where's your character slipping?")}</div>
    <div class="kqfield"><span class="kql">Your rule${rule?rule.by==="self"?" (you set it)":` from ${bn}`:""}</span>${rule?`<p class="kqbig">${kqTag(rule.p)} ${esc(rule.rule)}</p>`
      :b&&!ui.kqSelf?`<p class="mute" style="margin:2px 0">${W.area?`Waiting on ${bn}. Rules usually come Monday.`:`Name your battlefield first so ${bn} knows what to work with.`}${dw===0||dw>=2?` <button class="ghost" data-act="kqSelf">Pick one yourself this week</button>`:""}</p>`
-     :kqRuleForm("kqSelf","Your rule for this week",kqGuessP(W.area))}</div>
+     :kqRuleForm("kqSelf","Your rule for this week",kqGuessP(W.area))}</div>`}
    <div class="kqfield"><span class="kql">Reins: one impulse to hold back daily</span>${reins&&!ui.kqReins?`<div class="row"><b class="grow">${esc(reins)}</b><span class="kqtag">${esc((KQ_H.find(h=>h[0]===rn.h)||["","no horse"])[1])}</span><button class="ghost" data-act="kqReinsE">Change</button></div>`
      :`<form data-form="kqReins" autocomplete="off" class="kqrf"><div class="row"><input name="r" maxlength="60" value="${esc(reins)}" placeholder="e.g. Scrolling in bed" class="grow" aria-label="Impulse to hold back" required></div><div class="kqpills kqhp" role="radiogroup" aria-label="Which horse">${KQ_H.map(([k,l])=>`<label><input type="radio" name="h" value="${k}"${(rn.h||"screen")===k?" checked":""}><span>${l}</span></label>`).join("")}</div><div class="kqideas">${KQ_REINS.map(([a,h])=>`<button type="button" class="kqidea" data-act="kqFill" data-id="${esc(a)}" data-h="${h}">${esc(a)}</button>`).join("")}</div><button class="go">Save</button></form>`}</div>
-   <div class="kqfield"><span class="kql">Today's effort bet <span class="mute" style="font-weight:600">(optional, the process, never the result)</span></span>${bet&&!ui.kqBet?`<div class="row"><b class="grow">${esc(bet.t)}</b>${bet.done?`<span class="kqtag kq-ok">${B&&B.ver[t]?"Verified by "+bn:"Done"+(b?` · waiting on ${bn}`:"")}</span>`:`<button class="go" data-act="kqBetDone">Did it</button>`}<button class="ghost" data-act="kqBetE">Change</button></div>`
-     :`<form class="row" data-form="kqBet" autocomplete="off"><input name="t" maxlength="100" required value="${esc(bet&&bet.t||"")}" placeholder="e.g. Finish the calc set with my phone in another room" class="grow" aria-label="Today's effort bet"><button>Bet on it</button></form>`}</div>
+   ${WK?"":`<div class="kqfield"><span class="kql">Today's effort bet <span class="mute" style="font-weight:600">(optional, the process, never the result)</span></span>${bet&&!ui.kqBet?`<div class="row"><b class="grow">${esc(bet.t)}</b>${bet.done?`<span class="kqtag kq-ok">${B&&B.ver[t]?"Verified by "+bn:"Done"+(b?` · waiting on ${bn}`:"")}</span>`:`<button class="go" data-act="kqBetDone">Did it</button>`}<button class="ghost" data-act="kqBetE">Change</button></div>`
+     :`<form class="row" data-form="kqBet" autocomplete="off"><input name="t" maxlength="100" required value="${esc(bet&&bet.t||"")}" placeholder="e.g. Finish the calc set with my phone in another room" class="grow" aria-label="Today's effort bet"><button>Bet on it</button></form>`}</div>`}
    ${kqWeekDots(K,w)}
    <div class="kqpause${pz?" on":""}">${pz?`<div class="grow"><b>Paused. Don't react yet.</b><p class="mute" style="margin:2px 0 0">Breathe. Whatever it is will still be there in <span class="num" id="kqPz">${focusClock(pzLeft)}</span>.</p></div><button class="ghost" data-act="kqPauseX">Stop</button>`
-     :`<div class="grow"><b>Something set you off?</b><p class="mute" style="margin:2px 0 0">Hit pause, wait 10 minutes, then decide. ${+K.pz[t]||0} today${sn.day>=7&&sn.day<13?", counting double this phase":""}.</p></div><button class="go" data-act="kqPause">Pause</button><button class="ghost" data-act="kqPauseLog" title="Log a pause you already took">Log one</button>`}</div>
-   ${dw===0?`<div class="kqfield kqnext"><span class="kql">Next week's battlefield</span>${kqW(K,nxt).area&&!ui.kqNext?`<div class="row"><b class="grow">${esc(kqW(K,nxt).area)}</b><button class="ghost" data-act="kqNext">Change</button></div>`:kqAreaForm("kqNext",kqW(K,nxt).area,"Where's your character slipping next?")}</div>`:""}</section>`;
+     :`<div class="grow"><b>Something set you off?</b><p class="mute" style="margin:2px 0 0">Hit pause, wait 10 minutes, then decide. ${+K.pz[t]||0} today${kqPzX(t)>1?", counting double today":""}.</p></div><button class="go" data-act="kqPause">Pause</button><button class="ghost" data-act="kqPauseLog" title="Log a pause you already took">Log one</button>`}</div>
+   ${dw===0&&!WK?`<div class="kqfield kqnext"><span class="kql">Next week's battlefield</span>${kqW(K,nxt).area&&!ui.kqNext?`<div class="row"><b class="grow">${esc(kqW(K,nxt).area)}</b><button class="ghost" data-act="kqNext">Change</button></div>`:kqAreaForm("kqNext",kqW(K,nxt).area,"Where's your character slipping next?")}</div>`:""}</section>`;
 
   let duo="";if(b){const L=kqLastReport(B),yd=addDays(t,-1),missed=L?Math.max(0,kqDiff(L,yd)):0,nudged=K.nudged[b]&&K.nudged[b]===(L||"none");
    const sunNext=dw===0&&kqW(B,nxt).area,giveW=sunNext&&!(kqW(K,nxt).give||{}).rule?nxt:w,gW=kqW(B,giveW),myGive=kqW(K,giveW).give;
    const tn=B.n[t]||B.n[yd],tnd=B.n[t]?"Tonight":"Last night",tb=B.bet[t]||B.bet[yd],tbd=B.bet[t]?t:yd,callsToday=K.calls.filter(c=>c.to===b&&dayOf(c.at)===t),lastCall=K.calls.filter(c=>c.to===b).slice(-1)[0],lastAns=lastCall&&B.ans[lastCall.id];
    duo=`<section class="card kqduo"><h2>Be ${bn}'s Charioteer</h2>
-   <div class="kqfield"><span class="kql">${bn}'s battlefield${giveW!==w?" next week":""}</span>${gW.area?`<b>${esc(gW.area)}</b>`:`<p class="mute" style="margin:2px 0">${bn} hasn't named one yet.</p>`}</div>
+   ${WK?(()=>{const BI=kqWI(B,w),BW=kqW(B,w);return `${(()=>{const bc=kqOf(BX).call[t];if(!bc)return "";const r=kqCallRes(BX,t);return `<div class="kqfield"><span class="kql">${bn}'s call today</span><b>${esc(kqCallTxt(bc,BX))}</b>${["hit","over","short","word"].includes(r.st)?` <span class="kqtag${r.st==="hit"?" kq-ok":""}">${esc(KQ_RES[r.st][0])}</span>`:""}</div>`})()}<div class="kqfield"><span class="kql">${bn}'s trait this week</span><b>${esc(BI.tr.n)}</b>${BI.tr.id===WI.tr.id?` <span class="kqtag kq-ok">same as you</span>`:""}${BW.act?`<p class="mute" style="margin:2px 0 0">Their one action: <b style="color:var(--ink)">${esc(BW.act)}</b></p>`:`<p class="mute" style="margin:2px 0 0">No action set yet.</p>`}</div>`})():`<div class="kqfield"><span class="kql">${bn}'s battlefield${giveW!==w?" next week":""}</span>${gW.area?`<b>${esc(gW.area)}</b>`:`<p class="mute" style="margin:2px 0">${bn} hasn't named one yet.</p>`}</div>
    <div class="kqfield"><span class="kql">Their rule${giveW!==w?" for next week":""}</span>${gW.self&&gW.self.rule?`<p class="kqbig">${kqTag(gW.self.p)} ${esc(gW.self.rule)}</p><p class="mute" style="margin:0">${bn} set this one themselves.</p>`
      :myGive&&myGive.rule&&!ui.kqGive?`<div class="row"><p class="kqbig grow">${kqTag(myGive.p)} ${esc(myGive.rule)}</p><button class="ghost" data-act="kqGiveE">Change</button></div>`
-     :kqRuleForm(giveW===w?"kqGive":"kqGiveN",`A rule for ${firstName(b)} this week`,myGive&&myGive.p||kqGuessP(gW.area))}</div>
+     :kqRuleForm(giveW===w?"kqGive":"kqGiveN",`A rule for ${firstName(b)} this week`,myGive&&myGive.p||kqGuessP(gW.area))}</div>`}
    ${kqStarted(B)?`${kqWeekDots(B,w,BX)}
    ${tn?`<p class="kqtheir"><span class="kqk">${tnd}</span>${tn.s}/5 · <span class="kqg ${kqGuna(tn.g)}">${esc(tn.g)}</span>${tn.h===1?" · held the reins":tn.h===0?" · slipped, owned it":""}${tn.line?`<br>“${esc(tn.line)}”`:""}</p>`:""}
    ${tb?`<div class="kqfield"><span class="kql">${bn}'s effort bet${tbd===t?"":" yesterday"}</span><div class="row"><b class="grow">${esc(tb.t)}</b>${tb.done?K.ver[tbd]?`<span class="kqtag kq-ok">You verified it</span>`:`<button class="go" data-act="kqVerify" data-id="${tbd}">Verify · +5 each</button>`:`<span class="mute">Not done yet</span>`}</div></div>`:""}
@@ -3461,6 +3774,9 @@ V.dharma=()=>{const K=kqOf(S),t=today(),w=kqWeekOf(t),dw=kqDow(t),W=kqW(K,w),b=k
    <div class="kqgm"><span>State this week</span><div class="kqgbar">${cnt.length?KQ_G.map(([k,l])=>gm(k)?`<i class="${k}" style="flex:${gm(k)}" title="${l}: ${gm(k)}"></i>`:"").join(""):`<i style="flex:1;background:var(--line)"></i>`}</div><small>${KQ_G.map(([k,l])=>`<span class="kqg ${k}">${l} ${gm(k)}</span>`).join(" ")}</small></div></div>
    ${(()=>{const lv=wk=>[...Array(7)].filter((_,i)=>(K.n[addDays(wk,i)]||{}).t===1).length,ins=wk=>{let m=0,n=0;for(let i=0;i<7;i++){const q=K.tr[addDays(wk,i)],tr=q&&KQ_TR.find(x=>x.id===q.t);if(!tr)continue;Object.entries(q.a||{}).forEach(([j,o])=>{n++;if(+o===kqLean(tr,+j))m++})}return [m,n]},a=ins(dbw),p=ins(addDays(dbw,-7));
      return `<p class="kqmirror"><b>Traits lived: ${lv(dbw)}</b> <span class="mute">(last week ${lv(addDays(dbw,-7))})</span> · <b>First instinct matched ${esc(kqLens().who)}: ${a[0]} of ${a[1]}</b> <span class="mute">(last week ${p[0]} of ${p[1]}). For you only. It never changes points.</span></p>`})()}
+   ${kqIsWk(dbw)?(()=>{const cs=wk=>{const o={n:0,hit:0,over:0,short:0,cal:[]};for(let i=0;i<7;i++){const d=addDays(wk,i),c=K.call[d];if(!c)continue;o.n++;const r=kqCallRes(S,d);if(o[r.st]!=null)o[r.st]++;if(c.k==="study"&&!c.sub&&r.a!=null&&r.st!=="live")o.cal.push([+c.v,r.a])}return o},a=cs(dbw),pv=cs(addDays(dbw,-7)),avg=x=>x.length?Math.round(x.reduce((q,v)=>q+v,0)/x.length):0;
+     const us=[...Array(28)].map((_,i)=>kqStudyMin(S,addDays(dbw,-1-i))).filter(x=>x>0);
+     return `<p class="kqmirror"><b>Your calls: ${a.n}</b> · called it ${a.hit} · beat it ${a.over} · fell short ${a.short} <span class="mute">(last week: called it ${pv.hit} of ${pv.n})</span>${a.cal.length?`<br><span class="mute">Study calls averaged ${avg(a.cal.map(x=>x[0]))} min and you logged ${avg(a.cal.map(x=>x[1]))} min on those days.${us.length?` The 4 weeks before, a study day was usually ${avg(us)} min.`:""} Only you see this.</span>`:""}</p>`})():""}
    ${D&&D.f&&!ui.kqDeb?`<div class="kqfield"><span class="kql">Your friction moment</span><p style="margin:2px 0">“${esc(D.f)}”</p><p class="mute" style="margin:0">${esc({steady:"Stayed steady",wobbled:"Wobbled",lost:"Lost it, and owned it"}[D.held]||"")}</p><button class="ghost" data-act="kqDebE" style="margin-top:6px">Edit</button></div>`
    :`<form data-form="kqDeb" autocomplete="off" class="kqdf"><input type="hidden" name="w" value="${dbw}"><label class="kql" for="kqF">One moment this week that set you off or tempted you. What happened, and what did you do?</label><textarea id="kqF" name="f" rows="3" maxlength="600" required>${esc(D&&D.f||"")}</textarea>
     <div class="row kqh" role="radiogroup" aria-label="How you handled it">${[["steady","Stayed steady"],["wobbled","Wobbled"],["lost","Lost it"]].map(([k,l])=>`<label><input type="radio" name="held" value="${k}"${(D&&D.held||"")===k?" checked":""}><span>${l}</span></label>`).join("")}</div><p class="mute" style="margin:6px 0 0">Every answer scores the same. The point is seeing it.</p><button class="go" style="margin-top:8px">Save debrief</button></form>`}
@@ -3475,9 +3791,9 @@ V.dharma=()=>{const K=kqOf(S),t=today(),w=kqWeekOf(t),dw=kqDow(t),W=kqW(K,w),b=k
 
   const sDays=[...Array(18)].map((_,i)=>{const d=addDays(sn.start,i),a=K.n[d],o=B&&B.n[d];return `<div class="${d===t?"now":d>t?"fut":""}" title="Day ${i+1}, ${esc(niceDate(d))}"><i class="${a?"on":""}"></i>${b?`<i class="b${o?" on":""}"></i>`:""}<small>${i+1}</small></div>`}).join("");
   const pil=`<section class="card wide kqpil"><h2>The four pillars</h2><div class="kqpgrid">${Object.entries(KQ_P).map(([k,P])=>`<div class="kq-${k}"><span class="kqtag kq-${k}">${esc(P.s)}</span><b>${esc(P.n)}</b><p>${esc(P.how)}</p><small>Gita ${P.v[0]}</small></div>`).join("")}</div>
-   <details class="kqrules"><summary>How points work</summary><ul><li>+10 for each night you report, whatever number you give.</li><li>+5 for each situation you answer, up to 3 a day. Every answer scores the same, so pick what you'd really do.</li><li>+10 when you live the day's trait. Missed it and owning it is 0, never minus.</li><li>+5 × streak for each day you hold the reins (×1.5 from 3 nights in a row, ×2 from 7). Double in the finals.</li><li>+5 for each pause, up to 3 a day. Double in the Steady mind phase.</li><li>Effort bet: +10 when it's done, +5 more each when ${b?bn:"your duo"} verifies it.</li><li>+5 for answering a Pull the reins, +5 for steadying your duo's wild horse.</li><li>+5 for naming your battlefield, +5 for giving ${b?bn:"yourself"} a rule, +10 for the debrief, +10 for the Monday boss.</li><li>Nothing ever subtracts. Owning a slip costs nothing, and the only thing that breaks your streak is a night you don't report. Your duo's slips and quiet nights never cost you anything.</li><li>These points are separate from study and to-do points.</li></ul></details>
+   <details class="kqrules"><summary>How points work</summary><ul>${WK?`<li>Call your shot before noon (or the evening before): study minutes, a bedtime, to-dos finished, or a workout. At the end of the day the app checks it against your logs.</li><li>Called it (close to what you said): +15. Did a lot more than you called: +5. Fell short: 0, never minus. Calling a rough day right scores the full +15.</li><li>“My word” calls the app can't check score +5 whether you kept it or not, so there's nothing to gain by fibbing.</li><li>The nightly journal has no points. It's for you and ${b?bn:"your duo"}.</li>`:`<li>+10 for each night you report, whatever number you give.</li>`}<li>+5 for each situation you answer, up to 3 a day.${WK?" One new one opens each day, and missed ones stay open.":""} Every answer scores the same, so pick what you'd really do.</li>${WK?"":`<li>+10 when you live the day's trait. Missed it and owning it is 0, never minus.</li><li>+5 × streak for each day you hold the reins (×1.5 from 3 nights in a row, ×2 from 7). Double in the finals.</li>`}<li>+5 for each pause, up to 3 a day. Double ${WK?"Wednesday to Friday":"in the Steady mind phase"}.</li>${WK?"":`<li>Effort bet: +10 when it's done, +5 more each when ${b?bn:"your duo"} verifies it.</li>`}<li>+5 for answering a Pull the reins, +5 for steadying your duo's wild horse.</li><li>${WK?"+5 for setting your one action for the week,":`+5 for naming your battlefield, +5 for giving ${b?bn:"yourself"} a rule,`} +10 for the debrief, +10 for the Monday boss.</li><li>Nothing ever subtracts. Owning a slip costs nothing, and the only thing that breaks your streak is ${WK?"a day with no call":"a night you don't report"}. Your duo's slips and quiet nights never cost you anything.</li><li>These points are separate from study and to-do points.</li></ul></details>
    <p class="mute" style="margin:12px 0 0">All-time: ${kqTotal(K,B)} points.</p></section>`;
-  return hero+kqTraitCard()+kqPath()+night+bossC+mine+duo+deb+pil};
+  return hero+(WK?kqCallCard("tab")+kqTraitCardW()+kqPathW():kqTraitCard()+kqPath())+night+bossC+mine+duo+deb+pil};
 
 function kqSetW(w,fn){change(()=>{const K=kqMe();K.wk[w]=Object.assign({},K.wk[w]);fn(K.wk[w],K)})}
 function kqDraft(el){const box=el.closest("[data-kqbox]"),d=box.dataset.kqbox;if(!ui.kq||ui.kq.d!==d){const x=kqOf(S).n[d];ui.kq={d,...(x||{}),today:box.dataset.mode==="today"}}const ln=box.querySelector("[data-kqline]");if(ln)ui.kq.line=ln.value;return ui.kq}
@@ -3486,16 +3802,25 @@ Object.assign(ACT,{
   kqG:(g,el)=>{kqDraft(el).g=g;kqRedraw(el)},
   kqH:(h,el)=>{const v=kqDraft(el);v.h=v.h===+h?undefined:+h;kqRedraw(el)},
   kqT:(h,el)=>{const v=kqDraft(el);v.t=v.t===+h?undefined:+h;kqRedraw(el)},
-  kqPick:(id,el)=>{const [d,i,o]=String(id).split("|"),sn=kqSeason(),tr=kqTrOf(sn.day);if(d!==today()||!(+o>=0&&+o<3))return;const K=kqMe(),cur=K.tr[d]&&K.tr[d].t===tr.id?K.tr[d].a||{}:{};if(cur[i]!=null)return;
+  kqPick:(id,el)=>{const [d,i,o]=String(id).split("|"),sn=kqSeason(),WK=kqIsWk(d),tr=WK?kqTrOn(d):kqTrOf(sn.day);if(d!==today()||!(+o>=0&&+o<3))return;const K=kqMe(),cur=K.tr[d]&&K.tr[d].t===tr.id?K.tr[d].a||{}:{};if(cur[i]!=null)return;
+    if(WK&&(+i>=Math.min(kqWD(d),6)||kqWAns(K,kqWeekOf(d),tr.id)[i]!=null))return;
     const n=Object.keys(cur).length;burst(el);ui.kqSit={d,tr:tr.id,i:+i};change(()=>{const K=kqMe();K.tr={...K.tr,[d]:{t:tr.id,a:{...cur,[i]:+o},at:Date.now()}}},n<3?"Answered · +5":"Answered")},
-  kqMoreSit:(_,el)=>{const t=today(),sn=kqSeason(),tr=kqTrOf(sn.day),K=kqOf(S),a=K.tr[t]&&K.tr[t].t===tr.id?K.tr[t].a||{}:{},seq=[...Array(6)].map((_,k)=>(kqSitStart(sn)+k)%6),nx=seq.find(i=>a[i]==null);if(nx==null)return;ui.kqSit={d:t,tr:tr.id,i:nx};render()},
-  kqViewTr:i=>{ui.kqView=+i===kqSeason().day-1?null:+i;render();const el=document.querySelector(".kqtr");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},
+  kqMoreSit:(_,el)=>{if(kqIsWk()){const t=today(),w=kqWeekOf(t),tr=kqTrOn(t),a=kqWAns(kqOf(S),w,tr.id),nx=[...Array(Math.min(kqWD(t),6)).keys()].find(i=>a[i]==null);if(nx==null)return;ui.kqSit={d:t,tr:tr.id,i:nx};render();return}
+    const t=today(),sn=kqSeason(),tr=kqTrOf(sn.day),K=kqOf(S),a=K.tr[t]&&K.tr[t].t===tr.id?K.tr[t].a||{}:{},seq=[...Array(6)].map((_,k)=>(kqSitStart(sn)+k)%6),nx=seq.find(i=>a[i]==null);if(nx==null)return;ui.kqSit={d:t,tr:tr.id,i:nx};render()},
+  kqViewTr:i=>{ui.kqView=kqIsWk()?(KQ_TR[+i]&&KQ_TR[+i].id===kqTrOn(today()).id||ui.kqView===+i?null:+i):+i===kqSeason().day-1?null:+i;render();const el=document.querySelector(".kqtr");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},
   kqViewX:()=>{ui.kqView=null;render()},
+  kqPickNext:(id,el)=>{if(!kqTrById(id))return;burst(el);ui.kqView=null;change(()=>{kqMe().wt[addDays(kqWeekOf(today()),7)]=id},"Next week: "+kqTrById(id).n)},
+  kqPickNow:(id,el)=>{const K=kqOf(S),t=today(),w=kqWeekOf(t);if(!kqTrById(id)||kqWD(t)>2||Object.keys(kqWAns(K,w,kqTrOn(t).id)).length)return;ui.kqView=null;ui.kqSit=null;change(()=>{kqMe().wt[w]=id},"This week: "+kqTrById(id).n)},
+  kqActE:()=>{ui.kqAct=!ui.kqAct;render()},
+  kqCk:id=>{const [d,k]=String(id).split("|");if(!KQ_CK[k])return;ui.kqCk={d,k};ui.kqCallE=d;render()},
+  kqCallE:d=>{ui.kqCallE=d;ui.kqCk=null;render()},
+  kqCallX:()=>{ui.kqCallE=null;ui.kqCk=null;render()},
+  kqKept:(id,el)=>{const [d,v]=String(id).split("|"),c=kqOf(S).call[d];if(!c||c.k!=="word"||c.kept===0||c.kept===1||d>today())return;burst(el);change(()=>{const K=kqMe();K.call={...K.call,[d]:{...c,kept:+v?1:0,ka:Date.now()}}},"Answered · +5")},
   kqBD:(_,el)=>{const v=kqDraft(el);v.bd=!v.bd;kqRedraw(el)},
   kqEdit:d=>{const x=kqOf(S).n[d];ui.kq={d,...(x||{}),today:tab==="today"};render()},
   kqCancel:()=>{ui.kq=null;render()},
   kqSkip:d=>{ui.kq=null;change(()=>{kqMe().skip=d})},
-  kqFill:(txt,el)=>{const f=el.closest("form")||el.closest(".kqfield")?.querySelector("form"),inp=f&&f.querySelector("input[name=rule],input[name=area],input[name=r]");if(!inp)return;inp.value=txt;if(el.dataset.h){const r=f.querySelector(`input[name=h][value="${el.dataset.h}"]`);if(r)r.checked=true}inp.focus()},
+  kqFill:(txt,el)=>{const f=el.closest("form")||el.closest(".kqfield")?.querySelector("form"),inp=f&&f.querySelector("input[name=rule],input[name=area],input[name=r],input[name=act]");if(!inp)return;inp.value=txt;if(el.dataset.h){const r=f.querySelector(`input[name=h][value="${el.dataset.h}"]`);if(r)r.checked=true}inp.focus()},
   kqArea:()=>{ui.kqArea=!ui.kqArea;render()},kqNext:()=>{ui.kqNext=!ui.kqNext;render()},kqReinsE:()=>{ui.kqReins=!ui.kqReins;render()},kqBetE:()=>{ui.kqBet=!ui.kqBet;render()},
   kqSelf:()=>{ui.kqSelf=true;render()},kqGiveE:()=>{ui.kqGive=!ui.kqGive;render()},kqDebE:()=>{ui.kqDeb=true;render()},
   kqPause:()=>change(()=>{kqMe().pause={start:Date.now()}}),
@@ -3513,8 +3838,12 @@ Object.assign(FORMS,{
   kqNight:f=>{const v=ui.kq&&ui.kq.d===f.d?ui.kq:null;if(!v||!v.s||!v.g)return;const d=f.d,line=String(f.line||"").trim().slice(0,160),was=!!kqOf(S).n[d];
     const el=document.querySelector(`[data-kqbox="${d}"] button.go`);if(el)burst(el,true);
     change(()=>{const K=kqMe();K.n[d]={s:v.s,g:v.g,...(v.h===0||v.h===1?{h:v.h}:{}),...(v.t===0||v.t===1?{t:v.t}:{}),...(line?{line}:{}),at:Date.now()};if(v.bd&&K.bet[d])K.bet[d]={...K.bet[d],done:Date.now()}});ui.kq=null;
-    const K=kqOf(S),st=kqStreakAt(K,d),bonus=(K.n[d].h===1?5*kqMult(st)*(kqDayOfSeason(d)>=13?2:1):0)+(v.bd?10:0)+(K.n[d].t===1?10:0);if(!was)toast(`Checked in · +${10+bonus}${st>1?` · 🔥 ${st} nights`:""}`);render()},
-  kqArea:f=>{ui.kqArea=false;kqSetW(kqWeekOf(today()),W=>{W.area=f.area.trim().slice(0,80)})},
+    const K=kqOf(S),st=kqStreakAt(K,d),bonus=(K.n[d].h===1?5*kqMult(st)*kqRnX(d):0)+(v.bd?10:0)+(K.n[d].t===1?10:0);if(!was)toast(kqIsWk(d)?"Saved to your journal":`Checked in · +${10+bonus}${st>1?` · 🔥 ${st} nights`:""}`);render()},
+  kqCallF:f=>{const t=today(),h=new Date().getHours(),early=h>=dayStartH()&&h<12,d=f.d;if(!((d===t&&early)||(d===addDays(t,1)&&!early))||!KQ_CK[f.k])return;
+    let v=String(f.v||"").trim();if(f.k==="study"||f.k==="todo"){v=Math.round(+v);if(!(v>0))return}else if(f.k==="bed"){if(kqBm(v)==null)return}else if(f.k==="word"){v=v.slice(0,100);if(!v)return}else v=1;
+    const was=!!kqOf(S).call[d];ui.kqCallE=null;ui.kqCk=null;change(()=>{const K=kqMe();K.call={...K.call,[d]:{k:f.k,v,...(f.k==="study"&&f.sub&&subjOf(S,f.sub)?{sub:f.sub}:{}),at:Date.now()}}},was?"Call changed":f.k==="word"?"Called. Tonight you just say if you kept it.":"Called. The app checks it against your logs.")},
+  kqAct:f=>{ui.kqAct=false;kqSetW(kqWeekOf(today()),W=>{W.act=String(f.act||"").trim().slice(0,120)})},
+  kqArea:f=>{ui.kqArea=false;kqSetW(kqWeekOf(today()),W=>{W.area=f.area.trim().slice(0,80);if(!W.aAt)W.aAt=Date.now()})},
   kqNext:f=>{ui.kqNext=false;kqSetW(addDays(kqWeekOf(today()),7),W=>{W.area=f.area.trim().slice(0,80)})},
   kqReins:f=>{ui.kqReins=false;kqSetW(kqWeekOf(today()),W=>{W.reins=String(f.r||"").trim().slice(0,60);W.horse=KQ_H.some(h=>h[0]===f.h)?f.h:""})},
   kqBet:f=>{ui.kqBet=false;change(()=>{const K=kqMe(),t=today();K.bet[t]={t:String(f.t||"").trim().slice(0,100),...(K.bet[t]&&K.bet[t].done?{done:K.bet[t].done}:{})}},"Bet placed. "+(kqBud()?firstName(kqBud())+" verifies it.":""))},
@@ -3538,39 +3867,51 @@ render();
 (()=>{
   if(!window.firebase||String(FIREBASE_CONFIG.apiKey).startsWith("PASTE")){authReady=true;document.getElementById("main").innerHTML=`<section class="card"><h2>Setup needed</h2><p>Paste your Firebase config at the top of index.html.</p></section>`;return}
   firebase.initializeApp(FIREBASE_CONFIG);
-  const fdb=firebase.firestore();try{fdb.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
-  const subs={};
+  /* Offline cache for one tab only. With synchronizeTabs, every tab shared the one connection of a "primary" tab, and a phone
+     that froze that tab in the background left the tab you were looking at with no updates. A second tab now runs
+     without the cache (enablePersistence fails there) but with its own connection. */
+  const fdb=firebase.firestore();try{fdb.enablePersistence().catch(()=>{})}catch(e){}
+  const subs={};let offs=[];LIVE.fdb=fdb;
+  const unlistenAll=()=>{offs.forEach(f=>{try{f()}catch(e){}});offs=[];for(const k in subs){try{subs[k]()}catch(e){}delete subs[k]}};
   firebase.auth().onAuthStateChanged(async u=>{
     authReady=true;authUser=u;bdPrev=false;bdHer=null;try{bdClose();bdAmbStop()}catch(e){}
+    unlistenAll();LIVE.relisten=null;
     if(!u){me=null;render();return}
-    me=u.uid;KEY="duoTracker.v1."+me;rfLoad();rlLoad();bdHer=null;bdBoxNote="";bdWho(u.email).then(async v=>{await bdOpenBox(u.email,v?BD.box:BD.box2);if(me!==u.uid)return;bdHer=v;bdCheck();bdHash()});
+    me=u.uid;KEY="duoTracker.v1."+me;pplReady=false;pplIds.clear();rfLoad();rlLoad();bdHer=null;bdBoxNote="";bdWho(u.email).then(async v=>{await bdOpenBox(u.email,v?BD.box:BD.box2);if(me!==u.uid)return;bdHer=v;bdCheck();bdHash()});
     try{S=fix(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=blank()}
     names[me]=u.displayName||"";render();
     try{
       const wait=setTimeout(()=>{setSync("Can't reach sync yet, still trying");if(loading){loading=false;render()}},10000);
       const mine=await fdb.collection("people/"+me+"/parts").get();clearTimeout(wait);
-      db=fdb;fdb.doc("people/"+me).set({name:S.nick||authUser?.displayName||"",photo:authUser?.photoURL||"",email:authUser?.email||""},{merge:true}).catch(()=>{});try{rfListen();rlCheck()}catch(e){}try{chatListen()}catch(e){}
+      db=fdb;fdb.doc("people/"+me).set({name:S.nick||authUser?.displayName||"",photo:authUser?.photoURL||"",email:authUser?.email||""},{merge:true}).catch(()=>{});try{rlCheck()}catch(e){}
       mine.docs.forEach(x=>{if(x.id!=="chat")written[x.id]=x.data().json});
       const R=assemble(mine.docs),ru=R?(R.updated||0):0,lu=S.updated||0;
       if(!R){if(lu)flush()}
       else if(lu>ru&&getBase()===ru){flush()}
       else if(lu>ru){keepCopy(S,"Unsynced changes on this device");S=R;setBase(ru);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setTimeout(()=>toast("This device had old changes that never synced. Loaded your synced data and kept a copy in Settings → Backups."),500)}
       else{S=R;setBase(ru);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-      loading=false;setSync("Synced");render();
-      fdb.collection("people/"+me+"/parts").onSnapshot(ps=>{
+      loading=false;setSync("Synced");render();liveOk();
+      const uid=me,listenAll=()=>{if(me!==uid)return;
+      try{offs.push(rfListen())}catch(e){}try{offs.push(chatListen())}catch(e){}
+      /* tells the header the truth: fromCache means Firestore thinks it's offline */
+      offs.push(fdb.doc("people/"+me).onSnapshot({includeMetadataChanges:true},d=>{if(d.metadata.fromCache){if(/^(Synced|Refreshing…)$/.test(document.getElementById("sync").textContent))setSync(navigator.onLine===false?"Offline, showing saved data":"Reconnecting…")}else{liveOk();if(/^(Reconnecting…|Offline, showing saved data|Can't reach sync)/.test(document.getElementById("sync").textContent))setSync(saving||saveT?"Saving…":"Synced")}},liveErr));
+      offs.push(fdb.collection("people/"+me+"/parts").onSnapshot(ps=>{
         if(ps.metadata&&ps.metadata.hasPendingWrites)return;
         const X=assemble(ps.docs);if(!X||saving||saveT||(X.updated||0)<=(S.updated||0))return;
         ps.docs.forEach(x=>{if(x.id!=="chat")written[x.id]=x.data().json});S=X;setBase(X.updated);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();
-      },()=>{});
-      fdb.collection("people").onSnapshot(snap=>{
+      },liveErr));
+      offs.push(fdb.collection("people").onSnapshot(snap=>{
+        pplIds.clear();snap.docs.forEach(p=>pplIds.add(p.id));if(!snap.metadata.fromCache&&!pplReady){pplReady=true;if(["today","reflect"].includes(tab))setTimeout(render,0)}
         let mv=false;snap.docs.forEach(p=>{try{if(moveSeen(p,p.data()||{}))mv=true}catch(e){}});
         for(const w in movedTo)if(w!==me&&subs[w]){subs[w]();subs[w]=()=>{}}
         if(mv)render();
-        snap.docs.forEach(p=>{if(movedTo[p.id]&&p.id!==me){if(!subs[p.id])subs[p.id]=()=>{};return}const d=p.data()||{};if(d.name)names[p.id]=d.name;if(typeof d.email==="string"&&d.email.includes("@"))mails[p.id]=d.email.split("@")[0];try{presTake(p)}catch(e){}if(p.id===me||subs[p.id])return;
-          subs[p.id]=fdb.collection("people/"+p.id+"/parts").onSnapshot(ps=>{const ch=ps.docChanges(),c=ch.find(x=>x.doc.id==="chat");if(c){try{chatIn(p.id,c.type==="removed"?null:c.doc)}catch(e){}if(ch.length===1&&buddies[p.id])return}else if(!CHAT[p.id])CHAT[p.id]={m:[],read:0};const X=assemble(ps.docs)||(ps.docs.length?fix(blank()):null);if(X){const fresh=!buddies[p.id];buddies[p.id]=X;takeDuoLogs();const lk=JSON.stringify(mgLock(X,p.id)),lkCh=lk!==(chatLockKey[p.id]||"null");chatLockKey[p.id]=lk;if(["today","duo"].includes(tab)||(fresh&&tab==="sleep")||(tab==="chat"&&!peek&&(fresh||lkCh))||(tab==="dharma"&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))))render()}},()=>{});
+        snap.docs.forEach(p=>{if(movedTo[p.id]&&p.id!==me){if(!subs[p.id])subs[p.id]=()=>{};oldChat(p.id);return}const d=p.data()||{};if(d.name)names[p.id]=d.name;if(typeof d.email==="string"&&d.email.includes("@"))mails[p.id]=d.email.split("@")[0];try{presTake(p)}catch(e){}if(p.id===me||subs[p.id])return;
+          subs[p.id]=fdb.collection("people/"+p.id+"/parts").onSnapshot(ps=>{const ch=ps.docChanges(),c=ch.find(x=>x.doc.id==="chat");if(c){try{chatIn(p.id,c.type==="removed"?null:c.doc)}catch(e){}if(ch.length===1&&buddies[p.id])return}else if(!CHAT[p.id])CHAT[p.id]={m:[],read:0};const X=assemble(ps.docs)||(ps.docs.length?fix(blank()):null);if(X){const fresh=!buddies[p.id];buddies[p.id]=X;takeDuoLogs();const lk=JSON.stringify(mgLock(X,p.id)),lkCh=lk!==(chatLockKey[p.id]||"null");chatLockKey[p.id]=lk;if(["today","duo"].includes(tab)||(fresh&&tab==="sleep")||(tab==="chat"&&!peek&&(fresh||lkCh))||(tab==="dharma"&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))))render()}},e=>{if(e&&e.code==="permission-denied")return;delete subs[p.id];liveErr(e)});
         });
         presPaint();
-      },()=>{});
+      },liveErr));
+      };
+      LIVE.relisten=()=>{if(me!==uid)return;unlistenAll();listenAll()};listenAll();
       presWrite(true);
     }catch(e){loading=false;if(e&&e.code==="permission-denied"){denied=true;S=blank()}render();setSync(e&&e.code==="permission-denied"?"This Google account isn't allowed. Ask Arjun to add it.":"Saved on this device, sync failed")}
   });
