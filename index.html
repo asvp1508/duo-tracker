@@ -133,6 +133,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @keyframes tdot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
 .pres{font-size:12px;font-weight:600;color:var(--mute)}.pres.on{color:var(--ok)}.pres.on.refl{color:var(--blue)}.pres:empty{display:none}
 .pdot.on.refl{background:var(--blue);animation:none}
+.rfwarn{border:1px solid var(--warn)}.rfwarn b{display:block}
 .reflnote{font-size:13px;font-weight:600;color:var(--blue);padding:2px 4px;margin:-4px 0 10px}.reflnote[hidden]{display:none}
 .who{display:flex;align-items:center;gap:10px}
 .side button{position:relative}.nbadge{position:absolute;top:4px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:var(--on);font:800 11px/18px Manrope,sans-serif;padding:0 5px;text-align:center}.nbadge:empty{display:none}
@@ -504,6 +505,7 @@ body.rlocked{overflow:hidden}body.rlocked #toast{display:none!important}
 .rlock{text-align:center;width:100%;max-width:440px;padding-top:28px;padding-bottom:24px}.rlbrand{font-weight:800;font-size:15px;color:var(--mute);margin-bottom:14px;letter-spacing:.02em}
 .rlock .rlicon{font-size:40px;line-height:1;margin-bottom:8px}.rlock h2{margin:0 0 6px}
 .rlform{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}.rlform input{flex:1 1 200px;max-width:280px;text-align:center;font-size:18px;letter-spacing:.12em}
+.rlabc{display:block;margin:10px auto 0;font-size:13px!important;font-weight:500!important;opacity:.7}
 .rlset{flex-direction:column;align-items:center}.rlset input{width:100%;max-width:280px;flex:none}
 .rlerr{color:var(--late,#fb7185);font-weight:700;margin:10px 0 0}.rlfoot{margin-top:16px;font-size:13px}
 .linkb{background:none;border:0;padding:0;min-height:0;color:var(--blue);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
@@ -802,20 +804,55 @@ function rfLoad(){RF=lsGet(".refl",null)||{};RF.e=RF.e||{};RF.dirty=RF.dirty||{}
 const rfStore=()=>lsSet(".refl",RF);
 const rfCol=()=>db.collection("people/"+me+"/private");
 const rfHas=x=>!!(x&&!x.del&&(x.mood||String(x.went||"").trim()||String(x.change||"").trim()||String(x.text||"").trim()));
-function rfMsg(){const n=Object.keys(RF.dirty).length;return rfState==="rules"?"Saved on this device only. Private syncing needs a one-time Firebase rules update.":rfState==="off"?"Saved on this device. It syncs when you're back online.":n?"Saving…":"Saved privately"}
+function rfMsg(){const n=Object.keys(RF.dirty).length;if(n&&rfStuck().length&&rfState!=="rules")return "Not in your account yet, only on this device. Trying again…";return rfState==="rules"?"Saved on this device only. Private syncing needs a one-time Firebase rules update.":rfState==="off"?"Saved on this device. It syncs when you're back online.":n?"Saving…":"Saved privately"}
 function rfMark(){const el=document.getElementById("rfMark");if(el)el.textContent=rfMsg()}
 function rfEdit(d,f,v){const x=RF.e[d]=RF.e[d]&&!RF.e[d].del?RF.e[d]:{date:d};x[f]=v;x.updated=Date.now();RF.dirty[d]=1;rfStore();rfMark();clearTimeout(rfT);rfT=setTimeout(rfFlush,1200)}
+/* A write that never gets an answer (phone froze, connection died quietly) used to keep rfBusy on for good, so every
+   later entry just waited behind it and never went out. Now each write gives up after 20s and the whole flush tries
+   again in 30s (writing the same entry twice is harmless). Anything still unsent after a few minutes shows a warning. */
 async function rfFlush(){
-  if(!db||!me)return;if(rfBusy){clearTimeout(rfT);rfT=setTimeout(rfFlush,800);return}rfBusy=true;
+  if(!db||!me)return;if(rfBusy){clearTimeout(rfT);rfT=setTimeout(rfFlush,800);return}rfBusy=true;const uid0=me,R=RF;
   try{
-    for(const d of Object.keys(RF.dirty)){const x=RF.e[d],u=x&&x.updated,ref=rfCol().doc("r-"+d);
-      if(rfHas(x))await ref.set({date:d,mood:x.mood||"",went:x.went||"",change:x.change||"",text:x.text||"",updated:u});else await ref.delete();
-      if(RF.e[d]===x&&(!x||x.updated===u)){delete RF.dirty[d];if(!rfHas(x))delete RF.e[d]}
+    for(const d of Object.keys(R.dirty)){if(me!==uid0)break;const x=R.e[d],u=x&&x.updated,ref=db.collection("people/"+uid0+"/private").doc("r-"+d);
+      await liveWait(rfHas(x)?ref.set({date:d,mood:x.mood||"",went:x.went||"",change:x.change||"",text:x.text||"",updated:u}):ref.delete(),2e4);
+      if(R.e[d]===x&&(!x||x.updated===u)){delete R.dirty[d];if(!rfHas(x))delete R.e[d]}
     }
-    rfState="";
-  }catch(e){rfState=e&&e.code==="permission-denied"?"rules":"off"}
-  rfStore();rfBusy=false;rfMark();
+    if(R===RF)rfState="";
+  }catch(e){if(R===RF)rfState=e&&e.code==="permission-denied"?"rules":"off";clearTimeout(rfT);rfT=setTimeout(rfFlush,3e4)}
+  rfBusy=false;if(R!==RF||me!==uid0)return;rfStore();rfMark();const was=rfStuckN;if(tab==="today"&&!peek&&rfStuck().length!==was)render();
 }
+setInterval(()=>{if(db&&me&&!rfBusy&&Object.keys(RF.dirty).length)rfFlush()},6e4);
+/* entries this device still hasn't got into your account, a few minutes after you wrote them */
+let rfStuckN=0;
+function rfStuck(){const n=Date.now(),l=Object.keys(RF.dirty).filter(d=>rfHas(RF.e[d])&&n-(RF.e[d].updated||0)>18e4).sort();rfStuckN=l.length;return l}
+function rfStuckCard(){
+  if(peek)return "";const l=rfStuck();if(!l.length)return "";
+  return `<div class="card wide rfwarn" role="alert"><b>🪷 Your reflection${l.length>1?"s":""} for ${esc(l.map(niceDate).join(", "))} ${l.length>1?"haven't":"hasn't"} reached your account yet</b><p class="mute" style="margin:4px 0 10px">${rfState==="rules"?"Your account was refused permission to save it.":"This device couldn't get it through."} It's safe on this device, so don't clear the browser or sign out here. Keep the app open while online and tap Try again.</p><button class="go" data-act="rfRetry">Try again</button></div>`;
+}
+/* Reflections an earlier Google account left on this device (written there but never in your restore, e.g. on the day you
+   moved). Only offered when this account's data came from that account (they share item ids, which are random), so
+   someone else who once signed in on this device can't pull another person's reflections into theirs. */
+const pplIds=new Set();let pplReady=false;
+function rfStray(){
+  if(!me||!pplReady||loading)return [];const out=[],done=lsGet(".strayDone",{}),mine=sIds(S);if(mine.size<3)return out;
+  let keys=[];try{keys=Object.keys(localStorage)}catch(e){return out}
+  keys.forEach(k=>{const m=/^duoTracker\.v1\.([^.]+)\.refl$/.exec(k);if(!m||m[1]===me)return;const u=m[1];
+    if(pplIds.has(u)&&movedTo[u]!==me)return;
+    const v=lsGetRaw(k),es=v&&v.e?Object.values(v.e).filter(x=>rfHas(x)&&/^\d{4}-\d\d-\d\d$/.test(x.date||"")):[];
+    const fresh=es.filter(x=>{const l=RF.e[x.date];return (+x.updated||0)>(+done[u]||0)&&(!rfHas(l)||(+x.updated||0)>(+l.updated||0))});
+    if(!fresh.length)return;
+    let old=null;try{old=JSON.parse(localStorage.getItem("duoTracker.v1."+u))}catch(e){}
+    const o=sIds(old||{});let same=0;o.forEach(i=>{if(mine.has(i))same++});if(same<3)return;
+    out.push({u,e:fresh.sort((a,b)=>a.date<b.date?-1:1)});
+  });
+  return out;
+}
+function sIds(X){const s=new Set();for(const k in X){const a=X[k];if(Array.isArray(a))a.forEach(o=>{if(o&&typeof o.id==="string"&&o.id.length>=6)s.add(o.id)})}return s}
+function rfStrayCard(){
+  if(peek)return "";const st=rfStray();if(!st.length)return "";const ds=[...new Set(st.flatMap(x=>x.e.map(e=>e.date)))].sort();
+  return `<div class="card wide rfwarn"><b>🪷 Found ${ds.length} reflection${ds.length>1?"s":""} from your old Google account on this device</b><p class="mute" style="margin:4px 0 10px">${esc(ds.map(niceDate).join(", "))}. ${ds.length>1?"They were":"It was"} written on the old account and never made it into this one. Bring ${ds.length>1?"them":"it"} in? ${ds.length>1?"They stay":"It stays"} private to you.</p><div class="row"><button class="go" data-act="rfStrayIn">Bring ${ds.length>1?"them":"it"} in</button><button data-act="rfStrayNo">Not now</button></div></div>`;
+}
+function rfStrayDone(st){const done=lsGet(".strayDone",{});st.forEach(x=>{done[x.u]=Math.max(+done[x.u]||0,...x.e.map(e=>+e.updated||0))});lsSet(".strayDone",done)}
 function rfListen(){
   return rfCol().onSnapshot(ps=>{
     if(ps.metadata&&ps.metadata.hasPendingWrites)return;
@@ -857,19 +894,23 @@ function rlLock(){if(!rlOpen)return;rlOpen=false;rlFresh=false;rlErr="";const ae
 function rlTick(){if(!rlOpen)return;const n=Date.now();if(n-lastAct>RL_IDLE&&!S.timer)return rlLock();if(document.hidden&&rlHid&&n-rlHid>RL_AWAY)return rlLock()}
 setInterval(rlTick,5e3);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)rlHid=Date.now();else{rlTick();rlHid=0}});
+/* passcode fields: digit pad on phones, no autocorrect/caps/autofill. "ABC" swaps to letters (remembered per device) for codes with letters. */
+const rlAbc=()=>{try{return localStorage.getItem(KEY+".rlabc")==="1"}catch(e){return false}};
+const rlPadA=()=>` inputmode="${rlAbc()?"text":"numeric"}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" enterkeyhint="done"`;
+const rlAbcBtn=()=>`<button type="button" class="linkb rlabc" data-act="rlAbc">${rlAbc()?"Use number pad":"Has letters? Use the ABC keyboard"}</button>`;
 function rlView(){
   const can=!!(window.crypto&&crypto.subtle);
   const head=(h,p)=>`<section class="card rlock"><div class="rlbrand">Duo Tracker</div><div class="rlicon" aria-hidden="true">🔒</div><h2>${h}</h2><p class="mute">${p}</p>`;
   const err=rlErr?`<p class="rlerr" role="alert">${esc(rlErr)}</p>`:"";
   if(!can)return head("Duo Tracker needs a newer browser","This browser can't do the passcode check, so the app stays closed here. Try Chrome, Safari or Edge.")+`</section>`;
   if(rlHas()&&!rlFresh){const wait=Math.ceil((rlUntil-Date.now())/1e3);
-    return head("Locked","Type your passcode to open the app.")+`<form class="rlform" data-form="rlUnlock" autocomplete="off"><input type="password" name="code" autocomplete="current-password" placeholder="Passcode" aria-label="Passcode" required${wait>0?" disabled":""}><button class="go"${wait>0?" disabled":""}>Unlock</button></form>${err}${wait>0?`<p class="mute">Too many tries. Wait ${wait}s.</p>`:""}<p class="mute rlfoot">Forgot it? <button class="linkb" data-act="rlForgot">Reset with Google</button> · <button class="linkb" data-act="signout">Sign out</button></p></section>`}
+    return head("Locked","Type your passcode to open the app.")+`<form class="rlform" data-form="rlUnlock" autocomplete="off"><input type="password"${rlPadA()} name="code" placeholder="Passcode" aria-label="Passcode" required${wait>0?" disabled":""}><button class="go"${wait>0?" disabled":""}>Unlock</button></form>${err}${wait>0?`<p class="mute">Too many tries. Wait ${wait}s.</p>`:""}<p class="mute rlfoot">Forgot it? <button class="linkb" data-act="rlForgot">Reset with Google</button> · <button class="linkb" data-act="signout">Sign out</button></p>${rlAbcBtn()}</section>`}
   if(!rlKnown&&!rlFresh){setTimeout(rlCheck,0);return head("Checking your passcode…",rfState==="off"?"You need to be online once on this device so the app can check whether you already set one.":"One moment.")+`</section>`}
-  return head(rlFresh&&rlHas()?"Pick a new passcode":"Set a passcode","You'll type it each time you open the app. It works on every device you sign in on. At least 4 characters: numbers, a word, anything.")+`<form class="rlform rlset" data-form="rlSet" autocomplete="off"><input type="password" name="a" autocomplete="new-password" placeholder="New passcode" aria-label="New passcode" minlength="4" maxlength="64" required><input type="password" name="b" autocomplete="new-password" placeholder="Type it again" aria-label="Type it again" minlength="4" maxlength="64" required><button class="go">Save passcode</button></form>${err}<p class="mute rlfoot">It locks again when you reopen or reload the app, after 15 minutes without a tap (not while a study timer runs), or after 5 minutes in the background. If you forget it, you can reset it by signing in with Google again.</p></section>`;
+  return head(rlFresh&&rlHas()?"Pick a new passcode":"Set a passcode","You'll type it each time you open the app. It works on every device you sign in on. At least 4 digits.")+`<form class="rlform rlset" data-form="rlSet" autocomplete="off"><input type="password"${rlPadA()} name="a" placeholder="New passcode" aria-label="New passcode" minlength="4" maxlength="64" required><input type="password"${rlPadA()} name="b" placeholder="Type it again" aria-label="Type it again" minlength="4" maxlength="64" required><button class="go">Save passcode</button></form>${err}${rlAbcBtn()}<p class="mute rlfoot">It locks again when you reopen or reload the app, after 15 minutes without a tap (not while a study timer runs), or after 5 minutes in the background. If you forget it, you can reset it by signing in with Google again.</p></section>`;
 }
 function rlSettings(){
   if(!rlHas())return `<section class="card"><h2>App passcode</h2><p class="mute" style="margin-top:-6px">Not set yet.</p></section>`;
-  return `<section class="card"><h2>App passcode</h2><p class="mute" style="margin-top:-6px">The app asks for it each time you open it, after 15 minutes idle, or after 5 minutes in the background.</p>${ui.rlChg?`<form style="display:grid;gap:8px" data-form="rlChange" autocomplete="off"><input type="password" name="cur" autocomplete="current-password" placeholder="Current passcode" aria-label="Current passcode" required><input type="password" name="a" autocomplete="new-password" placeholder="New passcode" aria-label="New passcode" minlength="4" maxlength="64" required><input type="password" name="b" autocomplete="new-password" placeholder="New passcode again" aria-label="New passcode again" minlength="4" maxlength="64" required><div class="row"><button class="go">Change passcode</button><button type="button" data-act="rlChg">Cancel</button></div></form>${rlErr&&ui.rlChg?`<p class="rlerr" role="alert">${esc(rlErr)}</p>`:""}`:`<div class="row"><button data-act="rlChg">Change passcode</button><button data-act="rlLockNow">Lock now</button></div>`}<p class="mute">Forgot it? Tap "Reset with Google" on the lock screen.</p></section>`;
+  return `<section class="card"><h2>App passcode</h2><p class="mute" style="margin-top:-6px">The app asks for it each time you open it, after 15 minutes idle, or after 5 minutes in the background.</p>${ui.rlChg?`<form style="display:grid;gap:8px" data-form="rlChange" autocomplete="off"><input type="password"${rlPadA()} name="cur" placeholder="Current passcode" aria-label="Current passcode" required><input type="password"${rlPadA()} name="a" placeholder="New passcode" aria-label="New passcode" minlength="4" maxlength="64" required><input type="password"${rlPadA()} name="b" placeholder="New passcode again" aria-label="New passcode again" minlength="4" maxlength="64" required><div class="row"><button class="go">Change passcode</button><button type="button" data-act="rlChg">Cancel</button></div>${rlAbcBtn()}</form>${rlErr&&ui.rlChg?`<p class="rlerr" role="alert">${esc(rlErr)}</p>`:""}`:`<div class="row"><button data-act="rlChg">Change passcode</button><button data-act="rlLockNow">Lock now</button></div>`}<p class="mute">Forgot it? Tap "Reset with Google" on the lock screen.</p></section>`;
 }
 function downloadBackup(){
   const c=CHAT[me]||{},chat={m:c.m||[],read:c.read||0,clr:c.clr||0,uns:c.uns||0};
@@ -2095,7 +2136,7 @@ V.today=()=>{
   const shorts=[[top?"startStudy":"", top?top.s.id:"", "play", top?"Study "+top.s.name:"Study"],["", "food","food","Log food"],["","gym","gym","Log a set"],["","sleep","sleep","Log sleep"],["","todo","todo","Add to-do"],["","reflect","reflect","Reflect"],["water","","drop","+1 water"]];
   const mem=id=>{const X=id===me?S:buddies[id],live=!!X.timer;return `<button class="mem" ${id===me?'data-tab="settings"':`data-act="peek" data-id="${esc(id)}"`}><span class="av${id===me?"":" b"}${live?" live":""}">${initial(id)}${id===me?"":pdot(id)}</span>${esc(id===me?"You":firstName(id))}${id===me?"":`<small class="pres" data-pres="${esc(id)}"></small>`}<small>${live?esc(timerLabel(X,X.timer)):"🔥 "+topStreak(X)+" · "+fmtDur(studyMs(X,1))}</small></button>`};
   const unread=chatOff()||myLock()?0:chatUnread();
-  return `${bdCard()}${careCard()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
+  return `${rfStuckCard()}${rfStrayCard()}${bdCard()}${careCard()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
   ${!Object.values(movedTo).includes(me)&&!S.subjects.length&&!S.time.length&&!S.sleep.length&&!S.food.length?`<div class="card row"><span class="grow">New Google account? If you used Duo Tracker on another Gmail, bring everything over: Settings → Backups → <b>Restore from file</b> with the backup you downloaded there.</span><button class="go" data-tab="settings">Open Settings</button></div>`:""}
   ${S.updated&&Date.now()-lsGet(".lastDownload",0)>14*864e5&&S.subjects.length+S.skills.length+S.food.length>3?`<div class="card row"><span class="grow">It's been a while since your last backup file.</span><button data-act="download">Download backup</button></div>`:""}
   ${S.gcalOn&&gPending()?`<div class="card row"><span class="grow">${gPending()} date${gPending()>1?"s":""} not in Google Calendar yet.</span><button class="go" data-act="gsync">Sync now</button></div>`:""}
@@ -2298,7 +2339,7 @@ V.reflect=()=>{
   const emo=e=>e&&e.mood&&MOODS[+e.mood-1]?MOODS[+e.mood-1][1]:"";
   const snip=e=>{const s=[e.went,e.change,e.text].map(v=>String(v||"").trim()).find(Boolean)||"";return s.length>90?s.slice(0,90)+"…":s};
   const ta=(f,q,ph,rows)=>`<label class="rq">${q}<textarea data-f="${f}" data-rf="${f}" rows="${rows}" maxlength="5000" placeholder="${ph}">${esc(x[f]||"")}</textarea></label>`;
-  return `<section class="card wide refl" data-item="refl"><div class="row"><h2 class="grow" style="margin:0">${rfDay===t?"Today":esc(niceDate(rfDay))}</h2><button data-act="rfDay" data-id="-1" aria-label="Day before">‹</button><input type="date" data-rf="day" value="${rfDay}" max="${t}" aria-label="Pick a day"><button data-act="rfDay" data-id="1" aria-label="Day after"${rfDay>=t?" disabled":""}>›</button></div>
+  return `${rfStrayCard()}<section class="card wide refl" data-item="refl"><div class="row"><h2 class="grow" style="margin:0">${rfDay===t?"Today":esc(niceDate(rfDay))}</h2><button data-act="rfDay" data-id="-1" aria-label="Day before">‹</button><input type="date" data-rf="day" value="${rfDay}" max="${t}" aria-label="Pick a day"><button data-act="rfDay" data-id="1" aria-label="Day after"${rfDay>=t?" disabled":""}>›</button></div>
   <p class="mute lock">🔒 Just for you. This never shows in Duo, and ${esc(bud)} can't open it. While you're on this page ${esc(bud)} only sees that you're reflecting, never what you write.</p>
   <span class="rq">How are you feeling?</span><div class="moods" role="group" aria-label="Mood">${MOODS.map(([v,e,l])=>`<button type="button" data-act="rfMood" data-id="${v}" aria-pressed="${x.mood===v}" class="${x.mood===v?"on":""}"><span aria-hidden="true">${e}</span>${l}</button>`).join("")}</div>
   ${ta("went","How did the day go?","What happened, what felt good, what didn't",3)}
@@ -2886,6 +2927,10 @@ const find=(arr,id)=>S[arr].find(x=>x.id===id);
 const del=(arr,id,msg)=>change(()=>{const it=S[arr].find(x=>x.id===id);if(it&&it.gid)S.gcalDel.push(it.gid);S[arr]=S[arr].filter(x=>x.id!==id)},msg);
 const ACT={
   rlChg:()=>{ui.rlChg=!ui.rlChg;rlErr="";render()},
+  rlAbc:()=>{const on=!rlAbc();try{localStorage.setItem(KEY+".rlabc",on?"1":"0")}catch(e){}
+    const ins=[...document.querySelectorAll('input[type="password"]')];ins.forEach(i=>i.setAttribute("inputmode",on?"text":"numeric"));
+    document.querySelectorAll(".rlabc").forEach(b=>b.textContent=on?"Use number pad":"Has letters? Use the ABC keyboard");
+    const f=ins.find(i=>!i.value)||ins[0];if(f&&!f.disabled){f.blur();setTimeout(()=>f.focus(),30)}},
   rlLockNow:()=>{rlLock()},
   rlForgot:async()=>{if(!confirm("Reset your passcode? You'll sign in with Google again to prove it's you, then pick a new one. Your data stays as it is."))return;
     const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:"select_account",login_hint:authUser?.email||""});
@@ -2960,6 +3005,9 @@ const ACT={
   unpeek:()=>{peek=null;render();scrollTo(0,0)},
   rfDay:id=>{const d=addDays(rfDay,+id);if(d<=today()){rfDay=d;render()}},
   rfOpen:id=>{rfDay=id;render();scrollTo(0,0)},
+  rfRetry:()=>{if(!db||!me)return toast("Get online first");if(navigator.onLine===false)return toast("You're offline. Try again once you're back online.");rfBusy=false;clearTimeout(rfT);toast("Trying again…");rfFlush();liveCheck(true)},
+  rfStrayIn:()=>{const st=rfStray();if(!st.length)return render();const n=rfMerge(st.flatMap(x=>x.e));rfStrayDone(st);render();toast(n?"Brought "+n+" reflection"+(n>1?"s":"")+" into this account":"Nothing new to bring in")},
+  rfStrayNo:()=>{rfStrayDone(rfStray());render()},
   rfAll:()=>{ui.rfAll=true;render()},
   rfMood:id=>{const x=RF.e[rfDay];rfEdit(rfDay,"mood",rfHas(x)&&x.mood===id?"":id);render()},
   rfDel:()=>{if(!confirm("Delete the reflection for "+niceDate(rfDay)+"? This can't be undone."))return;RF.e[rfDay]={date:rfDay,del:true,updated:Date.now()};RF.dirty[rfDay]=1;rfStore();rfFlush();render();toast("Entry deleted")},
@@ -3826,7 +3874,7 @@ render();
     authReady=true;authUser=u;bdPrev=false;bdHer=null;try{bdClose();bdAmbStop()}catch(e){}
     unlistenAll();LIVE.relisten=null;
     if(!u){me=null;render();return}
-    me=u.uid;KEY="duoTracker.v1."+me;rfLoad();rlLoad();bdHer=null;bdBoxNote="";bdWho(u.email).then(async v=>{await bdOpenBox(u.email,v?BD.box:BD.box2);if(me!==u.uid)return;bdHer=v;bdCheck();bdHash()});
+    me=u.uid;KEY="duoTracker.v1."+me;pplReady=false;pplIds.clear();rfLoad();rlLoad();bdHer=null;bdBoxNote="";bdWho(u.email).then(async v=>{await bdOpenBox(u.email,v?BD.box:BD.box2);if(me!==u.uid)return;bdHer=v;bdCheck();bdHash()});
     try{S=fix(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=blank()}
     names[me]=u.displayName||"";render();
     try{
@@ -3850,6 +3898,7 @@ render();
         ps.docs.forEach(x=>{if(x.id!=="chat")written[x.id]=x.data().json});S=X;setBase(X.updated);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();
       },liveErr));
       offs.push(fdb.collection("people").onSnapshot(snap=>{
+        pplIds.clear();snap.docs.forEach(p=>pplIds.add(p.id));if(!snap.metadata.fromCache&&!pplReady){pplReady=true;if(["today","reflect"].includes(tab))setTimeout(render,0)}
         let mv=false;snap.docs.forEach(p=>{try{if(moveSeen(p,p.data()||{}))mv=true}catch(e){}});
         for(const w in movedTo)if(w!==me&&subs[w]){subs[w]();subs[w]=()=>{}}
         if(mv)render();
