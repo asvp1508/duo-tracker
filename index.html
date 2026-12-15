@@ -1784,10 +1784,14 @@ function startBloom(cv,opt){
   const artImg=i=>{if(artImgs[i])return artImgs[i];const k=KART[i],im=new Image();im.decoding="async";if(k.mt)im.style.setProperty("--mt",k.mt);im.alt="";im.draggable=false;im.style.opacity=0;artOp[i]=0;
     im.onload=()=>{if(reduce&&cv.isConnected)draw(0)};
     if(opt.artClass&&document.documentElement.style.colorScheme==="light")unscreen(k.src,u=>{im.src=u});else im.src=k.src;
-    artBox.appendChild(im);artImgs[i]=im;return im};
+    artBox.appendChild(im);artImgs[i]=im;if(artGeo)artPlace(im,i);return im};
+  // every picture is sized and placed the moment it's made, not only when the layout changes. Stages created later in the
+  // session (or all at once after coming back from another tab) used to sit at their natural size in the top-left corner.
+  let artGeo=null;const artPlace=(im,j)=>{const g=artGeo,k=KART[j],f=g.s/k.u;
+    im.style.width=k.w*f+"px";im.style.height=k.h*f+"px";im.style.left=g.bx-k.bx*f+"px";im.style.top=g.by-k.by*f+"px"};
   const ready=im=>im&&im.complete&&im.naturalWidth>0;let artKey="";
   const drift=[];let W=0,H=0,dpr=riseF?1:Math.min(1.5,devicePixelRatio||1),last=0,nextDrift=0,visible=true,mx=0,my=0;
-  const size=()=>{W=box.clientWidth;H=box.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};
+  const size=()=>{const w=box.clientWidth,h=box.clientHeight;if((w<2||h<2)&&W)return;W=w;H=h;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};
   const ro=new ResizeObserver(()=>{size();if(reduce)draw(0)});ro.observe(box);size();
   const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting});io.observe(box);
   // no cursor parallax: Arjun wants the art and stars to sit still (mx/my stay 0)
@@ -1825,11 +1829,12 @@ function startBloom(cv,opt){
   const ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
   function art(cx,cy,R,t){const r=Math.max(0,Math.min(1,riseF()));let i,b;
     if(opt.fullOnly){i=5;b=0}else if(r>=1){i=4;b=0}else{const p=r*4;i=Math.min(3,Math.floor(p));b=ss((p-i-.6)/.4)}
+    // a hidden tab or a backgrounded phone can report a zero-size box: keep the last good layout instead of shrinking to nothing
+    if(W<2||H<2)return !!artGeo;
+    const L=R*2.3*(W<700?1.2:1),s=L/770,bx=cx,by=cy+R*.1,key=Math.round(bx)+","+Math.round(by)+","+s.toFixed(4);
+    if(key!==artKey){artKey=key;artGeo={s,bx,by};artImgs.forEach((im,j)=>{if(im)artPlace(im,j)})}
     const A=artImg(i);if(!opt.fullOnly&&i<4)artImg(i+1);if(!ready(A))return false;
     const B=b>0&&i<4?artImg(i+1):null;if(B&&!ready(B))b=0;
-    const L=R*2.3*(W<700?1.2:1),s=L/770,bx=cx,by=cy+R*.1,key=Math.round(bx)+","+Math.round(by)+","+s.toFixed(4);
-    if(key!==artKey){artKey=key;artImgs.forEach((im,j)=>{if(!im)return;const k=KART[j],f=s/k.u;
-      im.style.width=k.w*f+"px";im.style.height=k.h*f+"px";im.style.left=bx-k.bx*f+"px";im.style.top=by-k.by*f+"px"})}
     // the crossfade only touches opacity, which the browser composites without redrawing the pictures
     artImgs.forEach((im,j)=>{if(!im)return;const o=j===i?1-b:(B&&j===i+1)?b:0;if(Math.abs(o-artOp[j])>.004||(o===0)!==(artOp[j]===0)){artOp[j]=o;im.style.opacity=o.toFixed(3)}});
     artBox.style.transform=`translate3d(${(mx*R*.07).toFixed(1)}px,${(my*R*.035).toFixed(1)}px,0)`;
@@ -2635,7 +2640,7 @@ function themeMaker(){const d=ui.themeDraft;if(!d)return "";const T=customTheme(
   ${cr<2.2||ci<4.5?`<p class="tm-warn">Heads up: ${cr<2.2?"the main accent is hard to see on this background":"text may be hard to read on this background"}. Try a ${T.dark?"brighter":"darker"} colour.</p>`:""}
   <div class="row" style="margin-top:10px"><button class="go" data-act="tmSave">Use my theme</button><button data-act="tmCancel">Cancel</button></div></div>`}
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&(S.theme||"ocean")===k)).join("")}${S.customTheme?themeTile("custom",customTheme(S.customTheme),!ui.themeDraft&&S.theme==="custom"):""}<button class="tile tm-new" data-act="tmOpen"><b>${S.customTheme?"Edit my theme":"Make your own"}</b><span style="display:flex;gap:4px">${["#f472b6","#facc15","#4ade80","#38bdf8","#a78bfa"].map(c=>`<i style="width:18px;height:18px;border-radius:50%;background:${c}"></i>`).join("")}</span><span class="mute" style="font-size:12px">Colour palette</span></button></div>${themeMaker()}</section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Name your duo sees <span class="mute">(blank = your Google name)</span><br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: week-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<p class="mute">App version: lotus-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 <section class="card"><h2>Home page</h2><p class="mute" style="margin-top:-6px">A soft Krishna and lotus glow behind the dots on Today.</p><button data-act="heroK" aria-pressed="${S.heroKrishna!==false}">${S.heroKrishna===false?"Show Krishna on Today":"Hide Krishna on Today"}</button></section><section class="card"><h2>Chat</h2><p class="mute" style="margin-top:-6px">${chatOff()?"Chat is hidden: no tab, no popups, no unread count. Messages still arrive and wait for you.":"Hide the Chat tab, popups and unread count while you focus. Messages still arrive, and you'll see them all when you turn it back on."}</p><div class="row"><button class="${chatOff()?"go":""}" data-act="chatHide" aria-pressed="${chatOff()}">${chatOff()?"Show Chat again":"Hide Chat"}</button></div><p class="mute">Just for you. ${esc(chatWho())} can still text you.</p></section>${rlSettings()}
 <section class="card"><h2>Micro goals</h2><p class="mute" style="margin-top:-6px">When you start studying, the app picks one small goal from your assignment. Chat and its unread count stay hidden till you tick it off.</p><button class="${S.mgOn?"go":""}" data-act="mgToggle" aria-pressed="${!!S.mgOn}">${S.mgOn?"On · turn off":"Turn on"}</button>
  <details class="rules"><summary>When does it unlock?</summary><ol><li>You tick the goal off.</li><li>You hit <b>Unlock anyway</b>. ${esc(capW())} gets a message saying you did.</li><li>You pause, go on a break or stop the timer.</li><li>The focus block runs out (plus 10 minutes), and never more than 2 hours after you set the goal. So a session you forget to stop, or the app closing, can't keep it locked.</li></ol><p class="mute" style="font-size:13px">While it's locked you won't see chat or the unread count. The app suggests the goal from the assignment you're studying for; you can swap or edit it. If ${esc(capW())} tags a message <b>❗ Important</b> (or calls), that one message pops up on your study screen and sits pinned on the lock, but the rest of chat stays locked. They get ${IMP_MAX} Important tags per session.</p><p class="mute" style="font-size:13px">No goal, no lock. It never locks outside a study session. Just for you: ${esc(capW())} turns theirs on for themselves. Calls always work.</p></details></section>
