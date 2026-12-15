@@ -1066,7 +1066,22 @@ const METHODS=[
  {id:"custom",n:"Custom",focus:0,brk:0,d:"Your own focus and break lengths."}];
 function methodOf(id){const m=METHODS.find(x=>x.id===id)||METHODS[0];if(m.id!=="custom")return m;const c=S.customM||{};return {...m,focus:Math.max(5,Math.min(180,+c.f||30)),brk:Math.max(0,Math.min(60,+c.b||5))}}
 const focusMs=t=>methodOf(t&&t.method).focus*6e4;
-let chimeCtx=null;function chime(up){try{chimeCtx=chimeCtx||new (window.AudioContext||window.webkitAudioContext)();const c=chimeCtx,t0=c.currentTime;(up?[523.25,659.25,783.99]:[783.99,659.25]).forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t0+i*.16);g.gain.linearRampToValueAtTime(.12,t0+i*.16+.02);g.gain.exponentialRampToValueAtTime(.001,t0+i*.16+1.1);o.connect(g).connect(c.destination);o.start(t0+i*.16);o.stop(t0+i*.16+1.2)})}catch(e){}}
+/* ---------- Sounds (per device, made with Web Audio so there are no files to load) ----------
+   Browsers only let a page play sound after a tap or key, so the first tap anywhere unlocks it (and plays a silent
+   blip, which is what iPhones need). duoTracker.snd.msg = new chat messages, duoTracker.snd.alert = timers, breaks,
+   check-ins and Canvas. Both default on; "0" turns one off. */
+let chimeCtx=null,sndLast=0;
+const sndOn=k=>{try{return localStorage.getItem("duoTracker.snd."+k)!=="0"}catch(e){return true}};
+function sndCtx(){try{chimeCtx=chimeCtx||new (window.AudioContext||window.webkitAudioContext)();if(chimeCtx.state==="suspended")chimeCtx.resume().catch(()=>{});return chimeCtx}catch(e){return null}}
+function sndUnlock(){const c=sndCtx();if(!c)return;try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}
+  if(c.state==="running")["pointerdown","keydown","touchend"].forEach(ev=>removeEventListener(ev,sndUnlock,true))}
+["pointerdown","keydown","touchend"].forEach(ev=>addEventListener(ev,sndUnlock,true));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&chimeCtx&&chimeCtx.state!=="running")chimeCtx.resume().catch(()=>{})});
+function tones(notes,vol){const c=sndCtx();if(!c)return;const t0=c.currentTime+.02;notes.forEach(([f,at,len])=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t0+at);g.gain.linearRampToValueAtTime(vol,t0+at+.015);g.gain.exponentialRampToValueAtTime(.001,t0+at+len);o.connect(g).connect(c.destination);o.start(t0+at);o.stop(t0+at+len+.05)})}
+/* kind: msg (new text), imp (Important text), alert (check-in / Canvas). force = the Test buttons. */
+function ping(kind,force){if(!force&&!sndOn(kind==="alert"?"alert":"msg"))return;const n=Date.now();if(!force&&n-sndLast<1500)return;sndLast=n;
+  try{if(kind==="imp")tones([[987.77,0,.25],[987.77,.18,.25],[1318.51,.36,.6]],.16);else if(kind==="alert")tones([[659.25,0,.9],[987.77,.12,1]],.11);else tones([[880,0,.22],[1318.51,.09,.45]],.14)}catch(e){}}
+function chime(up,force){if(!force&&!sndOn("alert"))return;try{tones((up?[523.25,659.25,783.99]:[783.99,659.25]).map((f,i)=>[f,i*.16,1.1]),.12)}catch(e){}}
 // Runs every second: ends a focus block on time and starts its break; rings when a break is over.
 function phaseCheck(){const t=S.timer;
   if(t&&t.cat==="Study"&&t.method){const m=methodOf(t.method);if(m.brk&&elapsed()>=m.focus*6e4){const round=t.round||1,long=m.every&&round%m.every===0,end=t.start+m.focus*6e4-(t.acc||0);
@@ -1449,7 +1464,7 @@ function ckDue(){const c=ckCfg();if(c.off||peek||gentle())return [];const cuW=cu
 let ckSeen=new Set();
 function ckTick(){if(!me||loading)return;const d=ckDue(),fresh=d.filter(x=>!ckSeen.has(x.key+(x.k==="water"?x.pace:"")));if(!fresh.length)return;
   fresh.forEach(x=>ckSeen.add(x.key+(x.k==="water"?x.pace:"")));
-  const x=fresh[0];osNotify(x.k==="meal"?x.nm+" check-in":"Water check",x.k==="meal"?"What did you have? Tap to log it in a second.":`You're at ${x.w} of ${x.g} glasses. About ${x.pace} by now.`,"ck");
+  const x=fresh[0];ping("alert");osNotify(x.k==="meal"?x.nm+" check-in":"Water check",x.k==="meal"?"What did you have? Tap to log it in a second.":`You're at ${x.w} of ${x.g} glasses. About ${x.pace} by now.`,"ck");
   const ae=document.activeElement;if(tab==="today"&&!document.getElementById("focus")&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))render()}
 function ckCard(){const d=ckDue();if(!d.length)return "";
   const hid=new Set(S.foodHide||[]),recent=[...new Map(S.food.slice().reverse().map(f=>[foodKey(f.name),f])).entries()].filter(([k])=>k&&!hid.has(k)).map(e=>e[1]).slice(0,5);
@@ -1685,7 +1700,7 @@ async function canvasImport(interactive){
       S.canvasLast=Date.now();
     });
     if(interactive||add||upd)toast(add||upd?`Canvas: ${add} new, ${upd} updated`:"Canvas is up to date");
-    if(fresh.length)osNotify(fresh.length===1?(fresh[0].movedAt&&!fresh[0].newAt?"Due date moved":"New on Canvas"):fresh.length+" Canvas updates",fresh.slice(0,4).map(e=>(e.movedAt&&!e.newAt?"Moved: ":"")+e.title+(e.course?" · "+e.course:"")).join("\n"),"canvas");
+    if(fresh.length){ping("alert");osNotify(fresh.length===1?(fresh[0].movedAt&&!fresh[0].newAt?"Due date moved":"New on Canvas"):fresh.length+" Canvas updates",fresh.slice(0,4).map(e=>(e.movedAt&&!e.newAt?"Moved: ":"")+e.title+(e.course?" · "+e.course:"")).join("\n"),"canvas")}
     canvasErr="";
   }catch(e){canvasErr=e.msg||("Couldn't import from Canvas"+(e&&e.message?": "+e.message:""));if(interactive){toast(canvasErr);render()}}
   finally{canvasBusy=false}
@@ -2062,9 +2077,10 @@ function notifPanel(){const el=document.getElementById("notif");if(!el)return;if
   ${helperOk(S.canvasHelper)||S.canvasCal?"":`<p class="mute" style="padding:0 18px">Canvas isn't connected yet. <button class="linkb" data-act="notifGo" data-id="calendar">Connect it on the Calendar tab</button>.</p>`}
   <div class="nfoot"><label class="row" style="gap:10px;cursor:pointer"><input type="checkbox" data-act="osNotify"${osOn?" checked":""}${"Notification" in window?"":" disabled"}><span class="grow">Pop-up alerts on this device<br><span class="mute" style="font-size:12px">${"Notification" in window?(Notification.permission==="denied"?"Blocked in your browser settings for this site.":"Works while the app is open in a tab, even in the background."):"This browser can't show pop-ups."}</span></span></label></div></aside>`;
   const p=el.querySelector(".npanel");if(p&&!reduce)p.classList.add("in")}
+const chatPop=()=>{try{return localStorage.getItem("duoTracker.osChat")!=="0"}catch(e){return true}};
 const osNotifyOn=()=>{try{return "Notification" in window&&Notification.permission==="granted"&&localStorage.getItem("duoTracker.osNotify")==="1"}catch(e){return false}};
 let swReg=null;try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").then(r=>swReg=r).catch(()=>{})}catch(e){}
-function osNotify(title,body,tag){if(!osNotifyOn()||!document.hidden&&document.hasFocus())return;const o={body,tag:"duo-"+tag,icon:"icons/icon-192.png",badge:"icons/icon-192.png",renotify:true};
+function osNotify(title,body,tag){if(!osNotifyOn()||!document.hidden&&document.hasFocus())return;const o={body,tag:"duo-"+tag,icon:"icons/icon-192.png",badge:"icons/icon-192.png",renotify:true,vibrate:[80,40,80]};
   try{if(swReg&&swReg.showNotification)swReg.showNotification(title,o);else{const n=new Notification(title,o);n.onclick=()=>{focus();n.close()}}}catch(e){}}
 /* Heads-up card on Today: due/overdue items, most urgent first, no repeats. */
 const normT=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]+/g,"");
@@ -2439,9 +2455,12 @@ function chatTake(id,doc){const d=doc&&doc.exists?doc.data()||{}:{};CHAT[id]={m:
 function chatListen(){return chatRef().onSnapshot({includeMetadataChanges:true},d=>{const was=CHAT[me];chatTake(me,d);if(was&&was.server&&!CHAT[me].server)CHAT[me].server=true;chatReady=true;chatPaint()},e=>{chatReady=true;chatPaint();liveErr(e)})}
 function chatIn(id,doc){
   const old=CHAT[id];chatTake(id,doc);
-  if(old&&chatReady&&(tab!=="chat"||document.visibilityState!=="visible")){const top=Math.max(0,...old.m.map(x=>+x.t)),r=(CHAT[me]||{}).read||0,nw=CHAT[id].m.filter(x=>+x.t>top&&+x.t>r);
+  if(old&&chatReady&&id!==me&&buddyIds().includes(id)&&(tab!=="chat"||document.visibilityState!=="visible")){const top=Math.max(0,...old.m.map(x=>+x.t)),r=(CHAT[me]||{}).read||0,nw=CHAT[id].m.filter(x=>+x.t>top&&+x.t>r);
     const lk=myLock(),sh=lk?nw.filter(x=>impFor(lk).some(m=>m.id===x.id)):nw,lx=sh[sh.length-1];
-    if(lx&&!chatOff()&&(tab!=="chat"||lx.u)&&!(lk&&focusOn))toast((lx.u?"❗ Important from ":"💬 ")+firstName(id)+": "+(msgTxt(lx).length>80?msgTxt(lx).slice(0,80)+"…":msgTxt(lx)))}
+    /* While the app sits on its passcode screen, say who wrote but never what. A study lock already hides all but Important. */
+    const tx=lx?(rlOpen?(msgTxt(lx).length>80?msgTxt(lx).slice(0,80)+"…":msgTxt(lx)):"New message"):"";
+    if(lx&&!chatOff()&&(tab!=="chat"||lx.u)&&!(lk&&focusOn))toast((lx.u?"❗ Important from ":"💬 ")+firstName(id)+": "+tx);
+    if(lx&&!chatOff()){ping(lx.u?"imp":"msg");if(chatPop())osNotify((lx.u?"❗ Important from ":"")+firstName(id),sh.length>1&&rlOpen?tx+" (+"+(sh.length-1)+" more)":tx,"chat-"+id)}}
   if(old&&chatReady&&myLock()&&tab==="chat"&&!peek&&CHAT[id].m.length!==old.m.length)render();
   impPop();
   chatPaint();if(tab==="today"&&!peek&&old&&chatUnread()&&!myLock())render();
@@ -2468,7 +2487,7 @@ function impPop(){
   if(old&&old.dataset.id===x.id)return;if(old)old.remove();
   const f=document.getElementById("focus");if(!f)return;const el=document.createElement("div");el.className="imppop";el.id="impPop";el.dataset.id=x.id;el.setAttribute("role","alert");
   el.innerHTML=`<div class="imph">❗ Important from ${esc(firstName(x.from))}<small>${chatTime(x.t)}</small></div><div class="impx">${chatText(msgTxt(x))}</div><div class="row"><span class="grow mute" style="font-size:12.5px">The rest of chat stays locked</span><button class="go" data-act="impOk" data-id="${esc(x.id)}">Got it</button></div>`;
-  f.appendChild(el);try{chime(false)}catch(e){}try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}
+  f.appendChild(el);ping("imp");try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}
 const MG_MAX=120*6e4,MG_CAP_TXT="or till this focus block runs out (2 hours at most)";
 function focusMinOf(X,t){if(t&&t.method==="custom"){const c=X.customM||{};return Math.max(5,Math.min(180,+c.f||30))}return (METHODS.find(m=>m.id===(t&&t.method))||METHODS[0]).focus}
 function mgLock(X,id){if(!X||!X.mgOn||X.chatOff)return null;const g=X.sess&&X.sess.mg,t=X.timer;
@@ -2650,9 +2669,21 @@ function themeMaker(){const d=ui.themeDraft;if(!d)return "";const T=customTheme(
   return `<div class="tmaker"><h3 style="margin:0 0 4px">Make your own</h3><p class="mute" style="margin:0 0 10px">Pick three colours. The app works out the rest and shows it live on this page.</p>${pick("bg","Background")}${pick("acc","Main accent")}${pick("acc2","Second accent")}
   ${cr<2.2||ci<4.5?`<p class="tm-warn">Heads up: ${cr<2.2?"the main accent is hard to see on this background":"text may be hard to read on this background"}. Try a ${T.dark?"brighter":"darker"} colour.</p>`:""}
   <div class="row" style="margin-top:10px"><button class="go" data-act="tmSave">Use my theme</button><button data-act="tmCancel">Cancel</button></div></div>`}
+/* Settings: Sounds & alerts (all per device, kept in localStorage) */
+function sndCard(){const N="Notification" in window,perm=N?Notification.permission:"",ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),inst=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  const box=(act,on,label,dis,id)=>`<label class="row" style="gap:10px;margin:8px 0"><input type="checkbox" data-act="${act}"${id?` data-id="${id}"`:""}${on?" checked":""}${dis?" disabled":""} style="width:20px;height:20px;accent-color:var(--red)"><span class="grow">${label}</span></label>`;
+  const why=!N?(ios&&!inst?"On iPhone, pop-ups only work once the app is on your Home Screen: Share → Add to Home Screen, then open it from there and turn this on.":"This browser can't show pop-ups. Sounds still work."):perm==="denied"?"Pop-ups are blocked for this site. Allow them in the site settings (the icon left of the address bar, or Settings → Notifications on a phone), then turn this on again.":"";
+  return `<section class="card"><h2>Sounds and alerts</h2><p class="mute" style="margin-top:-6px">Just for this device. Works while the app is open, even in a background tab. If the app is fully closed, nothing can ring.</p>
+  ${box("sndT",sndOn("msg"),"Sound for new messages from "+esc(chatWho()),0,"msg")}
+  ${box("sndT",sndOn("alert"),"Sound when a focus round or break ends, check-ins and new Canvas items",0,"alert")}
+  ${box("osNotify",osNotifyOn(),"Pop-up alerts on this device",!N)}
+  ${osNotifyOn()?box("osChat",chatPop(),"Include new messages in pop-ups"):""}
+  ${why?`<p class="mute" style="font-size:13px">${why}</p>`:""}
+  <p class="mute" style="font-size:13px">Study lock still wins: while chat is locked only Important messages ring. When the app is on its passcode screen, pop-ups say who wrote but not what. Phone on silent? The sound follows your phone's volume and ringer.</p>
+  <div class="row"><button data-act="sndTest" data-id="msg">Test message sound</button><button data-act="sndTest" data-id="alert">Test alert sound</button>${osNotifyOn()?`<button data-act="osTest">Test pop-up</button>`:""}</div></section>`}
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&(S.theme||"ocean")===k)).join("")}${S.customTheme?themeTile("custom",customTheme(S.customTheme),!ui.themeDraft&&S.theme==="custom"):""}<button class="tile tm-new" data-act="tmOpen"><b>${S.customTheme?"Edit my theme":"Make your own"}</b><span style="display:flex;gap:4px">${["#f472b6","#facc15","#4ade80","#38bdf8","#a78bfa"].map(c=>`<i style="width:18px;height:18px;border-radius:50%;background:${c}"></i>`).join("")}</span><span class="mute" style="font-size:12px">Colour palette</span></button></div>${themeMaker()}</section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Name your duo sees <span class="mute">(blank = your Google name)</span><br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: week-3 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
-<section class="card"><h2>Home page</h2><p class="mute" style="margin-top:-6px">A soft Krishna and lotus glow behind the dots on Today.</p><button data-act="heroK" aria-pressed="${S.heroKrishna!==false}">${S.heroKrishna===false?"Show Krishna on Today":"Hide Krishna on Today"}</button></section><section class="card"><h2>Chat</h2><p class="mute" style="margin-top:-6px">${chatOff()?"Chat is hidden: no tab, no popups, no unread count. Messages still arrive and wait for you.":"Hide the Chat tab, popups and unread count while you focus. Messages still arrive, and you'll see them all when you turn it back on."}</p><div class="row"><button class="${chatOff()?"go":""}" data-act="chatHide" aria-pressed="${chatOff()}">${chatOff()?"Show Chat again":"Hide Chat"}</button></div><p class="mute">Just for you. ${esc(chatWho())} can still text you.</p></section>${rlSettings()}
+<p class="mute">App version: sound-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+${sndCard()}<section class="card"><h2>Home page</h2><p class="mute" style="margin-top:-6px">A soft Krishna and lotus glow behind the dots on Today.</p><button data-act="heroK" aria-pressed="${S.heroKrishna!==false}">${S.heroKrishna===false?"Show Krishna on Today":"Hide Krishna on Today"}</button></section><section class="card"><h2>Chat</h2><p class="mute" style="margin-top:-6px">${chatOff()?"Chat is hidden: no tab, no popups, no unread count. Messages still arrive and wait for you.":"Hide the Chat tab, popups and unread count while you focus. Messages still arrive, and you'll see them all when you turn it back on."}</p><div class="row"><button class="${chatOff()?"go":""}" data-act="chatHide" aria-pressed="${chatOff()}">${chatOff()?"Show Chat again":"Hide Chat"}</button></div><p class="mute">Just for you. ${esc(chatWho())} can still text you.</p></section>${rlSettings()}
 <section class="card"><h2>Micro goals</h2><p class="mute" style="margin-top:-6px">When you start studying, the app picks one small goal from your assignment. Chat and its unread count stay hidden till you tick it off.</p><button class="${S.mgOn?"go":""}" data-act="mgToggle" aria-pressed="${!!S.mgOn}">${S.mgOn?"On · turn off":"Turn on"}</button>
  <details class="rules"><summary>When does it unlock?</summary><ol><li>You tick the goal off.</li><li>You hit <b>Unlock anyway</b>. ${esc(capW())} gets a message saying you did.</li><li>You pause, go on a break or stop the timer.</li><li>The focus block runs out (plus 10 minutes), and never more than 2 hours after you set the goal. So a session you forget to stop, or the app closing, can't keep it locked.</li></ol><p class="mute" style="font-size:13px">While it's locked you won't see chat or the unread count. The app suggests the goal from the assignment you're studying for; you can swap or edit it. If ${esc(capW())} tags a message <b>❗ Important</b> (or calls), that one message pops up on your study screen and sits pinned on the lock, but the rest of chat stays locked. They get ${IMP_MAX} Important tags per session.</p><p class="mute" style="font-size:13px">No goal, no lock. It never locks outside a study session. Just for you: ${esc(capW())} turns theirs on for themselves. Calls always work.</p></details></section>
 <section class="card"><h2>Calls</h2><p class="mute" style="margin-top:-6px">The 📞 Call button in Chat and Duo opens your phone's dialler or a Google Meet. The app itself doesn't carry voice.</p><form autocomplete="off" data-form="calls" style="display:grid;gap:10px"><label>My phone number <span class="mute">(only ${esc(chatWho())} sees it)</span><br><input name="phone" type="tel" inputmode="tel" value="${esc(S.phone||"")}" placeholder="e.g. +1 555 123 4567"></label><label>Our Google Meet room <span class="mute">(optional)</span><br><input name="meet" value="${esc(S.meet||"")}" placeholder="meet.google.com/abc-defg-hij"></label><p class="mute" style="margin:0;font-size:13px">To make one: open meet.google.com, New meeting → Create a meeting for later, copy the link. It works forever, so you only do this once. Either of you can save it.</p><button class="go">Save</button></form></section>
@@ -3050,8 +3081,12 @@ const ACT={
   ackEv:id=>{const e=find("events",id);if(e)change(()=>{e.ack=true})},
   ackAll:()=>change(()=>{freshList().forEach(e=>e.ack=true);S.notifSeen=Date.now()},"All caught up"),
   openEv:id=>{const e=find("events",id);if(!e)return;ui.notifOpen=false;ui.calSel=e.date;ui.calMonth=e.date.slice(0,7);tab="calendar";history.replaceState(null,"","#calendar");change(()=>{e.ack=true});scrollTo(0,0)},
-  osNotify:(_,el)=>{if(!("Notification" in window))return;if(!el.checked){localStorage.setItem("duoTracker.osNotify","0");notifPanel();return}
-    Notification.requestPermission().then(p=>{localStorage.setItem("duoTracker.osNotify",p==="granted"?"1":"0");notifPanel();toast(p==="granted"?"Pop-ups on for this device":"Your browser said no. You can allow it in the site settings (the icon left of the address).")})},
+  sndT:(k,el)=>{localStorage.setItem("duoTracker.snd."+k,el.checked?"1":"0");if(el.checked)ping(k,true)},
+  sndTest:k=>{const c=sndCtx();if(c&&c.state!=="running")c.resume().catch(()=>{});if(k==="alert")chime(true,true);else ping("msg",true);setTimeout(()=>{if(chimeCtx&&chimeCtx.state!=="running")toast("Your browser kept it quiet. Tap once more, and check the volume and silent switch.")},400)},
+  osChat:(_,el)=>{localStorage.setItem("duoTracker.osChat",el.checked?"1":"0")},
+  osTest:()=>{toast("Sending a test pop-up in 4 seconds. Switch to another tab or app to see it.");setTimeout(()=>{const o={body:"This is how a new message shows up.",tag:"duo-test",icon:"icons/icon-192.png",badge:"icons/icon-192.png",vibrate:[80,40,80]};try{if(swReg&&swReg.showNotification)swReg.showNotification("💬 Duo Tracker",o);else new Notification("💬 Duo Tracker",o)}catch(e){toast("Couldn't show it: "+e.message)}ping("msg")},4000)},
+  osNotify:(_,el)=>{if(!("Notification" in window))return;if(!el.checked){localStorage.setItem("duoTracker.osNotify","0");notifPanel();if(tab==="settings")render();return}
+    Notification.requestPermission().then(p=>{localStorage.setItem("duoTracker.osNotify",p==="granted"?"1":"0");notifPanel();if(tab==="settings")render();toast(p==="granted"?"Pop-ups on for this device":"Your browser said no. You can allow it in the site settings (the icon left of the address).")})},
   freePreset:i=>{const P=[[15*60,18*60],[19*60,22*60],[21*60,23*60+30],[12*60,13*60]][+i];freeSet(w=>w.concat([P]))},
   freeSame:()=>{const y=freeOf(S,addDays(today(),-1));if(y)freeSet(()=>y.w.map(w=>w.slice()))},
   freeBusy:()=>{const t=today(),cur=freeOf(S,t);change(()=>{S.free=S.free||{};if(cur&&cur.busy)delete S.free[t];else S.free[t]={w:[],busy:true,at:Date.now()};freePrune()})},
