@@ -2399,8 +2399,13 @@ function presWrite(force){
   if(!on&&presSent.startsWith("false"))return;
   if(!force&&sig===presSent&&Date.now()-presAt<HB-3e3)return;
   presAt=Date.now();presSent=sig;
-  db.doc("people/"+me).set({seen:{on,tab:t,act,ago:presAgo(on),lt:firebase.firestore.FieldValue.delete(),at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).then(liveOk,()=>{});
+  db.doc("people/"+me).set({seen:{on,tab:on?t:AGO_MARK,act,ago:presAgo(on),lt:firebase.firestore.FieldValue.delete(),at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).then(liveOk,()=>{});
 }
+/* seen.ago only counts when this same write set it. Writes merge into the seen map, so a device still running an
+   older version (a phone or school laptop tab left open for days) overwrites on/tab/at but leaves the last ago behind,
+   and every "Last seen" after that came out too old and looked stuck (Dec 16). New versions mark their "away"
+   writes with tab "@" (tab is unused while away); every version overwrites tab, so a stale ago is never trusted. */
+const AGO_MARK="@";
 const presAgo=on=>on?0:Math.max(0,Math.min(864e5,Date.now()-useAt));
 // any real action you take (sending a message above all) counts as use right now
 function presUse(){const was=Date.now()-lastAct>=IDLE||!presSent.startsWith("true");lastAct=useAt=Date.now();presWrite(was)}
@@ -2423,8 +2428,8 @@ function presTake(doc){
   // bigger, so keep the smallest of the last few. No size limit: a phone clock can be off by much more than 30s.
   if(doc.id===me){if(!doc.metadata.hasPendingWrites&&presAt&&Date.now()-presAt<2e4&&!skewSeen.has(presAt)){skewSeen.add(presAt);skewL.push(at-presAt);if(skewL.length>5)skewL.shift();skew=Math.min(...skewL)}return}
   // the real moment of use: the write's landing time minus how long before it you'd last used the app (seen.ago above)
-  const ago=+x.ago;if(!x.on&&isFinite(ago)&&ago>0&&ago<864e5)at-=ago;
-  PRES[doc.id]={on:!!x.on,tab:String(x.tab||""),act:x.act==="reflect"?"reflect":"",at};
+  const ago=+x.ago;if(!x.on&&x.tab===AGO_MARK&&isFinite(ago)&&ago>0&&ago<864e5)at-=ago;
+  PRES[doc.id]={on:!!x.on,tab:x.tab===AGO_MARK?"":String(x.tab||""),act:x.act==="reflect"?"reflect":"",at};
 }
 function presInfo(id){
   const x=PRES[id];if(!x)return null;const ago=Date.now()+skew-x.at;
@@ -2442,7 +2447,7 @@ const pdot=id=>`<i class="pdot" data-pdot="${esc(id)}" aria-hidden="true"></i>`;
 setInterval(()=>{presWrite();presPaint();if(me&&!peek){const lk=!!myLock();if(lk!==!!ui.wasLk){ui.wasLk=lk;chatBadge();impPop();if(tab==="chat")render()}}const ae=document.activeElement;const cuL=cuLevel();if(ui.cuLv===undefined)ui.cuLv=cuL;if(me&&!peek&&!loading&&(today()!==ui.dayAt||cuL!==ui.cuLv)&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))&&!document.getElementById("focus")){ui.cuLv=cuL;render()}},15e3);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){useAt=Date.now();lastAct=Math.max(lastAct,useAt-IDLE+PEEK_ON)}presWrite();chatMarkRead()});
 document.addEventListener("focusout",e=>{if(e.target.id==="chatIn")typingSend(false)});
-addEventListener("pagehide",()=>{if(db&&me){presSent="false|";db.doc("people/"+me).set({seen:{on:false,tab:"",act:"",ago:presAgo(false),lt:firebase.firestore.FieldValue.delete(),at:firebase.firestore.FieldValue.serverTimestamp()},...(typSent?{typing:firebase.firestore.FieldValue.delete()}:{})},{merge:true}).catch(()=>{})}});
+addEventListener("pagehide",()=>{if(db&&me){presSent="false|";db.doc("people/"+me).set({seen:{on:false,tab:AGO_MARK,act:"",ago:presAgo(false),lt:firebase.firestore.FieldValue.delete(),at:firebase.firestore.FieldValue.serverTimestamp()},...(typSent?{typing:firebase.firestore.FieldValue.delete()}:{})},{merge:true}).catch(()=>{})}});
 ["pointerdown","keydown","wheel","touchstart","pointermove"].forEach(ev=>addEventListener(ev,()=>{const n=Date.now();if(ev==="pointermove"&&n-lastAct<5e3)return;const was=n-lastAct>=IDLE;lastAct=useAt=n;if(was)presWrite()},{passive:true,capture:true}));
 /* ---------- chat: text your duo ----------
    Your messages live in your own doc people/<uid>/parts/chat {json:"[]", m:[{id,t,x}], read}, so the existing rules cover it
