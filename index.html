@@ -818,6 +818,20 @@ button.mini{min-height:30px;min-width:30px;padding:0 8px;border-radius:9px;font-
 .betwin{color:var(--sun1)}.betform{display:grid;gap:8px;margin:10px 0;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:end}.betform label{display:grid;gap:4px;font-size:13px;font-weight:700}
 .betdone{display:flex;gap:12px;align-items:center;border-color:var(--sun1)}
 @media (prefers-reduced-motion:reduce){.wslide,.wslide.on>*,.wbars i,.wsubs b,.wrapgift,.tgcard.on .tgav span{animation:none!important;transition:none!important}}
+
+/* ===== Dec 19 batch 2 ===== */
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}.deck{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.cardrev{display:grid;gap:14px}.fcard{position:relative;height:260px;width:100%;border-radius:20px;border:1px solid var(--line);background:none;padding:0;perspective:1200px;cursor:pointer}
+.fcard .f,.fcard .b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;font-size:clamp(20px,3.4vw,28px);font-weight:700;border-radius:20px;backface-visibility:hidden;transition:transform .55s cubic-bezier(.2,.8,.2,1);background:linear-gradient(150deg,var(--hi),var(--panel));color:var(--ink);white-space:pre-wrap}
+.fcard .b{transform:rotateY(180deg);background:linear-gradient(150deg,color-mix(in srgb,var(--blue) 22%,var(--panel)),var(--panel))}.fcard.flip .f{transform:rotateY(-180deg)}.fcard.flip .b{transform:rotateY(0)}.fcard small{font-size:13px;color:var(--mute);font-weight:600}
+.grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grade button{display:flex;flex-direction:column;gap:2px;padding:10px 4px}.grade button.again{border-color:var(--late);color:var(--late)}.grade small{font-size:12px;opacity:.75;font-weight:600}
+.fsndw{margin-top:14px}.fsnd{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;color:#fff}.fsnd select{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:999px;min-height:36px;padding:0 10px}.fsnd select option{color:#000}.fsel{display:inline-flex;gap:6px;align-items:center}
+.fsnd input[type=range]{width:110px;accent-color:#cdb6ff}.fdis{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important;color:#fff!important;border-radius:999px!important;min-height:36px;font-size:14px}
+.fpd{font-size:13px;color:rgba(255,255,255,.6);margin-top:6px}.fpd:empty{display:none}
+.dchips{display:flex;flex-wrap:wrap;gap:8px}.dchips button{border-radius:999px}
+.hwcard.over{border-color:var(--late);background:linear-gradient(135deg,color-mix(in srgb,var(--late) 12%,var(--panel)),var(--panel))}
+.ins{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.in{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--hi)}.in svg{width:22px;height:22px;flex:none;color:var(--blue);margin-top:2px}.in p{margin:0}
+@media (prefers-reduced-motion:reduce){.fcard .f,.fcard .b{transition:none}}
 </style>
 </head>
 <body>
@@ -828,7 +842,7 @@ button.mini{min-height:30px;min-width:30px;padding:0 8px;border-radius:9px;font-
 <div id="toast"><span id="toastMsg"></span><button id="undo">Undo</button></div>
 <script>
 {
-const TABS=[["today","Today"],["duo","Duo"],["chat","Chat"],["dharma","Dharma"],["study","Study"],["calendar","Calendar"],["todo","To-do"],["food","Food"],["gym","Gym"],["sleep","Sleep"],["time","Time"],["skills","Skills"],["goals","Goals"],["stats","Stats"],["reflect","Reflect"],["grades","Grades"],["college","College"],["settings","Settings"]];
+const TABS=[["today","Today"],["duo","Duo"],["chat","Chat"],["dharma","Dharma"],["study","Study"],["cards","Flashcards"],["calendar","Calendar"],["todo","To-do"],["food","Food"],["gym","Gym"],["sleep","Sleep"],["time","Time"],["skills","Skills"],["goals","Goals"],["stats","Stats"],["reflect","Reflect"],["grades","Grades"],["college","College"],["settings","Settings"]];
 const CATS=["Study","Class","Gym","Work","Sleep","Social","Phone / screens","Chores","Other"];
 const LOGS=["food","sets","time","sleep"];
 let KEY="duoTracker.v1";
@@ -1172,7 +1186,7 @@ function recs(){
 }
 const timerLabel=(X,t)=>t.cat==="Study"&&subjOf(X,t.subjectId)?"Studying "+subjOf(X,t.subjectId).name:t.cat;
 /* S.sess: what a study session is for, kept across pauses, breaks and rounds: {todo,ev,mg:{text,at,done,off}} */
-const sessTag=t=>t&&t.cat==="Study"&&S.sess&&S.sess.ev?{todo:S.sess.todo||"",ev:S.sess.ev}:{};
+const sessTag=t=>t&&t.cat==="Study"&&S.sess&&(S.sess.ev||S.sess.todo)?(S.sess.ev?{todo:S.sess.todo||"",ev:S.sess.ev}:{todo:S.sess.todo}):{};
 function startTimer(cat,subjectId,x){if(S.timer)stopTimer(true);S.paused=null;S.brk=null;if(!x)S.sess=null;S.timer={cat,subjectId:subjectId||"",start:Date.now()};if(cat==="Study"){S.timer.method=(x&&x.method)||S.studyMethod||"free";S.timer.round=(x&&x.round)||1}save();render()}
 /* ---------- study methods ----------
    A method sets how long a focus block is (the lotus and Krishna are fully out exactly then) and the break after it.
@@ -1211,7 +1225,7 @@ function phaseCheck(){const t=S.timer;
     const f=document.getElementById("focus");if(f)f.classList.add("bloomed")}}
   if(S.brk&&!S.brk.rang&&Date.now()-S.brk.start>=S.brk.dur){S.brk.rang=true;save();chime(false);osNotify("Break's over","Ready for round "+(S.brk.round+1)+"?","phase");renderPill();focusTick()}}
 function nextRound(){const b=S.brk;if(!b)return;startTimer("Study",b.subjectId,{method:b.method,round:b.round+1});openFocus()}
-function stopTimer(silent,ask,keep){if(!S.timer)return;const t=S.timer,ms=Date.now()-t.start;if(ms>3e4||((keep||t.acc)&&ms>=1e3))S.time.push({id:uid(),cat:t.cat,subjectId:t.subjectId,start:t.start,end:Date.now(),...sessTag(t)});S.timer=null;if(!silent)S.sess=null;if(!silent){save();render();toast("Logged "+fmtDur((t.acc||0)+ms))}if((ask||!silent)&&t.cat==="Study")setTimeout(()=>askNote(t.subjectId),400)}
+function stopTimer(silent,ask,keep){if(!S.timer)return;const t=S.timer,ms=Date.now()-t.start;if(ms>3e4||((keep||t.acc)&&ms>=1e3))S.time.push({id:uid(),cat:t.cat,subjectId:t.subjectId,start:t.start,end:Date.now(),...sessTag(t),...(t.lv?{lv:t.lv,aw:t.aw||0}:{})});S.timer=null;if(!silent)S.sess=null;if(!silent){save();render();toast("Logged "+fmtDur((t.acc||0)+ms))}if((ask||!silent)&&t.cat==="Study")setTimeout(()=>askNote(t.subjectId),400)}
 
 /* ---------- people ---------- */
 const COLORS=["#2251d6","#d98a00","#7a4cc2","#1f8a4c"];
@@ -1997,18 +2011,18 @@ function focusInfo(){const t=S.timer||S.paused||(S.brk&&{...S.brk,cat:"Study"});
 function openFocus(){const f=focusInfo();if(!f)return;try{bdAmbStop()}catch(e){}closeFocus(true);focusOn=true;
   const el=document.createElement("div");el.className="focus";el.id="focus";el.setAttribute("role","dialog");el.setAttribute("aria-label","Study session");
   el.innerHTML=`<canvas id="focusCv" aria-hidden="true"></canvas><div class="ftop"><span>duo · focus</span><button class="fx" data-act="focusExit" aria-label="Leave full screen (timer keeps going)">✕</button></div>
-  <div class="fbot"><div class="fsub">${esc(f.name)}</div><div id="focusGoal"></div><div id="focusDuo" class="fduow"></div><div class="ftime" id="focusTime">${focusClock(elapsed())}</div><div class="fnote" id="focusNote"></div>
-  <div class="fdots" id="focusDots"></div><div class="fctl" id="focusCtl"></div></div>`;
+  <div class="fbot"><div class="fsub">${esc(f.name)}</div><div id="focusGoal"></div><div id="focusDuo" class="fduow"></div><div class="fpd" id="focusPd"></div><div class="ftime" id="focusTime">${focusClock(elapsed())}</div><div class="fnote" id="focusNote"></div>
+  <div class="fdots" id="focusDots"></div><div class="fctl" id="focusCtl"></div><div class="fsndw">${fsBar()}</div></div>`;
   document.body.appendChild(el);document.body.style.overflow="hidden";
   startBloom(el.querySelector("#focusCv"),{cy:.5,size:.17,stem:.55,pal:{core:"#fff1f6",mid:"#cdb6ff",tip:f.color},open:()=>S.brk?1:.18+.82*Math.min(1,elapsed()/focusMs(S.timer||S.paused)),rise:()=>S.brk?1:elapsed()/focusMs(S.timer||S.paused)});
-  focusTick()}
-function closeFocus(quiet){const el=document.getElementById("focus");if(el){cancelAnimationFrame(bloomRAF);el.remove();setTimeout(()=>{try{bdCheck()}catch(e){}},0)}document.body.style.overflow="";if(!quiet)focusOn=false}
+  focusTick();{const p=fsPref();if(p.k!=="off"&&(!FSN||FSN.k!==p.k))fsPlay(p.k,p.v)}}
+function closeFocus(quiet){if(!quiet)try{fsStop()}catch(e){}const el=document.getElementById("focus");if(el){cancelAnimationFrame(bloomRAF);el.remove();setTimeout(()=>{try{bdCheck()}catch(e){}},0)}document.body.style.overflow="";if(!quiet)focusOn=false}
 function focusTick(){const el=document.getElementById("focus");if(!el)return;impPop();const q=s=>el.querySelector(s),b=S.brk,t=S.timer||S.paused,m=methodOf(b?b.method:t&&t.method),fm=m.focus*6e4,ms=elapsed(),timed=m.brk>0;
   const ctl=b?(Date.now()-b.start>=b.dur?`<button class="go" data-act="nextRound">Start round ${b.round+1}</button><button data-act="focusStop">I'm done</button>`:`<button data-act="nextRound">Skip break</button><button data-act="focusStop">I'm done</button>`):`<button data-act="focusPause">${S.paused?"Resume":"Pause"}</button><button data-act="focusStop">Stop</button>`;
   const key=(b?"b"+(Date.now()-b.start>=b.dur):"f")+!!S.paused;if(el.dataset.k!==key){q("#focusCtl").innerHTML=ctl;el.dataset.k=key}
   el.classList.toggle("paused",!!S.paused);el.classList.toggle("onbreak",!!b);
   {const ss=S.sess||{},td=ss.todo&&find("todos",ss.todo),g=ss.mg,gh=(td?`<div class="fwork">📎 ${esc(td.text)}</div>`:"")+(g&&g.text?`<span class="fgoal">🎯 ${g.done?"<s>":""}${esc(g.text)}${g.done?"</s> ✓":""}${g.done?"":`<button class="go" data-act="mgDone">Done ✓</button>`}</span>`:"");const fg=q("#focusGoal");if(fg&&fg.dataset.h!==gh){fg.innerHTML=gh;fg.dataset.h=gh}}
-  try{tgFocus(el)}catch(e){}
+  try{tgFocus(el)}catch(e){}{const pd=q("#focusPd");if(pd){const l=b?"":pdLine();if(pd.textContent!==l)pd.textContent=l}}
   const round=b?b.round:(t&&t.round)||1,cyc=m.every||0;
   q("#focusDots").innerHTML=timed?(cyc?[...Array(cyc)].map((_,i)=>{const r=((round-1)%cyc)+1;return `<i class="${i+1<r||(b&&i+1===r)?"on":i+1===r?"now":""}"></i>`}).join(""):"")+`<span>${esc(m.n)} · round ${round}</span>`:"";
   if(b){const left=b.dur-(Date.now()-b.start);q("#focusTime").textContent=left>0?focusClock(left):"+"+focusClock(-left);q("#focusNote").textContent=left>0?"Break. Get up, drink water, look at something far away.":"Break's over. Ready when you are."}
@@ -2330,13 +2344,13 @@ function xpTotal(X){if(!X)return 0;let x=0;const sg=+X.sleepGoal||8,wg=+X.waterG
   const meals={};for(const f of X.food||[])meals[f.date]=(meals[f.date]||0)+1;for(const n of Object.values(meals))x+=Math.min(n,4)*QXP.meal;
   x+=(X.todos||[]).filter(t=>t.done).length*QXP.todo;
   x+=new Set((X.sets||[]).map(s=>s.date).concat(movesOf(X).filter(m=>m.kind!=="meditate").map(m=>m.date))).size*QXP.gym;
-  try{x+=tgXP(X)}catch(e){}
+  try{x+=tgXP(X)}catch(e){}try{x+=cardXP(X)}catch(e){}
   return x}
 function xpToday(X){const t=today(X),sg=+X.sleepGoal||8,wg=+X.waterGoal||8,w=+(X.water||{})[t]||0;let x=Math.floor(studyMs(X,1)/6e4)*QXP.studyMin;
   x+=(X.skills||[]).filter(s=>s.days&&s.days[t]).length*QXP.skill;
   const sl=(X.sleep||[]).find(e=>e.date===t);if(sl){x+=QXP.sleep;try{if(sleepHrs(sl)>=sg-.5)x+=QXP.sleepGood}catch(e){}}
   x+=Math.min(w,wg)*QXP.glass+(w>=wg?QXP.waterGoal:0);x+=Math.min((X.food||[]).filter(f=>f.date===t).length,4)*QXP.meal;
-  x+=(X.todos||[]).filter(d=>d.done&&d.doneOn===t).length*QXP.todo;if(gymDays(X,1))x+=QXP.gym;try{x+=tgXP(X,1)}catch(e){}return x}
+  x+=(X.todos||[]).filter(d=>d.done&&d.doneOn===t).length*QXP.todo;if(gymDays(X,1))x+=QXP.gym;try{x+=tgXP(X,1)}catch(e){}try{x+=cardXP(X,1)}catch(e){}return x}
 const lvNeed=n=>100+20*(n-1);
 function lvOf(xp){let n=1,left=xp;while(left>=lvNeed(n)&&n<999){left-=lvNeed(n);n++}return {n,into:left,need:lvNeed(n)}}
 const LVNAME=n=>n<5?"Novice":n<10?"Apprentice":n<20?"Scholar":n<35?"Adept":n<50?"Sage":"Master";
@@ -2363,7 +2377,7 @@ function questToday(){
   side.push(`<button class="q-row${w>=wg?" done":""}" data-act="water"><i></i><span class="grow">${w>=wg?"Water goal hit":`Drink ${wg-w} more glass${wg-w>1?"es":""}`} <span class="mute">${w}/${wg}</span></span>${xpc(QXP.glass,w>=wg)}</button>`);
   const meals=S.food.filter(f=>f.date===t).length;side.push(`<button class="q-row${meals>=3?" done":""}" data-tab="food"><i></i><span class="grow">${meals?`Log your meals <span class="mute">${meals} so far</span>`:"Log what you ate"}</span>${xpc(QXP.meal,meals>=3)}</button>`);
   for(const x of todoSort(S.todos.filter(x=>!x.done)).slice(0,3))side.push(`<button class="q-row" data-act="todo" data-id="${esc(x.id)}" role="switch" aria-checked="false"><i></i><span class="grow">${esc(x.text)}${x.due?` <span class="mute"${daysUntil(x.due)<0?' style="color:var(--late)"':""}>· ${daysUntil(x.due)<0?"overdue":whenTxt(daysUntil(x.due))}</span>`:""}</span>${xpc(QXP.todo)}</button>`);
-  side.splice(Math.min(side.length,S.skills.slice(0,4).length),0,...planSide(xpc));
+  side.splice(Math.min(side.length,S.skills.slice(0,4).length),0,...planSide(xpc),...(cardsDue().length?[`<button class="q-row" data-tab="cards"><i></i><span class="grow">Review ${cardsDue().length} flashcard${cardsDue().length>1?"s":""}</span>${xpc(Math.min(cardsDue().length,CARD_XP_CAP))}</button>`]:[]));
   const doneN=side.filter(h=>h.includes('q-row done')).length;
   const party=buddyIds().map(id=>{const X=buddies[id],l=lvOf(xpTotal(X));return `<div class="q-party"><button class="q-pm" data-act="peek" data-id="${esc(id)}">${qRing(id,l.n)}<span class="grow"><b>${esc(firstName(id))}</b> <span class="mute">Lv ${l.n} · ${X.timer?"on a quest: "+esc(timerLabel(X,X.timer)):xpToday(X)+" XP today"}</span><small class="pres" data-pres="${esc(id)}"></small></span></button></div>`}).join("");
   return `${rfStuckCard()}${rfStrayCard()}${bdCard()}${careCard()}${b1Today()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
@@ -2391,14 +2405,14 @@ function questToday(){
   ${ckCard()}${kqToday()}${talkCard("today")}${remindHTML(due,todoDue)}
   ${gitaHTML(gitaDay(t),"card")}`}
 /* grouped sidebar (Quest look). Phones: 4 main tabs + More, which opens every section in groups. */
-const QGROUPS=[["Daily",["today","todo","calendar"]],["School",["study","grades","college","time"]],["Body",["food","gym","sleep"]],["Together",["duo","chat","dharma"]],["You",["goals","skills","reflect","stats","settings"]]];
+const QGROUPS=[["Daily",["today","todo","calendar"]],["School",["study","cards","grades","college","time"]],["Body",["food","gym","sleep"]],["Together",["duo","chat","dharma"]],["You",["goals","skills","reflect","stats","settings"]]];
 const QMAIN=["today","study","duo","chat"];
 function questNav(){const name=Object.fromEntries(TABS),has=k=>name[k]&&(k!=="chat"||!chatOff());
   const btn=(k,cls)=>`<button data-tab="${k}" class="${k===tab?"on ":""}${cls||""}"${k===tab?' aria-current="page"':""}>${icon(k)}<span>${name[k]}</span>${k==="chat"?'<b class="nbadge" id="chatBadge"></b>':""}</button>`;
   const seen=new Set(QGROUPS.flatMap(g=>g[1])),extra=TABS.map(x=>x[0]).filter(k=>!seen.has(k)&&has(k));
   const groups=QGROUPS.map(([g,ks],i)=>`<div class="q-grp"><small>${g}</small>${ks.concat(i===4?extra:[]).filter(has).map(k=>btn(k,QMAIN.includes(k)?"pm":"")).join("")}</div>`).join("");
   return `<div class="q-brand"><span>D</span>Duo Tracker</div>${groups}<button class="q-more${ui.navMore?" on":""}" data-act="navMore" aria-expanded="${!!ui.navMore}">${icon("more")}<span>More</span></button>`}
-IC.more='<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>';
+IC.cards='<rect x="3" y="6" width="14" height="13" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v11"/><path d="M7 11h6M7 14.5h4"/>';IC.more='<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>';
 V.today=()=>lookQuest()?questToday():classicToday();
 function rulesBox(){const fresh=rulesStart(S)>wkOf(today());return `<details class="rules" id="rules"${ui.rulesOpen?" open":""}><summary>How points work</summary>
  <p style="margin:8px 0 0;font-size:14px">8 categories, scored over this week. A week runs Sunday to Saturday and starts fresh at 3 AM every Sunday (a day starts at 3 AM). Whoever's ahead in a category gets its point. Ties get nothing. Last week's final score stays under the score.</p><ol>
@@ -4355,6 +4369,146 @@ Object.assign(ACT,{
 Object.assign(FORMS,{
   bet:f=>{const t=today(),to=buddies[f.to]?f.to:buddyIds()[0];if(!to)return;const b=f.len==="1"?t:f.len==="7"?addDays(t,6):addDays(wkOf(t),6);
     ui.betNew=false;change(()=>{S.bets=[...(S.bets||[]),{id:uid(),to,m:BETM[f.m]?f.m:"study",stake:String(f.stake||"").trim().slice(0,60),a:t,b,at:Date.now()}].slice(-30)},"Bet sent to "+firstName(to))},
+});
+/* ================= Dec 19 batch 2: flashcards, focus sounds, phone-down mode, homework time learner, distraction tally, insights ================= */
+/* ---------- flashcards (Leitner boxes) ----------
+   S.cards = [{id, sid (subject), q, a, box 0-5, due "YYYY-MM-DD", n reviews, at}]. Box sets the gap before a card comes back:
+   0 same day, then 1, 3, 7, 14, 30 days. "Again" drops a card to box 0, "Hard" keeps its box, "Good" +1, "Easy" +2.
+   S.cardLog = {date: reviews that day}; each review is 1 XP (up to 60 a day). */
+const CARD_GAP=[0,1,3,7,14,30],CARD_XP_CAP=60;
+const cardsDue=sid=>(S.cards||[]).filter(c=>(!sid||c.sid===sid)&&(c.due||"")<=today());
+function cardXP(X,w){const L=X.cardLog||{};return Object.entries(L).filter(([d])=>!w||inWin(d,win(X,w))).reduce((a,[,n])=>a+Math.min(+n||0,CARD_XP_CAP),0)}
+V.cards=()=>{const C=S.cards||[],sids=[...new Set(C.map(c=>c.sid))],decks=S.subjects.map(s=>({s,n:C.filter(c=>c.sid===s.id).length,due:cardsDue(s.id).length})).concat(C.some(c=>!subj(c.sid))?[{s:{id:"",name:"No subject",color:"#888"},n:C.filter(c=>!subj(c.sid)).length,due:C.filter(c=>!subj(c.sid)&&c.due<=today()).length}]:[]);
+  const R=ui.review;if(R)return cardReview(R);const td=(S.cardLog||{})[today()]||0;
+  return `<section class="card wide"><div class="row"><h2 class="grow" style="margin:0">Flashcards</h2><span class="mute">${td} reviewed today${td?` · +${Math.min(td,CARD_XP_CAP)} XP`:""}</span></div>
+   <p class="mute">Cards you get right come back later and later. Cards you miss come back today. A few minutes a day beats cramming.</p>
+   ${cardsDue().length?`<button class="go" data-act="cardGo" data-id="">Review all ${cardsDue().length} due</button>`:C.length?`<p>✅ Nothing due right now. Come back tomorrow.</p>`:""}
+   <div class="decks">${decks.filter(d=>d.n||S.subjects.length<9).map(d=>`<div class="deck" style="--c:${esc(/^#[0-9a-f]{6}$/i.test(d.s.color)?d.s.color:"#8fb0ff")}"><b>${esc(d.s.name)}</b><span class="mute">${d.n} card${d.n===1?"":"s"} · ${d.due} due</span><div class="row" style="gap:6px;margin-top:8px">${d.due?`<button class="go" data-act="cardGo" data-id="${esc(d.s.id)}">Review</button>`:""}<button data-act="cardAdd" data-id="${esc(d.s.id)}">+ Cards</button></div></div>`).join("")||`<p class="mute">Add a subject in Study first.</p>`}</div></section>
+   ${ui.cardAdd!=null?`<section class="card wide"><h2>Add cards${subj(ui.cardAdd)?" · "+esc(subj(ui.cardAdd).name):""}</h2><form data-form="cards" autocomplete="off" style="display:grid;gap:8px"><input type="hidden" name="sid" value="${esc(ui.cardAdd)}">
+    <input name="q" placeholder="Front, e.g. Derivative of sin x" maxlength="300"><input name="a" placeholder="Back, e.g. cos x" maxlength="500">
+    <details><summary class="mute">Or paste a whole list</summary><textarea name="bulk" rows="6" placeholder="One card per line, front and back split by :: or a tab&#10;mitochondria :: powerhouse of the cell&#10;H2O :: water" style="width:100%;margin-top:6px"></textarea></details>
+    <div class="row" style="justify-content:flex-end;gap:8px"><button type="button" data-act="cardAdd" data-id="__close">Close</button><button class="go">Add</button></div></form></section>`:""}
+   ${C.length?`<section class="card wide"><h2>All cards</h2><ul class="list">${C.slice().sort((a,b)=>(a.due||"")<(b.due||"")?-1:1).slice(0,ui.cardAll?999:30).map(c=>`<li><span class="dot" style="background:${esc((subj(c.sid)||{}).color||"#888")}"></span><span class="grow"><b>${esc(c.q)}</b><br><span class="mute">${esc(c.a)}</span></span><span class="mute num" title="Box ${c.box}">${c.due<=today()?"due":esc(whenTxt(daysUntil(c.due)))}</span><button class="x" data-act="cardDel" data-id="${esc(c.id)}" aria-label="Delete card">✕</button></li>`).join("")}</ul>${C.length>30&&!ui.cardAll?`<button class="linkb" data-act="cardAll">Show all ${C.length}</button>`:""}</section>`:""}`};
+function cardReview(R){const c=(S.cards||[]).find(x=>x.id===R.ids[R.i]);if(!c){ui.review=null;return V.cards()}
+  return `<section class="card wide cardrev"><div class="row"><span class="mute grow">${R.i+1} of ${R.ids.length} · ${esc((subj(c.sid)||{}).name||"")}</span><button class="linkb" data-act="cardStop">Stop</button></div>
+   <button class="fcard${R.flip?" flip":""}" data-act="cardFlip" aria-label="${R.flip?"Answer shown":"Tap to show the answer"}"><span class="f">${esc(c.q)}<small>Tap to flip</small></span><span class="b">${esc(c.a)}</span></button>
+   ${R.flip?`<div class="grade">${[["0","Again","Comes back today"],["1","Hard","Same gap"],["2","Good",""],["3","Easy",""]].map(([k,l,s])=>{const nb=k==="0"?0:k==="1"?c.box:Math.min(5,c.box+(+k-1));return `<button class="${k==="0"?"again":k==="2"?"go":""}" data-act="cardGrade" data-id="${k}"><b>${l}</b><small>${s||(CARD_GAP[nb]?whenTxt(CARD_GAP[nb]):"today")}</small></button>`}).join("")}</div>`:`<p class="mute" style="text-align:center">Say the answer in your head, then flip.</p>`}</section>`}
+
+/* ---------- focus sounds ----------
+   Made live with Web Audio, so there are no sound files to load. Per device: localStorage .fsnd = {k, v}. */
+const FSOUNDS=[["off","Off"],["rain","Rain"],["lofi","Lo-fi"],["bells","Temple bells"],["fire","Fire"],["ocean","Ocean"],["brown","Brown noise"]];
+let FSN=null;
+const fsPref=()=>Object.assign({k:"off",v:.5},lsGet(".fsnd",{}));
+function fsNoise(ctx,kind){const n=ctx.sampleRate*3,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);let l=0,p=[0,0,0];for(let i=0;i<n;i++){const w=Math.random()*2-1;if(kind==="brown"){l=(l+.02*w)/1.02;d[i]=l*3.5}else if(kind==="pink"){p[0]=.99765*p[0]+w*.099;p[1]=.963*p[1]+w*.2965;p[2]=.57*p[2]+w*1.0526;d[i]=(p[0]+p[1]+p[2]+w*.1848)*.16}else d[i]=w}
+  const s=ctx.createBufferSource();s.buffer=b;s.loop=true;return s}
+function fsStop(){if(!FSN)return;const F=FSN;FSN=null;clearInterval(F.iv);try{F.out.gain.setTargetAtTime(0,F.ctx.currentTime,.3)}catch(e){}setTimeout(()=>{try{F.ctx.close()}catch(e){}},1200)}
+function fsPlay(k,v){fsStop();if(!k||k==="off")return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=new AC(),out=ctx.createGain();out.gain.value=0;out.connect(ctx.destination);out.gain.setTargetAtTime(v,ctx.currentTime,.8);
+  const F={ctx,out,k,iv:0};FSN=F;const t=()=>ctx.currentTime;
+  const filt=(type,f,q)=>{const x=ctx.createBiquadFilter();x.type=type;x.frequency.value=f;if(q)x.Q.value=q;return x};
+  const bed=(kind,chain,g)=>{const s=fsNoise(ctx,kind),gg=ctx.createGain();gg.gain.value=g;let n=s;for(const c of chain){n.connect(c);n=c}n.connect(gg);gg.connect(out);s.start();return gg};
+  const blip=(f,dur,g,type="sine",at=t())=>{const o=ctx.createOscillator(),e=ctx.createGain();o.type=type;o.frequency.value=f;e.gain.setValueAtTime(0,at);e.gain.linearRampToValueAtTime(g,at+.005);e.gain.exponentialRampToValueAtTime(.0001,at+dur);o.connect(e);e.connect(out);o.start(at);o.stop(at+dur+.05)};
+  const pop=(g,f)=>{const s=fsNoise(ctx,"white"),e=ctx.createGain(),h=filt("bandpass",f,4);e.gain.setValueAtTime(g,t());e.gain.exponentialRampToValueAtTime(.0001,t()+.04+Math.random()*.05);s.connect(h);h.connect(e);e.connect(out);s.start();s.stop(t()+.12)};
+  if(k==="rain"){bed("pink",[filt("highpass",500),filt("lowpass",7000)],.9);bed("brown",[filt("lowpass",400)],.5);F.iv=setInterval(()=>{for(let i=0;i<3;i++)if(Math.random()<.6)setTimeout(()=>pop(.25+Math.random()*.3,2500+Math.random()*3000),Math.random()*200)},220)}
+  if(k==="brown")bed("brown",[filt("lowpass",900)],1.1);
+  if(k==="ocean"){const g=bed("brown",[filt("lowpass",1200)],.2),g2=bed("pink",[filt("bandpass",900,.6)],.05);const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=.09;lg.gain.value=.6;lfo.connect(lg);lg.connect(g.gain);const lg2=ctx.createGain();lg2.gain.value=.12;lfo.connect(lg2);lg2.connect(g2.gain);lfo.start()}
+  if(k==="fire"){bed("brown",[filt("lowpass",500)],.7);F.iv=setInterval(()=>{if(Math.random()<.35)pop(.3+Math.random()*.6,800+Math.random()*2500);if(Math.random()<.05)for(let i=0;i<4;i++)setTimeout(()=>pop(.2,2000+Math.random()*2000),i*30)},90)}
+  if(k==="bells"){const drone=[110,165];drone.forEach(f=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=.025;o.connect(g);g.connect(out);o.start()});
+    const PENT=[440,493.9,554.4,659.3,740,880];const ring=()=>{const f=PENT[Math.floor(Math.random()*PENT.length)]/(Math.random()<.5?2:1);[[1,.16,7],[2.76,.05,3],[5.4,.025,1.5],[8.9,.01,.8]].forEach(([m,g,d])=>blip(f*m,d,g))};ring();F.iv=setInterval(()=>{if(Math.random()<.45)ring()},2600)}
+  if(k==="lofi"){bed("white",[filt("highpass",3000)],.012);const PROG=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,349.2]];let i=0;
+    const lp=filt("lowpass",1400);lp.connect(out);
+    const chord=()=>{const at=t()+.05,c=PROG[i++%PROG.length];c.forEach((f,j)=>{const o=ctx.createOscillator(),e=ctx.createGain();o.type="triangle";o.frequency.value=f/2;o.detune.value=(Math.random()-.5)*12;e.gain.setValueAtTime(0,at);e.gain.linearRampToValueAtTime(.05,at+.4);e.gain.setTargetAtTime(0,at+3.2,.5);o.connect(e);e.connect(lp);o.start(at);o.stop(at+5)});
+      blip(c[0]/4,.5,.25,"sine",at);blip(c[0]/4,.4,.18,"sine",at+2);[1,3].forEach(b=>{const s=fsNoise(ctx,"white"),e=ctx.createGain(),h=filt("highpass",6000);e.gain.setValueAtTime(.05,at+b);e.gain.exponentialRampToValueAtTime(.0001,at+b+.08);s.connect(h);h.connect(e);e.connect(out);s.start(at+b);s.stop(at+b+.1)})};
+    chord();F.iv=setInterval(chord,4000)}}
+function fsBar(){const p=fsPref();return `<div class="fsnd"><label class="fsel">🎧<select data-fs="k" aria-label="Focus sound">${FSOUNDS.map(([k,l])=>`<option value="${k}"${p.k===k?" selected":""}>${l}</option>`).join("")}</select></label>${p.k!=="off"?`<input type="range" data-fs="v" min="0" max="1" step="0.05" value="${p.v}" aria-label="Volume">`:""}<button class="fdis" data-act="distr" aria-label="I got distracted">😵‍💫 Got distracted</button></div>`}
+document.addEventListener("input",e=>{const f=e.target.dataset&&e.target.dataset.fs;if(f!=="v")return;const p=fsPref();p.v=+e.target.value;lsSet(".fsnd",p);if(FSN)FSN.out.gain.setTargetAtTime(p.v,FSN.ctx.currentTime,.1)});
+document.addEventListener("change",e=>{const f=e.target.dataset&&e.target.dataset.fs;if(f!=="k")return;const p=fsPref();p.k=e.target.value;lsSet(".fsnd",p);fsPlay(p.k,p.v);const b=document.querySelector("#focus .fsndw");if(b)b.innerHTML=fsBar()});
+
+/* ---------- phone-down mode ----------
+   While a study timer runs, every time the app goes to the background counts as leaving (on a phone that's switching
+   apps or locking the screen with the app open; on a laptop, switching tabs). Leaves of 5s+ count. Each session keeps
+   lv (times left) and aw (ms away); the focus screen shows the count and Stats adds them up. Per-device switch: .pdown. */
+const pdOn=()=>lsGet(".pdown",true)!==false;
+let pdHid=0;
+document.addEventListener("visibilitychange",()=>{const t=S.timer;if(!t||t.cat!=="Study"||!pdOn()||!me)return;
+  if(document.hidden){pdHid=Date.now();return}
+  if(pdHid){const ms=Date.now()-pdHid;pdHid=0;if(ms<5e3||!S.timer)return;t.lv=(t.lv||0)+1;t.aw=(t.aw||0)+ms;save();setTimeout(()=>toast(`📵 You left for ${ms<6e4?Math.round(ms/1e3)+"s":fmtDur(ms)}. That's ${t.lv} time${t.lv>1?"s":""} this session.`),300)}});
+function pdLine(){const t=S.timer;if(!t||t.cat!=="Study"||!pdOn())return "";return t.lv?`📵 Left ${t.lv} time${t.lv>1?"s":""} · ${(t.aw||0)<6e4?Math.round((t.aw||0)/1e3)+"s":fmtDur(t.aw)} away`:"📵 Phone down · no leaves yet"}
+
+/* ---------- distractions ----------
+   S.distr = [{at, k}] (last 400). One tap from the focus screen or the Today button. */
+const DKINDS=[["phone","📱 Phone"],["yt","▶️ YouTube"],["social","💬 Social media"],["games","🎮 Games"],["people","🗣️ People"],["food","🍪 Snacks"],["mind","☁️ Daydreaming"],["tired","😴 Tired"],["other","❓ Other"]];
+function distrSheet(){document.getElementById("distrSheet")?.remove();const el=document.createElement("div");el.className="sheet";el.id="distrSheet";
+  el.innerHTML=`<form><h2>What got you?</h2><p class="mute" style="margin:0 0 8px">One tap. No judging, just counting, so you can see your real time-wasters.</p><div class="dchips">${DKINDS.map(([k,l])=>`<button type="button" data-dk="${k}">${l}</button>`).join("")}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" data-x>Cancel</button></div></form>`;
+  document.querySelector("#focus")?document.getElementById("focus").appendChild(el):document.body.appendChild(el);
+  el.addEventListener("click",e=>{const b=e.target.closest("[data-dk]");if(b){S.distr=[...(S.distr||[]),{at:Date.now(),k:b.dataset.dk}].slice(-400);save();el.remove();toast("Counted. Back to it 💪");if(!document.getElementById("focus"))render();return}if(e.target===el||e.target.closest("[data-x]"))el.remove()})}
+function distrCard(){const w=win(S,ui.stRange&&ui.stRange>7?ui.stRange:7),D=(S.distr||[]).filter(d=>inWin(dayOf(d.at),w)),by={};D.forEach(d=>by[d.k]=(by[d.k]||0)+1);
+  const L=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=L.length?L[0][1]:1,ses=S.time.filter(e=>e.cat==="Study"&&inWin(dayOf(e.start),w)),lv=ses.reduce((a,e)=>a+(e.lv||0),0),aw=ses.reduce((a,e)=>a+(e.aw||0),0);
+  return `<section class="card"><h2>Time-wasters</h2><p class="mute" style="margin-top:-6px">Last ${winDays(w).length} days. Tap "Got distracted" on the focus screen to count one.</p>
+   ${L.length?L.map(([k,n])=>`<div style="margin:8px 0"><div class="row"><span class="grow">${esc((DKINDS.find(x=>x[0]===k)||[,k])[1])}</span><b class="num">${n}</b></div><div class="bar"><i style="width:${n/mx*100}%;background:var(--late)"></i></div></div>`).join(""):`<p class="mute">Nothing counted yet.</p>`}
+   <p style="margin:10px 0 0">📵 Left the app <b>${lv}</b> time${lv===1?"":"s"} mid-session${lv?`, <b>${fmtDur(aw)}</b> away in total`:""}.</p>${L.length?`<p class="mute" style="margin:4px 0 0">Biggest one: <b>${esc((DKINDS.find(x=>x[0]===L[0][0])||[,L[0][0]])[1])}</b>.</p>`:""}</section>`}
+
+/* ---------- homework time learner ----------
+   Study sessions started from a to-do carry its id (e.todo). Once to-dos are finished, the app learns how long each
+   kind really takes you: same subject + same kind (test prep, assignment, other) first, then subject, then everything.
+   Open to-dos get an estimate, and the To-do tab warns when what's due by tomorrow won't fit before your usual bedtime. */
+function hwKind(t){const e=evOf(S,t.ev);return e?(e.type==="test"?"test":"asg"):/quiz|test|exam|study for/i.test(t.text)?"test":/essay|paper|report|lab/i.test(t.text)?"big":"asg"}
+function hwLearn(){const done=S.todos.filter(t=>t.done),byT={};S.time.forEach(e=>{if(e.todo)byT[e.todo]=(byT[e.todo]||0)+entryMs(e)});
+  const rows=done.filter(t=>byT[t.id]>=5*6e4).map(t=>({sid:todoSubj(t),k:hwKind(t),m:byT[t.id]/6e4}));
+  const med=a=>{if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};return {rows,med,byT}}
+function hwEst(t,L){L=L||hwLearn();const sid=todoSubj(t),k=hwKind(t),A=L.rows,pick=f=>A.filter(f).map(r=>r.m);
+  for(const [f,src] of [[r=>r.sid===sid&&r.k===k,"subj+kind"],[r=>r.sid===sid,"subj"],[r=>r.k===k,"kind"],[()=>true,"all"]]){const a=pick(f);if(a.length>=(src==="all"?3:2))return {m:Math.max(5,Math.round(L.med(a)/5)*5),n:a.length,src,spent:Math.round((L.byT[t.id]||0)/6e4)}}
+  return null}
+function hwBed(){const s=S.sleep.slice(-14).map(e=>e.bed).filter(b=>/^\d+:\d+$/.test(b||"")).map(b=>{let m=+b.split(":")[0]*60+ +b.split(":")[1];if(m<12*60)m+=1440;return m});if(s.length<3)return 23*60;s.sort((a,b)=>a-b);return s[Math.floor(s.length/2)]}
+function hwCard(){if(peek)return "";const L=hwLearn(),t=today(),open=S.todos.filter(x=>!x.done&&x.due&&x.due<=addDays(t,1)),est=open.map(x=>({x,e:hwEst(x,L)})).filter(y=>y.e);
+  if(!L.rows.length)return `<section class="card wide hwcard"><h2>How long will tonight take?</h2><p class="mute" style="margin:0">Start study timers from your to-dos (▶ Study) and tick them off. After a few, the app learns how long each kind of homework really takes you and warns you when a night is overloaded.</p></section>`;
+  const tot=est.reduce((a,y)=>a+Math.max(0,y.e.m-y.e.spent),0),d=new Date(),nowM=d.getHours()*60+d.getMinutes()+(d.getHours()<dayStartH()?1440:0),bed=hwBed(),free=Math.max(0,bed-nowM),over=tot>free&&tot>0;
+  return `<section class="card wide hwcard${over?" over":""}"><div class="row"><h2 class="grow" style="margin:0">${over?"⚠️ Tonight is overloaded":"Tonight's homework"}</h2><span class="mute">learned from ${L.rows.length} finished to-do${L.rows.length>1?"s":""}</span></div>
+   ${est.length?`<p style="margin:8px 0">About <b>${fmtDur(tot*6e4)}</b> of work is due by tomorrow. You usually go to bed around <b>${esc(hm(bed%1440))}</b>, so you have about <b>${fmtDur(free*6e4)}</b>.${over?" Start with the biggest one now, or move something to another day.":tot?" You've got this.":""}</p>
+   <ul class="list">${est.sort((a,b)=>b.e.m-a.e.m).map(({x,e})=>`<li><span class="grow">${esc(x.text)}<br><span class="mute">usually ~${fmtDur(e.m*6e4)}${e.spent?` · ${fmtDur(e.spent*6e4)} done`:""} · based on ${e.n} like it</span></span><button class="go" data-act="studyTodo" data-id="${esc(x.id)}">▶ Study</button></li>`).join("")}</ul>`:`<p class="mute" style="margin:6px 0 0">Nothing due by tomorrow has an estimate yet.</p>`}</section>`}
+
+/* ---------- insights ----------
+   Patterns from your last 60 days. Each one only shows with at least 5 days on each side, so they're not random noise. */
+function insights(X){X=X||S;const out=[],t=today(X),days=[...Array(60)].map((_,i)=>addDays(t,-i-1)),st=d=>timeIn(X,{a:d,b:d},e=>e.cat==="Study")/6e4;
+  const S1=days.map(d=>({d,m:st(d)})),any=S1.filter(x=>x.m>0);if(any.length<6)return out;
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,cmp=(name,yes,no,good,bad)=>{if(yes.length<5||no.length<5)return;const A=avg(yes.map(x=>x.m)),B=avg(no.map(x=>x.m));if(!B&&!A)return;const r=B?(A-B)/B:1;if(Math.abs(r)<.15)return;out.push({w:Math.abs(r),ic:name,txt:r>0?good(Math.round(r*100),A,B):bad(Math.round(-r*100),A,B)})};
+  const slp={};X.sleep.forEach(e=>{try{slp[e.date]=sleepHrs(e)}catch(err){}});
+  cmp("sleep",S1.filter(x=>slp[x.d]>=7),S1.filter(x=>slp[x.d]!=null&&slp[x.d]<7),p=>`You study <b>${p}% more</b> on days after 7+ hours of sleep.`,p=>`Oddly, you study ${p}% less after 7+ hours of sleep.`);
+  const gym=new Set(X.sets.map(s=>s.date).concat(movesOf(X).map(m=>m.date)));cmp("gym",S1.filter(x=>gym.has(x.d)),S1.filter(x=>!gym.has(x.d)),p=>`Gym days are study days: <b>${p}% more</b> study when you work out.`,p=>`You study ${p}% less on gym days. Try lifting after studying.`);
+  const wg=+X.waterGoal||8;cmp("drop",S1.filter(x=>(X.water[x.d]||0)>=wg),S1.filter(x=>(X.water[x.d]||0)<wg),p=>`On days you hit your water goal you study <b>${p}% more</b>.`,p=>`Water goal days come with ${p}% less study. Probably a coincidence.`);
+  const dow=[0,0,0,0,0,0,0],dn=[0,0,0,0,0,0,0];S1.forEach(x=>{const k=parseD(x.d).getDay();dow[k]+=x.m;dn[k]++});const da=dow.map((m,i)=>dn[i]?m/dn[i]:0),bi=da.indexOf(Math.max(...da)),wi=da.indexOf(Math.min(...da));
+  if(da[bi]>0)out.push({w:.5,ic:"calendar",txt:`Your strongest day is <b>${["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][bi]}</b> (${fmtDur(da[bi]*6e4)} on average). Weakest: ${["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][wi]}.`});
+  const hrs=new Array(24).fill(0);X.time.filter(e=>e.cat==="Study"&&e.end&&inWin(dayOf(e.start,X),{a:days[59],b:t})).forEach(e=>{hrs[new Date(e.start).getHours()]+=entryMs(e)});const bh=hrs.indexOf(Math.max(...hrs));
+  if(hrs[bh]>0){const h=bh%12||12;out.push({w:.45,ic:"time",txt:`Most of your studying starts around <b>${h} ${bh<12?"AM":"PM"}</b>. That's your power hour.`})}
+  const ses=X.time.filter(e=>e.cat==="Study"&&e.end&&inWin(dayOf(e.start,X),{a:days[59],b:t}));const lvS=ses.filter(e=>e.lv),noS=ses.filter(e=>!e.lv&&e.end-e.start>10*6e4);
+  if(lvS.length>=4&&noS.length>=4){const a=avg(lvS.map(entryMs)),b=avg(noS.map(entryMs));if(b>a*1.15)out.push({w:.7,ic:"bell",txt:`Sessions where you never leave the app run <b>${Math.round((b-a)/a*100)}% longer</b>.`})}
+  const L=(X.distr||[]).filter(d=>d.at>Date.now()-30*864e5);if(L.length>=5){const by={};L.forEach(d=>by[d.k]=(by[d.k]||0)+1);const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];out.push({w:.6,ic:"bell",txt:`Your #1 distraction lately: <b>${esc((DKINDS.find(x=>x[0]===top[0])||[,top[0]])[1])}</b> (${top[1]} times in 30 days).`})}
+  const lw=timeIn(X,"lwk",e=>e.cat==="Study"),pw=timeIn(X,{a:addDays(win(X,"lwk").a,-7),b:addDays(win(X,"lwk").a,-1)},e=>e.cat==="Study");if(lw&&pw){const r=Math.round((lw-pw)/pw*100);if(Math.abs(r)>=10)out.push({w:.55,ic:"stats",txt:r>0?`Last week you studied <b>${r}% more</b> than the week before. Keep the streak going.`:`Last week was ${-r}% lighter than the week before.`})}
+  return out.sort((a,b)=>b.w-a.w)}
+function insightCard(){const I=insights();return `<section class="card wide inscard"><h2>Insights</h2><p class="mute" style="margin-top:-6px">Patterns from your last 60 days of logs.</p>${I.length?`<div class="ins">${I.slice(0,6).map(x=>`<div class="in">${icon(x.ic)}<p>${x.txt}</p></div>`).join("")}</div>`:`<p class="mute">Log study, sleep and the rest for a couple of weeks and patterns show up here.</p>`}</section>`}
+
+/* ---------- wiring ---------- */
+{const _st=V.stats;V.stats=()=>{const h=_st();return peek?h:h.replace(/(<section class="card wide wrapban">[\s\S]*?<\/section>)/,m=>m+insightCard())+distrCard()}}
+{const _td=V.todo;V.todo=()=>(peek?"":hwCard())+_td()}
+{const _se=V.settings;V.settings=()=>`<section class="card wide"><h2>Study focus</h2><div class="row" style="gap:10px"><span class="grow"><b>Phone-down mode</b><br><span class="mute">Counts every time you leave the app during a study session, on this device. Focus sounds are on the focus screen.</span></span><button role="switch" aria-checked="${pdOn()}" class="${pdOn()?"go":""}" data-act="pdToggle">${pdOn()?"On":"Off"}</button></div></section>`+_se()}
+Object.assign(ACT,{
+  cardGo:sid=>{const ids=cardsDue(sid||"").sort(()=>Math.random()-.5).map(c=>c.id);if(!ids.length)return;ui.review={ids,i:0,flip:false,sid};render()},
+  cardFlip:()=>{if(!ui.review)return;ui.review.flip=!ui.review.flip;render()},
+  cardStop:()=>{ui.review=null;render()},
+  cardGrade:k=>{const R=ui.review;if(!R)return;const c=(S.cards||[]).find(x=>x.id===R.ids[R.i]);if(!c)return;const g=+k;
+    c.box=g===0?0:g===1?c.box:Math.min(5,c.box+(g-1));c.due=addDays(today(),CARD_GAP[c.box]);c.n=(c.n||0)+1;S.cardLog={...(S.cardLog||{}),[today()]:((S.cardLog||{})[today()]||0)+1};
+    if(g===0)R.ids.push(c.id);R.i++;R.flip=false;if(R.i>=R.ids.length){ui.review=null;toast("Deck done. +"+Math.min(R.ids.length,CARD_XP_CAP)+" XP")}save();render()},
+  cardAdd:sid=>{ui.cardAdd=sid==="__close"?null:sid;render();setTimeout(()=>document.querySelector('form[data-form="cards"] input[name="q"]')?.focus(),30)},
+  cardDel:id=>change(()=>{S.cards=(S.cards||[]).filter(c=>c.id!==id)},"Card deleted"),
+  cardAll:()=>{ui.cardAll=true;render()},
+  distr:()=>distrSheet(),
+  pdToggle:()=>{lsSet(".pdown",!pdOn());render()},
+});
+Object.assign(FORMS,{
+  cards:f=>{const sid=subj(f.sid)?f.sid:"",L=[];if(String(f.q||"").trim()&&String(f.a||"").trim())L.push([f.q,f.a]);
+    String(f.bulk||"").split(/\n/).forEach(l=>{const m=l.split(/\s*::\s*|\t/);if(m.length>=2&&m[0].trim()&&m.slice(1).join(" ").trim())L.push([m[0],m.slice(1).join(" ")])});
+    if(!L.length){toast("Write a front and a back");return}
+    change(()=>{S.cards=[...(S.cards||[]),...L.map(([q,a])=>({id:uid(),sid,q:String(q).trim().slice(0,300),a:String(a).trim().slice(0,500),box:0,due:today(),n:0,at:Date.now()}))].slice(-2000)},`Added ${L.length} card${L.length>1?"s":""}`);
+    setTimeout(()=>document.querySelector('form[data-form="cards"] input[name="q"]')?.focus(),30)},
 });
 document.addEventListener("submit",e=>{const fm=e.target.closest("[data-form]");if(!fm)return;e.preventDefault();if(peek&&fm.closest("main"))return;FORMS[fm.dataset.form](Object.fromEntries(new FormData(fm)))});
 
