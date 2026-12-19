@@ -70,6 +70,7 @@ export async function openApp({ mine, theirs, extra, viewport = { width: 1280, h
   const seed = { me: as, docs: seedDocs({ mine, theirs, extra }) };
   await page.addInitScript(([s, n]) => {
     window.__SEED = s;
+    if (!window.__TOUR) { try { localStorage.setItem("duoTracker.v1." + s.me.uid + ".news", JSON.stringify("dec19")); localStorage.setItem("duoTracker.v1." + s.me.uid + ".tour", "1"); } catch (e) {} }
     if (n) { const off = n - Date.now(), D = Date, RN = D.now; Date.now = () => RN() + off; window.Date = class extends D { constructor(...a) { super(...(a.length ? a : [RN() + off])); } static now() { return RN() + off; } }; }
   }, [seed, now || 0]);
   const port = srv.address().port;

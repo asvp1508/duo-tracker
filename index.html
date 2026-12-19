@@ -870,6 +870,16 @@ button.mini{min-height:30px;min-width:30px;padding:0 8px;border-radius:9px;font-
 .stag{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--hi);color:var(--mute);white-space:nowrap}
 .flash{animation:flashrow 1.6s}@keyframes flashrow{0%,40%{box-shadow:0 0 0 3px var(--sun1)}100%{box-shadow:0 0 0 0 transparent}}
 .cvwarn{border-color:var(--warn)}.csvb{display:flex;flex-wrap:wrap;gap:6px}.csvb button{min-height:38px}
+
+/* ===== Dec 19 batch 6 ===== */
+body.zoomed .app{zoom:var(--zoom)}
+body.hc{--mute:color-mix(in srgb,var(--ink) 82%,var(--bg));--line:color-mix(in srgb,var(--ink) 38%,var(--bg))}body.hc .card{border-width:2px}body.hc a,body.hc .linkb{text-decoration-thickness:2px}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.keys div{display:flex;gap:8px;align-items:center}kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:7px;border:1px solid var(--line);border-bottom-width:3px;background:var(--hi);font:700 13px/1 ui-monospace,monospace}
+.sdial{display:grid;place-items:center;margin:4px 0}.sdial svg{width:min(240px,70vw);touch-action:none;user-select:none}.sdt{fill:none;stroke:var(--track);stroke-width:14}.sda{fill:none;stroke:var(--blue);stroke-width:14;stroke-linecap:round;opacity:.85}.sdk{stroke:var(--mute);stroke-width:1.5}.sdl{fill:var(--mute);font-size:10px;text-anchor:middle;font-weight:700}
+.sdh{fill:var(--ink);font-size:20px;font-weight:800;text-anchor:middle}.sds{fill:var(--mute);font-size:10px;text-anchor:middle}.sdhand{cursor:grab}.sdhand circle{fill:var(--panel);stroke:var(--sun1);stroke-width:2.5}.sdhand text{font-size:13px;text-anchor:middle}.sdhand:focus{outline:none}.sdhand:focus circle{stroke-width:4}
+#tourov{position:fixed;inset:0;z-index:90}.tspot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.62);outline:2px solid var(--sun1);transition:all .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.tbox{position:fixed;width:min(320px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:wrise .4s both}.tbox h3{margin:2px 0 4px}.tbox p{margin:0 0 10px}
+.news{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.news button{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;text-align:left;padding:10px;min-height:0;font-weight:400}.news span{grid-row:span 2;font-size:24px}.news small{color:var(--mute);font-size:12px}
 </style>
 </head>
 <body>
@@ -3290,7 +3300,7 @@ function rlGate(){let g=document.getElementById("rlGate");
 let denied=false;
 function render(){
   if(me&&denied){document.getElementById("tabs").style.display="none";const m=document.getElementById("main");m.className="";m.innerHTML=`<section class="card" style="max-width:440px;margin:8vh auto;text-align:center"><h2>This Google account isn't in Duo Tracker</h2><p class="mute">${esc(authUser?.email||"")} doesn't have access. Sign in with a different Gmail.</p><button data-act="signout">Sign out</button></section>`;return}
-  if(me)applyTheme(ui.themeDraft?"custom":S.theme||"ocean",ui.themeDraft);if(!peek)rollDay();if(me&&tab==="chat"&&chatOff()){tab="today";history.replaceState(null,"","#today")}
+  if(me)applyTheme(ui.themeDraft?"custom":themeNow(),ui.themeDraft);if(!peek)rollDay();if(me&&tab==="chat"&&chatOff()){tab="today";history.replaceState(null,"","#today")}
   if(me&&!rlOpen&&rlGate())return;
   if(me&&loading&&!db){document.getElementById("main").innerHTML=`<section class="card">Loading your data…</section>`;return}
   document.querySelector(".app").style.gridTemplateColumns=me?"":"1fr";if(!me){document.body.classList.remove("quest");document.getElementById("tabs").style.display="none";const m=document.getElementById("main");m.className="";m.innerHTML=gate();renderPill();return}
@@ -4886,6 +4896,105 @@ Object.assign(ACT,{
   csv:k=>csvDl(k),
 });
 setTimeout(()=>{try{gTokLoad()}catch(e){}},1500);setInterval(()=>{try{sizeCheck()}catch(e){}},5*6e4);setTimeout(()=>{try{sizeCheck()}catch(e){}},8e3);
+/* ================= Dec 19 batch 6: Home Screen shortcuts, keyboard shortcuts, sleep dial, text size + contrast,
+   welcome tour + what's new, XP balancing, night theme ================= */
+/* ---------- XP balancing (from Dec 20 on; earlier days keep the XP they had) ----------
+   Per day: study XP stops at 6 hours, skill XP at 6 check-ins, to-do XP at 10 to-dos, together bonus at 3 hours,
+   and a to-do ticked within 10 minutes of adding it earns nothing (same rule as points). */
+const XP_FROM="2026-12-20",XPCAP={studyMin:360,skills:6,todos:10,tgMin:180};
+function xpExcess(X,d){let x=0;const w={a:d,b:d};
+  const sm=Math.floor(timeIn(X,w,e=>e.cat==="Study")/6e4);if(sm>XPCAP.studyMin)x+=(sm-XPCAP.studyMin)*QXP.studyMin;
+  const sk=(X.skills||[]).filter(s=>s.days&&s.days[d]).length;if(sk>XPCAP.skills)x+=(sk-XPCAP.skills)*QXP.skill;
+  const td=(X.todos||[]).filter(t=>t.done&&t.doneOn===d),quick=td.filter(t=>t.at&&t.doneAt&&t.doneAt-t.at<10*6e4).length,rest=td.length-quick;x+=quick*QXP.todo;if(rest>XPCAP.todos)x+=(rest-XPCAP.todos)*QXP.todo;
+  try{const tg=Math.floor(tgMs(X,w)/6e4);if(tg>XPCAP.tgMin)x+=tg-XPCAP.tgMin}catch(e){}return x}
+function xpExcessAll(X){const t=today(X);let x=0;if(t<XP_FROM)return 0;for(let d=XP_FROM;d<=t;d=addDays(d,1))x+=xpExcess(X,d);return x}
+const XPM=new WeakMap();
+{const _t=xpTotal,_d=xpToday;
+ xpTotal=X=>{if(!X)return 0;const k=today(X)+"|"+Math.floor(Date.now()/6e4)+"|"+(X.updated||0)+"|"+buddyIds().length,c=XPM.get(X);if(c&&c.k===k)return c.v;const v=Math.max(0,_t(X)-xpExcessAll(X));XPM.set(X,{k,v});return v};
+ xpToday=X=>{const t=today(X);return Math.max(0,_d(X)-(t>=XP_FROM?xpExcess(X,t):0))}}
+
+/* ---------- night theme ----------
+   Per device (.night = {on, k}): from 10 PM until your day starts, the app switches to a darker theme. */
+const nightPref=()=>Object.assign({on:false,k:"night"},lsGet(".night",{}));
+function nightNow(){const p=nightPref();if(!p.on)return false;const h=new Date().getHours();return h>=22||h<Math.max(5,dayStartH())}
+const themeNow=()=>{const p=nightPref();return nightNow()&&(THEMES[p.k]||p.k==="custom")?p.k:S.theme||"ocean"};
+{let was=null;setInterval(()=>{const n=nightNow();if(was!==null&&n!==was&&me)render();was=n},6e4)}
+
+/* ---------- text size + high contrast (per device: .disp = {z, hc}) ---------- */
+const dispPref=()=>Object.assign({z:100,hc:false},lsGet(".disp",{}));
+function dispApply(){const p=dispPref();document.documentElement.style.setProperty("--zoom",String(p.z/100));document.body.classList.toggle("zoomed",p.z!==100);document.body.classList.toggle("hc",!!p.hc)}
+dispApply();
+function dispCard(){const p=dispPref(),n=nightPref();return `<section class="card wide"><h2>Display</h2>
+  <div class="row" style="gap:12px;flex-wrap:wrap"><label class="grow">Text size <b class="num" id="zv">${p.z}%</b><br><input type="range" min="85" max="140" step="5" value="${p.z}" data-disp="z" style="width:100%" aria-label="Text size"></label>
+   <button role="switch" aria-checked="${!!p.hc}" class="${p.hc?"go":""}" data-act="hcToggle">High contrast: ${p.hc?"On":"Off"}</button></div>
+  <div class="row" style="gap:10px;margin-top:12px;flex-wrap:wrap"><span class="grow"><b>Night theme</b><br><span class="mute">From 10 PM until your day starts, switch to a darker theme on this device.</span></span>
+   <select data-disp="nk" aria-label="Night theme"${n.on?"":" disabled"}>${Object.entries(THEMES).filter(([,T])=>T.dark).map(([k,T])=>`<option value="${k}"${n.k===k?" selected":""}>${esc(T.name)}</option>`).join("")}</select><button role="switch" aria-checked="${n.on}" class="${n.on?"go":""}" data-act="nightToggle">${n.on?"On":"Off"}</button></div>
+  <p class="mute" style="font-size:13px;margin:10px 0 0">Keyboard: press <b>?</b> on a laptop to see shortcuts. These settings are just for this device.</p></section>`}
+document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.disp;if(k!=="z")return;const p=dispPref();p.z=+e.target.value;lsSet(".disp",p);dispApply();const v=document.getElementById("zv");if(v)v.textContent=p.z+"%"});
+document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.disp;if(k!=="nk")return;const p=nightPref();p.k=e.target.value;lsSet(".night",p);render()});
+
+/* ---------- keyboard shortcuts (laptop) ----------
+   Single keys when you're not typing: t Today · s Study · o To-do · k Calendar · d Duo · c Chat · g Gym · l Sleep ·
+   f focus screen · w +1 water · n new to-do · / search · ? this list. */
+const KEYS=[["t","Today","today"],["s","Study","study"],["o","To-do","todo"],["k","Calendar","calendar"],["d","Duo","duo"],["c","Chat","chat"],["g","Gym","gym"],["l","Sleep","sleep"],["f","Focus screen",()=>ACT.focus&&ACT.focus()],["w","+1 glass of water",()=>ACT.water()],["n","New to-do",()=>{goTo("todo");setTimeout(()=>document.querySelector('form[data-form="todo"] input[name="text"]')?.focus(),60)}],["/","Search",()=>srchOpen()],["?","Show shortcuts",()=>keysSheet()]];
+function goTo(k){if(peek)peek=null;tab=k;history.replaceState(null,"","#"+k);render();scrollTo(0,0)}
+function keysSheet(){document.getElementById("keysSheet")?.remove();const el=document.createElement("div");el.className="sheet";el.id="keysSheet";el.innerHTML=`<form><h2>Keyboard shortcuts</h2><div class="keys">${KEYS.map(([k,l])=>`<div><kbd>${esc(k)}</kbd><span>${esc(l)}</span></div>`).join("")}<div><kbd>Ctrl</kbd>+<kbd>K</kbd><span>Search</span></div><div><kbd>Esc</kbd><span>Close</span></div></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" data-x>Close</button></div></form>`;document.body.appendChild(el);el.addEventListener("click",e=>{if(e.target===el||e.target.closest("[data-x]"))el.remove()})}
+addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||!me||!rlOpen)return;const ae=document.activeElement;if(ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable))return;if(document.querySelector(".sheet,#wrap,#tourov,#srch")){if(e.key==="Escape")document.querySelector(".sheet:not(#srch)")?.remove();return}
+  if(document.getElementById("focus")&&e.key!=="?")return;const m=KEYS.find(x=>x[0]===e.key);if(!m)return;if(typeof m[2]==="string"){if(m[2]==="chat"&&chatOff())return;e.preventDefault();goTo(m[2])}else{e.preventDefault();m[2]()}});
+
+/* ---------- Home Screen shortcuts ----------
+   manifest.webmanifest lists shortcuts (long-press the app icon on Android): ?do=study | water | chat | search.
+   They're handled once the app has loaded. */
+function doParam(){const u=new URL(location.href),d=u.searchParams.get("do");if(!d)return;u.searchParams.delete("do");history.replaceState(null,"",u.pathname+(u.search?u.search:"")+(location.hash||""));
+  setTimeout(()=>{if(d==="water")ACT.water();else if(d==="study"){goTo("study");const r=recs().find(x=>x.score>0)||recs()[0];if(r&&!S.timer)studyStart(r.s.id)}else if(d==="chat"&&!chatOff())goTo("chat");else if(d==="search")srchOpen();else if(d==="todo")KEYS.find(k=>k[0]==="n")[2]()},300)}
+{const iv=setInterval(()=>{if(me&&!loading&&rlOpen){clearInterval(iv);try{doParam()}catch(e){}}},400);setTimeout(()=>clearInterval(iv),12e4)}
+
+/* ---------- sleep dial ----------
+   A 24-hour clock above the sleep form: drag the moon (bed) and the sun (wake). It stays in step with the two time boxes. */
+const sdA=m=>m/1440*Math.PI*2-Math.PI/2,sdXY=(m,r)=>[100+r*Math.cos(sdA(m)),100+r*Math.sin(sdA(m))],sdM=v=>{const[h,mm]=String(v||"0:0").split(":").map(Number);return (h*60+(mm||0))%1440},sdT=m=>pad(Math.floor(m/60)%24)+":"+pad(m%60);
+function sdDraw(el,bed,wake){const dur=((wake-bed)+1440)%1440||1440,[bx,by]=sdXY(bed,78),[wx,wy]=sdXY(wake,78),big=dur>720?1:0;
+  el.innerHTML=`<svg viewBox="0 0 200 200" role="group" aria-label="Sleep dial: bed ${sdT(bed)}, wake ${sdT(wake)}"><circle cx="100" cy="100" r="78" class="sdt"/>${[...Array(24)].map((_,h)=>{const[a,b]=sdXY(h*60,h%6?66:62),[c,d]=sdXY(h*60,70);return `<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" class="sdk"/>`}).join("")}
+   ${[["12a",0],["6a",360],["12p",720],["6p",1080]].map(([l,m])=>{const[x,y]=sdXY(m,52);return `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" class="sdl">${l}</text>`}).join("")}
+   <path d="M${bx.toFixed(1)} ${by.toFixed(1)} A78 78 0 ${big} 1 ${wx.toFixed(1)} ${wy.toFixed(1)}" class="sda"/>
+   <text x="100" y="98" class="sdh">${Math.floor(dur/60)}h ${pad(dur%60)}m</text><text x="100" y="116" class="sds">${sdT(bed)} → ${sdT(wake)}</text>
+   <g class="sdhand" data-h="bed" transform="translate(${bx.toFixed(1)} ${by.toFixed(1)})" tabindex="0" role="slider" aria-label="Bedtime" aria-valuetext="${sdT(bed)}"><circle r="13"/><text y="5">🌙</text></g>
+   <g class="sdhand" data-h="wake" transform="translate(${wx.toFixed(1)} ${wy.toFixed(1)})" tabindex="0" role="slider" aria-label="Wake time" aria-valuetext="${sdT(wake)}"><circle r="13"/><text y="5">☀️</text></g></svg>`}
+function sdInit(){const f=document.getElementById("sleepForm"),el=document.getElementById("sdial");if(!f||!el||el.dataset.on)return;el.dataset.on=1;
+  const get=()=>[sdM(f.bed.value),sdM(f.wake.value)],paint=()=>{const[b,w]=get();sdDraw(el,b,w)};paint();f.bed.addEventListener("input",paint);f.wake.addEventListener("input",paint);
+  let drag=null;const at=e=>{const r=el.querySelector("svg").getBoundingClientRect(),x=(e.clientX-r.left)/r.width*200-100,y=(e.clientY-r.top)/r.height*200-100;let a=Math.atan2(y,x)+Math.PI/2;if(a<0)a+=Math.PI*2;return Math.round(a/(Math.PI*2)*1440/5)*5%1440};
+  el.addEventListener("pointerdown",e=>{const h=e.target.closest(".sdhand");if(!h)return;drag=h.dataset.h;el.setPointerCapture(e.pointerId);e.preventDefault()});
+  el.addEventListener("pointermove",e=>{if(!drag)return;f[drag].value=sdT(at(e));paint()});
+  const up=()=>{drag=null};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+  el.addEventListener("keydown",e=>{const h=e.target.closest&&e.target.closest(".sdhand");if(!h)return;const d=e.key==="ArrowRight"||e.key==="ArrowUp"?5:e.key==="ArrowLeft"||e.key==="ArrowDown"?-5:0;if(!d)return;e.preventDefault();const k=h.dataset.h;f[k].value=sdT((sdM(f[k].value)+d+1440)%1440);paint();el.querySelector(`[data-h="${k}"]`)?.focus()})}
+
+/* ---------- welcome tour + what's new ----------
+   New accounts get a 6-step tour that points at each part of the app. People who already use it see a one-time
+   "What's new" with the Dec 19 features. Both can be replayed from Settings → Help. */
+const TOUR=[["#tabs [data-tab=\"today\"]","Today","Your day as a game: main quest, side quests, the next test as a boss, and anything that needs you."],["#tabs [data-tab=\"study\"]","Study","Start a timer on a subject. The app ranks what to study first from your tests and due dates."],["#tabs [data-tab=\"todo\"]","To-do","Add homework with a due date. Link it to a Canvas assignment and study time on it scores points."],["#tabs [data-tab=\"duo\"]","Duo","You vs your duo: the weekly score, bets, study together, the bucket list and time capsule."],["#tabs [data-tab=\"chat\"]","Chat","Text, send voice notes or call your duo, all inside the app."],["#srchBtn","Search","Find anything fast. On a laptop just press /."]];
+const NEWS=[["🤝","Study together","Both studying at once = double XP. Invite from Duo.","duo"],["🎯","Test prep planner","Each test gets a study goal split across the days before it.","calendar"],["🎁","Week Wrapped","Your week as a story you can save. In Stats.","stats"],["🧋","Duo bets","Bet on who studies more. Duo tab → Bets.","duo"],["🃏","Flashcards","Cards that come back right when you're about to forget.","cards"],["🎧","Focus sounds","Rain, lo-fi, temple bells on the focus screen.","study"],["💬","Duo question","One question a day; answers unlock when you both reply.","today"],["🎤","Voice notes","Tap 🎤 in chat. Plus edit sent messages with ✎.","chat"],["💸","Money","Spending, budget and savings goals. Only you see it.","money"],["🔍","Search","Press / or tap 🔍 to find anything.","today"]];
+function newsSheet(){document.getElementById("newsSheet")?.remove();const el=document.createElement("div");el.className="sheet";el.id="newsSheet";
+  el.innerHTML=`<form><h2>What's new ✨</h2><p class="mute" style="margin:0 0 10px">40 new things landed. The highlights:</p><div class="news">${NEWS.map(([e,t,d,k])=>`<button type="button" data-nk="${k}"><span>${e}</span><b>${esc(t)}</b><small>${esc(d)}</small></button>`).join("")}</div><div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button type="button" data-tour>Take the tour</button><button type="button" class="go" data-x>Let's go</button></div></form>`;
+  document.body.appendChild(el);el.addEventListener("click",e=>{const b=e.target.closest("[data-nk]");if(b){el.remove();goTo(b.dataset.nk);return}if(e.target.closest("[data-tour]")){el.remove();tourStart();return}if(e.target===el||e.target.closest("[data-x]"))el.remove()})}
+function tourStart(i=0){document.getElementById("tourov")?.remove();if(lookQuest()&&matchMedia("(max-width:760px)").matches&&!ui.navMore&&i>0){}
+  const steps=TOUR.filter(([s])=>{const el=document.querySelector(s);return el&&el.getClientRects().length});if(!steps.length)return;i=Math.max(0,Math.min(i,steps.length-1));const [sel,t,d]=steps[i],tg=document.querySelector(sel);
+  tg.scrollIntoView({block:"nearest"});const r=tg.getBoundingClientRect(),ov=document.createElement("div");ov.id="tourov";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Tour");
+  const below=r.top<innerHeight/2,left=Math.max(12,Math.min(innerWidth-332,r.left));
+  ov.innerHTML=`<div class="tspot" style="left:${r.left-6}px;top:${r.top-6}px;width:${r.width+12}px;height:${r.height+12}px"></div><div class="tbox" style="left:${left}px;${below?`top:${r.bottom+14}px`:`bottom:${innerHeight-r.top+14}px`}"><small class="mute">${i+1} of ${steps.length}</small><h3>${esc(t)}</h3><p>${esc(d)}</p><div class="row" style="gap:8px;justify-content:flex-end">${i?`<button data-tg="${i-1}">Back</button>`:`<button data-tg="x">Skip</button>`}<button class="go" data-tg="${i+1<steps.length?i+1:"x"}">${i+1<steps.length?"Next":"Done"}</button></div></div>`;
+  document.body.appendChild(ov);ov.addEventListener("click",e=>{const b=e.target.closest("[data-tg]");if(!b)return;const v=b.dataset.tg;if(v==="x"){ov.remove();lsSet(".tour",1);return}tourStart(+v)});ov.querySelector(".tbox .go")?.focus()}
+function tourAuto(){if(!me||loading||!rlOpen||peek||document.querySelector(".sheet,#tourov,#wrap"))return false;const fresh=!S.subjects.length&&!S.time.length&&!S.sleep.length&&!S.todos.length;
+  if(fresh&&!lsGet(".tour",0)){lsSet(".tour",1);lsSet(".news","dec19");setTimeout(()=>tourStart(0),600);return true}
+  if(!fresh&&lsGet(".news","")!=="dec19"){lsSet(".news","dec19");setTimeout(newsSheet,600);return true}return true}
+{const iv=setInterval(()=>{try{if(tourAuto())clearInterval(iv)}catch(e){}},1500);setTimeout(()=>clearInterval(iv),3e5)}
+const helpCard=()=>`<section class="card"><h2>Help</h2><div class="row" style="gap:8px;flex-wrap:wrap"><button data-act="tourGo">Take the tour</button><button data-act="newsGo">What's new</button><button data-act="keysGo">Keyboard shortcuts</button></div></section>`;
+
+/* ---------- wiring ---------- */
+{const _se=V.settings;V.settings=()=>{const h=_se();return h.replace(/(<section class="card wide"><h2>Study focus<\/h2>)/,m=>dispCard()+m)+helpCard()}}
+{const _sl=V.sleep;V.sleep=()=>{const h=_sl();setTimeout(sdInit,0);return h.replace(/(<div class="row"><label class="grow">Went to bed)/,'<div class="sdial" id="sdial"></div>$1')}}
+Object.assign(ACT,{
+  hcToggle:()=>{const p=dispPref();p.hc=!p.hc;lsSet(".disp",p);dispApply();render()},
+  nightToggle:()=>{const p=nightPref();p.on=!p.on;lsSet(".night",p);render();toast(p.on?"Night theme on from 10 PM":"Night theme off")},
+  tourGo:()=>{goTo("today");setTimeout(()=>tourStart(0),200)},newsGo:()=>newsSheet(),keysGo:()=>keysSheet(),
+});
 document.addEventListener("submit",e=>{const fm=e.target.closest("[data-form]");if(!fm)return;e.preventDefault();if(peek&&fm.closest("main"))return;FORMS[fm.dataset.form](Object.fromEntries(new FormData(fm)))});
 
 render();
