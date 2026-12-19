@@ -1,4 +1,29 @@
-// Duo Tracker: only here so the app can show pop-up alerts on phones. It doesn't cache anything.
-self.addEventListener("install",()=>self.skipWaiting());
-self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
+// Duo Tracker service worker: pop-up alerts on phones, plus a small cache so the app opens faster and works offline.
+// - The page itself (index.html): network first, cached copy only when offline, so updates always show up right away.
+// - Pictures, icons and the Firebase scripts: served from the cache straight away and refreshed in the background.
+// - Nothing from Firestore, Google sign-in or any other site is cached.
+const C = "duo-v1";
+const STATIC = /\/(img|icons)\/|\/favicon\.ico$|\/manifest\.webmanifest$|^https:\/\/www\.gstatic\.com\/firebasejs\/|^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k !== C) await caches.delete(k);
+  await self.clients.claim();
+})()));
+self.addEventListener("fetch", e => {
+  const r = e.request, u = r.url;
+  if (r.method !== "GET") return;
+  const same = new URL(u).origin === self.location.origin;
+  if (same && (r.mode === "navigate" || /\/(index\.html)?(\?.*)?$/.test(new URL(u).pathname))) {
+    e.respondWith(fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(C).then(c => c.put(r, cp)); } return res; })
+      .catch(() => caches.match(r).then(m => m || caches.match("./"))));
+    return;
+  }
+  if (STATIC.test(u)) {
+    e.respondWith(caches.open(C).then(async c => {
+      const hit = await c.match(r);
+      const net = fetch(r).then(res => { if (res.ok || res.type === "opaque") c.put(r, res.clone()); return res; }).catch(() => hit);
+      return hit || net;
+    }));
+  }
+});
 self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(cs=>{const c=cs.find(x=>"focus" in x);return c?c.focus():self.clients.openWindow("./")}))});
