@@ -10,7 +10,8 @@
       "**/.*",
       "**/node_modules/**",
       "tests/**",
-      ".github/**"
+      ".github/**",
+      "push-sender.gs"
     ],
     "headers": [
       {

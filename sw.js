@@ -3,6 +3,12 @@
 // - Pictures, icons and the Firebase scripts: served from the cache straight away and refreshed in the background.
 // - Nothing from Firestore, Google sign-in or any other site is cached.
 const C = "duo-v1";
+// Push when the app is closed: Firebase Cloud Messaging shows the notification sent by push-sender.gs.
+try {
+  importScripts("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js", "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js");
+  firebase.initializeApp({ apiKey: "AIzaSyA2xP73ZYDz2XvKPt1OlQSrXYQQw--WgQM", authDomain: "duo-tracker-5dca7.firebaseapp.com", projectId: "duo-tracker-5dca7", storageBucket: "duo-tracker-5dca7.firebasestorage.app", messagingSenderId: "678527478444", appId: "1:678527478444:web:305a9e6c4db2e2de4c8d09" });
+  firebase.messaging();
+} catch (e) { /* offline or blocked: pop-ups from the open app still work */ }
 const STATIC = /\/(img|icons)\/|\/favicon\.ico$|\/manifest\.webmanifest$|^https:\/\/www\.gstatic\.com\/firebasejs\/|^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async () => {
