@@ -91,7 +91,7 @@ function tick() {
     P.setProperty('since', String(newest));
   } finally { lock.releaseLock(); }
 }
-function text_(x) { return x.x ? String(x.x).slice(0, 140) : x.v ? '🎤 Voice note' : 'New message'; }
+function text_(x) { return x.x ? String(x.x).slice(0, 140) : x.v ? '🎤 Voice note' : x.i ? '📷 Photo' : 'New message'; }
 function send_(tok, to, title, body, tag) {
   var msg = { message: { token: to, webpush: { headers: { Urgency: 'high', TTL: '3600' }, notification: { title: title, body: body, icon: 'https://duo-tracker-5dca7.web.app/icons/icon-192.png', tag: tag, renotify: true }, fcm_options: { link: APP_URL } } } };
   var r = UrlFetchApp.fetch('https://fcm.googleapis.com/v1/projects/' + PROJECT + '/messages:send', { method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + tok }, payload: JSON.stringify(msg), muteHttpExceptions: true });
