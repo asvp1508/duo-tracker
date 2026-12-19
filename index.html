@@ -785,6 +785,39 @@ body.quest .q-pm small{display:block}
  body.quest .q-lv{max-width:none}
 }
 @media (prefers-reduced-motion:reduce){body.quest .q-av svg,body.quest .q-bar i,body.quest .q-b span::after{animation:none!important}}
+/* ===== Dec 19 batch 1 ===== */
+button.mini{min-height:30px;min-width:30px;padding:0 8px;border-radius:9px;font-weight:800}
+.tgcard{display:flex;gap:14px;align-items:flex-start}.tgcard.on{border-color:var(--ok);background:linear-gradient(135deg,color-mix(in srgb,var(--ok) 14%,var(--panel)),var(--panel))}
+.tgav{display:flex;flex:none}.tgav span{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--blue);color:#06101f;border:3px solid var(--panel)}.tgav span+span{margin-left:-12px;background:var(--red)}
+.tgcard.on .tgav span{animation:tgpulse 2.4s ease-in-out infinite}.tgcard.on .tgav span+span{animation-delay:1.2s}
+@keyframes tgpulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ok) 30%,transparent)}}
+.tgjoin{gap:6px;flex-wrap:wrap;margin-top:8px}
+.fduow{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:4px}.fduow:empty{display:none}.fduo{display:inline-flex;gap:6px;align-items:center;background:rgba(80,220,160,.14);border:1px solid rgba(80,220,160,.4);color:#fff;border-radius:999px;padding:5px 14px;font-size:14px}.fduow small{color:rgba(255,255,255,.6);font-size:12px}
+.plancard .plan{padding:12px 0;border-top:1px solid var(--line)}.plancard .plan:first-of-type{border-top:0}
+.planstrip{display:flex;gap:6px;margin-top:8px;overflow-x:auto}.planstrip i{font-style:normal;flex:none;min-width:40px;text-align:center;font-size:13px;font-weight:700;padding:4px 6px;border-radius:9px;background:var(--hi);color:var(--ink)}
+.planstrip i b{display:block;font-size:11px;color:var(--mute);font-weight:700}.planstrip i.now{outline:2px solid var(--blue)}.planstrip i.ok{outline:2px solid var(--ok)}
+.wrapban{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.wrapgift{font-size:30px;animation:gift 2.6s ease-in-out infinite}@keyframes gift{0%,100%{transform:rotate(0)}10%{transform:rotate(-12deg)}20%{transform:rotate(10deg)}30%{transform:rotate(0)}}
+.wrap{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 80% 10%,color-mix(in srgb,var(--blue) 40%,transparent),transparent 55%),radial-gradient(circle at 10% 95%,color-mix(in srgb,var(--red) 35%,transparent),transparent 55%),#070b1a;color:#fff;overflow:hidden;outline:0}
+.wprog{position:absolute;top:12px;left:12px;right:60px;display:flex;gap:5px;z-index:3}.wprog i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}.wprog i b{display:block;height:100%;width:0;background:#fff}.wprog i.done b{width:100%}.wprog i.now b{animation:wprog 5.2s linear forwards}@keyframes wprog{to{width:100%}}
+.wx{position:absolute;top:22px;right:12px;z-index:4;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:50%;width:40px;height:40px;min-height:40px;padding:0}
+.wnav{position:absolute;top:60px;bottom:90px;width:35%;background:none;border:0;z-index:2;min-height:0}.wnav.l{left:0}.wnav.r{right:0;width:65%}
+.wslide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:70px 24px 40px;opacity:0;pointer-events:none;transform:translateY(24px) scale(.98);transition:opacity .5s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.wslide.on{opacity:1;transform:none;pointer-events:auto}.wslide.on>*{animation:wrise .8s both}.wslide.on>*:nth-child(2){animation-delay:.12s}.wslide.on>*:nth-child(3){animation-delay:.26s}.wslide.on>*:nth-child(4){animation-delay:.4s}
+@keyframes wrise{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.wslide small{letter-spacing:.18em;font-weight:800;opacity:.7}.wslide p{font-size:19px;opacity:.85;margin:10px 0 0}.wbig{font-size:clamp(40px,9vw,84px);line-height:1;margin:14px 0 6px}.wbig em{font-style:normal;color:var(--sun1)}
+.wnum{font-size:clamp(90px,24vw,200px);line-height:.9;margin:10px 0;font-variant-numeric:tabular-nums}.wnum span{font-size:.35em;opacity:.7}
+.wch{font-weight:800}.wch.up{color:#6ee7a8}.wch.dn{color:#fda4af}
+.wbars{display:flex;gap:10px;align-items:flex-end;height:180px;margin-top:26px;width:min(420px,90%)}.wbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}.wbars i{width:100%;height:max(6px,var(--h));border-radius:8px;background:rgba(255,255,255,.3);animation:wgrow 1s .3s both cubic-bezier(.2,.8,.2,1);transform-origin:bottom}.wbars i.top{background:var(--sun1)}.wbars span{font-size:13px;opacity:.7}
+@keyframes wgrow{from{transform:scaleY(0)}}
+.wsubs{width:min(460px,92%);display:grid;gap:10px;margin-top:18px;text-align:left}.wsubs div{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center}.wsubs b{height:14px;border-radius:7px;width:var(--w);background:var(--c);animation:wgrowx 1s .3s both}.wsubs em{font-style:normal;opacity:.8;font-size:14px}@keyframes wgrowx{from{width:0}}
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;width:min(420px,92%)}.wgrid div{background:rgba(255,255,255,.08);border-radius:18px;padding:18px}.wgrid b{display:block;font-size:40px}.wgrid span{opacity:.7}
+.wvs{display:flex;align-items:center;gap:22px;margin-top:20px}.wvs b{display:block;font-size:clamp(44px,10vw,72px)}.wvs i{opacity:.5;font-style:normal;font-weight:800}
+#wrapCv{width:min(320px,70vw,calc((100vh - 220px)*.8));height:auto;border-radius:18px;margin:14px 0;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.betcard .bet{padding:12px 0;border-top:1px solid var(--line)}.betcard .bet:first-of-type{border-top:0}.betcard .bet.new{border:0}
+.betvs{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:8px;font-size:14px}.betvs .win b{color:var(--ok)}.betbar{height:10px;border-radius:5px;background:var(--blue);overflow:hidden}.betbar i{display:block;height:100%;background:var(--red);transition:width .6s}
+.betwin{color:var(--sun1)}.betform{display:grid;gap:8px;margin:10px 0;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:end}.betform label{display:grid;gap:4px;font-size:13px;font-weight:700}
+.betdone{display:flex;gap:12px;align-items:center;border-color:var(--sun1)}
+@media (prefers-reduced-motion:reduce){.wslide,.wslide.on>*,.wbars i,.wsubs b,.wrapgift,.tgcard.on .tgav span{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -1964,7 +1997,7 @@ function focusInfo(){const t=S.timer||S.paused||(S.brk&&{...S.brk,cat:"Study"});
 function openFocus(){const f=focusInfo();if(!f)return;try{bdAmbStop()}catch(e){}closeFocus(true);focusOn=true;
   const el=document.createElement("div");el.className="focus";el.id="focus";el.setAttribute("role","dialog");el.setAttribute("aria-label","Study session");
   el.innerHTML=`<canvas id="focusCv" aria-hidden="true"></canvas><div class="ftop"><span>duo · focus</span><button class="fx" data-act="focusExit" aria-label="Leave full screen (timer keeps going)">✕</button></div>
-  <div class="fbot"><div class="fsub">${esc(f.name)}</div><div id="focusGoal"></div><div class="ftime" id="focusTime">${focusClock(elapsed())}</div><div class="fnote" id="focusNote"></div>
+  <div class="fbot"><div class="fsub">${esc(f.name)}</div><div id="focusGoal"></div><div id="focusDuo" class="fduow"></div><div class="ftime" id="focusTime">${focusClock(elapsed())}</div><div class="fnote" id="focusNote"></div>
   <div class="fdots" id="focusDots"></div><div class="fctl" id="focusCtl"></div></div>`;
   document.body.appendChild(el);document.body.style.overflow="hidden";
   startBloom(el.querySelector("#focusCv"),{cy:.5,size:.17,stem:.55,pal:{core:"#fff1f6",mid:"#cdb6ff",tip:f.color},open:()=>S.brk?1:.18+.82*Math.min(1,elapsed()/focusMs(S.timer||S.paused)),rise:()=>S.brk?1:elapsed()/focusMs(S.timer||S.paused)});
@@ -1975,6 +2008,7 @@ function focusTick(){const el=document.getElementById("focus");if(!el)return;imp
   const key=(b?"b"+(Date.now()-b.start>=b.dur):"f")+!!S.paused;if(el.dataset.k!==key){q("#focusCtl").innerHTML=ctl;el.dataset.k=key}
   el.classList.toggle("paused",!!S.paused);el.classList.toggle("onbreak",!!b);
   {const ss=S.sess||{},td=ss.todo&&find("todos",ss.todo),g=ss.mg,gh=(td?`<div class="fwork">📎 ${esc(td.text)}</div>`:"")+(g&&g.text?`<span class="fgoal">🎯 ${g.done?"<s>":""}${esc(g.text)}${g.done?"</s> ✓":""}${g.done?"":`<button class="go" data-act="mgDone">Done ✓</button>`}</span>`:"");const fg=q("#focusGoal");if(fg&&fg.dataset.h!==gh){fg.innerHTML=gh;fg.dataset.h=gh}}
+  try{tgFocus(el)}catch(e){}
   const round=b?b.round:(t&&t.round)||1,cyc=m.every||0;
   q("#focusDots").innerHTML=timed?(cyc?[...Array(cyc)].map((_,i)=>{const r=((round-1)%cyc)+1;return `<i class="${i+1<r||(b&&i+1===r)?"on":i+1===r?"now":""}"></i>`}).join(""):"")+`<span>${esc(m.n)} · round ${round}</span>`:"";
   if(b){const left=b.dur-(Date.now()-b.start);q("#focusTime").textContent=left>0?focusClock(left):"+"+focusClock(-left);q("#focusNote").textContent=left>0?"Break. Get up, drink water, look at something far away.":"Break's over. Ready when you are."}
@@ -2249,7 +2283,7 @@ const classicToday=()=>{
   const shorts=[[top?"startStudy":"", top?top.s.id:"", "play", top?"Study "+top.s.name:"Study"],["", "food","food","Log food"],["","gym","gym","Log a set"],["","sleep","sleep","Log sleep"],["","todo","todo","Add to-do"],["","reflect","reflect","Reflect"],["water","","drop","+1 water"]];
   const mem=id=>{const X=id===me?S:buddies[id],live=!!X.timer;return `<button class="mem" ${id===me?'data-tab="settings"':`data-act="peek" data-id="${esc(id)}"`}><span class="av${id===me?"":" b"}${live?" live":""}">${initial(id)}${id===me?"":pdot(id)}</span>${esc(id===me?"You":firstName(id))}${id===me?"":`<small class="pres" data-pres="${esc(id)}"></small>`}<small>${live?esc(timerLabel(X,X.timer)):"🔥 "+topStreak(X)+" · "+fmtDur(studyMs(X,1))}</small></button>`};
   const unread=chatOff()||myLock()?0:chatUnread();
-  return `${rfStuckCard()}${rfStrayCard()}${bdCard()}${careCard()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
+  return `${rfStuckCard()}${rfStrayCard()}${bdCard()}${careCard()}${b1Today()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
   ${!Object.values(movedTo).includes(me)&&!S.subjects.length&&!S.time.length&&!S.sleep.length&&!S.food.length?`<div class="card row"><span class="grow">New Google account? If you used Duo Tracker on another Gmail, bring everything over: Settings → Backups → <b>Restore from file</b> with the backup you downloaded there.</span><button class="go" data-tab="settings">Open Settings</button></div>`:""}
   ${S.updated&&Date.now()-lsGet(".lastDownload",0)>14*864e5&&S.subjects.length+S.skills.length+S.food.length>3?`<div class="card row"><span class="grow">It's been a while since your last backup file.</span><button data-act="download">Download backup</button></div>`:""}
   ${S.gcalOn&&gPending()?`<div class="card row"><span class="grow">${gPending()} date${gPending()>1?"s":""} not in Google Calendar yet.</span><button class="go" data-act="gsync">Sync now</button></div>`:""}
@@ -2296,12 +2330,13 @@ function xpTotal(X){if(!X)return 0;let x=0;const sg=+X.sleepGoal||8,wg=+X.waterG
   const meals={};for(const f of X.food||[])meals[f.date]=(meals[f.date]||0)+1;for(const n of Object.values(meals))x+=Math.min(n,4)*QXP.meal;
   x+=(X.todos||[]).filter(t=>t.done).length*QXP.todo;
   x+=new Set((X.sets||[]).map(s=>s.date).concat(movesOf(X).filter(m=>m.kind!=="meditate").map(m=>m.date))).size*QXP.gym;
+  try{x+=tgXP(X)}catch(e){}
   return x}
 function xpToday(X){const t=today(X),sg=+X.sleepGoal||8,wg=+X.waterGoal||8,w=+(X.water||{})[t]||0;let x=Math.floor(studyMs(X,1)/6e4)*QXP.studyMin;
   x+=(X.skills||[]).filter(s=>s.days&&s.days[t]).length*QXP.skill;
   const sl=(X.sleep||[]).find(e=>e.date===t);if(sl){x+=QXP.sleep;try{if(sleepHrs(sl)>=sg-.5)x+=QXP.sleepGood}catch(e){}}
   x+=Math.min(w,wg)*QXP.glass+(w>=wg?QXP.waterGoal:0);x+=Math.min((X.food||[]).filter(f=>f.date===t).length,4)*QXP.meal;
-  x+=(X.todos||[]).filter(d=>d.done&&d.doneOn===t).length*QXP.todo;if(gymDays(X,1))x+=QXP.gym;return x}
+  x+=(X.todos||[]).filter(d=>d.done&&d.doneOn===t).length*QXP.todo;if(gymDays(X,1))x+=QXP.gym;try{x+=tgXP(X,1)}catch(e){}return x}
 const lvNeed=n=>100+20*(n-1);
 function lvOf(xp){let n=1,left=xp;while(left>=lvNeed(n)&&n<999){left-=lvNeed(n);n++}return {n,into:left,need:lvNeed(n)}}
 const LVNAME=n=>n<5?"Novice":n<10?"Apprentice":n<20?"Scholar":n<35?"Adept":n<50?"Sage":"Master";
@@ -2310,9 +2345,9 @@ function qBadges(X){const t=today(X),wk=win(X,"wk"),wg=+X.waterGoal||8;
   const early=(X.sleep||[]).some(e=>inWin(e.date,wk)&&/^\d+:\d+$/.test(e.wake||"")&&(+e.wake.split(":")[0]*60+ +e.wake.split(":")[1])<=390);
   const hyd=Object.entries(X.water||{}).filter(([d,n])=>inWin(d,wk)&&n>=wg).length;
   return [{k:"streak",l:topStreak(X)+"-day streak",got:topStreak(X)>=3,c:"var(--warn)",ic:"skills"},{k:"deep",l:"Deep work",got:deep,c:"var(--red)",ic:"study"},
-   {k:"early",l:"Early bird",got:early,c:"var(--blue)",ic:"sleep"},{k:"hyd",l:"Hydrated x3",got:hyd>=3,c:"var(--blue)",ic:"drop"},{k:"gym",l:"Gym x3",got:gymDays(X,"wk")>=3,c:"var(--late)",ic:"gym"}]}
+   {k:"early",l:"Early bird",got:early,c:"var(--blue)",ic:"sleep"},{k:"hyd",l:"Hydrated x3",got:hyd>=3,c:"var(--blue)",ic:"drop"},{k:"gym",l:"Gym x3",got:gymDays(X,"wk")>=3,c:"var(--late)",ic:"gym"},{k:"tog",l:"Study buddies",got:(()=>{try{return tgMs(X,"wk")>=60*6e4}catch(e){return false}})(),c:"var(--ok)",ic:"duo"}]}
 function qBoss(){const ev=S.events.filter(e=>!e.done&&e.type==="test"&&daysUntil(e.date)>=0&&daysUntil(e.date)<=14).sort((a,b)=>a.date<b.date?-1:1)[0];if(!ev)return null;
-  const sub=subj(ev.subjectId),mins=sub?Math.floor(timeIn(S,7,e=>e.cat==="Study"&&e.subjectId===sub.id)/6e4):0,ready=Math.min(100,Math.round(mins/180*100));return {ev,sub,mins,ready}}
+  const sub=subj(ev.subjectId),p=planOn(ev)?testPlan(ev):null,mins=p?p.doneM:sub?Math.floor(timeIn(S,7,e=>e.cat==="Study"&&e.subjectId===sub.id)/6e4):0,need=p?p.H:180,ready=Math.min(100,Math.round(mins/Math.max(1,need)*100));return {ev,sub,mins,ready,need}}
 function qRing(id,n){const X=id===me?S:buddies[id];return `<span class="q-av${id===me?"":" b"}"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28"></circle></svg><b>${initial(id)}</b>${id===me?"":pdot(id)}<em>Lv ${n}</em></span>`}
 function questToday(){
   const t=today(),r=recs(),top=r.find(x=>x.score>0)||r[0],L=lvOf(xpTotal(S)),xt=xpToday(S),badges=qBadges(S),boss=qBoss();
@@ -2328,9 +2363,10 @@ function questToday(){
   side.push(`<button class="q-row${w>=wg?" done":""}" data-act="water"><i></i><span class="grow">${w>=wg?"Water goal hit":`Drink ${wg-w} more glass${wg-w>1?"es":""}`} <span class="mute">${w}/${wg}</span></span>${xpc(QXP.glass,w>=wg)}</button>`);
   const meals=S.food.filter(f=>f.date===t).length;side.push(`<button class="q-row${meals>=3?" done":""}" data-tab="food"><i></i><span class="grow">${meals?`Log your meals <span class="mute">${meals} so far</span>`:"Log what you ate"}</span>${xpc(QXP.meal,meals>=3)}</button>`);
   for(const x of todoSort(S.todos.filter(x=>!x.done)).slice(0,3))side.push(`<button class="q-row" data-act="todo" data-id="${esc(x.id)}" role="switch" aria-checked="false"><i></i><span class="grow">${esc(x.text)}${x.due?` <span class="mute"${daysUntil(x.due)<0?' style="color:var(--late)"':""}>· ${daysUntil(x.due)<0?"overdue":whenTxt(daysUntil(x.due))}</span>`:""}</span>${xpc(QXP.todo)}</button>`);
+  side.splice(Math.min(side.length,S.skills.slice(0,4).length),0,...planSide(xpc));
   const doneN=side.filter(h=>h.includes('q-row done')).length;
   const party=buddyIds().map(id=>{const X=buddies[id],l=lvOf(xpTotal(X));return `<div class="q-party"><button class="q-pm" data-act="peek" data-id="${esc(id)}">${qRing(id,l.n)}<span class="grow"><b>${esc(firstName(id))}</b> <span class="mute">Lv ${l.n} · ${X.timer?"on a quest: "+esc(timerLabel(X,X.timer)):xpToday(X)+" XP today"}</span><small class="pres" data-pres="${esc(id)}"></small></span></button></div>`}).join("");
-  return `${rfStuckCard()}${rfStrayCard()}${bdCard()}${careCard()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
+  return `${rfStuckCard()}${rfStrayCard()}${bdCard()}${careCard()}${b1Today()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
   ${!Object.values(movedTo).includes(me)&&!S.subjects.length&&!S.time.length&&!S.sleep.length&&!S.food.length?`<div class="card row"><span class="grow">New Google account? If you used Duo Tracker on another Gmail, bring everything over: Settings → Backups → <b>Restore from file</b> with the backup you downloaded there.</span><button class="go" data-tab="settings">Open Settings</button></div>`:""}
   ${S.updated&&Date.now()-lsGet(".lastDownload",0)>14*864e5&&S.subjects.length+S.skills.length+S.food.length>3?`<div class="card row"><span class="grow">It's been a while since your last backup file.</span><button data-act="download">Download backup</button></div>`:""}
   ${S.gcalOn&&gPending()?`<div class="card row"><span class="grow">${gPending()} date${gPending()>1?"s":""} not in Google Calendar yet.</span><button class="go" data-act="gsync">Sync now</button></div>`:""}
@@ -2346,7 +2382,7 @@ function questToday(){
     ${running?`<button class="q-go" data-act="stop">Stop quest</button>`:`<button class="q-go" data-act="startStudy" data-id="${esc(top.s.id)}">${onTop?"Continue quest":"Start quest"}</button>`}</section>`:`<section class="card q-main"><span class="q-k">MAIN QUEST</span><h2>Pick a subject</h2><p class="mute">Add subjects in Study and the app picks your main quest.</p><button class="q-go" data-tab="study">Open Study</button></section>`}
    ${boss?`<section class="card q-boss"><div class="row"><span class="q-k" style="color:var(--late)">BOSS · ${esc(whenTxt(daysUntil(boss.ev.date)).toUpperCase())}</span><span class="grow"></span><span class="mute">ready ${boss.ready}%</span></div>
     <h2>${esc(boss.ev.title)}</h2><div class="q-bar hp"><i style="width:${100-boss.ready}%"></i></div>
-    <p class="mute" style="margin:6px 0 0">${boss.sub?`Every minute of ${esc(boss.sub.name)} hits it. ${boss.mins}m in the last 7 days, 3h knocks it out.`:"Link this test to a subject in Calendar so study counts against it."}</p></section>`:""}
+    <p class="mute" style="margin:6px 0 0">${boss.sub?`Every minute of ${esc(boss.sub.name)} hits it. ${boss.need===180?boss.mins+"m in the last 7 days, 3h knocks it out.":fmtDur(boss.mins*6e4)+" of your "+fmtDur(boss.need*6e4)+" prep goal done."}`:"Link this test to a subject in Calendar so study counts against it."}</p></section>`:""}
    <section class="card q-badges"><h2>Badges this week</h2><div class="q-bwrap">${badges.map(b=>`<div class="q-b${b.got?" got":""}" style="--bc:${b.c}"><span>${icon(b.ic)}</span><small>${esc(b.l)}</small></div>`).join("")}</div></section>
   </div><div class="stack">
    <section class="card q-side"><div class="row"><h2 class="grow" style="margin:0">Side quests</h2><span class="mute">${doneN} of ${side.length}</span></div>${side.join("")}</section>
@@ -2381,7 +2417,7 @@ V.duo=()=>{
    return `${careSend(b)}<section class="card wide"><div class="face"><div><span class="av">${initial(me)}</span><b>${esc(firstName(me))}</b><br><span class="mute">${S.timer?esc(timerLabel(S,S.timer))+" now":"Not tracking"}</span></div><div><div class="score">${a} : ${c}</div><span class="mute">categories won this week</span><br><span class="mute" style="font-size:12px">Since Sun 3 AM · last week ${la} : ${lc}${la>lc?", you won":lc>la?", "+esc(firstName(b))+" won":la||lc?", a tie":""}</span></div><div><button class="av b" data-act="peek" data-id="${esc(b)}" aria-label="See all of ${esc(firstName(b))}'s stuff" style="border:0;padding:0;min-height:0">${initial(b)}${pdot(b)}</button><b>${esc(firstName(b))}</b><br><span class="pres" data-pres="${esc(b)}"></span><br><span class="mute">${B.timer?esc(timerLabel(B,B.timer))+", "+fmtDur((B.timer.acc||0)+Date.now()-B.timer.start):"Not tracking"}</span><br><button class="go seeall" data-act="peek" data-id="${esc(b)}">See all of ${esc(firstName(b))}'s stuff</button> ${callBtn(b)}</div></div>${rulesBox()}</section>
    <section class="card"><h2>Study this week</h2><p class="mute" style="margin-top:-6px">All study since Sunday 3 AM. Only time on assignments scores.</p><div class="pair">${[[me,sMe,"m"],[b,sB,"b"+b.slice(0,4)]].map(([id,ms,k])=>`<div style="text-align:center">${dial(ms/wk,fmtDur(ms),firstName(id),k)}</div>`).join("")}</div></section>
    <section class="card"><h2>Head to head</h2><p class="mute" style="margin-top:-6px">This week, since Sunday 3 AM. <span style="color:var(--red)">■</span> ${esc(firstName(me))} <span style="color:var(--blue)">■</span> ${esc(firstName(b))}</p><div class="duel">${rows.map(([l,f,fmt])=>{const x=f(S,"wk"),y=f(B,"wk"),mx=Math.max(x,y)||1;return `<div class="l"><span class="num${x>y?" win":""}" style="color:var(--red)">${fmt(x)}</span><span class="mute">${l}</span><span class="num${y>x?" win":""}" style="color:var(--blue)">${fmt(y)}</span></div><div class="bar o me"><i style="width:${Math.max(0,x)/mx*100}%"></i></div><div class="bar b"><i style="width:${Math.max(0,y)/mx*100}%"></i></div>`}).join("")}</div></section>
-   <section class="card wide"><h2>Send ${esc(firstName(b))} a nudge</h2><div class="shorts">${[["bell","👋 Get to work!"],["skills","🔥 Nice streak"],["study","📚 Study session?"],["gym","💪 Gym today?"],["sleep","😴 Go to sleep"]].map(([ic,t])=>`<button data-act="nudge" data-id="${esc(b)}" data-n="${esc(t)}">${icon(ic)}${esc(t.slice(t.indexOf(" ")+1))}</button>`).join("")}</div></section>
+   <section class="card wide"><h2>Send ${esc(firstName(b))} a nudge</h2><div class="shorts">${[["bell","👋 Get to work!"],["skills","🔥 Nice streak"],["study","📚 Study session?"],["gym","💪 Gym today?"],["sleep","😴 Go to sleep"]].map(([ic,t])=>`<button data-act="nudge" data-id="${esc(b)}" data-n="${esc(t)}">${icon(ic)}${esc(t.slice(t.indexOf(" ")+1))}</button>`).join("")}${tgInviteBtn(b)}</div></section>
    <section class="card wide"><h2>${esc(firstName(b))}'s day</h2><div class="tiles">
     <div class="tile"><h2>${icon("skills")}Skills</h2>${B.skills.map(s=>`<div class="sw${s.days[today(B)]?" on":""}"><i></i><span class="grow">${esc(s.name)}</span><span class="mute">🔥${streak(s)}</span></div>`).join("")||`<p class="mute" style="margin:0">No skills yet.</p>`}</div>
     <div class="tile"><h2>${icon("goals")}Goals</h2>${B.goals.map(g=>{const p=Math.min(100,g.target?g.cur/g.target*100:0);return `<div><div class="row" style="font-size:14px"><span class="grow">${esc(g.title)}</span><span class="mute num">${+g.cur}/${+g.target} ${esc(g.unit)}</span></div><div class="bar b"><i style="width:${p}%"></i></div></div>`}).join("")||`<p class="mute" style="margin:0">No goals yet.</p>`}</div>
@@ -4167,6 +4203,159 @@ setInterval(()=>{const K=S.kq;if(!K||!K.pause||!me)return;const left=KQ_PAUSE-(D
   if(left<=0){const t=today(),n=+(K.pz||{})[t]||0;change(()=>{const k=kqMe();k.pause=null;k.pz[t]=n+1},"Ten minutes. You held it.")}},1000);
 
 document.addEventListener("click",e=>{if(ui.callOpen&&!e.target.closest(".callwrap")){ui.callOpen="";render()}});
+/* ================= Dec 19 batch 1: study together, test prep planner, Week Wrapped, duo bets, forgotten-timer check ================= */
+/* ---------- study together ----------
+   Nothing new is stored for the overlap itself: it's worked out from both people's study logs (and running timers).
+   Every minute you and your duo are both studying earns 1 extra XP on top of the usual 1 XP a minute.
+   S.tg = {at, sid} is an open invite ("study with me?") that shows on your duo's Today for 20 minutes. */
+const TG_OPEN=20*6e4;
+const studyIv=X=>(X&&X.time||[]).filter(e=>e.cat==="Study"&&e.end>e.start).map(e=>[e.start,e.end]).concat(X&&X.timer&&X.timer.cat==="Study"?[[X.timer.start,Date.now()]]:[]).sort((a,b)=>a[0]-b[0]);
+function overlapMs(A,B,from=0,to=Infinity){const a=studyIv(A),b=studyIv(B);let i=0,j=0,s=0;while(i<a.length&&j<b.length){const lo=Math.max(a[i][0],b[j][0],from),hi=Math.min(a[i][1],b[j][1],to);if(hi>lo)s+=hi-lo;if(a[i][1]<b[j][1])i++;else j++}return s}
+const tgPartners=X=>X===S?buddyIds().map(id=>buddies[id]):[S];
+function tgMs(X,w){const ww=w==null?null:win(X,w),from=ww?dayBegin(ww.a,X):0,to=ww?dayBegin(addDays(ww.b,1),X):Infinity;return tgPartners(X).reduce((a,B)=>a+overlapMs(X,B,from,to),0)}
+const tgXP=(X,w)=>Math.floor(tgMs(X,w)/6e4);
+const tgNow=id=>{const B=buddies[id];return !!(B&&B.timer&&B.timer.cat==="Study"&&S.timer&&S.timer.cat==="Study")};
+function tgInvites(){return buddyIds().filter(id=>{const g=buddies[id].tg;return g&&Date.now()-g.at<TG_OPEN&&lsGet(".tgSeen."+id,0)<g.at})}
+function tgCard(){if(peek)return "";const out=[];
+  for(const id of buddyIds()){const B=buddies[id],bt=B.timer&&B.timer.cat==="Study"?B.timer:null,inv=tgInvites().includes(id),mine=S.timer&&S.timer.cat==="Study";
+    if(bt&&mine){const m=Math.floor(tgMs(S,1)/6e4);out.push(`<section class="card wide tgcard on"><div class="tgav"><span>${initial(me)}</span><span>${initial(id)}</span></div><div class="grow"><b>Studying together with ${esc(firstName(id))}</b><br><span class="mute">${m} together minute${m===1?"":"s"} today, each one worth double XP. ${esc(firstName(id))} is on ${esc(timerLabel(B,bt).replace(/^Studying /,""))}.</span></div></section>`);continue}
+    if(bt||inv){const subs=S.subjects.slice(0,5);out.push(`<section class="card wide tgcard"><div class="tgav"><span>${initial(id)}</span></div><div class="grow"><b>${bt?`${esc(firstName(id))} is studying ${esc((subjOf(B,bt.subjectId)||{}).name||"")} right now`:`${esc(firstName(id))} wants to study together`}</b><br><span class="mute">Join in and every minute you overlap counts double XP for both of you.</span>
+      <div class="row tgjoin">${subs.map(s=>`<button class="go" data-act="tgJoin" data-id="${esc(s.id)}" data-b="${esc(id)}">${esc(s.name)}</button>`).join("")}<button data-act="tgJoin" data-id="" data-b="${esc(id)}">${subs.length?"Something else":"Join"}</button>${inv&&!bt?`<button class="linkb" data-act="tgNo" data-b="${esc(id)}">Not now</button>`:""}</div></div></section>`)}}
+  return out.join("")}
+function tgInviteBtn(id){const g=S.tg,open=g&&Date.now()-g.at<TG_OPEN;return `<button data-act="tgInvite" data-id="${esc(id)}"${open?" disabled":""}>🤝 ${open?"Invite sent":"Study together"}</button>`}
+function tgFocus(el){const f=el.querySelector("#focusDuo");if(!f)return;const ids=buddyIds().filter(id=>{const B=buddies[id];return B.timer&&B.timer.cat==="Study"});
+  const h=ids.length&&S.timer&&S.timer.cat==="Study"?ids.map(id=>{const B=buddies[id];return `<span class="fduo">🤝 ${esc(firstName(id))} · ${esc((subjOf(B,B.timer.subjectId)||{}).name||"studying")} · <span class="num">${fmtClock((B.timer.acc||0)+Date.now()-B.timer.start)}</span></span>`}).join("")+`<small>Together time counts double XP</small>`:"";
+  if(f.dataset.h!==h.replace(/\d+:\d+:\d+/g,"")){f.dataset.h=h.replace(/\d+:\d+:\d+/g,"")}f.innerHTML=h}
+
+/* ---------- test prep planner ----------
+   For each test in the next 3 weeks that has a subject: a target of study hours (major 6h, minor 3h, practice 1h,
+   or e.planH if changed), counted from 10 days before the test. What's left is spread evenly over the days left
+   before the test, so today's share goes up if you skip a day and down if you get ahead. */
+const PLAN_H={major:6,minor:3,practice:1},PLAN_FROM=10;
+const planH=e=>e.planH!=null&&isFinite(+e.planH)?+e.planH:(PLAN_H[wOf(e)]??3);
+const planOn=e=>e&&!e.done&&e.type==="test"&&!!subj(e.subjectId)&&daysUntil(e.date)>=1&&daysUntil(e.date)<=21&&planH(e)>0;
+function testPlan(e){const t=today(),H=planH(e)*60,from=addDays(e.date,-PLAN_FROM),days=daysUntil(e.date),f=x=>x.cat==="Study"&&x.subjectId===e.subjectId;
+  const before=t>from?Math.floor(timeIn(S,{a:from<t?from:t,b:addDays(t,-1)},f)/6e4):0,todayM=Math.floor(timeIn(S,1,f)/6e4);
+  const left=Math.max(0,H-before),need=Math.ceil(left/days/5)*5,doneM=before+todayM;
+  return {e,H,before,todayM,need:Math.min(left,need),leftToday:Math.max(0,Math.min(left,need)-todayM),doneM,days,pct:Math.min(100,Math.round(doneM/Math.max(1,H)*100)),sub:subj(e.subjectId)}}
+const plans=()=>S.events.filter(planOn).sort((a,b)=>a.date<b.date?-1:1).map(testPlan);
+function planCard(where){const P=plans();if(!P.length||peek)return where==="calendar"?`<section class="card wide"><h2>Test prep plans</h2><p class="mute" style="margin:0">Add a test with a subject in the next 3 weeks and the app spreads its study hours over the days before it.</p></section>`:"";
+  return `<section class="card wide plancard"><div class="row"><h2 class="grow" style="margin:0">Test prep</h2><span class="mute">${P.length} test${P.length>1?"s":""} coming</span></div>${P.map(p=>{const strip=[...Array(Math.min(p.days,10))].map((_,i)=>`<i class="${i===0?(p.leftToday?"now":"ok"):""}" title="${esc(niceDate(addDays(today(),i)))}"><b>${esc(parseD(addDays(today(),i)).toLocaleDateString(undefined,{weekday:"narrow"}))}</b>${i===0?p.need:Math.ceil(Math.max(0,p.H-p.doneM-(p.leftToday?0:0))/p.days/5)*5}</i>`).join("");
+    return `<div class="plan"><div class="row" style="gap:10px"><span class="dot" style="background:${esc(/^#[0-9a-f]{6}$/i.test(p.sub.color)?p.sub.color:"#888")}"></span><b class="grow">${esc(p.e.title)} <span class="mute">· ${esc(whenTxt(p.days))}</span></b>
+      <span class="row planh" style="gap:4px"><button class="mini" data-act="planH" data-id="${esc(p.e.id)}" data-d="-1" aria-label="One hour less">−</button><span class="num">${fmtDur(p.H*6e4)} goal</span><button class="mini" data-act="planH" data-id="${esc(p.e.id)}" data-d="1" aria-label="One hour more">+</button></span></div>
+      <div class="row" style="gap:10px;margin:6px 0"><div class="bar grow"><i style="width:${p.pct}%;background:${esc(p.sub.color||"var(--blue)")}"></i></div><span class="num mute">${fmtDur(p.doneM*6e4)} / ${fmtDur(p.H*6e4)}</span></div>
+      <div class="row" style="gap:10px"><span class="grow">${p.doneM>=p.H?"✅ Goal hit. Anything more is bonus.":p.leftToday?`Today: <b>${p.leftToday}m</b> of ${esc(p.sub.name)} left <span class="mute">(${p.need}m planned)</span>`:`✅ Today's ${p.need}m done`}</span>${p.leftToday&&p.doneM<p.H?`<button class="go" data-act="startStudy" data-id="${esc(p.sub.id)}">Start</button>`:""}</div>
+      <div class="planstrip" aria-label="Minutes planned per day, in minutes">${strip}</div></div>`}).join("")}<p class="mute" style="font-size:13px;margin:8px 0 0">Minutes a day to reach each goal by the day before the test. Skip a day and the rest goes up. Counts study on that subject from 10 days out.</p></section>`}
+const planSide=xpc=>plans().filter(p=>p.leftToday&&p.doneM<p.H).slice(0,2).map(p=>`<button class="q-row" data-act="startStudy" data-id="${esc(p.sub.id)}"><i></i><span class="grow">Prep: ${esc(p.e.title)} <span class="mute">· ${p.leftToday}m today</span></span>${xpc(p.leftToday)}</button>`);
+
+/* ---------- Week Wrapped ----------
+   A story you tap through: study hours, best day, top subject, body stuff, you vs your duo, then a card you can save
+   as an image. Shows up on Today on Sunday and Monday for the week that just ended; Stats has it for any week. */
+function wrapData(X,w){const days=winDays(w),st=X.time.filter(e=>e.cat==="Study"&&e.end&&inWin(dayOf(e.start,X),w));
+  const per=days.map(d=>timeIn(X,{a:d,b:d},e=>e.cat==="Study")),tot=per.reduce((a,b)=>a+b,0),bi=per.indexOf(Math.max(...per));
+  const bySub={};st.forEach(e=>{bySub[e.subjectId]=(bySub[e.subjectId]||0)+entryMs(e)});
+  const subs=Object.entries(bySub).map(([id,ms])=>({s:subjOf(X,id)||{name:"Other",color:"#8892b0"},ms})).sort((a,b)=>b.ms-a.ms);
+  const prevW={a:addDays(w.a,-7),b:addDays(w.b,-7)},prev=timeIn(X,prevW,e=>e.cat==="Study");
+  return {w,days,per,tot,best:tot?days[bi]:null,bestMs:per[bi]||0,subs,long:st.reduce((a,e)=>Math.max(a,entryMs(e)),0),n:st.length,prev,
+    gym:gymDays(X,w),sleep:sleepAvg(X,w),water:waterDays(X,w),todos:todosDone(X,w),skills:skillChecks(X,w),tg:tgMs(X,w)}}
+const wrapWeek=k=>k==="lwk"?win(S,"lwk"):win(S,"wk");
+function wrapBanner(){if(peek)return "";const t=today(),dow=parseD(t).getDay();if(dow>1)return "";const w=win(S,"lwk");if(lsGet(".wrapSeen","")===w.a)return "";
+  if(!S.time.some(e=>e.cat==="Study"&&inWin(dayOf(e.start),w)))return "";
+  return `<section class="card wide wrapban"><span class="wrapgift" aria-hidden="true">🎁</span><div class="grow"><b>Your week is wrapped</b><br><span class="mute">${esc(niceDate(w.a))} to ${esc(niceDate(w.b))}: your hours, best day, top subject and how you did against your duo.</span></div><button class="go" data-act="wrapOpen" data-id="lwk">Open</button><button class="linkb" data-act="wrapSkip">Later</button></section>`}
+function wrapOpen(k){const w=wrapWeek(k),D=wrapData(S,w),bs=buddyIds().map(id=>({id,D:wrapData(buddies[id],w)}));lsSet(".wrapSeen",win(S,"lwk").a);
+  const hrs=ms=>(ms/36e5).toFixed(1),ch=D.prev?Math.round((D.tot-D.prev)/D.prev*100):null,mx=Math.max(1,...D.per),range=`${niceDate(w.a)} – ${niceDate(w.b)}`;
+  const slides=[
+   `<small>${esc(k==="lwk"?"LAST WEEK":"THIS WEEK SO FAR")}</small><h1 class="wbig">Your week,<br><em>wrapped.</em></h1><p>${esc(range)}</p>`,
+   `<small>YOU STUDIED</small><h1 class="wnum">${hrs(D.tot)}<span>h</span></h1><p>${D.n} session${D.n===1?"":"s"}${D.long?`, longest ${fmtDur(D.long)}`:""}</p>${ch==null?"":`<p class="wch ${ch>=0?"up":"dn"}">${ch>=0?"▲":"▼"} ${Math.abs(ch)}% vs the week before</p>`}`,
+   `<small>YOUR BEST DAY</small><h1 class="wbig">${D.best?esc(parseD(D.best).toLocaleDateString(undefined,{weekday:"long"})):"Still to come"}</h1><p>${D.best?fmtDur(D.bestMs)+" of study":"Start a timer and this fills in"}</p><div class="wbars">${D.per.map((ms,i)=>`<div><i style="--h:${Math.round(ms/mx*100)}%"${D.days[i]===D.best?' class="top"':""}></i><span>${esc(parseD(D.days[i]).toLocaleDateString(undefined,{weekday:"narrow"}))}</span></div>`).join("")}</div>`,
+   `<small>TOP SUBJECT</small><h1 class="wbig">${D.subs[0]?esc(D.subs[0].s.name):"–"}</h1><div class="wsubs">${D.subs.slice(0,5).map(x=>`<div><span>${esc(x.s.name)}</span><b style="--w:${Math.round(x.ms/D.subs[0].ms*100)}%;--c:${esc(/^#[0-9a-f]{6}$/i.test(x.s.color)?x.s.color:"#8fb0ff")}"></b><em>${fmtDur(x.ms)}</em></div>`).join("")||"<p>No study logged this week.</p>"}</div>`,
+   `<small>BODY</small><div class="wgrid"><div><b>${D.sleep?D.sleep.toFixed(1)+"h":"–"}</b><span>avg sleep</span></div><div><b>${D.gym}</b><span>gym days</span></div><div><b>${D.water}</b><span>water goal days</span></div><div><b>${D.todos}</b><span>to-dos done</span></div></div>`,
+   ...bs.map(({id,D:B})=>`<small>YOU VS ${esc(firstName(id).toUpperCase())}</small><div class="wvs"><div><b>${hrs(D.tot)}h</b><span>${esc(firstName(me))}</span></div><i>vs</i><div><b>${hrs(B.tot)}h</b><span>${esc(firstName(id))}</span></div></div><p>${D.tot===B.tot?"Dead even.":(D.tot>B.tot?esc(firstName(me)):esc(firstName(id)))+" studied more"}${D.tg>=6e4?`, and you studied together for ${fmtDur(overlapMs(S,buddies[id],dayBegin(w.a),dayBegin(addDays(w.b,1))))}`:""}.</p>`),
+   `<small>THE WEEK IN ONE CARD</small><canvas id="wrapCv" width="1080" height="1350" aria-label="Summary card"></canvas><div class="row" style="justify-content:center;gap:8px"><button class="go" data-act="wrapSave">Save image</button><button data-act="wrapClose">Done</button></div>`];
+  document.getElementById("wrap")?.remove();const el=document.createElement("div");el.id="wrap";el.className="wrap";el.setAttribute("role","dialog");el.setAttribute("aria-label","Week wrapped");
+  el.innerHTML=`<div class="wprog">${slides.map(()=>"<i><b></b></i>").join("")}</div><button class="wx" data-act="wrapClose" aria-label="Close">✕</button>${slides.map((h,i)=>`<section class="wslide" data-i="${i}">${h}</section>`).join("")}<button class="wnav l" aria-label="Back"></button><button class="wnav r" aria-label="Next"></button>`;
+  document.body.appendChild(el);document.body.style.overflow="hidden";let i=0,T=null;const n=slides.length;
+  const go=j=>{i=Math.max(0,Math.min(n-1,j));el.querySelectorAll(".wslide").forEach((s,k)=>s.classList.toggle("on",k===i));el.querySelectorAll(".wprog i").forEach((p,k)=>p.className=k<i?"done":k===i?"now":"");clearTimeout(T);if(i<n-1&&!reduce)T=setTimeout(()=>go(i+1),5200);if(i===n-1)wrapDraw(D,bs,range)};
+  el.querySelector(".wnav.l").onclick=()=>go(i-1);el.querySelector(".wnav.r").onclick=()=>go(i+1);
+  el.addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(i+1);if(e.key==="ArrowLeft")go(i-1);if(e.key==="Escape")wrapClose()});el.tabIndex=-1;el.focus();wrapOpen.go=go;go(0)}
+function wrapClose(){const el=document.getElementById("wrap");if(el)el.remove();document.body.style.overflow="";render()}
+function wrapDraw(D,bs,range){const cv=document.getElementById("wrapCv");if(!cv)return;const c=cv.getContext("2d"),cs=getComputedStyle(document.documentElement),v=k=>cs.getPropertyValue(k).trim()||"#8fb0ff",W=1080,H=1350;
+  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0b1430");g.addColorStop(1,"#2a1240");c.fillStyle=g;c.fillRect(0,0,W,H);
+  const glow=(x,y,r,col)=>{const q=c.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col);q.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=q;c.fillRect(0,0,W,H)};const al=(h,o)=>{const m=/^#?([0-9a-f]{6})$/i.exec(h);if(!m)return "rgba(140,170,255,"+o+")";const n=parseInt(m[1],16);return `rgba(${n>>16},${n>>8&255},${n&255},${o})`};glow(900,180,520,al(v("--blue"),.35));glow(120,1200,560,al(v("--red"),.28));
+  c.fillStyle="#fff";c.textBaseline="alphabetic";const F=(s,w)=>c.font=`${w||700} ${s}px Manrope, Inter, system-ui, sans-serif`;
+  F(34,700);c.globalAlpha=.7;c.fillText("DUO TRACKER · WEEK WRAPPED",80,120);c.fillText(range,80,170);c.globalAlpha=1;
+  F(220,800);c.fillText((D.tot/36e5).toFixed(1)+"h",72,420);F(44,600);c.globalAlpha=.8;c.fillText("studied in "+D.n+" session"+(D.n===1?"":"s"),82,490);c.globalAlpha=1;
+  const mx=Math.max(1,...D.per),bw=96;D.per.forEach((ms,i)=>{const h=Math.max(8,ms/mx*260),x=82+i*(bw+30);c.fillStyle=D.days[i]===D.best?v("--sun1"):"rgba(255,255,255,.28)";c.beginPath();(c.roundRect||c.rect).call(c,x,820-h,bw,h,18);c.fill();c.fillStyle="rgba(255,255,255,.7)";F(30,600);c.fillText(parseD(D.days[i]).toLocaleDateString(undefined,{weekday:"short"}),x+18,870)});
+  const tiles=[["Top subject",D.subs[0]?D.subs[0].s.name:"–"],["Best day",D.best?parseD(D.best).toLocaleDateString(undefined,{weekday:"long"}):"–"],["Avg sleep",D.sleep?D.sleep.toFixed(1)+"h":"–"],["Gym days",String(D.gym)],["To-dos done",String(D.todos)],[bs[0]?"vs "+firstName(bs[0].id):"Water days",bs[0]?(bs[0].D.tot/36e5).toFixed(1)+"h":String(D.water)]];
+  tiles.forEach(([k,val],i)=>{const x=80+(i%3)*315,y=950+Math.floor(i/3)*170;c.fillStyle="rgba(255,255,255,.08)";c.beginPath();(c.roundRect||c.rect).call(c,x,y,295,150,24);c.fill();c.fillStyle="rgba(255,255,255,.65)";F(28,600);c.fillText(k,x+26,y+50);c.fillStyle="#fff";F(46,800);let t=String(val);while(c.measureText(t).width>250&&t.length>2)t=t.slice(0,-2)+"…";c.fillText(t,x+26,y+112)})}
+function wrapSave(){const cv=document.getElementById("wrapCv");if(!cv)return;const a=document.createElement("a");a.download="week-wrapped-"+wrapWeek("lwk").a+".png";a.href=cv.toDataURL("image/png");a.click();toast("Saved the image")}
+
+/* ---------- duo bets ----------
+   S.bets = [{id,to,m,stake,a,b,at}] are bets you made. Your duo answers in THEIR S.betAns[{betId}] = 1 (on) or -1 (no),
+   so nobody writes into the other person's data. Scores come straight from both people's logs between a and b. */
+const BETM={study:["studies more",X=>w=>studyMs(X,w)/36e5,v=>v.toFixed(1)+"h"],gym:["has more gym days",X=>w=>gymDays(X,w),v=>v+" days"],todo:["finishes more to-dos",X=>w=>todosDone(X,w),v=>String(v)],
+  water:["hits the water goal more",X=>w=>waterDays(X,w),v=>v+" days"],sleep:["sleeps more on average",X=>w=>sleepAvg(X,w),v=>v?v.toFixed(1)+"h":"–"],skill:["ticks more skill check-ins",X=>w=>skillChecks(X,w),v=>String(v)]};
+function betsAll(){const out=[];(S.bets||[]).forEach(b=>{if(buddies[b.to])out.push({...b,from:me,other:b.to,ans:(buddies[b.to].betAns||{})[b.id]||0})});
+  buddyIds().forEach(id=>(buddies[id].bets||[]).forEach(b=>{if(b.to===me)out.push({...b,from:id,other:id,ans:(S.betAns||{})[b.id]||0})}));return out.sort((a,b)=>b.at-a.at)}
+function betScore(b){const M=BETM[b.m]||BETM.study,w={a:b.a,b:b.b<today()?b.b:today()},X=b.from===me?S:buddies[b.from],Y=b.from===me?buddies[b.to]:S;return {mine:M[1](S)(w),theirs:M[1](b.from===me?Y:X)(w),fmt:M[2],l:M[0]}}
+function betRow(b){const s=betScore(b),over=b.b<today(),live=b.ans===1,who=firstName(b.other),youStart=b.from===me;
+  const lead=s.mine===s.theirs?"tied":s.mine>s.theirs?"you":who;
+  const st=b.ans===-1?`<span class="mute">${youStart?esc(who)+" passed on this one":"You passed"}</span>`:!live?(youStart?`<span class="mute">Waiting for ${esc(who)} to accept</span>`:`<button class="go" data-act="betYes" data-id="${esc(b.id)}">I'm in</button><button data-act="betNo" data-id="${esc(b.id)}">Nah</button>`):over?`<b class="betwin">${lead==="tied"?"🤝 Tie, nobody pays":lead==="you"?"🏆 You won":"🏆 "+esc(who)+" won"}</b>`:`<span class="mute">${lead==="tied"?"Tied right now":lead==="you"?"You're ahead":esc(who)+" is ahead"} · ends ${esc(niceDate(b.b))}</span>`;
+  return `<div class="bet${live&&over?" over":""}"><div class="row" style="gap:8px"><b class="grow">Whoever ${esc(s.l)} ${b.a===b.b?"today":`by ${esc(niceDate(b.b))}`}${b.stake?` · loser: ${esc(b.stake)}`:""}</b>${youStart&&(!live||!over)?`<button class="x" data-act="betDel" data-id="${esc(b.id)}" aria-label="Call off this bet">✕</button>`:""}</div>
+   ${live?`<div class="betvs"><span class="${s.mine>s.theirs?"win":""}">${esc(firstName(me))} <b class="num">${esc(s.fmt(s.mine))}</b></span><div class="betbar"><i style="width:${s.mine+s.theirs?Math.round(s.mine/(s.mine+s.theirs)*100):50}%"></i></div><span class="${s.theirs>s.mine?"win":""}"><b class="num">${esc(s.fmt(s.theirs))}</b> ${esc(who)}</span></div>`:""}
+   <div class="row" style="gap:8px;margin-top:6px">${st}</div></div>`}
+function betsCard(){if(peek||!buddyIds().length)return "";const L=betsAll().filter(b=>!(b.b<addDays(today(),-7)));const id=buddyIds()[0];
+  return `<section class="card wide betcard"><div class="row"><h2 class="grow" style="margin:0">Bets</h2><button class="linkb" data-act="betNew">${ui.betNew?"Close":"+ New bet"}</button></div>
+   ${ui.betNew?`<form data-form="bet" autocomplete="off" class="betform"><label>Against <select name="to">${buddyIds().map(b=>`<option value="${esc(b)}">${esc(firstName(b))}</option>`).join("")}</select></label>
+     <label>Whoever <select name="m">${Object.entries(BETM).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join("")}</select></label>
+     <label>Over <select name="len"><option value="wk">the rest of this week</option><option value="7">the next 7 days</option><option value="1">today</option></select></label>
+     <label>Loser <input name="stake" maxlength="60" placeholder="buys boba 🧋" value="buys boba 🧋"></label><button class="go">Send bet</button></form>`:""}
+   ${L.map(betRow).join("")||(ui.betNew?"":`<p class="mute" style="margin:6px 0 0">Bet ${esc(firstName(id))} on who studies more, hits the gym more, or finishes more to-dos. The app keeps score from your logs.</p>`)}</section>`}
+const betsIncoming=()=>betsAll().filter(b=>b.from!==me&&!b.ans&&b.b>=today());
+function betsToday(){if(peek)return "";const inc=betsIncoming(),fin=betsAll().filter(b=>b.ans===1&&b.b<today()&&!lsGet(".betSeen."+b.id,0));
+  return inc.map(b=>`<section class="card wide betcard">${betRow(b).replace('<div class="bet','<div class="bet new')}</section>`).join("")+fin.slice(0,1).map(b=>{const s=betScore(b),who=firstName(b.other),you=s.mine>s.theirs,tie=s.mine===s.theirs;
+   return `<section class="card wide betdone" data-burst="1"><div class="grow"><b>${tie?"🤝 Your bet with "+esc(who)+" ended in a tie":you?"🏆 You won the bet against "+esc(who)+"!":"😬 "+esc(who)+" won the bet"}</b><br><span class="mute">${esc(firstName(me))} ${esc(s.fmt(s.mine))} vs ${esc(who)} ${esc(s.fmt(s.theirs))}${b.stake&&!tie?` · ${you?esc(who):"you"} ${esc(b.stake.replace(/^buys/,"buy"+(you?"s":"")))}`:""}</span></div><button data-act="betSeen" data-id="${esc(b.id)}">Nice</button></section>`}).join("")}
+
+/* ---------- forgotten timers ----------
+   S.timer.seen = the last time someone was using the app while the timer ran (written about every 10 minutes, synced).
+   If a timer has run 3+ hours and nobody's been on for 90+ minutes, the app asks before counting all of it. */
+const TM_LONG=3*36e5,TM_AWAY=90*6e4;
+function tmCheck(){const t=S.timer;if(!t||!me||!rlOpen||document.hidden||document.getElementById("tmChk"))return;const now=Date.now(),seen=Math.max(t.seen||0,t.start,t.ok||0),run=elapsed();
+  if(run>TM_LONG&&now-seen>TM_AWAY&&now-(t.ok||0)>TM_LONG){tmAsk(seen);return}
+  if(now-lastAct<2*6e4&&now-(t.seen||0)>10*6e4){t.seen=now;save()}}
+function tmAsk(seen){const t=S.timer,el=document.createElement("div");el.className="sheet";el.id="tmChk";const at=new Date(seen).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}),day=dayOf(seen)!==today()?" "+niceDate(dayOf(seen)):"";
+  el.innerHTML=`<form autocomplete="off"><h2>Still going?</h2><p>Your <b>${esc(timerLabel(S,t))}</b> timer has been running for <b>${fmtDur(elapsed())}</b>. The last time anyone used the app was <b>${esc(at+day)}</b>.</p>
+   <div style="display:grid;gap:8px;margin-top:12px"><button class="go" type="button" data-tm="cut">Stop it at ${esc(at)}</button><button type="button" data-tm="now">Stop it now (count all ${fmtDur(elapsed())})</button><button type="button" data-tm="keep">I'm still studying, keep going</button><button type="button" class="linkb" data-tm="del" style="color:var(--late)">Throw this session away</button></div></form>`;
+  document.body.appendChild(el);el.addEventListener("click",e=>{const b=e.target.closest("[data-tm]");if(!b)return;const k=b.dataset.tm;el.remove();tmDo(k,seen)})}
+function tmDo(k,seen){const t=S.timer;if(!t)return;
+  if(k==="keep"){t.ok=Date.now();t.seen=Date.now();save();toast("Okay, the timer keeps going");return}
+  if(k==="now"){ACT.stop();return}
+  const start=t.start;S.paused=null;S.brk=null;S.timer=null;S.sess=null;
+  if(k==="cut"&&seen-start>3e4)S.time.push({id:uid(),cat:t.cat,subjectId:t.subjectId,start,end:seen,...sessTag(t)});
+  save();closeFocus();render();toast(k==="cut"?"Stopped at "+new Date(seen).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+", logged "+fmtDur(Math.max(0,seen-start)):"Session thrown away")}
+setInterval(()=>{try{tmCheck()}catch(e){}},2e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(()=>{try{tmCheck()}catch(e){}},800)});
+
+/* ---------- wiring ---------- */
+const b1Today=()=>wrapBanner()+betsToday()+tgCard()+(lookQuest()?"":planCard("today"));
+{const _duo=V.duo;V.duo=()=>{const h=_duo();return peek?h:h.replace(/(<section class="card wide"><h2>Send )/,(m)=>betsCard()+m)}}
+{const _cal=V.calendar;V.calendar=()=>planCard("calendar")+_cal()}
+{const _st=V.stats;V.stats=()=>`<section class="card wide wrapban"><span class="wrapgift" aria-hidden="true">🎁</span><div class="grow"><b>Week Wrapped</b><br><span class="mute">Your week as a story you can tap through and save as an image.</span></div><button class="go" data-act="wrapOpen" data-id="wk">This week</button><button data-act="wrapOpen" data-id="lwk">Last week</button></section>`+_st()}
+Object.assign(ACT,{
+  tgInvite:id=>{S.tg={at:Date.now(),to:id};save();render();toast("Asked "+firstName(id)+" to study together");try{ACT.nudge(id,{dataset:{n:"🤝 Study together? Join me in the app"}})}catch(e){}},
+  tgJoin:(sid,b)=>{const bid=b.dataset.b;lsSet(".tgSeen."+bid,Date.now());if(S.timer&&S.timer.cat==="Study"){render();return}studyStart(sid||"")},
+  tgNo:(x,b)=>{lsSet(".tgSeen."+b.dataset.b,Date.now());render()},
+  planH:(id,b)=>{const e=find("events",id);if(!e)return;const v=Math.max(0,Math.min(40,planH(e)+(+b.dataset.d||0)));change(()=>{e.planH=v},v?"Goal: "+v+"h for "+e.title:"Plan off for "+e.title)},
+  wrapOpen:k=>wrapOpen(k||"lwk"),wrapClose:()=>wrapClose(),wrapSave:()=>wrapSave(),wrapSkip:()=>{lsSet(".wrapSeen",win(S,"lwk").a);render()},
+  betNew:()=>{ui.betNew=!ui.betNew;render()},
+  betYes:id=>change(()=>{S.betAns={...(S.betAns||{}),[id]:1}},"You're in. May the best one win"),
+  betNo:id=>change(()=>{S.betAns={...(S.betAns||{}),[id]:-1}}),
+  betDel:id=>{if(!confirm("Call off this bet?"))return;change(()=>{S.bets=(S.bets||[]).filter(b=>b.id!==id)})},
+  betSeen:(id,b)=>{lsSet(".betSeen."+id,Date.now());burst(b,true);setTimeout(render,500)},
+});
+Object.assign(FORMS,{
+  bet:f=>{const t=today(),to=buddies[f.to]?f.to:buddyIds()[0];if(!to)return;const b=f.len==="1"?t:f.len==="7"?addDays(t,6):addDays(wkOf(t),6);
+    ui.betNew=false;change(()=>{S.bets=[...(S.bets||[]),{id:uid(),to,m:BETM[f.m]?f.m:"study",stake:String(f.stake||"").trim().slice(0,60),a:t,b,at:Date.now()}].slice(-30)},"Bet sent to "+firstName(to))},
+});
 document.addEventListener("submit",e=>{const fm=e.target.closest("[data-form]");if(!fm)return;e.preventDefault();if(peek&&fm.closest("main"))return;FORMS[fm.dataset.form](Object.fromEntries(new FormData(fm)))});
 
 render();
