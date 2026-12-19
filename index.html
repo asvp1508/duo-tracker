@@ -832,6 +832,21 @@ button.mini{min-height:30px;min-width:30px;padding:0 8px;border-radius:9px;font-
 .hwcard.over{border-color:var(--late);background:linear-gradient(135deg,color-mix(in srgb,var(--late) 12%,var(--panel)),var(--panel))}
 .ins{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.in{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--hi)}.in svg{width:22px;height:22px;flex:none;color:var(--blue);margin-top:2px}.in p{margin:0}
 @media (prefers-reduced-motion:reduce){.fcard .f,.fcard .b{transition:none}}
+
+/* ===== Dec 19 batch 3 ===== */
+.dqcard{background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 12%,var(--panel)),var(--panel))}.dqq{margin:8px 0 6px;font-size:clamp(18px,2.4vw,22px)}
+.dqdot{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:800;margin-left:4px;border:2px dashed var(--line);color:var(--mute)}.dqdot.on{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ink)}
+.dqa{padding:10px 12px;border-radius:12px;background:var(--hi);margin-top:8px}.dqa p{margin:2px 0 0}.dqa.reveal{animation:wrise .7s both}.dqa.wait{background:none;border:1px dashed var(--line)}
+.bucket .bk{width:26px;height:26px;min-height:26px;padding:0;border-radius:8px;border:2px solid var(--blue);background:none;flex:none;display:grid;place-items:center;color:var(--on);font-weight:800}.bucket .bk.on{background:var(--ok);border-color:var(--ok)}.bucket .bdone s{opacity:.7}
+.capgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}.cap{position:relative;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px;background:var(--panel2)}
+.cap .env{font-size:30px}.cap.ready:not(.opened){border-color:var(--sun1);box-shadow:0 0 0 3px color-mix(in srgb,var(--sun1) 25%,transparent);animation:capglow 2.4s ease-in-out infinite}@keyframes capglow{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--sun1) 12%,transparent)}}
+.cap .x{position:absolute;top:6px;right:2px}.captxt{white-space:pre-wrap;margin:8px 0 0;font-family:Georgia,serif;font-size:16px;line-height:1.5;animation:wrise .9s both}
+.frzcard{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-color:#7dd3fc}.frz{font-size:30px}
+.season .seanow{display:flex;gap:12px;padding:14px;border-radius:16px;margin:10px 0;background:linear-gradient(135deg,color-mix(in srgb,var(--sa) 22%,var(--sbg)),var(--sbg));color:#fff}.season .seanow h3{margin:4px 0}.season .seanow .q-bar i{background:linear-gradient(90deg,var(--sa),var(--sb))}.season .seanow .mute{color:rgba(255,255,255,.75)}
+.vnbtn{min-width:44px;padding:0 10px;border-radius:999px}.vnbtn.rec{background:var(--late);color:#fff;border-color:var(--late);font-weight:800;display:inline-flex;gap:6px;align-items:center}.vdot{width:9px;height:9px;border-radius:50%;background:#fff;animation:tgpulse 1s infinite}.vnx{min-width:40px}
+.vn{display:inline-flex;align-items:center;gap:8px;min-width:190px}.vplay{width:34px;height:34px;min-height:34px;border-radius:50%;padding:0;flex:none;font-size:13px}.vn.play .vplay{background:var(--blue);color:var(--on)}
+.vbar{position:relative;display:flex;gap:2px;align-items:center;height:22px;flex:1}.vbar b{width:3px;border-radius:2px;background:currentColor;opacity:.45}.vbar i{position:absolute;left:0;bottom:-3px;height:2px;width:0;background:currentColor}
+.rbtn.ebtn{font-size:15px}
 </style>
 </head>
 <body>
@@ -905,7 +920,7 @@ async function flush(){
   if(!db||!me)return;if(saving){again=true;return}saving=true;
   try{
     const p=partsOf(S),col=db.collection("people/"+me+"/parts");
-    for(const id in written)if(!(id in p)&&id!=="chat"&&id!=="call")p[id]="[]";
+    for(const id in written)if(!(id in p)&&id!=="chat"&&id!=="call"&&!id.startsWith("vn-"))p[id]="[]";
     const upd=S.updated,ids=Object.keys(p).filter(id=>id!=="core").concat("core");
     for(const id of ids)if(written[id]!==p[id]){await col.doc(id).set({json:p[id]});written[id]=p[id]}
     setBase(JSON.parse(p.core).updated||upd);
@@ -1169,7 +1184,7 @@ function todoArchive(list){const keep=addDays(today(),-21),arch=list.map(t=>{con
 const kcalOn=(X,d)=>X.food.filter(f=>f.date===d).reduce((a,f)=>a+ +f.kcal,0);
 const calDays=(X,d)=>winDays(win(X,d)).filter(k=>{const v=kcalOn(X,k);return v>0&&Math.abs(v-X.foodGoal.kcal)<=X.foodGoal.kcal*.1}).length;
 const waterDays=(X,d)=>winDays(win(X,d)).filter(k=>(X.water[k]||0)>=X.waterGoal).length;
-function streak(sk,X,end){let n=0,d=end||today(X);if(!end&&!sk.days[d])d=addDays(d,-1);while(sk.days[d]){n++;d=addDays(d,-1)}return n}
+function streak(sk,X,end){let n=0,d=end||today(X);const F=(X||S).frozen||{},fz=k=>Array.isArray(F[k])&&F[k].includes(sk.id);if(!end&&!sk.days[d])d=addDays(d,-1);while(sk.days[d]||fz(d)){if(sk.days[d])n++;d=addDays(d,-1)}return n}
 function best(sk){const ks=Object.keys(sk.days).sort();let b=0,c=0,prev=null;for(const k of ks){c=prev&&addDays(prev,1)===k?c+1:1;b=Math.max(b,c);prev=k}return b}
 /* p="lwk": the streak as it stood at the end of last week (Sunday) */
 const topStreak=(X,p)=>Math.max(0,...X.skills.map(sk=>streak(sk,X,p==="lwk"?win(X,p).b:"")));
@@ -1349,7 +1364,7 @@ function customTheme(c){c=c||{};const bg=hx(c.bg)?c.bg:"#0b1220",acc=hx(c.acc)?c
   const ink=dark?mixC("#f5f7fa",acc2,.06):mixC("#141821",acc2,.08),m=(t)=>mixC(bg,ink,t);
   return {name:"My theme",dark:dark?1:0,bg,panel:dark?m(.06):"#ffffff",panel2:dark?m(.1):m(.03),line:m(dark?.2:.16),ink,mute:mixC(ink,bg,dark?.38:.42),red:acc,blue:acc2,g1:mixC(acc2,bg,.25),hi:mixC(bg,acc2,dark?.18:.14),core:mixC(bg,acc2,dark?.24:.06),track:m(dark?.12:.1),sun1:mixC(acc,"#ffffff",.6),sun2:acc,hill:mixC(bg,acc2,.4),on:contrast(acc,"#ffffff")>=3?"#ffffff":"#0b0f14",ok:dark?"#4ade80":"#15803d",warn:dark?"#fbbf24":"#b45309",late:dark?"#fb7185":"#c81e3a"}}
 const SWATCH=["#061626","#0f0f14","#1b1030","#0b1d13","#2a1018","#f4f1ea","#fdf2f8","#eef4ff","#2dd4bf","#38bdf8","#60a5fa","#a78bfa","#f472b6","#fb7185","#f97316","#facc15","#4ade80","#e8b545","#ffffff","#94a3b8"];
-const themeOf=(k,cust)=>k==="custom"?customTheme(cust||(typeof S!=="undefined"&&S&&S.customTheme)||lsGetRaw("duoTracker.themeCustom")):THEMES[k]||THEMES.ocean;
+const themeOf=(k,cust)=>/^s-\d+$/.test(k||"")?seasonTheme(k):k==="custom"?customTheme(cust||(typeof S!=="undefined"&&S&&S.customTheme)||lsGetRaw("duoTracker.themeCustom")):THEMES[k]||THEMES.ocean;
 function lsGetRaw(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
 function applyTheme(k,cust){const T=themeOf(k,cust),r=document.documentElement.style;for(const [n,v] of Object.entries(T))if(typeof v==="string"&&n!=="name")r.setProperty("--"+n,v);r.setProperty("color-scheme",T.dark?"dark":"light");document.querySelector('meta[name=theme-color]')?.setAttribute("content",T.bg);if(!cust)try{localStorage.setItem("duoTracker.theme",k);if(k==="custom"&&S&&S.customTheme)localStorage.setItem("duoTracker.themeCustom",JSON.stringify(S.customTheme))}catch(e){}}
 try{applyTheme(localStorage.getItem("duoTracker.theme")||"ocean")}catch(e){}
@@ -2297,7 +2312,7 @@ const classicToday=()=>{
   const shorts=[[top?"startStudy":"", top?top.s.id:"", "play", top?"Study "+top.s.name:"Study"],["", "food","food","Log food"],["","gym","gym","Log a set"],["","sleep","sleep","Log sleep"],["","todo","todo","Add to-do"],["","reflect","reflect","Reflect"],["water","","drop","+1 water"]];
   const mem=id=>{const X=id===me?S:buddies[id],live=!!X.timer;return `<button class="mem" ${id===me?'data-tab="settings"':`data-act="peek" data-id="${esc(id)}"`}><span class="av${id===me?"":" b"}${live?" live":""}">${initial(id)}${id===me?"":pdot(id)}</span>${esc(id===me?"You":firstName(id))}${id===me?"":`<small class="pres" data-pres="${esc(id)}"></small>`}<small>${live?esc(timerLabel(X,X.timer)):"🔥 "+topStreak(X)+" · "+fmtDur(studyMs(X,1))}</small></button>`};
   const unread=chatOff()||myLock()?0:chatUnread();
-  return `${rfStuckCard()}${rfStrayCard()}${bdCard()}${careCard()}${b1Today()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
+  return `${rfStuckCard()}${rfStrayCard()}${bdCard()}${careCard()}${b1Today()}${b3Today()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
   ${!Object.values(movedTo).includes(me)&&!S.subjects.length&&!S.time.length&&!S.sleep.length&&!S.food.length?`<div class="card row"><span class="grow">New Google account? If you used Duo Tracker on another Gmail, bring everything over: Settings → Backups → <b>Restore from file</b> with the backup you downloaded there.</span><button class="go" data-tab="settings">Open Settings</button></div>`:""}
   ${S.updated&&Date.now()-lsGet(".lastDownload",0)>14*864e5&&S.subjects.length+S.skills.length+S.food.length>3?`<div class="card row"><span class="grow">It's been a while since your last backup file.</span><button data-act="download">Download backup</button></div>`:""}
   ${S.gcalOn&&gPending()?`<div class="card row"><span class="grow">${gPending()} date${gPending()>1?"s":""} not in Google Calendar yet.</span><button class="go" data-act="gsync">Sync now</button></div>`:""}
@@ -2380,7 +2395,7 @@ function questToday(){
   side.splice(Math.min(side.length,S.skills.slice(0,4).length),0,...planSide(xpc),...(cardsDue().length?[`<button class="q-row" data-tab="cards"><i></i><span class="grow">Review ${cardsDue().length} flashcard${cardsDue().length>1?"s":""}</span>${xpc(Math.min(cardsDue().length,CARD_XP_CAP))}</button>`]:[]));
   const doneN=side.filter(h=>h.includes('q-row done')).length;
   const party=buddyIds().map(id=>{const X=buddies[id],l=lvOf(xpTotal(X));return `<div class="q-party"><button class="q-pm" data-act="peek" data-id="${esc(id)}">${qRing(id,l.n)}<span class="grow"><b>${esc(firstName(id))}</b> <span class="mute">Lv ${l.n} · ${X.timer?"on a quest: "+esc(timerLabel(X,X.timer)):xpToday(X)+" XP today"}</span><small class="pres" data-pres="${esc(id)}"></small></span></button></div>`}).join("");
-  return `${rfStuckCard()}${rfStrayCard()}${bdCard()}${careCard()}${b1Today()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
+  return `${rfStuckCard()}${rfStrayCard()}${bdCard()}${careCard()}${b1Today()}${b3Today()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
   ${!Object.values(movedTo).includes(me)&&!S.subjects.length&&!S.time.length&&!S.sleep.length&&!S.food.length?`<div class="card row"><span class="grow">New Google account? If you used Duo Tracker on another Gmail, bring everything over: Settings → Backups → <b>Restore from file</b> with the backup you downloaded there.</span><button class="go" data-tab="settings">Open Settings</button></div>`:""}
   ${S.updated&&Date.now()-lsGet(".lastDownload",0)>14*864e5&&S.subjects.length+S.skills.length+S.food.length>3?`<div class="card row"><span class="grow">It's been a while since your last backup file.</span><button data-act="download">Download backup</button></div>`:""}
   ${S.gcalOn&&gPending()?`<div class="card row"><span class="grow">${gPending()} date${gPending()>1?"s":""} not in Google Calendar yet.</span><button class="go" data-act="gsync">Sync now</button></div>`:""}
@@ -2733,10 +2748,10 @@ function chatMarkRead(){
   chatBadge();
 }
 function chatSend(text,o){
-  text=String(text).trim().slice(0,1000);if(!text)return false;
+  text=String(text).trim().slice(0,1000);if(!text&&!(o&&o.v))return false;
   if(!db||!me||!chatReady){toast("Chat is still connecting, try again in a second");return false}
   presUse();
-  const msg={id:uid()+uid().slice(0,4),t:Date.now(),x:text,...(o&&o.u?{u:1}:{}),...(o&&o.s?{s:1}:{}),...(o&&o.r&&o.r.id?{r:{id:String(o.r.id).slice(0,40),f:String(o.r.from||"").slice(0,128),x:String(o.r.x||"").slice(0,140)}}:{})},mine=CHAT[me]||(CHAT[me]={m:[],read:0});
+  const msg={id:uid()+uid().slice(0,4),t:Date.now(),x:text,...(o&&o.u?{u:1}:{}),...(o&&o.v&&o.v.id?{v:{id:String(o.v.id).slice(0,40),d:Math.round(+o.v.d||0)}}:{}),...(o&&o.s?{s:1}:{}),...(o&&o.r&&o.r.id?{r:{id:String(o.r.id).slice(0,40),f:String(o.r.from||"").slice(0,128),x:String(o.r.x||"").slice(0,140)}}:{})},mine=CHAT[me]||(CHAT[me]={m:[],read:0});
   if(mine.server&&mine.m.length>=CHAT_MAX){mine.m=mine.m.concat(msg).slice(-(CHAT_MAX-200));chatRef().set({json:"[]",m:mine.m},{merge:true}).catch(chatFail)}
   else{mine.m=mine.m.concat(msg);chatRef().set({json:"[]",m:firebase.firestore.FieldValue.arrayUnion(msg)},{merge:true}).catch(chatFail)}
   mine.pending=true;chatPaint(true);return true;
@@ -2771,7 +2786,7 @@ function chatClearSheet(){
 function chatWipe(){if(db&&me){chatRef().set({json:"[]",m:[],read:(CHAT[me]||{}).read||0}).catch(()=>{})}}
 /* Chat photos were taken out (Dec 12). Messages sent with a photo before then carry i:{w,h}; they now show a small
    "Photo" note (plus any caption) and nothing is fetched. The photo docs in people/<uid>/pics/ were left as they were. */
-const msgTxt=x=>x?(x.x||(x.i?"📷 Photo":"")):"";
+const msgTxt=x=>x?(x.x||(x.v?"🎤 Voice note":x.i?"📷 Photo":"")):"";
 const chatText=t=>esc(t).replace(/https:\/\/meet\.google\.com\/[a-z0-9-]{3,40}(?![\w-])/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 const chatTime=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
 const RE_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
@@ -2798,7 +2813,7 @@ function chatHTML(){
     const d=dk(new Date(x.t));if(d!==day){day=d;prev=null;out+=`<div class="chatday">${d===calToday()?"Today":d===addDays(calToday(),-1)?"Yesterday":esc(niceDate(d))}</div>`}
     const mine=x.from===me,join=prev&&prev.from===x.from&&x.t-prev.t<3e5;
     if(x.s){out+=`<div class="msg sys"><span class="bub">${esc(mine?"You":firstName(x.from))} ${chatText(mine?x.x.replace(/\btheir messages\b/,"your messages"):x.x)}</span><small class="mt">${chatTime(x.t)}</small></div>`;prev=null;return}
-    out+=`<div class="msg${mine?" me":""}${join?" join":""}" data-mid="${esc(x.id)}">${!mine&&multi&&!join?`<small class="who2">${esc(firstName(x.from))}</small>`:""}<div class="brow"><span class="bub">${chatQuote(x.r&&{...x.r,at:x.t},byId)}${x.u?`<span class="urg">❗ Important</span>`:""}${x.i?`<span class="oldpic">📷 Photo (photos are off now)</span>`:""}${x.x?`<span class="bt">${chatText(x.x)}</span>`:""}</span><button type="button" class="rbtn" data-act="chatReply" data-id="${esc(x.id)}" aria-label="Reply" title="Reply">${RE_IC}</button></div><small class="mt">${chatTime(x.t)}${mine&&x===lastMine?(CHAT[me]&&CHAT[me].pending?" · Sending…":seen?" · Seen":""):""}</small></div>`;
+    out+=`<div class="msg${mine?" me":""}${join?" join":""}" data-mid="${esc(x.id)}">${!mine&&multi&&!join?`<small class="who2">${esc(firstName(x.from))}</small>`:""}<div class="brow"><span class="bub">${chatQuote(x.r&&{...x.r,at:x.t},byId)}${x.u?`<span class="urg">❗ Important</span>`:""}${x.i?`<span class="oldpic">📷 Photo (photos are off now)</span>`:""}${x.v&&x.v.id?vnHTML(x):""}${x.x?`<span class="bt">${chatText(x.x)}</span>`:""}</span><button type="button" class="rbtn" data-act="chatReply" data-id="${esc(x.id)}" aria-label="Reply" title="Reply">${RE_IC}</button>${mine&&!x.v&&!x.u?`<button type="button" class="rbtn ebtn" data-act="chatEdit" data-id="${esc(x.id)}" aria-label="Edit" title="Edit">✎</button>`:""}</div><small class="mt">${chatTime(x.t)}${x.e?" · edited":""}${mine&&x===lastMine?(CHAT[me]&&CHAT[me].pending?" · Sending…":seen?" · Seen":""):""}</small></div>`;
     prev=x;
   });
   return out;
@@ -2832,8 +2847,8 @@ V.chat=()=>{
   <div class="chatlog" id="chatLog" role="log" aria-live="polite" aria-label="Messages">${chatHTML()}</div>
   <div class="typing" id="chatTyping" aria-live="polite"></div>
   ${bl.map(([id,l])=>`<div class="lockban">🔒 <b>${esc(firstName(id))}</b> is working on a micro goal (“${esc(l.text)}”), so their chat's locked till about ${chatTime(l.until)}. Your messages wait for them. Tag <b>❗ Important</b> to break through (${Math.max(0,IMP_MAX-impUsed(id,l))} of ${IMP_MAX} left), or call.</div>`).join("")}
-  <div id="chatRe">${chatReBar()}</div>
-  <form autocomplete="off" class="chatbar" data-form="chat"><textarea id="chatIn" name="x" data-f="x" rows="1" maxlength="1000" placeholder="Message ${esc(b.length?firstName(first):"your duo")}" aria-label="Message"${b.length?"":" disabled"}>${esc(ui.chatDraft||"")}</textarea>${b.length?`<label class="impbtn${bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)?" off":""}" title="Mark important: it breaks through ${esc(chatWho())}'s study lock"><input type="checkbox" name="u" id="chatImp"${bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)?" disabled":""}><span>❗<b>Important</b></span></label>`:""}<button class="go"${b.length?"":" disabled"}>Send</button></form>
+  <div id="chatRe">${ui.chatEdit?chatEditBar():chatReBar()}</div>
+  <form autocomplete="off" class="chatbar" data-form="chat"><textarea id="chatIn" name="x" data-f="x" rows="1" maxlength="1000" placeholder="Message ${esc(b.length?firstName(first):"your duo")}" aria-label="Message"${b.length?"":" disabled"}>${esc(ui.chatDraft||"")}</textarea>${b.length?`<label class="impbtn${bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)?" off":""}" title="Mark important: it breaks through ${esc(chatWho())}'s study lock"><input type="checkbox" name="u" id="chatImp"${bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)?" disabled":""}><span>❗<b>Important</b></span></label>`:""}${b.length?`<button type="button" class="vnbtn" id="vnBtn" data-act="vnRec" aria-label="Record a voice note">🎤</button><button type="button" class="vnx" id="vnX" data-act="vnX" hidden aria-label="Cancel recording">✕</button>`:""}<button class="go"${b.length?"":" disabled"}>Send</button></form>
   <p class="mute chatfoot">Only you and ${esc(chatWho())} can read this. Enter sends, Shift+Enter for a new line. Hover a message and hit ↩ to reply to it.</p></section>`;
 };
 /* ---------- calls: in-app voice (below), or hand off to the phone dialler or Google Meet ---------- */
@@ -3331,7 +3346,7 @@ const ACT={
   bdReplay:()=>{try{bdOpen()}catch(e){}},bdNote:()=>bdEdit(),bdEnd:()=>{bdPrev=false;bdClose();bdAmbStop();render()},
   water:()=>change(()=>{const d=today();S.water[d]=(S.water[d]||0)+1},"Water +1"),
   navMore:()=>{ui.navMore=!ui.navMore;render()},look:k=>{if(k==="quest"||k==="classic")change(()=>S.look=k,k==="quest"?"Quest look on":"Classic look on")},
-  theme:k=>{ui.themeDraft=null;if(THEMES[k]||(k==="custom"&&S.customTheme))change(()=>S.theme=k)},
+  theme:k=>{ui.themeDraft=null;if(THEMES[k]||(k==="custom"&&S.customTheme)||(/^s-\d+$/.test(k)&&seasonOwned(k)))change(()=>S.theme=k)},
   tmOpen:()=>{const b=S.customTheme||{bg:getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||"#061626",acc:"#f472b6",acc2:"#38bdf8"};ui.themeDraft={...b};render();setTimeout(()=>document.querySelector(".tmaker")?.scrollIntoView({block:"nearest",behavior:"smooth"}),50)},
   tmSw:k=>{const[f,c]=k.split(":");if(ui.themeDraft&&hx(c)){ui.themeDraft[f]=c;render()}},
   tmCancel:()=>{ui.themeDraft=null;render()},
@@ -3444,7 +3459,7 @@ const FORMS={
     await rlSave(a);rlTries=0;rlErr="";ui.rlChg=false;render();toast("Passcode changed")},
   care:f=>{const b=f.to,t=String(f.text||"").trim().slice(0,600),g=!!f.gentle;if(!buddies[b]||(!t&&!g))return toast("Write something first");
     change(()=>{S.care=[...(S.care||[]).filter(c=>Date.now()-c.at<2*864e5),{id:uid(),to:b,text:t,gentle:g,at:Date.now()}].slice(-10)},"Left for "+firstName(b)+". It's on their Today now")},
-  chat:f=>{let u=!!f.u;if(u){const bl=buddyIds().map(id=>[id,mgLock(buddies[id],id)]).filter(x=>x[1]);if(bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)){toast("You've used all "+IMP_MAX+" Important tags for this study session. Sent as a normal message.");u=false}}
+  chat:f=>{if(ui.chatEdit){if(chatEditSave(f.x||"")){const el=document.getElementById("chatIn");if(el){el.value="";chatGrow(el)}const r=document.getElementById("chatRe");if(r)r.innerHTML=""}return}let u=!!f.u;if(u){const bl=buddyIds().map(id=>[id,mgLock(buddies[id],id)]).filter(x=>x[1]);if(bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)){toast("You've used all "+IMP_MAX+" Important tags for this study session. Sent as a normal message.");u=false}}
     if(chatSend(f.x||"",{u,r:ui.reply})){const ci=document.getElementById("chatImp");if(ci)ci.checked=false;if(u&&tab==="chat")setTimeout(render,0);typingSend(false);ui.chatDraft="";ui.reply=null;chatRePaint();const el=document.getElementById("chatIn");if(el){el.value="";chatGrow(el);el.focus()}}},
   editSubj:f=>{ui.editSubj="";change(()=>{const x=find("subjects",f.id);if(x){x.name=f.label.trim().slice(0,60)||x.name;x.color=f.color}},"Subject updated")},
   course:f=>change(()=>{const sub=S.subjects.find(s=>s.name.toLowerCase()===f.label.trim().toLowerCase());const c={id:uid(),name:f.label.trim(),subjectId:sub?sub.id:"",mode:f.mode,target:90,cats:f.mode==="weighted"?[]:[],items:[]};G().courses.push(c);ui.course=c.id}),
@@ -4489,7 +4504,7 @@ function insightCard(){const I=insights();return `<section class="card wide insc
 /* ---------- wiring ---------- */
 {const _st=V.stats;V.stats=()=>{const h=_st();return peek?h:h.replace(/(<section class="card wide wrapban">[\s\S]*?<\/section>)/,m=>m+insightCard())+distrCard()}}
 {const _td=V.todo;V.todo=()=>(peek?"":hwCard())+_td()}
-{const _se=V.settings;V.settings=()=>`<section class="card wide"><h2>Study focus</h2><div class="row" style="gap:10px"><span class="grow"><b>Phone-down mode</b><br><span class="mute">Counts every time you leave the app during a study session, on this device. Focus sounds are on the focus screen.</span></span><button role="switch" aria-checked="${pdOn()}" class="${pdOn()?"go":""}" data-act="pdToggle">${pdOn()?"On":"Off"}</button></div></section>`+_se()}
+{const _se=V.settings;V.settings=()=>_se()+`<section class="card wide"><h2>Study focus</h2><div class="row" style="gap:10px"><span class="grow"><b>Phone-down mode</b><br><span class="mute">Counts every time you leave the app during a study session, on this device. Focus sounds are on the focus screen.</span></span><button role="switch" aria-checked="${pdOn()}" class="${pdOn()?"go":""}" data-act="pdToggle">${pdOn()?"On":"Off"}</button></div></section>`}
 Object.assign(ACT,{
   cardGo:sid=>{const ids=cardsDue(sid||"").sort(()=>Math.random()-.5).map(c=>c.id);if(!ids.length)return;ui.review={ids,i:0,flip:false,sid};render()},
   cardFlip:()=>{if(!ui.review)return;ui.review.flip=!ui.review.flip;render()},
@@ -4510,6 +4525,139 @@ Object.assign(FORMS,{
     change(()=>{S.cards=[...(S.cards||[]),...L.map(([q,a])=>({id:uid(),sid,q:String(q).trim().slice(0,300),a:String(a).trim().slice(0,500),box:0,due:today(),n:0,at:Date.now()}))].slice(-2000)},`Added ${L.length} card${L.length>1?"s":""}`);
     setTimeout(()=>document.querySelector('form[data-form="cards"] input[name="q"]')?.focus(),30)},
 });
+/* ================= Dec 19 batch 3: daily duo question, bucket list, time capsule, voice notes, edit messages, streak freezes, monthly seasons ================= */
+/* ---------- daily duo question ----------
+   Same question for both of you each day (picked from DQ by date). Answers: S.dq = {date: text}. The app hides your
+   duo's answer until you've answered too. (It's in their synced data like everything else, so it's a fun rule, not a lock.) */
+const DQ=["What's one thing you're proud of from this week?","If you could master one skill overnight, what would it be?","What's a song you've had on repeat lately?","What's the best thing that happened today?","Where would you go if you could teleport anywhere for a day?","What's something small that always makes your day better?","What's one goal you want to hit before the end of the month?","Which class would you drop if you could, and why?","What's a food you could eat every day?","What's the hardest thing on your plate right now?","Who's someone you look up to, and why?","What's a movie or show you'd watch again right now?","If you had a free Saturday with no homework, what would you do?","What's something you changed your mind about recently?","What's a habit you want to build this year?","What's your dream job, honestly?","What's a memory that always makes you laugh?","What's one thing you'd tell your younger self?","Which college or city do you daydream about?","What's something you're looking forward to?","What's the most useful thing you learned this week?","What's your go-to way to recharge?","Morning person or night owl, and do you wish you were the other?","What's a fear you'd like to get over?","What's the best advice anyone's given you?","What would your perfect study spot look like?","Which subject secretly interests you more than you let on?","What's one thing you want us to do together this break?","What's a small win from today?","If today had a title, what would it be?","What's a book, video or podcast that changed how you think?","What do you want to be known for?","What's something you're grateful for right now?","What's a skill you'd love to teach someone?","What would you do with an extra hour every day?","What's the last thing that made you really focused?","What's a weird thing you're good at?","What's your favourite way to spend a rainy day?","If you could ask Krishna one question, what would it be?","What's one thing you'll do differently tomorrow?","What's something that stressed you out that turned out fine?","What's a place that feels like home?","Which emoji describes your week?","What's a goal that scares you a little?","What's your comfort snack while studying?","What would you name your autobiography?","What's a tradition you love?","What did you procrastinate on today, and what was it hiding?","What's one thing you'd change about school?","Describe your ideal day in five words.","What's a compliment you still remember?","What's something you want to try at least once?","What makes a good friend, to you?","What did you learn about yourself this month?","What's your favourite time of day and why?","What's a challenge you'd bet on yourself to win?","What are you most curious about right now?","Which season fits your personality?","What's one thing you want to remember about this year?","Rate today out of 10. What would make it a 10?"];
+const dqOf=d=>DQ[(dayNum(d)*7+3)%DQ.length];
+function dqCard(where){if(peek||!buddyIds().length)return "";const t=today(),q=dqOf(t),mine=(S.dq||{})[t];
+  const theirs=buddyIds().map(id=>({id,a:(buddies[id].dq||{})[t]}));
+  return `<section class="card wide dqcard"><div class="row"><span class="q-k">TODAY'S DUO QUESTION</span><span class="grow"></span>${theirs.map(x=>`<span class="dqdot${x.a?" on":""}" title="${esc(firstName(x.id))} ${x.a?"answered":"hasn't answered yet"}">${initial(x.id)}</span>`).join("")}<span class="dqdot${mine?" on":""}">${initial(me)}</span></div>
+   <h2 class="dqq">${esc(q)}</h2>
+   ${mine?`<div class="dqa me"><b>You</b><p>${esc(mine)}</p>${ui.dqEdit?"":`<button class="linkb" data-act="dqEdit">Edit</button>`}</div>${theirs.map(x=>x.a?`<div class="dqa reveal"><b>${esc(firstName(x.id))}</b><p>${esc(x.a)}</p></div>`:`<div class="dqa wait"><b>${esc(firstName(x.id))}</b><p class="mute">Hasn't answered yet. Their answer shows here once they do.</p></div>`).join("")}`:""}
+   ${!mine||ui.dqEdit?`<form data-form="dq" class="row" autocomplete="off" style="gap:8px;margin-top:8px"><input name="a" class="grow" maxlength="400" placeholder="${theirs.some(x=>x.a)?esc(firstName(theirs.find(x=>x.a).id))+" answered. Yours unlocks theirs":"Your answer"}" value="${esc(mine||"")}" aria-label="Your answer"><button class="go">${mine?"Save":"Answer"}</button></form>`:""}</section>`}
+
+/* ---------- bucket list ----------
+   S.bucket = [{id,text,at,done,note}] is your list; S.bucketDid = {itemId: {at,note}} marks your duo's items done from
+   your side. An item counts as done if either of you ticked it. */
+function bucketAll(){const out=[];[me,...buddyIds()].forEach(o=>{const X=o===me?S:buddies[o];(X.bucket||[]).forEach(b=>out.push({...b,own:o}))});
+  return out.map(b=>{const did=[b.done?{by:b.own,at:b.done,note:b.note}:null,...[me,...buddyIds()].map(o=>{const X=o===me?S:buddies[o],d=(X.bucketDid||{})[b.id];return d&&o!==b.own?{by:o,...d}:null})].filter(Boolean);return {...b,did}}).sort((a,b)=>(!!a.did.length-!!b.did.length)||b.at-a.at)}
+function bucketCard(){if(peek||!buddyIds().length)return "";const L=bucketAll(),open=L.filter(b=>!b.did.length),dn=L.filter(b=>b.did.length);
+  return `<section class="card wide bucket"><div class="row"><h2 class="grow" style="margin:0">Our bucket list</h2><span class="mute">${dn.length} of ${L.length} done</span></div>
+   <form data-form="bucket" class="row" autocomplete="off" style="gap:8px;margin:10px 0"><input name="t" class="grow" maxlength="140" placeholder="Something to do together, e.g. sunrise hike" aria-label="New bucket list item"><button class="go">Add</button></form>
+   <ul class="list">${open.map(b=>`<li><button class="bk" data-act="bucketDo" data-id="${esc(b.id)}" aria-label="Did it"></button><span class="grow">${esc(b.text)}<br><span class="mute" style="font-size:12px">added by ${esc(b.own===me?"you":firstName(b.own))}</span></span>${b.own===me?`<button class="x" data-act="bucketDel" data-id="${esc(b.id)}" aria-label="Delete">✕</button>`:""}</li>`).join("")}
+   ${dn.map(b=>{const d=b.did[0];return `<li class="bdone"><span class="bk on" aria-hidden="true">✓</span><span class="grow"><s>${esc(b.text)}</s><br><span class="mute" style="font-size:12px">done ${esc(niceDate(dayOf(d.at)))}${d.note?` · “${esc(d.note)}”`:""}</span></span></li>`}).join("")}</ul>
+   ${L.length?"":`<p class="mute" style="margin:0">Add the things you two want to do together. Tick one off and you both get the moment.</p>`}</section>`}
+
+/* ---------- time capsule ----------
+   S.caps = [{id,to,text,open:"YYYY-MM-DD",at}] are letters you wrote. Your duo sees a sealed letter and a countdown
+   until the open date, then can open it. Opening is remembered per device (.capOpen.<id>). */
+function capsCard(){if(peek||!buddyIds().length)return "";const t=today(),inc=[];buddyIds().forEach(id=>(buddies[id].caps||[]).forEach(c=>{if(c.to===me)inc.push({...c,from:id})}));
+  const sent=(S.caps||[]).filter(c=>buddies[c.to]);inc.sort((a,b)=>a.open<b.open?-1:1);
+  return `<section class="card wide caps"><div class="row"><h2 class="grow" style="margin:0">Time capsule</h2><button class="linkb" data-act="capNew">${ui.capNew?"Close":"+ Write one"}</button></div>
+   ${ui.capNew?`<form data-form="cap" autocomplete="off" style="display:grid;gap:8px;margin:10px 0"><textarea name="text" rows="5" maxlength="4000" placeholder="Write to future you two. What's going on now, what you hope happens, a promise…" required></textarea>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><label class="row" style="gap:6px">To <select name="to">${buddyIds().map(b=>`<option value="${esc(b)}">${esc(firstName(b))}</option>`).join("")}</select></label><label class="row" style="gap:6px">Opens <input type="date" name="open" min="${addDays(t,1)}" value="${addDays(t,90)}" required></label>
+    ${[["End of semester",addDays(t,45)],["In 3 months",addDays(t,90)],["In a year",addDays(t,365)]].map(([l,d])=>`<button type="button" class="mini" data-capd="${d}">${l}</button>`).join("")}<span class="grow"></span><button class="go">Seal it</button></div></form>`:""}
+   <div class="capgrid">${inc.map(c=>{const n=daysUntil(c.open),ready=n<=0,op=lsGet(".capOpen."+c.id,0);return `<div class="cap${ready?" ready":""}${op?" opened":""}"><span class="env" aria-hidden="true">${op?"📖":ready?"💌":"✉️"}</span><b>From ${esc(firstName(c.from))}</b><span class="mute">${ready?`Opened ${op?esc(niceDate(dayOf(op))):"now"} · written ${esc(niceDate(dayOf(c.at)))}`:`Opens ${esc(niceDate(c.open))} · ${n} day${n>1?"s":""} to go`}</span>${ready?(op?`<p class="captxt">${esc(c.text)}</p>`:`<button class="go" data-act="capOpen" data-id="${esc(c.id)}">Open it</button>`):""}</div>`}).join("")}
+   ${sent.map(c=>`<div class="cap sent"><span class="env" aria-hidden="true">📮</span><b>To ${esc(firstName(c.to))}</b><span class="mute">${daysUntil(c.open)>0?`Opens ${esc(niceDate(c.open))}`:"Ready for them to open"}</span><button class="x" data-act="capDel" data-id="${esc(c.id)}" aria-label="Delete">✕</button></div>`).join("")}</div>
+   ${inc.length||sent.length||ui.capNew?"":`<p class="mute" style="margin:6px 0 0">Write a letter that stays sealed until a date you pick, like graduation or the end of the semester.</p>`}</section>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-capd]");if(!b)return;const f=b.closest("form");if(f&&f.open)f.open.value=b.dataset.capd});
+
+/* ---------- streak freezes ----------
+   You earn one freeze each level (hold at most 3). Missed yesterday on a skill that had a streak? Today offers to use one.
+   S.frozen = {date: [skillIds]} bridges that day: the streak keeps going but the day doesn't count as a check-in. */
+const FRZ_MAX=3;
+const frzUsed=()=>Object.values(S.frozen||{}).reduce((a,v)=>a+(Array.isArray(v)?v.length:0),0);
+const frzHave=()=>Math.max(0,Math.min(FRZ_MAX,lvOf(xpTotal(S)).n-1-frzUsed()));
+function frzAt(X,sk,d){const f=(X.frozen||{})[d];return Array.isArray(f)&&f.includes(sk.id)}
+function frzOffer(){if(peek)return [];const t=today(),y=addDays(t,-1),y2=addDays(t,-2);if(lsGet(".frzNo",""+0)===t)return [];
+  return S.skills.filter(s=>!s.days[y]&&!frzAt(S,s,y)&&(s.days[y2]||frzAt(S,s,y2))).map(s=>({s,n:streak(s,S,y2)})).filter(x=>x.n>=2)}
+function frzCard(){const L=frzOffer();if(!L.length)return "";const have=frzHave();
+  return `<section class="card wide frzcard"><span class="frz" aria-hidden="true">🧊</span><div class="grow"><b>You missed yesterday</b><br><span class="mute">${L.map(x=>`${esc(x.s.name)} (${x.n}-day streak)`).join(", ")}. ${have?`You have ${have} streak freeze${have>1?"s":""}. Use ${L.length>1?"them":"one"} and the streak${L.length>1?"s":""} keep${L.length>1?"":"s"} going.`:"No freezes left. You earn one every level."}</span></div>${have?`<button class="go" data-act="frzUse">Use ${Math.min(have,L.length)} freeze${Math.min(have,L.length)>1?"s":""}</button>`:""}<button class="linkb" data-act="frzNo">Let ${L.length>1?"them":"it"} go</button></section>`}
+
+/* ---------- monthly seasons ----------
+   Each month has a season with its own theme. Log something on 15 days that month and its theme is yours to keep.
+   S.seasons = {"YYYY-MM": true} once earned (checked when you open the app). Theme ids are "s-<month number>". */
+const SEASONS=[["Frost","#08131f","#9be7ff","#c4b5fd"],["Rose","#1c0c14","#ff7aa2","#ffc2d4"],["Bloom","#0e1a10","#f9a8d4","#86efac"],["Rain","#0b1420","#7dd3fc","#a5b4fc"],["Mango","#1a1206","#fbbf24","#fb923c"],["Solstice","#140f02","#fde047","#f97316"],
+  ["Monsoon","#06151a","#2dd4bf","#60a5fa"],["Peacock gold","#04121a","#e8b545","#22d3ee"],["Harvest","#1a1008","#f59e0b","#a3e635"],["Diya","#160b06","#ffb347","#ff7849"],["Lotus","#120a1e","#f0abfc","#a78bfa"],["Starlight","#050814","#facc15","#93c5fd"]];
+const SEASON_NEED=15;
+const seasonKey=m=>"s-"+m;
+const seasonTheme=k=>{const i=(+String(k).slice(2)||1)-1,z=SEASONS[i]||SEASONS[0];return {...customTheme({bg:z[1],acc:z[2],acc2:z[3]}),name:z[0]}};
+function activeDays(X,ym){const d=new Set();(X.time||[]).forEach(e=>{const k=dayOf(e.start,X);if(k.startsWith(ym))d.add(k)});(X.sleep||[]).concat(X.food||[],X.sets||[]).forEach(e=>{if(String(e.date||"").startsWith(ym))d.add(e.date)});
+  (X.skills||[]).forEach(s=>Object.keys(s.days||{}).forEach(k=>{if(k.startsWith(ym))d.add(k)}));Object.entries(X.water||{}).forEach(([k,n])=>{if(n>0&&k.startsWith(ym))d.add(k)});return d.size}
+const seasonOwned=k=>Object.keys(S.seasons||{}).some(ym=>seasonKey(+ym.slice(5))===k);
+function seasonCheck(){if(!me||loading)return;const t=today(),ym=t.slice(0,7),prev=addDays(ym+"-01",-1).slice(0,7);let got=null;
+  for(const m of [ym,prev])if(!(S.seasons||{})[m]&&activeDays(S,m)>=SEASON_NEED){S.seasons={...(S.seasons||{}),[m]:true};got=m}
+  if(got){save();setTimeout(()=>toast("🎉 Season unlocked: the "+SEASONS[+got.slice(5)-1][0]+" theme is yours. Settings → Seasons"),600)}}
+function seasonCard(){const t=today(),ym=t.slice(0,7),m=+ym.slice(5),z=SEASONS[m-1],n=activeDays(S,ym),dim=new Date(+ym.slice(0,4),m,0).getDate(),left=dim-+t.slice(8)+1,own=Object.keys(S.seasons||{});
+  const T=seasonTheme(seasonKey(m));
+  return `<section class="card wide season"><div class="row"><h2 class="grow" style="margin:0">Seasons</h2><span class="mute">${own.length} earned</span></div>
+   <div class="seanow" style="--sa:${T.red};--sb:${T.blue};--sbg:${T.bg}"><div class="grow"><span class="q-k">THIS MONTH · ${esc(z[0].toUpperCase())} SEASON</span><h3>${Math.min(n,SEASON_NEED)} / ${SEASON_NEED} days</h3><div class="q-bar"><i style="width:${Math.min(100,n/SEASON_NEED*100)}%"></i></div>
+    <span class="mute">${(S.seasons||{})[ym]?"Earned! The theme is yours.":n+left<SEASON_NEED?"Not enough days left this month, next season starts on the 1st.":`Log anything on ${SEASON_NEED-n} more day${SEASON_NEED-n>1?"s":""} to keep the ${esc(z[0])} theme.`}</span></div></div>
+   <div class="tiles">${own.sort().map(ym2=>{const k=seasonKey(+ym2.slice(5));return themeTile(k,seasonTheme(k),!ui.themeDraft&&S.theme===k,"Earned "+parseD(ym2+"-01").toLocaleDateString(undefined,{month:"short",year:"numeric"}))}).join("")}</div></section>`}
+
+/* ---------- voice notes ----------
+   Hold-free: tap 🎤 to record, tap again to send (up to 60s). The clip is stored as a small Opus file in your own parts
+   folder (people/<you>/parts/vn-<id>, so no rules change) and the chat message carries v:{id,d}. Clips older than 30 days
+   are deleted by the sender's app. */
+const VN_MAX=60e3,VNC={};let VNR=null;
+const vnRef=(uid,id)=>db.collection("people/"+uid+"/parts").doc("vn-"+id);
+async function vnStart(){if(VNR)return vnStop(true);if(!navigator.mediaDevices||!window.MediaRecorder){toast("This browser can't record audio");return}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){toast("Mic is blocked. Allow it in the browser to send voice notes");return}
+  const mt=["audio/webm;codecs=opus","audio/mp4","audio/webm"].find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x))||"";
+  const rec=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000}),parts=[];VNR={rec,st,parts,t0:Date.now(),mt:rec.mimeType||mt,send:false};
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};rec.onstop=()=>vnDone();rec.start(1000);
+  VNR.iv=setInterval(()=>{const el=document.getElementById("vnLive");const ms=Date.now()-VNR.t0;if(el)el.textContent=fmtClock(ms).slice(2);if(ms>=VN_MAX)vnStop(true)},250);vnPaint()}
+function vnStop(send){if(!VNR)return;VNR.send=send;clearInterval(VNR.iv);try{VNR.rec.stop()}catch(e){}VNR.st.getTracks().forEach(t=>t.stop())}
+async function vnDone(){const R=VNR;VNR=null;vnPaint();if(!R||!R.send)return;const d=Math.min(VN_MAX,Date.now()-R.t0);if(d<800){toast("Too short, hold on a bit longer");return}
+  const blob=new Blob(R.parts,{type:R.mt||"audio/webm"});if(blob.size>700e3){toast("That clip is too big to send");return}
+  const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(",")[1]||"");fr.readAsDataURL(blob)});
+  const id=uid()+uid();try{await vnRef(me,id).set({json:"[]",a:b64,mt:blob.type,d,t:Date.now()})}catch(e){toast("Couldn't send the voice note");return}
+  VNC[me+"/"+id]={a:b64,mt:blob.type};chatSend("",{v:{id,d}})}
+function vnPaint(){const b=document.getElementById("vnBtn");if(b){b.classList.toggle("rec",!!VNR);b.innerHTML=VNR?`<span class="vdot"></span><span id="vnLive">0:00</span> · Send`:"🎤";b.setAttribute("aria-label",VNR?"Stop and send voice note":"Record a voice note")}const x=document.getElementById("vnX");if(x)x.hidden=!VNR}
+async function vnPlay(from,id,btn){const k=from+"/"+id;let c=VNC[k];
+  if(!c){btn.disabled=true;try{const d=await vnRef(from,id).get();c=d.exists?d.data():null;if(c)VNC[k]=c}catch(e){}btn.disabled=false}
+  if(!c||!c.a){toast("That voice note isn't available anymore");return}
+  if(vnPlay.au){vnPlay.au.pause();document.querySelectorAll(".vn.play").forEach(x=>x.classList.remove("play"));if(vnPlay.k===k){vnPlay.au=null;vnPlay.k="";return}}
+  const au=new Audio("data:"+(c.mt||"audio/webm")+";base64,"+c.a);vnPlay.au=au;vnPlay.k=k;const v=btn.closest(".vn");v.classList.add("play");
+  au.ontimeupdate=()=>{const p=v.querySelector(".vbar i");if(p&&au.duration&&isFinite(au.duration))p.style.width=(au.currentTime/au.duration*100)+"%"};au.onended=()=>{v.classList.remove("play");vnPlay.au=null;vnPlay.k=""};au.play().catch(()=>toast("Couldn't play it on this device"))}
+function vnHTML(x){const d=Math.round((+x.v.d||0)/1e3);return `<span class="vn"><button type="button" class="vplay" data-vn="${esc(x.from)}|${esc(x.v.id)}" aria-label="Play voice note">▶</button><span class="vbar">${[...Array(18)].map((_,i)=>`<b style="height:${6+((i*37+d*11)%13)}px"></b>`).join("")}<i></i></span><small>0:${pad(Math.min(59,d))}</small></span>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-vn]");if(!b)return;e.stopPropagation();const[f,id]=b.dataset.vn.split("|");vnPlay(f,id,b)},true);
+async function vnClean(){if(!db||!me||vnClean.done)return;vnClean.done=true;try{const ps=await db.collection("people/"+me+"/parts").get();for(const d of ps.docs){if(!d.id.startsWith("vn-"))continue;const t=+(d.data()||{}).t||0;if(Date.now()-t>30*864e5)await d.ref.delete()}}catch(e){}}
+
+/* ---------- editing sent messages ----------
+   Your own messages get ✎. Editing rewrites that one message in your chat doc ({x, e: edited time}); it shows "edited". */
+function chatEditBar(){const m=ui.chatEdit;return m?`<div class="rbar ebar"><span class="grow"><b>Editing your message</b><span class="s">${esc(clip(m.x0,120))}</span></span><button type="button" data-act="chatEditX" aria-label="Cancel edit">✕</button></div>`:""}
+function chatEditSave(text){const m=ui.chatEdit,mine=CHAT[me];if(!m||!mine)return false;text=String(text).trim().slice(0,1000);ui.chatEdit=null;
+  const i=mine.m.findIndex(x=>x.id===m.id);if(i<0||!text||text===mine.m[i].x){chatPaint();return true}
+  mine.m=mine.m.map(x=>x.id===m.id?{...x,x:text,e:Date.now()}:x);chatRef().set({m:mine.m},{merge:true}).then(()=>toast("Message edited")).catch(chatFail);chatPaint();return true}
+
+/* ---------- wiring ---------- */
+{const _duo=V.duo;V.duo=()=>{const h=_duo();return peek||!buddyIds().length?h:dqCard("duo")+h+bucketCard()+capsCard()}}
+{const _se=V.settings;V.settings=()=>{const h=_se();return h.replace(/(<section class="card wide"><h2>Study focus<\/h2>)/,m=>seasonCard()+m)}}
+const b3Today=()=>frzCard()+dqCard("today");
+Object.assign(ACT,{
+  dqEdit:()=>{ui.dqEdit=true;render();setTimeout(()=>document.querySelector('form[data-form="dq"] input')?.focus(),30)},
+  bucketDo:(id,b)=>{const it=bucketAll().find(x=>x.id===id);if(!it)return;const note=prompt("You did it! 🎉 Add a line to remember it by (optional):","");if(note===null)return;burst(b,true);
+    change(()=>{if(it.own===me){const x=(S.bucket||[]).find(y=>y.id===id);if(x){x.done=Date.now();x.note=String(note).slice(0,140)}}else S.bucketDid={...(S.bucketDid||{}),[id]:{at:Date.now(),note:String(note).slice(0,140)}}},"Ticked off: "+it.text)},
+  bucketDel:id=>change(()=>{S.bucket=(S.bucket||[]).filter(x=>x.id!==id)},"Removed"),
+  capNew:()=>{ui.capNew=!ui.capNew;render()},
+  capOpen:(id,b)=>{lsSet(".capOpen."+id,Date.now());burst(b,true);render()},
+  capDel:id=>{if(!confirm("Delete this letter? They won't get it."))return;change(()=>{S.caps=(S.caps||[]).filter(c=>c.id!==id)})},
+  frzUse:()=>{const L=frzOffer(),have=frzHave(),y=addDays(today(),-1);if(!have)return;const use=L.slice(0,have).map(x=>x.s.id);change(()=>{S.frozen={...(S.frozen||{}),[y]:[...((S.frozen||{})[y]||[]),...use]}},"🧊 Frozen. Streak"+(use.length>1?"s":"")+" saved")},
+  frzNo:()=>{lsSet(".frzNo",today());render()},
+  vnRec:()=>vnStart(),vnX:()=>vnStop(false),
+  chatEdit:id=>{const x=(CHAT[me]&&CHAT[me].m||[]).find(m=>m.id===id);if(!x||x.s)return;ui.reply=null;ui.chatEdit={id,x0:x.x};const i=document.getElementById("chatIn");if(i){i.value=x.x;chatGrow(i);i.focus()}const r=document.getElementById("chatRe");if(r)r.innerHTML=chatEditBar()},
+  chatEditX:()=>{ui.chatEdit=null;const i=document.getElementById("chatIn");if(i)i.value="";const r=document.getElementById("chatRe");if(r)r.innerHTML=""},
+});
+Object.assign(FORMS,{
+  dq:f=>{const a=String(f.a||"").trim().slice(0,400);if(!a)return;ui.dqEdit=false;change(()=>{const d={...(S.dq||{}),[today()]:a},keys=Object.keys(d).sort().slice(-120);S.dq=Object.fromEntries(keys.map(k=>[k,d[k]]))},"Answered")},
+  bucket:f=>{const t=String(f.t||"").trim().slice(0,140);if(!t)return;change(()=>{S.bucket=[...(S.bucket||[]),{id:uid(),text:t,at:Date.now(),done:0}].slice(-200)},"Added to the bucket list")},
+  cap:f=>{const text=String(f.text||"").trim().slice(0,4000),to=buddies[f.to]?f.to:buddyIds()[0];if(!text||!to||!f.open||f.open<=today())return toast("Pick a date after today");ui.capNew=false;
+    change(()=>{S.caps=[...(S.caps||[]),{id:uid()+uid(),to,text,open:f.open,at:Date.now()}].slice(-50)},"Sealed until "+niceDate(f.open))},
+});
+setInterval(()=>{try{seasonCheck()}catch(e){}try{vnClean()}catch(e){}},6e4);setTimeout(()=>{try{seasonCheck()}catch(e){}},4e3);
 document.addEventListener("submit",e=>{const fm=e.target.closest("[data-form]");if(!fm)return;e.preventDefault();if(peek&&fm.closest("main"))return;FORMS[fm.dataset.form](Object.fromEntries(new FormData(fm)))});
 
 render();
@@ -4535,7 +4683,7 @@ render();
       const wait=setTimeout(()=>{setSync("Can't reach sync yet, still trying");if(loading){loading=false;render()}},10000);
       const mine=await fdb.collection("people/"+me+"/parts").get();clearTimeout(wait);
       db=fdb;fdb.doc("people/"+me).set({name:S.nick||authUser?.displayName||"",photo:authUser?.photoURL||"",email:authUser?.email||""},{merge:true}).catch(()=>{});try{rlCheck()}catch(e){}
-      mine.docs.forEach(x=>{if(x.id!=="chat"&&x.id!=="call")written[x.id]=x.data().json});
+      mine.docs.forEach(x=>{if(x.id!=="chat"&&x.id!=="call"&&!x.id.startsWith("vn-"))written[x.id]=x.data().json});
       const R=assemble(mine.docs),ru=R?(R.updated||0):0,lu=S.updated||0;
       if(!R){if(lu)flush()}
       else if(lu>ru&&getBase()===ru){flush()}
@@ -4550,7 +4698,7 @@ render();
         const vcc=ps.docChanges().find(x=>x.doc.id==="call");if(vcc){try{vcMineDoc(vcc.type==="removed"?null:vcc.doc.data())}catch(e){}}
         if(ps.metadata&&ps.metadata.hasPendingWrites)return;
         const X=assemble(ps.docs);if(!X||saving||saveT||(X.updated||0)<=(S.updated||0))return;
-        ps.docs.forEach(x=>{if(x.id!=="chat"&&x.id!=="call")written[x.id]=x.data().json});S=X;setBase(X.updated);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();
+        ps.docs.forEach(x=>{if(x.id!=="chat"&&x.id!=="call"&&!x.id.startsWith("vn-"))written[x.id]=x.data().json});S=X;setBase(X.updated);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();
       },liveErr));
       offs.push(fdb.collection("people").onSnapshot(snap=>{
         pplIds.clear();snap.docs.forEach(p=>pplIds.add(p.id));if(!snap.metadata.fromCache&&!pplReady){pplReady=true;if(["today","reflect"].includes(tab))setTimeout(render,0)}
@@ -4558,7 +4706,7 @@ render();
         for(const w in movedTo)if(w!==me&&subs[w]){subs[w]();subs[w]=()=>{}}
         if(mv)render();
         snap.docs.forEach(p=>{if(movedTo[p.id]&&p.id!==me){if(!subs[p.id])subs[p.id]=()=>{};oldChat(p.id);return}const d=p.data()||{};if(d.name)names[p.id]=d.name;if(typeof d.email==="string"&&d.email.includes("@"))mails[p.id]=d.email.split("@")[0];try{presTake(p)}catch(e){}if(p.id===me||subs[p.id])return;
-          subs[p.id]=fdb.collection("people/"+p.id+"/parts").onSnapshot(ps=>{let ch=ps.docChanges();const vcc=ch.find(x=>x.doc.id==="call");if(vcc){try{vcPeerDoc(p.id,vcc.type==="removed"?null:vcc.doc.data())}catch(e){}ch=ch.filter(x=>x!==vcc);if(!ch.length&&buddies[p.id])return}const c=ch.find(x=>x.doc.id==="chat");if(c){try{chatIn(p.id,c.type==="removed"?null:c.doc)}catch(e){}if(ch.length===1&&buddies[p.id])return}else if(!CHAT[p.id])CHAT[p.id]={m:[],read:0};const X=assemble(ps.docs)||(ps.docs.length?fix(blank()):null);if(X){const fresh=!buddies[p.id];buddies[p.id]=X;takeDuoLogs();const lk=JSON.stringify(mgLock(X,p.id)),lkCh=lk!==(chatLockKey[p.id]||"null");chatLockKey[p.id]=lk;if(["today","duo"].includes(tab)||(fresh&&tab==="sleep")||(tab==="chat"&&!peek&&(fresh||lkCh))||(tab==="dharma"&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))))render()}},e=>{if(e&&e.code==="permission-denied")return;delete subs[p.id];liveErr(e)});
+          subs[p.id]=fdb.collection("people/"+p.id+"/parts").onSnapshot(ps=>{let ch=ps.docChanges();{const vn=ch.filter(x=>x.doc.id.startsWith("vn-"));if(vn.length){vn.forEach(x=>{if(x.type!=="removed")VNC[p.id+"/"+x.doc.id.slice(3)]=x.doc.data()});ch=ch.filter(x=>!x.doc.id.startsWith("vn-"));if(!ch.length&&buddies[p.id])return}}const vcc=ch.find(x=>x.doc.id==="call");if(vcc){try{vcPeerDoc(p.id,vcc.type==="removed"?null:vcc.doc.data())}catch(e){}ch=ch.filter(x=>x!==vcc);if(!ch.length&&buddies[p.id])return}const c=ch.find(x=>x.doc.id==="chat");if(c){try{chatIn(p.id,c.type==="removed"?null:c.doc)}catch(e){}if(ch.length===1&&buddies[p.id])return}else if(!CHAT[p.id])CHAT[p.id]={m:[],read:0};const X=assemble(ps.docs)||(ps.docs.length?fix(blank()):null);if(X){const fresh=!buddies[p.id];buddies[p.id]=X;takeDuoLogs();const lk=JSON.stringify(mgLock(X,p.id)),lkCh=lk!==(chatLockKey[p.id]||"null");chatLockKey[p.id]=lk;if(["today","duo"].includes(tab)||(fresh&&tab==="sleep")||(tab==="chat"&&!peek&&(fresh||lkCh))||(tab==="dharma"&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))))render()}},e=>{if(e&&e.code==="permission-denied")return;delete subs[p.id];liveErr(e)});
         });
         presPaint();
       },liveErr));

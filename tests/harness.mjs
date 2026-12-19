@@ -56,8 +56,9 @@ export function seedDocs({ mine = {}, theirs = {}, extra = {} } = {}) {
 
 export async function openApp({ mine, theirs, extra, viewport = { width: 1280, height: 860 }, as = ME, browser: given, now } = {}) {
   const srv = await serve();
-  const browser = given || await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
-  const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+  const args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"];
+  const browser = given || await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM, args } : { args });
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1, permissions: ["microphone"] });
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", e => errors.push("pageerror: " + e.message));
