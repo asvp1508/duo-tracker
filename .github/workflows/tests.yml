@@ -1,0 +1,23 @@
+# Clicks through the app in a headless browser on every pull request (and on main), with a fake
+# Firebase (tests/firebase-stub.js), so a change that breaks a tab shows up as a red check before merge.
+# Run locally: cd tests && npm i && npx playwright install chromium && node run.mjs
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        working-directory: tests
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Run tests
+        working-directory: tests
+        run: node run.mjs

@@ -30,6 +30,7 @@ window.FIREBASE_CONFIG = {
 };
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: two friends keeping each other honest, a calm night-time control room.
@@ -785,17 +786,111 @@ body.quest .q-pm small{display:block}
  body.quest .q-lv{max-width:none}
 }
 @media (prefers-reduced-motion:reduce){body.quest .q-av svg,body.quest .q-bar i,body.quest .q-b span::after{animation:none!important}}
+/* ===== Dec 19 batch 1 ===== */
+button.mini{min-height:30px;min-width:30px;padding:0 8px;border-radius:9px;font-weight:800}
+.tgcard{display:flex;gap:14px;align-items:flex-start}.tgcard.on{border-color:var(--ok);background:linear-gradient(135deg,color-mix(in srgb,var(--ok) 14%,var(--panel)),var(--panel))}
+.tgav{display:flex;flex:none}.tgav span{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--blue);color:#06101f;border:3px solid var(--panel)}.tgav span+span{margin-left:-12px;background:var(--red)}
+.tgcard.on .tgav span{animation:tgpulse 2.4s ease-in-out infinite}.tgcard.on .tgav span+span{animation-delay:1.2s}
+@keyframes tgpulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ok) 30%,transparent)}}
+.tgjoin{gap:6px;flex-wrap:wrap;margin-top:8px}
+.fduow{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:4px}.fduow:empty{display:none}.fduo{display:inline-flex;gap:6px;align-items:center;background:rgba(80,220,160,.14);border:1px solid rgba(80,220,160,.4);color:#fff;border-radius:999px;padding:5px 14px;font-size:14px}.fduow small{color:rgba(255,255,255,.6);font-size:12px}
+.plancard .plan{padding:12px 0;border-top:1px solid var(--line)}.plancard .plan:first-of-type{border-top:0}
+.planstrip{display:flex;gap:6px;margin-top:8px;overflow-x:auto}.planstrip i{font-style:normal;flex:none;min-width:40px;text-align:center;font-size:13px;font-weight:700;padding:4px 6px;border-radius:9px;background:var(--hi);color:var(--ink)}
+.planstrip i b{display:block;font-size:11px;color:var(--mute);font-weight:700}.planstrip i.now{outline:2px solid var(--blue)}.planstrip i.ok{outline:2px solid var(--ok)}
+.wrapban{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.wrapgift{font-size:30px;animation:gift 2.6s ease-in-out infinite}@keyframes gift{0%,100%{transform:rotate(0)}10%{transform:rotate(-12deg)}20%{transform:rotate(10deg)}30%{transform:rotate(0)}}
+.wrap{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 80% 10%,color-mix(in srgb,var(--blue) 40%,transparent),transparent 55%),radial-gradient(circle at 10% 95%,color-mix(in srgb,var(--red) 35%,transparent),transparent 55%),#070b1a;color:#fff;overflow:hidden;outline:0}
+.wprog{position:absolute;top:12px;left:12px;right:60px;display:flex;gap:5px;z-index:3}.wprog i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}.wprog i b{display:block;height:100%;width:0;background:#fff}.wprog i.done b{width:100%}.wprog i.now b{animation:wprog 5.2s linear forwards}@keyframes wprog{to{width:100%}}
+.wx{position:absolute;top:22px;right:12px;z-index:4;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:50%;width:40px;height:40px;min-height:40px;padding:0}
+.wnav{position:absolute;top:60px;bottom:90px;width:35%;background:none;border:0;z-index:2;min-height:0}.wnav.l{left:0}.wnav.r{right:0;width:65%}
+.wslide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:70px 24px 40px;opacity:0;pointer-events:none;transform:translateY(24px) scale(.98);transition:opacity .5s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.wslide.on{opacity:1;transform:none;pointer-events:auto}.wslide.on>*{animation:wrise .8s both}.wslide.on>*:nth-child(2){animation-delay:.12s}.wslide.on>*:nth-child(3){animation-delay:.26s}.wslide.on>*:nth-child(4){animation-delay:.4s}
+@keyframes wrise{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.wslide small{letter-spacing:.18em;font-weight:800;opacity:.7}.wslide p{font-size:19px;opacity:.85;margin:10px 0 0}.wbig{font-size:clamp(40px,9vw,84px);line-height:1;margin:14px 0 6px}.wbig em{font-style:normal;color:var(--sun1)}
+.wnum{font-size:clamp(90px,24vw,200px);line-height:.9;margin:10px 0;font-variant-numeric:tabular-nums}.wnum span{font-size:.35em;opacity:.7}
+.wch{font-weight:800}.wch.up{color:#6ee7a8}.wch.dn{color:#fda4af}
+.wbars{display:flex;gap:10px;align-items:flex-end;height:180px;margin-top:26px;width:min(420px,90%)}.wbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}.wbars i{width:100%;height:max(6px,var(--h));border-radius:8px;background:rgba(255,255,255,.3);animation:wgrow 1s .3s both cubic-bezier(.2,.8,.2,1);transform-origin:bottom}.wbars i.top{background:var(--sun1)}.wbars span{font-size:13px;opacity:.7}
+@keyframes wgrow{from{transform:scaleY(0)}}
+.wsubs{width:min(460px,92%);display:grid;gap:10px;margin-top:18px;text-align:left}.wsubs div{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center}.wsubs b{height:14px;border-radius:7px;width:var(--w);background:var(--c);animation:wgrowx 1s .3s both}.wsubs em{font-style:normal;opacity:.8;font-size:14px}@keyframes wgrowx{from{width:0}}
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;width:min(420px,92%)}.wgrid div{background:rgba(255,255,255,.08);border-radius:18px;padding:18px}.wgrid b{display:block;font-size:40px}.wgrid span{opacity:.7}
+.wvs{display:flex;align-items:center;gap:22px;margin-top:20px}.wvs b{display:block;font-size:clamp(44px,10vw,72px)}.wvs i{opacity:.5;font-style:normal;font-weight:800}
+#wrapCv{width:min(320px,70vw,calc((100vh - 220px)*.8));height:auto;border-radius:18px;margin:14px 0;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.betcard .bet{padding:12px 0;border-top:1px solid var(--line)}.betcard .bet:first-of-type{border-top:0}.betcard .bet.new{border:0}
+.betvs{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:8px;font-size:14px}.betvs .win b{color:var(--ok)}.betbar{height:10px;border-radius:5px;background:var(--blue);overflow:hidden}.betbar i{display:block;height:100%;background:var(--red);transition:width .6s}
+.betwin{color:var(--sun1)}.betform{display:grid;gap:8px;margin:10px 0;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:end}.betform label{display:grid;gap:4px;font-size:13px;font-weight:700}
+.betdone{display:flex;gap:12px;align-items:center;border-color:var(--sun1)}
+@media (prefers-reduced-motion:reduce){.wslide,.wslide.on>*,.wbars i,.wsubs b,.wrapgift,.tgcard.on .tgav span{animation:none!important;transition:none!important}}
+
+/* ===== Dec 19 batch 2 ===== */
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}.deck{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.cardrev{display:grid;gap:14px}.fcard{position:relative;height:260px;width:100%;border-radius:20px;border:1px solid var(--line);background:none;padding:0;perspective:1200px;cursor:pointer}
+.fcard .f,.fcard .b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;font-size:clamp(20px,3.4vw,28px);font-weight:700;border-radius:20px;backface-visibility:hidden;transition:transform .55s cubic-bezier(.2,.8,.2,1);background:linear-gradient(150deg,var(--hi),var(--panel));color:var(--ink);white-space:pre-wrap}
+.fcard .b{transform:rotateY(180deg);background:linear-gradient(150deg,color-mix(in srgb,var(--blue) 22%,var(--panel)),var(--panel))}.fcard.flip .f{transform:rotateY(-180deg)}.fcard.flip .b{transform:rotateY(0)}.fcard small{font-size:13px;color:var(--mute);font-weight:600}
+.grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grade button{display:flex;flex-direction:column;gap:2px;padding:10px 4px}.grade button.again{border-color:var(--late);color:var(--late)}.grade small{font-size:12px;opacity:.75;font-weight:600}
+.fsndw{margin-top:14px}.fsnd{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;color:#fff}.fsnd select{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:999px;min-height:36px;padding:0 10px}.fsnd select option{color:#000}.fsel{display:inline-flex;gap:6px;align-items:center}
+.fsnd input[type=range]{width:110px;accent-color:#cdb6ff}.fdis{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important;color:#fff!important;border-radius:999px!important;min-height:36px;font-size:14px}
+.fpd{font-size:13px;color:rgba(255,255,255,.6);margin-top:6px}.fpd:empty{display:none}
+.dchips{display:flex;flex-wrap:wrap;gap:8px}.dchips button{border-radius:999px}
+.hwcard.over{border-color:var(--late);background:linear-gradient(135deg,color-mix(in srgb,var(--late) 12%,var(--panel)),var(--panel))}
+.ins{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.in{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--hi)}.in svg{width:22px;height:22px;flex:none;color:var(--blue);margin-top:2px}.in p{margin:0}
+@media (prefers-reduced-motion:reduce){.fcard .f,.fcard .b{transition:none}}
+
+/* ===== Dec 19 batch 3 ===== */
+.dqcard{background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 12%,var(--panel)),var(--panel))}.dqq{margin:8px 0 6px;font-size:clamp(18px,2.4vw,22px)}
+.dqdot{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:800;margin-left:4px;border:2px dashed var(--line);color:var(--mute)}.dqdot.on{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ink)}
+.dqa{padding:10px 12px;border-radius:12px;background:var(--hi);margin-top:8px}.dqa p{margin:2px 0 0}.dqa.reveal{animation:wrise .7s both}.dqa.wait{background:none;border:1px dashed var(--line)}
+.bucket .bk{width:26px;height:26px;min-height:26px;padding:0;border-radius:8px;border:2px solid var(--blue);background:none;flex:none;display:grid;place-items:center;color:var(--on);font-weight:800}.bucket .bk.on{background:var(--ok);border-color:var(--ok)}.bucket .bdone s{opacity:.7}
+.capgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}.cap{position:relative;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px;background:var(--panel2)}
+.cap .env{font-size:30px}.cap.ready:not(.opened){border-color:var(--sun1);box-shadow:0 0 0 3px color-mix(in srgb,var(--sun1) 25%,transparent);animation:capglow 2.4s ease-in-out infinite}@keyframes capglow{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--sun1) 12%,transparent)}}
+.cap .x{position:absolute;top:6px;right:2px}.captxt{white-space:pre-wrap;margin:8px 0 0;font-family:Georgia,serif;font-size:16px;line-height:1.5;animation:wrise .9s both}
+.frzcard{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-color:#7dd3fc}.frz{font-size:30px}
+.season .seanow{display:flex;gap:12px;padding:14px;border-radius:16px;margin:10px 0;background:linear-gradient(135deg,color-mix(in srgb,var(--sa) 22%,var(--sbg)),var(--sbg));color:#fff}.season .seanow h3{margin:4px 0}.season .seanow .q-bar i{background:linear-gradient(90deg,var(--sa),var(--sb))}.season .seanow .mute{color:rgba(255,255,255,.75)}
+.vnbtn{min-width:44px;padding:0 10px;border-radius:999px}.vnbtn.rec{background:var(--late);color:#fff;border-color:var(--late);font-weight:800;display:inline-flex;gap:6px;align-items:center}.vdot{width:9px;height:9px;border-radius:50%;background:#fff;animation:tgpulse 1s infinite}.vnx{min-width:40px}
+.vn{display:inline-flex;align-items:center;gap:8px;min-width:190px}.vplay{width:34px;height:34px;min-height:34px;border-radius:50%;padding:0;flex:none;font-size:13px}.vn.play .vplay{background:var(--blue);color:var(--on)}
+.vbar{position:relative;display:flex;gap:2px;align-items:center;height:22px;flex:1}.vbar b{width:3px;border-radius:2px;background:currentColor;opacity:.45}.vbar i{position:absolute;left:0;bottom:-3px;height:2px;width:0;background:currentColor}
+.rbtn.ebtn{font-size:15px}
+
+/* ===== Dec 19 batch 4 ===== */
+.cds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}.cd{position:relative;display:grid;justify-items:center;text-align:center;padding:14px 8px 10px;border-radius:16px;background:var(--hi);gap:2px}
+.cd svg{width:84px;height:84px;transform:rotate(-90deg);position:absolute;top:8px}.cd svg circle{fill:none;stroke-width:5}.cd .t{stroke:var(--track)}.cd .f{stroke:var(--sun1);stroke-linecap:round;transition:stroke-dasharray 1s}
+.cd .ce{font-size:16px;height:22px;margin-top:8px;position:relative}.cd b{font-size:28px;line-height:1;position:relative}.cd small{color:var(--mute);font-size:11px;position:relative;margin-bottom:14px}.cd .ct{font-weight:700;font-size:14px}.cd .cdd{font-size:12px}.cd .x{position:absolute;top:2px;right:0;opacity:.5}
+.brief{background:linear-gradient(135deg,color-mix(in srgb,var(--sun1) 14%,var(--panel)),var(--panel))}.blist{list-style:none;padding:0;margin:10px 0 6px;display:grid;gap:8px}.blist li{display:flex;gap:10px;align-items:flex-start}.bi{width:24px;text-align:center;flex:none}
+.wx{display:grid;justify-items:end;text-align:right}.wx .wxi{font-size:28px;line-height:1}.wx b{font-size:22px}.wx small{color:var(--mute);font-size:12px}
+.burn .bm{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--ok),var(--blue) 35%,var(--warn) 65%,var(--late));margin-top:8px}.burn .bm i{position:absolute;top:-5px;width:6px;height:22px;border-radius:3px;background:var(--ink);transform:translateX(-50%);box-shadow:0 0 0 2px var(--panel);transition:left .8s}
+.burncard{border-color:var(--warn)}
+.mtop{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.mtop div{background:var(--hi);border-radius:14px;padding:12px}.mtop b{display:block;font-size:24px}
+.mform{display:grid;grid-template-columns:auto 110px 1fr;gap:8px;margin-top:14px;align-items:center}.mform input[name=note]{grid-column:1/3}.mform .go{grid-column:3}@media(max-width:620px){.mform{grid-template-columns:1fr 1fr}.mform .seg,.mform input[name=note]{grid-column:1/-1}.mform .go{grid-column:auto}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}.seg label{display:block}.seg input{position:absolute;opacity:0;pointer-events:none}.seg span{display:block;padding:8px 14px;font-weight:700;cursor:pointer}.seg input:checked+span{background:var(--blue);color:var(--on)}.seg input:focus-visible+span{outline:2px solid var(--blue)}
+.msave{padding:10px 0;border-top:1px solid var(--line)}.msave:first-of-type{border-top:0}
+
+/* ===== Dec 19 batch 5 ===== */
+#sync.sd{display:inline-flex;align-items:center;gap:6px;cursor:pointer}#sync.sd::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mute)}#sync.ok::before{background:var(--ok)}#sync.busy::before{background:var(--warn);animation:tgpulse 1.4s infinite}#sync.bad::before{background:var(--late)}#sync.bad{color:var(--late)}
+#srchBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.srch{place-items:start center;padding-top:10vh}.srch form{width:min(620px,100%)}.srch #srchIn{font-size:17px}.srchout{margin-top:10px;max-height:60vh;overflow:auto;display:grid;gap:4px}
+.sres{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;background:none;border:1px solid transparent;border-radius:12px;padding:8px 10px;min-height:0;font-weight:400}.sres.on,.sres:hover{background:var(--hi);border-color:var(--line)}.sres mark{background:color-mix(in srgb,var(--sun1) 45%,transparent);color:inherit;border-radius:3px}
+.stag{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--hi);color:var(--mute);white-space:nowrap}
+.flash{animation:flashrow 1.6s}@keyframes flashrow{0%,40%{box-shadow:0 0 0 3px var(--sun1)}100%{box-shadow:0 0 0 0 transparent}}
+.cvwarn{border-color:var(--warn)}.csvb{display:flex;flex-wrap:wrap;gap:6px}.csvb button{min-height:38px}
+
+/* ===== Dec 19 batch 6 ===== */
+body.zoomed .app{zoom:var(--zoom)}
+body.hc{--mute:color-mix(in srgb,var(--ink) 82%,var(--bg));--line:color-mix(in srgb,var(--ink) 38%,var(--bg))}body.hc .card{border-width:2px}body.hc a,body.hc .linkb{text-decoration-thickness:2px}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.keys div{display:flex;gap:8px;align-items:center}kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:7px;border:1px solid var(--line);border-bottom-width:3px;background:var(--hi);font:700 13px/1 ui-monospace,monospace}
+.sdial{display:grid;place-items:center;margin:4px 0}.sdial svg{width:min(240px,70vw);touch-action:none;user-select:none}.sdt{fill:none;stroke:var(--track);stroke-width:14}.sda{fill:none;stroke:var(--blue);stroke-width:14;stroke-linecap:round;opacity:.85}.sdk{stroke:var(--mute);stroke-width:1.5}.sdl{fill:var(--mute);font-size:10px;text-anchor:middle;font-weight:700}
+.sdh{fill:var(--ink);font-size:20px;font-weight:800;text-anchor:middle}.sds{fill:var(--mute);font-size:10px;text-anchor:middle}.sdhand{cursor:grab}.sdhand circle{fill:var(--panel);stroke:var(--sun1);stroke-width:2.5}.sdhand text{font-size:13px;text-anchor:middle}.sdhand:focus{outline:none}.sdhand:focus circle{stroke-width:4}
+#tourov{position:fixed;inset:0;z-index:90}.tspot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.62);outline:2px solid var(--sun1);transition:all .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.tbox{position:fixed;width:min(320px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:wrise .4s both}.tbox h3{margin:2px 0 4px}.tbox p{margin:0 0 10px}
+.news{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.news button{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;text-align:left;padding:10px;min-height:0;font-weight:400}.news span{grid-row:span 2;font-size:24px}.news small{color:var(--mute);font-size:12px}
 </style>
 </head>
 <body>
 <div class="app"><nav class="side" id="tabs" aria-label="Sections"></nav>
-<div><header class="top"><h1>Duo Tracker</h1><span class="mute" id="sync">Saved on this device</span><div id="timerPill" style="margin-left:auto"></div><button id="bell" class="bell" data-act="notif" aria-label="Notifications" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><b id="bellN"></b></button></header><div id="notif"></div>
+<div><header class="top"><h1>Duo Tracker</h1><span class="mute" id="sync">Saved on this device</span><div id="timerPill" style="margin-left:auto"></div><button id="srchBtn" class="bell" data-act="search" aria-label="Search (press /)" title="Search (/ or Ctrl+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button id="bell" class="bell" data-act="notif" aria-label="Notifications" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><b id="bellN"></b></button></header><div id="notif"></div>
 <div id="goalPins"></div><main id="main"><section class="card">Loading…</section></main></div></div>
 <audio id="vcAudio" autoplay playsinline></audio>
 <div id="toast"><span id="toastMsg"></span><button id="undo">Undo</button></div>
 <script>
 {
-const TABS=[["today","Today"],["duo","Duo"],["chat","Chat"],["dharma","Dharma"],["study","Study"],["calendar","Calendar"],["todo","To-do"],["food","Food"],["gym","Gym"],["sleep","Sleep"],["time","Time"],["skills","Skills"],["goals","Goals"],["stats","Stats"],["reflect","Reflect"],["grades","Grades"],["college","College"],["settings","Settings"]];
+const TABS=[["today","Today"],["duo","Duo"],["chat","Chat"],["dharma","Dharma"],["study","Study"],["cards","Flashcards"],["calendar","Calendar"],["todo","To-do"],["food","Food"],["gym","Gym"],["sleep","Sleep"],["time","Time"],["skills","Skills"],["goals","Goals"],["money","Money"],["stats","Stats"],["reflect","Reflect"],["grades","Grades"],["college","College"],["settings","Settings"]];
 const CATS=["Study","Class","Gym","Work","Sleep","Social","Phone / screens","Chores","Other"];
 const LOGS=["food","sets","time","sleep"];
 let KEY="duoTracker.v1";
@@ -858,7 +953,7 @@ async function flush(){
   if(!db||!me)return;if(saving){again=true;return}saving=true;
   try{
     const p=partsOf(S),col=db.collection("people/"+me+"/parts");
-    for(const id in written)if(!(id in p)&&id!=="chat"&&id!=="call")p[id]="[]";
+    for(const id in written)if(!(id in p)&&id!=="chat"&&id!=="call"&&!id.startsWith("vn-"))p[id]="[]";
     const upd=S.updated,ids=Object.keys(p).filter(id=>id!=="core").concat("core");
     for(const id of ids)if(written[id]!==p[id]){await col.doc(id).set({json:p[id]});written[id]=p[id]}
     setBase(JSON.parse(p.core).updated||upd);
@@ -1069,7 +1164,7 @@ addEventListener("offline",()=>{if(db&&me)setSync("Offline, showing saved data")
 addEventListener("pageshow",e=>{if(e.persisted)liveCheck(true)});
 setInterval(()=>{if(document.visibilityState==="visible"&&db&&me&&Date.now()-LIVE.ok>12e4)liveCheck(false)},3e4);
 document.addEventListener("click",e=>{if(e.target.id!=="sync"||!db||!me)return;if(LIVE.stuck)location.reload();else liveCheck(true)});
-function change(fn,msg){last=JSON.stringify(S);fn();save();render();if(msg)toast(msg,true);setTimeout(gAuto,1200)}
+function change(fn,msg){last=JSON.stringify(S);fn();try{trashDiff(last)}catch(e){}save();render();if(msg)toast(msg,true);setTimeout(gAuto,1200)}
 function toast(m,undo){const t=document.getElementById("toast");document.getElementById("toastMsg").textContent=m;document.getElementById("undo").style.display=undo?"":"none";t.style.display="flex";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",5000)}
 document.getElementById("undo").onclick=()=>{if(last){S=fix(JSON.parse(last));last=null;save();render()}document.getElementById("toast").style.display="none"};
 
@@ -1122,7 +1217,7 @@ function todoArchive(list){const keep=addDays(today(),-21),arch=list.map(t=>{con
 const kcalOn=(X,d)=>X.food.filter(f=>f.date===d).reduce((a,f)=>a+ +f.kcal,0);
 const calDays=(X,d)=>winDays(win(X,d)).filter(k=>{const v=kcalOn(X,k);return v>0&&Math.abs(v-X.foodGoal.kcal)<=X.foodGoal.kcal*.1}).length;
 const waterDays=(X,d)=>winDays(win(X,d)).filter(k=>(X.water[k]||0)>=X.waterGoal).length;
-function streak(sk,X,end){let n=0,d=end||today(X);if(!end&&!sk.days[d])d=addDays(d,-1);while(sk.days[d]){n++;d=addDays(d,-1)}return n}
+function streak(sk,X,end){let n=0,d=end||today(X);const F=(X||S).frozen||{},fz=k=>Array.isArray(F[k])&&F[k].includes(sk.id);if(!end&&!sk.days[d])d=addDays(d,-1);while(sk.days[d]||fz(d)){if(sk.days[d])n++;d=addDays(d,-1)}return n}
 function best(sk){const ks=Object.keys(sk.days).sort();let b=0,c=0,prev=null;for(const k of ks){c=prev&&addDays(prev,1)===k?c+1:1;b=Math.max(b,c);prev=k}return b}
 /* p="lwk": the streak as it stood at the end of last week (Sunday) */
 const topStreak=(X,p)=>Math.max(0,...X.skills.map(sk=>streak(sk,X,p==="lwk"?win(X,p).b:"")));
@@ -1139,7 +1234,7 @@ function recs(){
 }
 const timerLabel=(X,t)=>t.cat==="Study"&&subjOf(X,t.subjectId)?"Studying "+subjOf(X,t.subjectId).name:t.cat;
 /* S.sess: what a study session is for, kept across pauses, breaks and rounds: {todo,ev,mg:{text,at,done,off}} */
-const sessTag=t=>t&&t.cat==="Study"&&S.sess&&S.sess.ev?{todo:S.sess.todo||"",ev:S.sess.ev}:{};
+const sessTag=t=>t&&t.cat==="Study"&&S.sess&&(S.sess.ev||S.sess.todo)?(S.sess.ev?{todo:S.sess.todo||"",ev:S.sess.ev}:{todo:S.sess.todo}):{};
 function startTimer(cat,subjectId,x){if(S.timer)stopTimer(true);S.paused=null;S.brk=null;if(!x)S.sess=null;S.timer={cat,subjectId:subjectId||"",start:Date.now()};if(cat==="Study"){S.timer.method=(x&&x.method)||S.studyMethod||"free";S.timer.round=(x&&x.round)||1}save();render()}
 /* ---------- study methods ----------
    A method sets how long a focus block is (the lotus and Krishna are fully out exactly then) and the break after it.
@@ -1178,7 +1273,7 @@ function phaseCheck(){const t=S.timer;
     const f=document.getElementById("focus");if(f)f.classList.add("bloomed")}}
   if(S.brk&&!S.brk.rang&&Date.now()-S.brk.start>=S.brk.dur){S.brk.rang=true;save();chime(false);osNotify("Break's over","Ready for round "+(S.brk.round+1)+"?","phase");renderPill();focusTick()}}
 function nextRound(){const b=S.brk;if(!b)return;startTimer("Study",b.subjectId,{method:b.method,round:b.round+1});openFocus()}
-function stopTimer(silent,ask,keep){if(!S.timer)return;const t=S.timer,ms=Date.now()-t.start;if(ms>3e4||((keep||t.acc)&&ms>=1e3))S.time.push({id:uid(),cat:t.cat,subjectId:t.subjectId,start:t.start,end:Date.now(),...sessTag(t)});S.timer=null;if(!silent)S.sess=null;if(!silent){save();render();toast("Logged "+fmtDur((t.acc||0)+ms))}if((ask||!silent)&&t.cat==="Study")setTimeout(()=>askNote(t.subjectId),400)}
+function stopTimer(silent,ask,keep){if(!S.timer)return;const t=S.timer,ms=Date.now()-t.start;if(ms>3e4||((keep||t.acc)&&ms>=1e3))S.time.push({id:uid(),cat:t.cat,subjectId:t.subjectId,start:t.start,end:Date.now(),...sessTag(t),...(t.lv?{lv:t.lv,aw:t.aw||0}:{})});S.timer=null;if(!silent)S.sess=null;if(!silent){save();render();toast("Logged "+fmtDur((t.acc||0)+ms))}if((ask||!silent)&&t.cat==="Study")setTimeout(()=>askNote(t.subjectId),400)}
 
 /* ---------- people ---------- */
 const COLORS=["#2251d6","#d98a00","#7a4cc2","#1f8a4c"];
@@ -1302,7 +1397,7 @@ function customTheme(c){c=c||{};const bg=hx(c.bg)?c.bg:"#0b1220",acc=hx(c.acc)?c
   const ink=dark?mixC("#f5f7fa",acc2,.06):mixC("#141821",acc2,.08),m=(t)=>mixC(bg,ink,t);
   return {name:"My theme",dark:dark?1:0,bg,panel:dark?m(.06):"#ffffff",panel2:dark?m(.1):m(.03),line:m(dark?.2:.16),ink,mute:mixC(ink,bg,dark?.38:.42),red:acc,blue:acc2,g1:mixC(acc2,bg,.25),hi:mixC(bg,acc2,dark?.18:.14),core:mixC(bg,acc2,dark?.24:.06),track:m(dark?.12:.1),sun1:mixC(acc,"#ffffff",.6),sun2:acc,hill:mixC(bg,acc2,.4),on:contrast(acc,"#ffffff")>=3?"#ffffff":"#0b0f14",ok:dark?"#4ade80":"#15803d",warn:dark?"#fbbf24":"#b45309",late:dark?"#fb7185":"#c81e3a"}}
 const SWATCH=["#061626","#0f0f14","#1b1030","#0b1d13","#2a1018","#f4f1ea","#fdf2f8","#eef4ff","#2dd4bf","#38bdf8","#60a5fa","#a78bfa","#f472b6","#fb7185","#f97316","#facc15","#4ade80","#e8b545","#ffffff","#94a3b8"];
-const themeOf=(k,cust)=>k==="custom"?customTheme(cust||(typeof S!=="undefined"&&S&&S.customTheme)||lsGetRaw("duoTracker.themeCustom")):THEMES[k]||THEMES.ocean;
+const themeOf=(k,cust)=>/^s-\d+$/.test(k||"")?seasonTheme(k):k==="custom"?customTheme(cust||(typeof S!=="undefined"&&S&&S.customTheme)||lsGetRaw("duoTracker.themeCustom")):THEMES[k]||THEMES.ocean;
 function lsGetRaw(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
 function applyTheme(k,cust){const T=themeOf(k,cust),r=document.documentElement.style;for(const [n,v] of Object.entries(T))if(typeof v==="string"&&n!=="name")r.setProperty("--"+n,v);r.setProperty("color-scheme",T.dark?"dark":"light");document.querySelector('meta[name=theme-color]')?.setAttribute("content",T.bg);if(!cust)try{localStorage.setItem("duoTracker.theme",k);if(k==="custom"&&S&&S.customTheme)localStorage.setItem("duoTracker.themeCustom",JSON.stringify(S.customTheme))}catch(e){}}
 try{applyTheme(localStorage.getItem("duoTracker.theme")||"ocean")}catch(e){}
@@ -1324,12 +1419,12 @@ const gPending=()=>gItems().filter(({x,kind})=>!x.gid||x.gsig!==JSON.stringify(g
 async function gConnect(){
   const pv=new firebase.auth.GoogleAuthProvider();pv.addScope(GSCOPE);if(authUser?.email)pv.setCustomParameters({login_hint:authUser.email});
   const r=await firebase.auth().currentUser.reauthenticateWithPopup(pv);
-  gTok=r.credential&&r.credential.accessToken;gExp=Date.now()+50*6e4;
+  gTok=r.credential&&r.credential.accessToken;gExp=Date.now()+50*6e4;try{gTokSave()}catch(e){}
   if(!gTok)throw {msg:"Google didn't give calendar permission. Try again and tick the calendar box."};
 }
 async function gApi(method,path,body){
   const r=await fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events"+path,{method,headers:{Authorization:"Bearer "+gTok,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
-  if(r.status===401){gTok=null;throw {msg:"Calendar sign-in expired. Hit Sync now again."}}
+  if(r.status===401){gTok=null;try{lsSet(".gtok",null)}catch(e){}throw {msg:"Calendar sign-in expired. Hit Sync now again."}}
   if(r.status===404||r.status===410)return {gone:true};
   if(!r.ok){const t=await r.text();throw {msg:/accessNotConfigured|has not been used|disabled/i.test(t)?"The Google Calendar API isn't turned on for this Firebase project yet.":/insufficient/i.test(t)?"Calendar permission wasn't granted. Hit Sync now and tick the calendar box.":"Google Calendar error "+r.status}}
   return method==="DELETE"?{}:r.json();
@@ -1722,7 +1817,7 @@ function collegeView(){const c=CO();
 /* ---------- Canvas via Google Calendar ---------- */
 async function gCal(path){
   const r=await fetch("https://www.googleapis.com/calendar/v3"+path,{headers:{Authorization:"Bearer "+gTok}});
-  if(r.status===401){gTok=null;throw {msg:"Google sign-in expired. Try again."}}
+  if(r.status===401){gTok=null;try{lsSet(".gtok",null)}catch(e){}throw {msg:"Google sign-in expired. Try again."}}
   if(!r.ok){const t=await r.text();throw {msg:/insufficient/i.test(t)?"Calendar permission wasn't granted.":/accessNotConfigured|disabled/i.test(t)?"The Google Calendar API isn't turned on yet.":"Google Calendar error "+r.status}}
   return r.json();
 }
@@ -1964,17 +2059,18 @@ function focusInfo(){const t=S.timer||S.paused||(S.brk&&{...S.brk,cat:"Study"});
 function openFocus(){const f=focusInfo();if(!f)return;try{bdAmbStop()}catch(e){}closeFocus(true);focusOn=true;
   const el=document.createElement("div");el.className="focus";el.id="focus";el.setAttribute("role","dialog");el.setAttribute("aria-label","Study session");
   el.innerHTML=`<canvas id="focusCv" aria-hidden="true"></canvas><div class="ftop"><span>duo · focus</span><button class="fx" data-act="focusExit" aria-label="Leave full screen (timer keeps going)">✕</button></div>
-  <div class="fbot"><div class="fsub">${esc(f.name)}</div><div id="focusGoal"></div><div class="ftime" id="focusTime">${focusClock(elapsed())}</div><div class="fnote" id="focusNote"></div>
-  <div class="fdots" id="focusDots"></div><div class="fctl" id="focusCtl"></div></div>`;
+  <div class="fbot"><div class="fsub">${esc(f.name)}</div><div id="focusGoal"></div><div id="focusDuo" class="fduow"></div><div class="fpd" id="focusPd"></div><div class="ftime" id="focusTime">${focusClock(elapsed())}</div><div class="fnote" id="focusNote"></div>
+  <div class="fdots" id="focusDots"></div><div class="fctl" id="focusCtl"></div><div class="fsndw">${fsBar()}</div></div>`;
   document.body.appendChild(el);document.body.style.overflow="hidden";
   startBloom(el.querySelector("#focusCv"),{cy:.5,size:.17,stem:.55,pal:{core:"#fff1f6",mid:"#cdb6ff",tip:f.color},open:()=>S.brk?1:.18+.82*Math.min(1,elapsed()/focusMs(S.timer||S.paused)),rise:()=>S.brk?1:elapsed()/focusMs(S.timer||S.paused)});
-  focusTick()}
-function closeFocus(quiet){const el=document.getElementById("focus");if(el){cancelAnimationFrame(bloomRAF);el.remove();setTimeout(()=>{try{bdCheck()}catch(e){}},0)}document.body.style.overflow="";if(!quiet)focusOn=false}
+  focusTick();{const p=fsPref();if(p.k!=="off"&&(!FSN||FSN.k!==p.k))fsPlay(p.k,p.v)}}
+function closeFocus(quiet){if(!quiet)try{fsStop()}catch(e){}const el=document.getElementById("focus");if(el){cancelAnimationFrame(bloomRAF);el.remove();setTimeout(()=>{try{bdCheck()}catch(e){}},0)}document.body.style.overflow="";if(!quiet)focusOn=false}
 function focusTick(){const el=document.getElementById("focus");if(!el)return;impPop();const q=s=>el.querySelector(s),b=S.brk,t=S.timer||S.paused,m=methodOf(b?b.method:t&&t.method),fm=m.focus*6e4,ms=elapsed(),timed=m.brk>0;
   const ctl=b?(Date.now()-b.start>=b.dur?`<button class="go" data-act="nextRound">Start round ${b.round+1}</button><button data-act="focusStop">I'm done</button>`:`<button data-act="nextRound">Skip break</button><button data-act="focusStop">I'm done</button>`):`<button data-act="focusPause">${S.paused?"Resume":"Pause"}</button><button data-act="focusStop">Stop</button>`;
   const key=(b?"b"+(Date.now()-b.start>=b.dur):"f")+!!S.paused;if(el.dataset.k!==key){q("#focusCtl").innerHTML=ctl;el.dataset.k=key}
   el.classList.toggle("paused",!!S.paused);el.classList.toggle("onbreak",!!b);
   {const ss=S.sess||{},td=ss.todo&&find("todos",ss.todo),g=ss.mg,gh=(td?`<div class="fwork">📎 ${esc(td.text)}</div>`:"")+(g&&g.text?`<span class="fgoal">🎯 ${g.done?"<s>":""}${esc(g.text)}${g.done?"</s> ✓":""}${g.done?"":`<button class="go" data-act="mgDone">Done ✓</button>`}</span>`:"");const fg=q("#focusGoal");if(fg&&fg.dataset.h!==gh){fg.innerHTML=gh;fg.dataset.h=gh}}
+  try{tgFocus(el)}catch(e){}{const pd=q("#focusPd");if(pd){const l=b?"":pdLine();if(pd.textContent!==l)pd.textContent=l}}
   const round=b?b.round:(t&&t.round)||1,cyc=m.every||0;
   q("#focusDots").innerHTML=timed?(cyc?[...Array(cyc)].map((_,i)=>{const r=((round-1)%cyc)+1;return `<i class="${i+1<r||(b&&i+1===r)?"on":i+1===r?"now":""}"></i>`}).join(""):"")+`<span>${esc(m.n)} · round ${round}</span>`:"";
   if(b){const left=b.dur-(Date.now()-b.start);q("#focusTime").textContent=left>0?focusClock(left):"+"+focusClock(-left);q("#focusNote").textContent=left>0?"Break. Get up, drink water, look at something far away.":"Break's over. Ready when you are."}
@@ -2249,7 +2345,7 @@ const classicToday=()=>{
   const shorts=[[top?"startStudy":"", top?top.s.id:"", "play", top?"Study "+top.s.name:"Study"],["", "food","food","Log food"],["","gym","gym","Log a set"],["","sleep","sleep","Log sleep"],["","todo","todo","Add to-do"],["","reflect","reflect","Reflect"],["water","","drop","+1 water"]];
   const mem=id=>{const X=id===me?S:buddies[id],live=!!X.timer;return `<button class="mem" ${id===me?'data-tab="settings"':`data-act="peek" data-id="${esc(id)}"`}><span class="av${id===me?"":" b"}${live?" live":""}">${initial(id)}${id===me?"":pdot(id)}</span>${esc(id===me?"You":firstName(id))}${id===me?"":`<small class="pres" data-pres="${esc(id)}"></small>`}<small>${live?esc(timerLabel(X,X.timer)):"🔥 "+topStreak(X)+" · "+fmtDur(studyMs(X,1))}</small></button>`};
   const unread=chatOff()||myLock()?0:chatUnread();
-  return `${rfStuckCard()}${rfStrayCard()}${bdCard()}${careCard()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
+  return `${rfStuckCard()}${rfStrayCard()}${bdCard()}${careCard()}${topToday()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
   ${!Object.values(movedTo).includes(me)&&!S.subjects.length&&!S.time.length&&!S.sleep.length&&!S.food.length?`<div class="card row"><span class="grow">New Google account? If you used Duo Tracker on another Gmail, bring everything over: Settings → Backups → <b>Restore from file</b> with the backup you downloaded there.</span><button class="go" data-tab="settings">Open Settings</button></div>`:""}
   ${S.updated&&Date.now()-lsGet(".lastDownload",0)>14*864e5&&S.subjects.length+S.skills.length+S.food.length>3?`<div class="card row"><span class="grow">It's been a while since your last backup file.</span><button data-act="download">Download backup</button></div>`:""}
   ${S.gcalOn&&gPending()?`<div class="card row"><span class="grow">${gPending()} date${gPending()>1?"s":""} not in Google Calendar yet.</span><button class="go" data-act="gsync">Sync now</button></div>`:""}
@@ -2257,7 +2353,7 @@ const classicToday=()=>{
    <div class="over"><span class="mute" style="font-weight:700">${parseD(today()).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</span><h1>${greet},<br><em>${esc(bdLive()&&bdShowHer()?BD.name:firstName(me))}.</em></h1><p style="margin:0;font-weight:600;max-width:40ch">${esc(sub)} ${S.skills.filter(s=>s.days[t]).length} of ${S.skills.length} skills done today.</p>
    <div class="chips"><div class="chip"><b>${fmtDur(studied)}</b><span>studied today</span></div><div class="chip"><b>🔥 ${topStreak(S)}</b><span>best streak</span></div><div class="chip"><b>${gymDays(S,"wk")}</b><span>gym days this week</span></div><div class="chip"><b>${heroCount(S)}</b><span>wins in 4 weeks</span></div></div></div>
    <div class="legend"><span><i style="background:var(--red)"></i>You</span>${buddyIds().map(b=>`<span><i style="background:var(--blue)"></i>${esc(firstName(b))}</span>`).join("")}<span class="desc">Each dot is a study session, workout, night of sleep, skill day or meal day from the last 4 weeks. Drag to spin.</span></div></section>
-  ${ckCard()}${kqToday()}${talkCard("today")}${remindHTML(due,todoDue)}
+  ${lowToday()}${ckCard()}${kqToday()}${talkCard("today")}${remindHTML(due,todoDue)}
   <div class="dash"><div class="stack">
 
    ${empty?`<section class="card"><h2>Set up in two minutes</h2><p style="margin:0">Add subjects in <a href="#study">Study</a>, tests and due dates in <a href="#calendar">Calendar</a>, and a daily skill or two in <a href="#skills">Skills</a>.</p></section>`:""}
@@ -2296,12 +2392,13 @@ function xpTotal(X){if(!X)return 0;let x=0;const sg=+X.sleepGoal||8,wg=+X.waterG
   const meals={};for(const f of X.food||[])meals[f.date]=(meals[f.date]||0)+1;for(const n of Object.values(meals))x+=Math.min(n,4)*QXP.meal;
   x+=(X.todos||[]).filter(t=>t.done).length*QXP.todo;
   x+=new Set((X.sets||[]).map(s=>s.date).concat(movesOf(X).filter(m=>m.kind!=="meditate").map(m=>m.date))).size*QXP.gym;
+  try{x+=tgXP(X)}catch(e){}try{x+=cardXP(X)}catch(e){}
   return x}
 function xpToday(X){const t=today(X),sg=+X.sleepGoal||8,wg=+X.waterGoal||8,w=+(X.water||{})[t]||0;let x=Math.floor(studyMs(X,1)/6e4)*QXP.studyMin;
   x+=(X.skills||[]).filter(s=>s.days&&s.days[t]).length*QXP.skill;
   const sl=(X.sleep||[]).find(e=>e.date===t);if(sl){x+=QXP.sleep;try{if(sleepHrs(sl)>=sg-.5)x+=QXP.sleepGood}catch(e){}}
   x+=Math.min(w,wg)*QXP.glass+(w>=wg?QXP.waterGoal:0);x+=Math.min((X.food||[]).filter(f=>f.date===t).length,4)*QXP.meal;
-  x+=(X.todos||[]).filter(d=>d.done&&d.doneOn===t).length*QXP.todo;if(gymDays(X,1))x+=QXP.gym;return x}
+  x+=(X.todos||[]).filter(d=>d.done&&d.doneOn===t).length*QXP.todo;if(gymDays(X,1))x+=QXP.gym;try{x+=tgXP(X,1)}catch(e){}try{x+=cardXP(X,1)}catch(e){}return x}
 const lvNeed=n=>100+20*(n-1);
 function lvOf(xp){let n=1,left=xp;while(left>=lvNeed(n)&&n<999){left-=lvNeed(n);n++}return {n,into:left,need:lvNeed(n)}}
 const LVNAME=n=>n<5?"Novice":n<10?"Apprentice":n<20?"Scholar":n<35?"Adept":n<50?"Sage":"Master";
@@ -2310,9 +2407,9 @@ function qBadges(X){const t=today(X),wk=win(X,"wk"),wg=+X.waterGoal||8;
   const early=(X.sleep||[]).some(e=>inWin(e.date,wk)&&/^\d+:\d+$/.test(e.wake||"")&&(+e.wake.split(":")[0]*60+ +e.wake.split(":")[1])<=390);
   const hyd=Object.entries(X.water||{}).filter(([d,n])=>inWin(d,wk)&&n>=wg).length;
   return [{k:"streak",l:topStreak(X)+"-day streak",got:topStreak(X)>=3,c:"var(--warn)",ic:"skills"},{k:"deep",l:"Deep work",got:deep,c:"var(--red)",ic:"study"},
-   {k:"early",l:"Early bird",got:early,c:"var(--blue)",ic:"sleep"},{k:"hyd",l:"Hydrated x3",got:hyd>=3,c:"var(--blue)",ic:"drop"},{k:"gym",l:"Gym x3",got:gymDays(X,"wk")>=3,c:"var(--late)",ic:"gym"}]}
+   {k:"early",l:"Early bird",got:early,c:"var(--blue)",ic:"sleep"},{k:"hyd",l:"Hydrated x3",got:hyd>=3,c:"var(--blue)",ic:"drop"},{k:"gym",l:"Gym x3",got:gymDays(X,"wk")>=3,c:"var(--late)",ic:"gym"},{k:"tog",l:"Study buddies",got:(()=>{try{return tgMs(X,"wk")>=60*6e4}catch(e){return false}})(),c:"var(--ok)",ic:"duo"}]}
 function qBoss(){const ev=S.events.filter(e=>!e.done&&e.type==="test"&&daysUntil(e.date)>=0&&daysUntil(e.date)<=14).sort((a,b)=>a.date<b.date?-1:1)[0];if(!ev)return null;
-  const sub=subj(ev.subjectId),mins=sub?Math.floor(timeIn(S,7,e=>e.cat==="Study"&&e.subjectId===sub.id)/6e4):0,ready=Math.min(100,Math.round(mins/180*100));return {ev,sub,mins,ready}}
+  const sub=subj(ev.subjectId),p=planOn(ev)?testPlan(ev):null,mins=p?p.doneM:sub?Math.floor(timeIn(S,7,e=>e.cat==="Study"&&e.subjectId===sub.id)/6e4):0,need=p?p.H:180,ready=Math.min(100,Math.round(mins/Math.max(1,need)*100));return {ev,sub,mins,ready,need}}
 function qRing(id,n){const X=id===me?S:buddies[id];return `<span class="q-av${id===me?"":" b"}"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28"></circle></svg><b>${initial(id)}</b>${id===me?"":pdot(id)}<em>Lv ${n}</em></span>`}
 function questToday(){
   const t=today(),r=recs(),top=r.find(x=>x.score>0)||r[0],L=lvOf(xpTotal(S)),xt=xpToday(S),badges=qBadges(S),boss=qBoss();
@@ -2328,9 +2425,10 @@ function questToday(){
   side.push(`<button class="q-row${w>=wg?" done":""}" data-act="water"><i></i><span class="grow">${w>=wg?"Water goal hit":`Drink ${wg-w} more glass${wg-w>1?"es":""}`} <span class="mute">${w}/${wg}</span></span>${xpc(QXP.glass,w>=wg)}</button>`);
   const meals=S.food.filter(f=>f.date===t).length;side.push(`<button class="q-row${meals>=3?" done":""}" data-tab="food"><i></i><span class="grow">${meals?`Log your meals <span class="mute">${meals} so far</span>`:"Log what you ate"}</span>${xpc(QXP.meal,meals>=3)}</button>`);
   for(const x of todoSort(S.todos.filter(x=>!x.done)).slice(0,3))side.push(`<button class="q-row" data-act="todo" data-id="${esc(x.id)}" role="switch" aria-checked="false"><i></i><span class="grow">${esc(x.text)}${x.due?` <span class="mute"${daysUntil(x.due)<0?' style="color:var(--late)"':""}>· ${daysUntil(x.due)<0?"overdue":whenTxt(daysUntil(x.due))}</span>`:""}</span>${xpc(QXP.todo)}</button>`);
+  side.splice(Math.min(side.length,S.skills.slice(0,4).length),0,...planSide(xpc),...(cardsDue().length?[`<button class="q-row" data-tab="cards"><i></i><span class="grow">Review ${cardsDue().length} flashcard${cardsDue().length>1?"s":""}</span>${xpc(Math.min(cardsDue().length,CARD_XP_CAP))}</button>`]:[]));
   const doneN=side.filter(h=>h.includes('q-row done')).length;
   const party=buddyIds().map(id=>{const X=buddies[id],l=lvOf(xpTotal(X));return `<div class="q-party"><button class="q-pm" data-act="peek" data-id="${esc(id)}">${qRing(id,l.n)}<span class="grow"><b>${esc(firstName(id))}</b> <span class="mute">Lv ${l.n} · ${X.timer?"on a quest: "+esc(timerLabel(X,X.timer)):xpToday(X)+" XP today"}</span><small class="pres" data-pres="${esc(id)}"></small></span></button></div>`}).join("");
-  return `${rfStuckCard()}${rfStrayCard()}${bdCard()}${careCard()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
+  return `${rfStuckCard()}${rfStrayCard()}${bdCard()}${careCard()}${topToday()}${unread?`<div class="card row chatnote"><span class="grow">💬 ${unread} new message${unread>1?"s":""} from ${esc(chatWho())}</span><button class="go" data-tab="chat">Open chat</button></div>`:""}${inbox.length?`<div class="alert b">${inbox.map(n=>`${esc(firstName(n.from))}: ${esc(n.text)}`).join("<br>")}<button data-act="seen">Got it</button></div>`:""}
   ${!Object.values(movedTo).includes(me)&&!S.subjects.length&&!S.time.length&&!S.sleep.length&&!S.food.length?`<div class="card row"><span class="grow">New Google account? If you used Duo Tracker on another Gmail, bring everything over: Settings → Backups → <b>Restore from file</b> with the backup you downloaded there.</span><button class="go" data-tab="settings">Open Settings</button></div>`:""}
   ${S.updated&&Date.now()-lsGet(".lastDownload",0)>14*864e5&&S.subjects.length+S.skills.length+S.food.length>3?`<div class="card row"><span class="grow">It's been a while since your last backup file.</span><button data-act="download">Download backup</button></div>`:""}
   ${S.gcalOn&&gPending()?`<div class="card row"><span class="grow">${gPending()} date${gPending()>1?"s":""} not in Google Calendar yet.</span><button class="go" data-act="gsync">Sync now</button></div>`:""}
@@ -2346,23 +2444,23 @@ function questToday(){
     ${running?`<button class="q-go" data-act="stop">Stop quest</button>`:`<button class="q-go" data-act="startStudy" data-id="${esc(top.s.id)}">${onTop?"Continue quest":"Start quest"}</button>`}</section>`:`<section class="card q-main"><span class="q-k">MAIN QUEST</span><h2>Pick a subject</h2><p class="mute">Add subjects in Study and the app picks your main quest.</p><button class="q-go" data-tab="study">Open Study</button></section>`}
    ${boss?`<section class="card q-boss"><div class="row"><span class="q-k" style="color:var(--late)">BOSS · ${esc(whenTxt(daysUntil(boss.ev.date)).toUpperCase())}</span><span class="grow"></span><span class="mute">ready ${boss.ready}%</span></div>
     <h2>${esc(boss.ev.title)}</h2><div class="q-bar hp"><i style="width:${100-boss.ready}%"></i></div>
-    <p class="mute" style="margin:6px 0 0">${boss.sub?`Every minute of ${esc(boss.sub.name)} hits it. ${boss.mins}m in the last 7 days, 3h knocks it out.`:"Link this test to a subject in Calendar so study counts against it."}</p></section>`:""}
+    <p class="mute" style="margin:6px 0 0">${boss.sub?`Every minute of ${esc(boss.sub.name)} hits it. ${boss.need===180?boss.mins+"m in the last 7 days, 3h knocks it out.":fmtDur(boss.mins*6e4)+" of your "+fmtDur(boss.need*6e4)+" prep goal done."}`:"Link this test to a subject in Calendar so study counts against it."}</p></section>`:""}
    <section class="card q-badges"><h2>Badges this week</h2><div class="q-bwrap">${badges.map(b=>`<div class="q-b${b.got?" got":""}" style="--bc:${b.c}"><span>${icon(b.ic)}</span><small>${esc(b.l)}</small></div>`).join("")}</div></section>
   </div><div class="stack">
    <section class="card q-side"><div class="row"><h2 class="grow" style="margin:0">Side quests</h2><span class="mute">${doneN} of ${side.length}</span></div>${side.join("")}</section>
    ${party?`<section class="card"><div class="row"><h2 class="grow" style="margin:0">Party</h2><button class="linkb" data-tab="duo">Scoreboard</button></div>${party}<p class="reflnote" data-refl hidden></p></section>`:""}
   </div></div>
-  ${ckCard()}${kqToday()}${talkCard("today")}${remindHTML(due,todoDue)}
+  ${lowToday()}${ckCard()}${kqToday()}${talkCard("today")}${remindHTML(due,todoDue)}
   ${gitaHTML(gitaDay(t),"card")}`}
 /* grouped sidebar (Quest look). Phones: 4 main tabs + More, which opens every section in groups. */
-const QGROUPS=[["Daily",["today","todo","calendar"]],["School",["study","grades","college","time"]],["Body",["food","gym","sleep"]],["Together",["duo","chat","dharma"]],["You",["goals","skills","reflect","stats","settings"]]];
+const QGROUPS=[["Daily",["today","todo","calendar"]],["School",["study","cards","grades","college","time"]],["Body",["food","gym","sleep"]],["Together",["duo","chat","dharma"]],["You",["goals","skills","money","reflect","stats","settings"]]];
 const QMAIN=["today","study","duo","chat"];
 function questNav(){const name=Object.fromEntries(TABS),has=k=>name[k]&&(k!=="chat"||!chatOff());
   const btn=(k,cls)=>`<button data-tab="${k}" class="${k===tab?"on ":""}${cls||""}"${k===tab?' aria-current="page"':""}>${icon(k)}<span>${name[k]}</span>${k==="chat"?'<b class="nbadge" id="chatBadge"></b>':""}</button>`;
   const seen=new Set(QGROUPS.flatMap(g=>g[1])),extra=TABS.map(x=>x[0]).filter(k=>!seen.has(k)&&has(k));
   const groups=QGROUPS.map(([g,ks],i)=>`<div class="q-grp"><small>${g}</small>${ks.concat(i===4?extra:[]).filter(has).map(k=>btn(k,QMAIN.includes(k)?"pm":"")).join("")}</div>`).join("");
   return `<div class="q-brand"><span>D</span>Duo Tracker</div>${groups}<button class="q-more${ui.navMore?" on":""}" data-act="navMore" aria-expanded="${!!ui.navMore}">${icon("more")}<span>More</span></button>`}
-IC.more='<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>';
+IC.money='<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>';IC.cards='<rect x="3" y="6" width="14" height="13" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v11"/><path d="M7 11h6M7 14.5h4"/>';IC.more='<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>';
 V.today=()=>lookQuest()?questToday():classicToday();
 function rulesBox(){const fresh=rulesStart(S)>wkOf(today());return `<details class="rules" id="rules"${ui.rulesOpen?" open":""}><summary>How points work</summary>
  <p style="margin:8px 0 0;font-size:14px">8 categories, scored over this week. A week runs Sunday to Saturday and starts fresh at 3 AM every Sunday (a day starts at 3 AM). Whoever's ahead in a category gets its point. Ties get nothing. Last week's final score stays under the score.</p><ol>
@@ -2381,7 +2479,7 @@ V.duo=()=>{
    return `${careSend(b)}<section class="card wide"><div class="face"><div><span class="av">${initial(me)}</span><b>${esc(firstName(me))}</b><br><span class="mute">${S.timer?esc(timerLabel(S,S.timer))+" now":"Not tracking"}</span></div><div><div class="score">${a} : ${c}</div><span class="mute">categories won this week</span><br><span class="mute" style="font-size:12px">Since Sun 3 AM · last week ${la} : ${lc}${la>lc?", you won":lc>la?", "+esc(firstName(b))+" won":la||lc?", a tie":""}</span></div><div><button class="av b" data-act="peek" data-id="${esc(b)}" aria-label="See all of ${esc(firstName(b))}'s stuff" style="border:0;padding:0;min-height:0">${initial(b)}${pdot(b)}</button><b>${esc(firstName(b))}</b><br><span class="pres" data-pres="${esc(b)}"></span><br><span class="mute">${B.timer?esc(timerLabel(B,B.timer))+", "+fmtDur((B.timer.acc||0)+Date.now()-B.timer.start):"Not tracking"}</span><br><button class="go seeall" data-act="peek" data-id="${esc(b)}">See all of ${esc(firstName(b))}'s stuff</button> ${callBtn(b)}</div></div>${rulesBox()}</section>
    <section class="card"><h2>Study this week</h2><p class="mute" style="margin-top:-6px">All study since Sunday 3 AM. Only time on assignments scores.</p><div class="pair">${[[me,sMe,"m"],[b,sB,"b"+b.slice(0,4)]].map(([id,ms,k])=>`<div style="text-align:center">${dial(ms/wk,fmtDur(ms),firstName(id),k)}</div>`).join("")}</div></section>
    <section class="card"><h2>Head to head</h2><p class="mute" style="margin-top:-6px">This week, since Sunday 3 AM. <span style="color:var(--red)">■</span> ${esc(firstName(me))} <span style="color:var(--blue)">■</span> ${esc(firstName(b))}</p><div class="duel">${rows.map(([l,f,fmt])=>{const x=f(S,"wk"),y=f(B,"wk"),mx=Math.max(x,y)||1;return `<div class="l"><span class="num${x>y?" win":""}" style="color:var(--red)">${fmt(x)}</span><span class="mute">${l}</span><span class="num${y>x?" win":""}" style="color:var(--blue)">${fmt(y)}</span></div><div class="bar o me"><i style="width:${Math.max(0,x)/mx*100}%"></i></div><div class="bar b"><i style="width:${Math.max(0,y)/mx*100}%"></i></div>`}).join("")}</div></section>
-   <section class="card wide"><h2>Send ${esc(firstName(b))} a nudge</h2><div class="shorts">${[["bell","👋 Get to work!"],["skills","🔥 Nice streak"],["study","📚 Study session?"],["gym","💪 Gym today?"],["sleep","😴 Go to sleep"]].map(([ic,t])=>`<button data-act="nudge" data-id="${esc(b)}" data-n="${esc(t)}">${icon(ic)}${esc(t.slice(t.indexOf(" ")+1))}</button>`).join("")}</div></section>
+   <section class="card wide"><h2>Send ${esc(firstName(b))} a nudge</h2><div class="shorts">${[["bell","👋 Get to work!"],["skills","🔥 Nice streak"],["study","📚 Study session?"],["gym","💪 Gym today?"],["sleep","😴 Go to sleep"]].map(([ic,t])=>`<button data-act="nudge" data-id="${esc(b)}" data-n="${esc(t)}">${icon(ic)}${esc(t.slice(t.indexOf(" ")+1))}</button>`).join("")}${tgInviteBtn(b)}</div></section>
    <section class="card wide"><h2>${esc(firstName(b))}'s day</h2><div class="tiles">
     <div class="tile"><h2>${icon("skills")}Skills</h2>${B.skills.map(s=>`<div class="sw${s.days[today(B)]?" on":""}"><i></i><span class="grow">${esc(s.name)}</span><span class="mute">🔥${streak(s)}</span></div>`).join("")||`<p class="mute" style="margin:0">No skills yet.</p>`}</div>
     <div class="tile"><h2>${icon("goals")}Goals</h2>${B.goals.map(g=>{const p=Math.min(100,g.target?g.cur/g.target*100:0);return `<div><div class="row" style="font-size:14px"><span class="grow">${esc(g.title)}</span><span class="mute num">${+g.cur}/${+g.target} ${esc(g.unit)}</span></div><div class="bar b"><i style="width:${p}%"></i></div></div>`}).join("")||`<p class="mute" style="margin:0">No goals yet.</p>`}</div>
@@ -2683,10 +2781,10 @@ function chatMarkRead(){
   chatBadge();
 }
 function chatSend(text,o){
-  text=String(text).trim().slice(0,1000);if(!text)return false;
+  text=String(text).trim().slice(0,1000);if(!text&&!(o&&o.v))return false;
   if(!db||!me||!chatReady){toast("Chat is still connecting, try again in a second");return false}
   presUse();
-  const msg={id:uid()+uid().slice(0,4),t:Date.now(),x:text,...(o&&o.u?{u:1}:{}),...(o&&o.s?{s:1}:{}),...(o&&o.r&&o.r.id?{r:{id:String(o.r.id).slice(0,40),f:String(o.r.from||"").slice(0,128),x:String(o.r.x||"").slice(0,140)}}:{})},mine=CHAT[me]||(CHAT[me]={m:[],read:0});
+  const msg={id:uid()+uid().slice(0,4),t:Date.now(),x:text,...(o&&o.u?{u:1}:{}),...(o&&o.v&&o.v.id?{v:{id:String(o.v.id).slice(0,40),d:Math.round(+o.v.d||0)}}:{}),...(o&&o.s?{s:1}:{}),...(o&&o.r&&o.r.id?{r:{id:String(o.r.id).slice(0,40),f:String(o.r.from||"").slice(0,128),x:String(o.r.x||"").slice(0,140)}}:{})},mine=CHAT[me]||(CHAT[me]={m:[],read:0});
   if(mine.server&&mine.m.length>=CHAT_MAX){mine.m=mine.m.concat(msg).slice(-(CHAT_MAX-200));chatRef().set({json:"[]",m:mine.m},{merge:true}).catch(chatFail)}
   else{mine.m=mine.m.concat(msg);chatRef().set({json:"[]",m:firebase.firestore.FieldValue.arrayUnion(msg)},{merge:true}).catch(chatFail)}
   mine.pending=true;chatPaint(true);return true;
@@ -2721,7 +2819,7 @@ function chatClearSheet(){
 function chatWipe(){if(db&&me){chatRef().set({json:"[]",m:[],read:(CHAT[me]||{}).read||0}).catch(()=>{})}}
 /* Chat photos were taken out (Dec 12). Messages sent with a photo before then carry i:{w,h}; they now show a small
    "Photo" note (plus any caption) and nothing is fetched. The photo docs in people/<uid>/pics/ were left as they were. */
-const msgTxt=x=>x?(x.x||(x.i?"📷 Photo":"")):"";
+const msgTxt=x=>x?(x.x||(x.v?"🎤 Voice note":x.i?"📷 Photo":"")):"";
 const chatText=t=>esc(t).replace(/https:\/\/meet\.google\.com\/[a-z0-9-]{3,40}(?![\w-])/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 const chatTime=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
 const RE_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
@@ -2748,7 +2846,7 @@ function chatHTML(){
     const d=dk(new Date(x.t));if(d!==day){day=d;prev=null;out+=`<div class="chatday">${d===calToday()?"Today":d===addDays(calToday(),-1)?"Yesterday":esc(niceDate(d))}</div>`}
     const mine=x.from===me,join=prev&&prev.from===x.from&&x.t-prev.t<3e5;
     if(x.s){out+=`<div class="msg sys"><span class="bub">${esc(mine?"You":firstName(x.from))} ${chatText(mine?x.x.replace(/\btheir messages\b/,"your messages"):x.x)}</span><small class="mt">${chatTime(x.t)}</small></div>`;prev=null;return}
-    out+=`<div class="msg${mine?" me":""}${join?" join":""}" data-mid="${esc(x.id)}">${!mine&&multi&&!join?`<small class="who2">${esc(firstName(x.from))}</small>`:""}<div class="brow"><span class="bub">${chatQuote(x.r&&{...x.r,at:x.t},byId)}${x.u?`<span class="urg">❗ Important</span>`:""}${x.i?`<span class="oldpic">📷 Photo (photos are off now)</span>`:""}${x.x?`<span class="bt">${chatText(x.x)}</span>`:""}</span><button type="button" class="rbtn" data-act="chatReply" data-id="${esc(x.id)}" aria-label="Reply" title="Reply">${RE_IC}</button></div><small class="mt">${chatTime(x.t)}${mine&&x===lastMine?(CHAT[me]&&CHAT[me].pending?" · Sending…":seen?" · Seen":""):""}</small></div>`;
+    out+=`<div class="msg${mine?" me":""}${join?" join":""}" data-mid="${esc(x.id)}">${!mine&&multi&&!join?`<small class="who2">${esc(firstName(x.from))}</small>`:""}<div class="brow"><span class="bub">${chatQuote(x.r&&{...x.r,at:x.t},byId)}${x.u?`<span class="urg">❗ Important</span>`:""}${x.i?`<span class="oldpic">📷 Photo (photos are off now)</span>`:""}${x.v&&x.v.id?vnHTML(x):""}${x.x?`<span class="bt">${chatText(x.x)}</span>`:""}</span><button type="button" class="rbtn" data-act="chatReply" data-id="${esc(x.id)}" aria-label="Reply" title="Reply">${RE_IC}</button>${mine&&!x.v&&!x.u?`<button type="button" class="rbtn ebtn" data-act="chatEdit" data-id="${esc(x.id)}" aria-label="Edit" title="Edit">✎</button>`:""}</div><small class="mt">${chatTime(x.t)}${x.e?" · edited":""}${mine&&x===lastMine?(CHAT[me]&&CHAT[me].pending?" · Sending…":seen?" · Seen":""):""}</small></div>`;
     prev=x;
   });
   return out;
@@ -2782,8 +2880,8 @@ V.chat=()=>{
   <div class="chatlog" id="chatLog" role="log" aria-live="polite" aria-label="Messages">${chatHTML()}</div>
   <div class="typing" id="chatTyping" aria-live="polite"></div>
   ${bl.map(([id,l])=>`<div class="lockban">🔒 <b>${esc(firstName(id))}</b> is working on a micro goal (“${esc(l.text)}”), so their chat's locked till about ${chatTime(l.until)}. Your messages wait for them. Tag <b>❗ Important</b> to break through (${Math.max(0,IMP_MAX-impUsed(id,l))} of ${IMP_MAX} left), or call.</div>`).join("")}
-  <div id="chatRe">${chatReBar()}</div>
-  <form autocomplete="off" class="chatbar" data-form="chat"><textarea id="chatIn" name="x" data-f="x" rows="1" maxlength="1000" placeholder="Message ${esc(b.length?firstName(first):"your duo")}" aria-label="Message"${b.length?"":" disabled"}>${esc(ui.chatDraft||"")}</textarea>${b.length?`<label class="impbtn${bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)?" off":""}" title="Mark important: it breaks through ${esc(chatWho())}'s study lock"><input type="checkbox" name="u" id="chatImp"${bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)?" disabled":""}><span>❗<b>Important</b></span></label>`:""}<button class="go"${b.length?"":" disabled"}>Send</button></form>
+  <div id="chatRe">${ui.chatEdit?chatEditBar():chatReBar()}</div>
+  <form autocomplete="off" class="chatbar" data-form="chat"><textarea id="chatIn" name="x" data-f="x" rows="1" maxlength="1000" placeholder="Message ${esc(b.length?firstName(first):"your duo")}" aria-label="Message"${b.length?"":" disabled"}>${esc(ui.chatDraft||"")}</textarea>${b.length?`<label class="impbtn${bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)?" off":""}" title="Mark important: it breaks through ${esc(chatWho())}'s study lock"><input type="checkbox" name="u" id="chatImp"${bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)?" disabled":""}><span>❗<b>Important</b></span></label>`:""}${b.length?`<button type="button" class="vnbtn" id="vnBtn" data-act="vnRec" aria-label="Record a voice note">🎤</button><button type="button" class="vnx" id="vnX" data-act="vnX" hidden aria-label="Cancel recording">✕</button>`:""}<button class="go"${b.length?"":" disabled"}>Send</button></form>
   <p class="mute chatfoot">Only you and ${esc(chatWho())} can read this. Enter sends, Shift+Enter for a new line. Hover a message and hit ↩ to reply to it.</p></section>`;
 };
 /* ---------- calls: in-app voice (below), or hand off to the phone dialler or Google Meet ---------- */
@@ -3202,7 +3300,7 @@ function rlGate(){let g=document.getElementById("rlGate");
 let denied=false;
 function render(){
   if(me&&denied){document.getElementById("tabs").style.display="none";const m=document.getElementById("main");m.className="";m.innerHTML=`<section class="card" style="max-width:440px;margin:8vh auto;text-align:center"><h2>This Google account isn't in Duo Tracker</h2><p class="mute">${esc(authUser?.email||"")} doesn't have access. Sign in with a different Gmail.</p><button data-act="signout">Sign out</button></section>`;return}
-  if(me)applyTheme(ui.themeDraft?"custom":S.theme||"ocean",ui.themeDraft);if(!peek)rollDay();if(me&&tab==="chat"&&chatOff()){tab="today";history.replaceState(null,"","#today")}
+  if(me)applyTheme(ui.themeDraft?"custom":themeNow(),ui.themeDraft);if(!peek)rollDay();if(me&&tab==="chat"&&chatOff()){tab="today";history.replaceState(null,"","#today")}
   if(me&&!rlOpen&&rlGate())return;
   if(me&&loading&&!db){document.getElementById("main").innerHTML=`<section class="card">Loading your data…</section>`;return}
   document.querySelector(".app").style.gridTemplateColumns=me?"":"1fr";if(!me){document.body.classList.remove("quest");document.getElementById("tabs").style.display="none";const m=document.getElementById("main");m.className="";m.innerHTML=gate();renderPill();return}
@@ -3281,7 +3379,7 @@ const ACT={
   bdReplay:()=>{try{bdOpen()}catch(e){}},bdNote:()=>bdEdit(),bdEnd:()=>{bdPrev=false;bdClose();bdAmbStop();render()},
   water:()=>change(()=>{const d=today();S.water[d]=(S.water[d]||0)+1},"Water +1"),
   navMore:()=>{ui.navMore=!ui.navMore;render()},look:k=>{if(k==="quest"||k==="classic")change(()=>S.look=k,k==="quest"?"Quest look on":"Classic look on")},
-  theme:k=>{ui.themeDraft=null;if(THEMES[k]||(k==="custom"&&S.customTheme))change(()=>S.theme=k)},
+  theme:k=>{ui.themeDraft=null;if(THEMES[k]||(k==="custom"&&S.customTheme)||(/^s-\d+$/.test(k)&&seasonOwned(k)))change(()=>S.theme=k)},
   tmOpen:()=>{const b=S.customTheme||{bg:getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||"#061626",acc:"#f472b6",acc2:"#38bdf8"};ui.themeDraft={...b};render();setTimeout(()=>document.querySelector(".tmaker")?.scrollIntoView({block:"nearest",behavior:"smooth"}),50)},
   tmSw:k=>{const[f,c]=k.split(":");if(ui.themeDraft&&hx(c)){ui.themeDraft[f]=c;render()}},
   tmCancel:()=>{ui.themeDraft=null;render()},
@@ -3394,7 +3492,7 @@ const FORMS={
     await rlSave(a);rlTries=0;rlErr="";ui.rlChg=false;render();toast("Passcode changed")},
   care:f=>{const b=f.to,t=String(f.text||"").trim().slice(0,600),g=!!f.gentle;if(!buddies[b]||(!t&&!g))return toast("Write something first");
     change(()=>{S.care=[...(S.care||[]).filter(c=>Date.now()-c.at<2*864e5),{id:uid(),to:b,text:t,gentle:g,at:Date.now()}].slice(-10)},"Left for "+firstName(b)+". It's on their Today now")},
-  chat:f=>{let u=!!f.u;if(u){const bl=buddyIds().map(id=>[id,mgLock(buddies[id],id)]).filter(x=>x[1]);if(bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)){toast("You've used all "+IMP_MAX+" Important tags for this study session. Sent as a normal message.");u=false}}
+  chat:f=>{if(ui.chatEdit){if(chatEditSave(f.x||"")){const el=document.getElementById("chatIn");if(el){el.value="";chatGrow(el)}const r=document.getElementById("chatRe");if(r)r.innerHTML=""}return}let u=!!f.u;if(u){const bl=buddyIds().map(id=>[id,mgLock(buddies[id],id)]).filter(x=>x[1]);if(bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)){toast("You've used all "+IMP_MAX+" Important tags for this study session. Sent as a normal message.");u=false}}
     if(chatSend(f.x||"",{u,r:ui.reply})){const ci=document.getElementById("chatImp");if(ci)ci.checked=false;if(u&&tab==="chat")setTimeout(render,0);typingSend(false);ui.chatDraft="";ui.reply=null;chatRePaint();const el=document.getElementById("chatIn");if(el){el.value="";chatGrow(el);el.focus()}}},
   editSubj:f=>{ui.editSubj="";change(()=>{const x=find("subjects",f.id);if(x){x.name=f.label.trim().slice(0,60)||x.name;x.color=f.color}},"Subject updated")},
   course:f=>change(()=>{const sub=S.subjects.find(s=>s.name.toLowerCase()===f.label.trim().toLowerCase());const c={id:uid(),name:f.label.trim(),subjectId:sub?sub.id:"",mode:f.mode,target:90,cats:f.mode==="weighted"?[]:[],items:[]};G().courses.push(c);ui.course=c.id}),
@@ -4167,6 +4265,736 @@ setInterval(()=>{const K=S.kq;if(!K||!K.pause||!me)return;const left=KQ_PAUSE-(D
   if(left<=0){const t=today(),n=+(K.pz||{})[t]||0;change(()=>{const k=kqMe();k.pause=null;k.pz[t]=n+1},"Ten minutes. You held it.")}},1000);
 
 document.addEventListener("click",e=>{if(ui.callOpen&&!e.target.closest(".callwrap")){ui.callOpen="";render()}});
+/* ================= Dec 19 batch 1: study together, test prep planner, Week Wrapped, duo bets, forgotten-timer check ================= */
+/* ---------- study together ----------
+   Nothing new is stored for the overlap itself: it's worked out from both people's study logs (and running timers).
+   Every minute you and your duo are both studying earns 1 extra XP on top of the usual 1 XP a minute.
+   S.tg = {at, sid} is an open invite ("study with me?") that shows on your duo's Today for 20 minutes. */
+const TG_OPEN=20*6e4;
+const studyIv=X=>(X&&X.time||[]).filter(e=>e.cat==="Study"&&e.end>e.start).map(e=>[e.start,e.end]).concat(X&&X.timer&&X.timer.cat==="Study"?[[X.timer.start,Date.now()]]:[]).sort((a,b)=>a[0]-b[0]);
+function overlapMs(A,B,from=0,to=Infinity){const a=studyIv(A),b=studyIv(B);let i=0,j=0,s=0;while(i<a.length&&j<b.length){const lo=Math.max(a[i][0],b[j][0],from),hi=Math.min(a[i][1],b[j][1],to);if(hi>lo)s+=hi-lo;if(a[i][1]<b[j][1])i++;else j++}return s}
+const tgPartners=X=>X===S?buddyIds().map(id=>buddies[id]):[S];
+function tgMs(X,w){const ww=w==null?null:win(X,w),from=ww?dayBegin(ww.a,X):0,to=ww?dayBegin(addDays(ww.b,1),X):Infinity;return tgPartners(X).reduce((a,B)=>a+overlapMs(X,B,from,to),0)}
+const tgXP=(X,w)=>Math.floor(tgMs(X,w)/6e4);
+const tgNow=id=>{const B=buddies[id];return !!(B&&B.timer&&B.timer.cat==="Study"&&S.timer&&S.timer.cat==="Study")};
+function tgInvites(){return buddyIds().filter(id=>{const g=buddies[id].tg;return g&&Date.now()-g.at<TG_OPEN&&lsGet(".tgSeen."+id,0)<g.at})}
+function tgCard(){if(peek)return "";const out=[];
+  for(const id of buddyIds()){const B=buddies[id],bt=B.timer&&B.timer.cat==="Study"?B.timer:null,inv=tgInvites().includes(id),mine=S.timer&&S.timer.cat==="Study";
+    if(bt&&mine){const m=Math.floor(tgMs(S,1)/6e4);out.push(`<section class="card wide tgcard on"><div class="tgav"><span>${initial(me)}</span><span>${initial(id)}</span></div><div class="grow"><b>Studying together with ${esc(firstName(id))}</b><br><span class="mute">${m} together minute${m===1?"":"s"} today, each one worth double XP. ${esc(firstName(id))} is on ${esc(timerLabel(B,bt).replace(/^Studying /,""))}.</span></div></section>`);continue}
+    if(bt||inv){const subs=S.subjects.slice(0,5);out.push(`<section class="card wide tgcard"><div class="tgav"><span>${initial(id)}</span></div><div class="grow"><b>${bt?`${esc(firstName(id))} is studying ${esc((subjOf(B,bt.subjectId)||{}).name||"")} right now`:`${esc(firstName(id))} wants to study together`}</b><br><span class="mute">Join in and every minute you overlap counts double XP for both of you.</span>
+      <div class="row tgjoin">${subs.map(s=>`<button class="go" data-act="tgJoin" data-id="${esc(s.id)}" data-b="${esc(id)}">${esc(s.name)}</button>`).join("")}<button data-act="tgJoin" data-id="" data-b="${esc(id)}">${subs.length?"Something else":"Join"}</button>${inv&&!bt?`<button class="linkb" data-act="tgNo" data-b="${esc(id)}">Not now</button>`:""}</div></div></section>`)}}
+  return out.join("")}
+function tgInviteBtn(id){const g=S.tg,open=g&&Date.now()-g.at<TG_OPEN;return `<button data-act="tgInvite" data-id="${esc(id)}"${open?" disabled":""}>🤝 ${open?"Invite sent":"Study together"}</button>`}
+function tgFocus(el){const f=el.querySelector("#focusDuo");if(!f)return;const ids=buddyIds().filter(id=>{const B=buddies[id];return B.timer&&B.timer.cat==="Study"});
+  const h=ids.length&&S.timer&&S.timer.cat==="Study"?ids.map(id=>{const B=buddies[id];return `<span class="fduo">🤝 ${esc(firstName(id))} · ${esc((subjOf(B,B.timer.subjectId)||{}).name||"studying")} · <span class="num">${fmtClock((B.timer.acc||0)+Date.now()-B.timer.start)}</span></span>`}).join("")+`<small>Together time counts double XP</small>`:"";
+  if(f.dataset.h!==h.replace(/\d+:\d+:\d+/g,"")){f.dataset.h=h.replace(/\d+:\d+:\d+/g,"")}f.innerHTML=h}
+
+/* ---------- test prep planner ----------
+   For each test in the next 3 weeks that has a subject: a target of study hours (major 6h, minor 3h, practice 1h,
+   or e.planH if changed), counted from 10 days before the test. What's left is spread evenly over the days left
+   before the test, so today's share goes up if you skip a day and down if you get ahead. */
+const PLAN_H={major:6,minor:3,practice:1},PLAN_FROM=10;
+const planH=e=>e.planH!=null&&isFinite(+e.planH)?+e.planH:(PLAN_H[wOf(e)]??3);
+const planOn=e=>e&&!e.done&&e.type==="test"&&!!subj(e.subjectId)&&daysUntil(e.date)>=1&&daysUntil(e.date)<=21&&planH(e)>0;
+function testPlan(e){const t=today(),H=planH(e)*60,from=addDays(e.date,-PLAN_FROM),days=daysUntil(e.date),f=x=>x.cat==="Study"&&x.subjectId===e.subjectId;
+  const before=t>from?Math.floor(timeIn(S,{a:from<t?from:t,b:addDays(t,-1)},f)/6e4):0,todayM=Math.floor(timeIn(S,1,f)/6e4);
+  const left=Math.max(0,H-before),need=Math.ceil(left/days/5)*5,doneM=before+todayM;
+  return {e,H,before,todayM,need:Math.min(left,need),leftToday:Math.max(0,Math.min(left,need)-todayM),doneM,days,pct:Math.min(100,Math.round(doneM/Math.max(1,H)*100)),sub:subj(e.subjectId)}}
+const plans=()=>S.events.filter(planOn).sort((a,b)=>a.date<b.date?-1:1).map(testPlan);
+function planCard(where){const P=plans();if(!P.length||peek)return where==="calendar"?`<section class="card wide"><h2>Test prep plans</h2><p class="mute" style="margin:0">Add a test with a subject in the next 3 weeks and the app spreads its study hours over the days before it.</p></section>`:"";
+  return `<section class="card wide plancard"><div class="row"><h2 class="grow" style="margin:0">Test prep</h2><span class="mute">${P.length} test${P.length>1?"s":""} coming</span></div>${P.map(p=>{const strip=[...Array(Math.min(p.days,10))].map((_,i)=>`<i class="${i===0?(p.leftToday?"now":"ok"):""}" title="${esc(niceDate(addDays(today(),i)))}"><b>${esc(parseD(addDays(today(),i)).toLocaleDateString(undefined,{weekday:"narrow"}))}</b>${i===0?p.need:Math.ceil(Math.max(0,p.H-p.doneM-(p.leftToday?0:0))/p.days/5)*5}</i>`).join("");
+    return `<div class="plan"><div class="row" style="gap:10px"><span class="dot" style="background:${esc(/^#[0-9a-f]{6}$/i.test(p.sub.color)?p.sub.color:"#888")}"></span><b class="grow">${esc(p.e.title)} <span class="mute">· ${esc(whenTxt(p.days))}</span></b>
+      <span class="row planh" style="gap:4px"><button class="mini" data-act="planH" data-id="${esc(p.e.id)}" data-d="-1" aria-label="One hour less">−</button><span class="num">${fmtDur(p.H*6e4)} goal</span><button class="mini" data-act="planH" data-id="${esc(p.e.id)}" data-d="1" aria-label="One hour more">+</button></span></div>
+      <div class="row" style="gap:10px;margin:6px 0"><div class="bar grow"><i style="width:${p.pct}%;background:${esc(p.sub.color||"var(--blue)")}"></i></div><span class="num mute">${fmtDur(p.doneM*6e4)} / ${fmtDur(p.H*6e4)}</span></div>
+      <div class="row" style="gap:10px"><span class="grow">${p.doneM>=p.H?"✅ Goal hit. Anything more is bonus.":p.leftToday?`Today: <b>${p.leftToday}m</b> of ${esc(p.sub.name)} left <span class="mute">(${p.need}m planned)</span>`:`✅ Today's ${p.need}m done`}</span>${p.leftToday&&p.doneM<p.H?`<button class="go" data-act="startStudy" data-id="${esc(p.sub.id)}">Start</button>`:""}</div>
+      <div class="planstrip" aria-label="Minutes planned per day, in minutes">${strip}</div></div>`}).join("")}<p class="mute" style="font-size:13px;margin:8px 0 0">Minutes a day to reach each goal by the day before the test. Skip a day and the rest goes up. Counts study on that subject from 10 days out.</p></section>`}
+const planSide=xpc=>plans().filter(p=>p.leftToday&&p.doneM<p.H).slice(0,2).map(p=>`<button class="q-row" data-act="startStudy" data-id="${esc(p.sub.id)}"><i></i><span class="grow">Prep: ${esc(p.e.title)} <span class="mute">· ${p.leftToday}m today</span></span>${xpc(p.leftToday)}</button>`);
+
+/* ---------- Week Wrapped ----------
+   A story you tap through: study hours, best day, top subject, body stuff, you vs your duo, then a card you can save
+   as an image. Shows up on Today on Sunday and Monday for the week that just ended; Stats has it for any week. */
+function wrapData(X,w){const days=winDays(w),st=X.time.filter(e=>e.cat==="Study"&&e.end&&inWin(dayOf(e.start,X),w));
+  const per=days.map(d=>timeIn(X,{a:d,b:d},e=>e.cat==="Study")),tot=per.reduce((a,b)=>a+b,0),bi=per.indexOf(Math.max(...per));
+  const bySub={};st.forEach(e=>{bySub[e.subjectId]=(bySub[e.subjectId]||0)+entryMs(e)});
+  const subs=Object.entries(bySub).map(([id,ms])=>({s:subjOf(X,id)||{name:"Other",color:"#8892b0"},ms})).sort((a,b)=>b.ms-a.ms);
+  const prevW={a:addDays(w.a,-7),b:addDays(w.b,-7)},prev=timeIn(X,prevW,e=>e.cat==="Study");
+  return {w,days,per,tot,best:tot?days[bi]:null,bestMs:per[bi]||0,subs,long:st.reduce((a,e)=>Math.max(a,entryMs(e)),0),n:st.length,prev,
+    gym:gymDays(X,w),sleep:sleepAvg(X,w),water:waterDays(X,w),todos:todosDone(X,w),skills:skillChecks(X,w),tg:tgMs(X,w)}}
+const wrapWeek=k=>k==="lwk"?win(S,"lwk"):win(S,"wk");
+function wrapBanner(){if(peek)return "";const t=today(),dow=parseD(t).getDay();if(dow>1)return "";const w=win(S,"lwk");if(lsGet(".wrapSeen","")===w.a)return "";
+  if(!S.time.some(e=>e.cat==="Study"&&inWin(dayOf(e.start),w)))return "";
+  return `<section class="card wide wrapban"><span class="wrapgift" aria-hidden="true">🎁</span><div class="grow"><b>Your week is wrapped</b><br><span class="mute">${esc(niceDate(w.a))} to ${esc(niceDate(w.b))}: your hours, best day, top subject and how you did against your duo.</span></div><button class="go" data-act="wrapOpen" data-id="lwk">Open</button><button class="linkb" data-act="wrapSkip">Later</button></section>`}
+function wrapOpen(k){const w=wrapWeek(k),D=wrapData(S,w),bs=buddyIds().map(id=>({id,D:wrapData(buddies[id],w)}));lsSet(".wrapSeen",win(S,"lwk").a);
+  const hrs=ms=>(ms/36e5).toFixed(1),ch=D.prev?Math.round((D.tot-D.prev)/D.prev*100):null,mx=Math.max(1,...D.per),range=`${niceDate(w.a)} – ${niceDate(w.b)}`;
+  const slides=[
+   `<small>${esc(k==="lwk"?"LAST WEEK":"THIS WEEK SO FAR")}</small><h1 class="wbig">Your week,<br><em>wrapped.</em></h1><p>${esc(range)}</p>`,
+   `<small>YOU STUDIED</small><h1 class="wnum">${hrs(D.tot)}<span>h</span></h1><p>${D.n} session${D.n===1?"":"s"}${D.long?`, longest ${fmtDur(D.long)}`:""}</p>${ch==null?"":`<p class="wch ${ch>=0?"up":"dn"}">${ch>=0?"▲":"▼"} ${Math.abs(ch)}% vs the week before</p>`}`,
+   `<small>YOUR BEST DAY</small><h1 class="wbig">${D.best?esc(parseD(D.best).toLocaleDateString(undefined,{weekday:"long"})):"Still to come"}</h1><p>${D.best?fmtDur(D.bestMs)+" of study":"Start a timer and this fills in"}</p><div class="wbars">${D.per.map((ms,i)=>`<div><i style="--h:${Math.round(ms/mx*100)}%"${D.days[i]===D.best?' class="top"':""}></i><span>${esc(parseD(D.days[i]).toLocaleDateString(undefined,{weekday:"narrow"}))}</span></div>`).join("")}</div>`,
+   `<small>TOP SUBJECT</small><h1 class="wbig">${D.subs[0]?esc(D.subs[0].s.name):"–"}</h1><div class="wsubs">${D.subs.slice(0,5).map(x=>`<div><span>${esc(x.s.name)}</span><b style="--w:${Math.round(x.ms/D.subs[0].ms*100)}%;--c:${esc(/^#[0-9a-f]{6}$/i.test(x.s.color)?x.s.color:"#8fb0ff")}"></b><em>${fmtDur(x.ms)}</em></div>`).join("")||"<p>No study logged this week.</p>"}</div>`,
+   `<small>BODY</small><div class="wgrid"><div><b>${D.sleep?D.sleep.toFixed(1)+"h":"–"}</b><span>avg sleep</span></div><div><b>${D.gym}</b><span>gym days</span></div><div><b>${D.water}</b><span>water goal days</span></div><div><b>${D.todos}</b><span>to-dos done</span></div></div>`,
+   ...bs.map(({id,D:B})=>`<small>YOU VS ${esc(firstName(id).toUpperCase())}</small><div class="wvs"><div><b>${hrs(D.tot)}h</b><span>${esc(firstName(me))}</span></div><i>vs</i><div><b>${hrs(B.tot)}h</b><span>${esc(firstName(id))}</span></div></div><p>${D.tot===B.tot?"Dead even.":(D.tot>B.tot?esc(firstName(me)):esc(firstName(id)))+" studied more"}${D.tg>=6e4?`, and you studied together for ${fmtDur(overlapMs(S,buddies[id],dayBegin(w.a),dayBegin(addDays(w.b,1))))}`:""}.</p>`),
+   `<small>THE WEEK IN ONE CARD</small><canvas id="wrapCv" width="1080" height="1350" aria-label="Summary card"></canvas><div class="row" style="justify-content:center;gap:8px"><button class="go" data-act="wrapSave">Save image</button><button data-act="wrapClose">Done</button></div>`];
+  document.getElementById("wrap")?.remove();const el=document.createElement("div");el.id="wrap";el.className="wrap";el.setAttribute("role","dialog");el.setAttribute("aria-label","Week wrapped");
+  el.innerHTML=`<div class="wprog">${slides.map(()=>"<i><b></b></i>").join("")}</div><button class="wx" data-act="wrapClose" aria-label="Close">✕</button>${slides.map((h,i)=>`<section class="wslide" data-i="${i}">${h}</section>`).join("")}<button class="wnav l" aria-label="Back"></button><button class="wnav r" aria-label="Next"></button>`;
+  document.body.appendChild(el);document.body.style.overflow="hidden";let i=0,T=null;const n=slides.length;
+  const go=j=>{i=Math.max(0,Math.min(n-1,j));el.querySelectorAll(".wslide").forEach((s,k)=>s.classList.toggle("on",k===i));el.querySelectorAll(".wprog i").forEach((p,k)=>p.className=k<i?"done":k===i?"now":"");clearTimeout(T);if(i<n-1&&!reduce)T=setTimeout(()=>go(i+1),5200);if(i===n-1)wrapDraw(D,bs,range)};
+  el.querySelector(".wnav.l").onclick=()=>go(i-1);el.querySelector(".wnav.r").onclick=()=>go(i+1);
+  el.addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(i+1);if(e.key==="ArrowLeft")go(i-1);if(e.key==="Escape")wrapClose()});el.tabIndex=-1;el.focus();wrapOpen.go=go;go(0)}
+function wrapClose(){const el=document.getElementById("wrap");if(el)el.remove();document.body.style.overflow="";render()}
+function wrapDraw(D,bs,range){const cv=document.getElementById("wrapCv");if(!cv)return;const c=cv.getContext("2d"),cs=getComputedStyle(document.documentElement),v=k=>cs.getPropertyValue(k).trim()||"#8fb0ff",W=1080,H=1350;
+  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0b1430");g.addColorStop(1,"#2a1240");c.fillStyle=g;c.fillRect(0,0,W,H);
+  const glow=(x,y,r,col)=>{const q=c.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col);q.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=q;c.fillRect(0,0,W,H)};const al=(h,o)=>{const m=/^#?([0-9a-f]{6})$/i.exec(h);if(!m)return "rgba(140,170,255,"+o+")";const n=parseInt(m[1],16);return `rgba(${n>>16},${n>>8&255},${n&255},${o})`};glow(900,180,520,al(v("--blue"),.35));glow(120,1200,560,al(v("--red"),.28));
+  c.fillStyle="#fff";c.textBaseline="alphabetic";const F=(s,w)=>c.font=`${w||700} ${s}px Manrope, Inter, system-ui, sans-serif`;
+  F(34,700);c.globalAlpha=.7;c.fillText("DUO TRACKER · WEEK WRAPPED",80,120);c.fillText(range,80,170);c.globalAlpha=1;
+  F(220,800);c.fillText((D.tot/36e5).toFixed(1)+"h",72,420);F(44,600);c.globalAlpha=.8;c.fillText("studied in "+D.n+" session"+(D.n===1?"":"s"),82,490);c.globalAlpha=1;
+  const mx=Math.max(1,...D.per),bw=96;D.per.forEach((ms,i)=>{const h=Math.max(8,ms/mx*260),x=82+i*(bw+30);c.fillStyle=D.days[i]===D.best?v("--sun1"):"rgba(255,255,255,.28)";c.beginPath();(c.roundRect||c.rect).call(c,x,820-h,bw,h,18);c.fill();c.fillStyle="rgba(255,255,255,.7)";F(30,600);c.fillText(parseD(D.days[i]).toLocaleDateString(undefined,{weekday:"short"}),x+18,870)});
+  const tiles=[["Top subject",D.subs[0]?D.subs[0].s.name:"–"],["Best day",D.best?parseD(D.best).toLocaleDateString(undefined,{weekday:"long"}):"–"],["Avg sleep",D.sleep?D.sleep.toFixed(1)+"h":"–"],["Gym days",String(D.gym)],["To-dos done",String(D.todos)],[bs[0]?"vs "+firstName(bs[0].id):"Water days",bs[0]?(bs[0].D.tot/36e5).toFixed(1)+"h":String(D.water)]];
+  tiles.forEach(([k,val],i)=>{const x=80+(i%3)*315,y=950+Math.floor(i/3)*170;c.fillStyle="rgba(255,255,255,.08)";c.beginPath();(c.roundRect||c.rect).call(c,x,y,295,150,24);c.fill();c.fillStyle="rgba(255,255,255,.65)";F(28,600);c.fillText(k,x+26,y+50);c.fillStyle="#fff";F(46,800);let t=String(val);while(c.measureText(t).width>250&&t.length>2)t=t.slice(0,-2)+"…";c.fillText(t,x+26,y+112)})}
+function wrapSave(){const cv=document.getElementById("wrapCv");if(!cv)return;const a=document.createElement("a");a.download="week-wrapped-"+wrapWeek("lwk").a+".png";a.href=cv.toDataURL("image/png");a.click();toast("Saved the image")}
+
+/* ---------- duo bets ----------
+   S.bets = [{id,to,m,stake,a,b,at}] are bets you made. Your duo answers in THEIR S.betAns[{betId}] = 1 (on) or -1 (no),
+   so nobody writes into the other person's data. Scores come straight from both people's logs between a and b. */
+const BETM={study:["studies more",X=>w=>studyMs(X,w)/36e5,v=>v.toFixed(1)+"h"],gym:["has more gym days",X=>w=>gymDays(X,w),v=>v+" days"],todo:["finishes more to-dos",X=>w=>todosDone(X,w),v=>String(v)],
+  water:["hits the water goal more",X=>w=>waterDays(X,w),v=>v+" days"],sleep:["sleeps more on average",X=>w=>sleepAvg(X,w),v=>v?v.toFixed(1)+"h":"–"],skill:["ticks more skill check-ins",X=>w=>skillChecks(X,w),v=>String(v)]};
+function betsAll(){const out=[];(S.bets||[]).forEach(b=>{if(buddies[b.to])out.push({...b,from:me,other:b.to,ans:(buddies[b.to].betAns||{})[b.id]||0})});
+  buddyIds().forEach(id=>(buddies[id].bets||[]).forEach(b=>{if(b.to===me)out.push({...b,from:id,other:id,ans:(S.betAns||{})[b.id]||0})}));return out.sort((a,b)=>b.at-a.at)}
+function betScore(b){const M=BETM[b.m]||BETM.study,w={a:b.a,b:b.b<today()?b.b:today()},X=b.from===me?S:buddies[b.from],Y=b.from===me?buddies[b.to]:S;return {mine:M[1](S)(w),theirs:M[1](b.from===me?Y:X)(w),fmt:M[2],l:M[0]}}
+function betRow(b){const s=betScore(b),over=b.b<today(),live=b.ans===1,who=firstName(b.other),youStart=b.from===me;
+  const lead=s.mine===s.theirs?"tied":s.mine>s.theirs?"you":who;
+  const st=b.ans===-1?`<span class="mute">${youStart?esc(who)+" passed on this one":"You passed"}</span>`:!live?(youStart?`<span class="mute">Waiting for ${esc(who)} to accept</span>`:`<button class="go" data-act="betYes" data-id="${esc(b.id)}">I'm in</button><button data-act="betNo" data-id="${esc(b.id)}">Nah</button>`):over?`<b class="betwin">${lead==="tied"?"🤝 Tie, nobody pays":lead==="you"?"🏆 You won":"🏆 "+esc(who)+" won"}</b>`:`<span class="mute">${lead==="tied"?"Tied right now":lead==="you"?"You're ahead":esc(who)+" is ahead"} · ends ${esc(niceDate(b.b))}</span>`;
+  return `<div class="bet${live&&over?" over":""}"><div class="row" style="gap:8px"><b class="grow">Whoever ${esc(s.l)} ${b.a===b.b?"today":`by ${esc(niceDate(b.b))}`}${b.stake?` · loser: ${esc(b.stake)}`:""}</b>${youStart&&(!live||!over)?`<button class="x" data-act="betDel" data-id="${esc(b.id)}" aria-label="Call off this bet">✕</button>`:""}</div>
+   ${live?`<div class="betvs"><span class="${s.mine>s.theirs?"win":""}">${esc(firstName(me))} <b class="num">${esc(s.fmt(s.mine))}</b></span><div class="betbar"><i style="width:${s.mine+s.theirs?Math.round(s.mine/(s.mine+s.theirs)*100):50}%"></i></div><span class="${s.theirs>s.mine?"win":""}"><b class="num">${esc(s.fmt(s.theirs))}</b> ${esc(who)}</span></div>`:""}
+   <div class="row" style="gap:8px;margin-top:6px">${st}</div></div>`}
+function betsCard(){if(peek||!buddyIds().length)return "";const L=betsAll().filter(b=>!(b.b<addDays(today(),-7)));const id=buddyIds()[0];
+  return `<section class="card wide betcard"><div class="row"><h2 class="grow" style="margin:0">Bets</h2><button class="linkb" data-act="betNew">${ui.betNew?"Close":"+ New bet"}</button></div>
+   ${ui.betNew?`<form data-form="bet" autocomplete="off" class="betform"><label>Against <select name="to">${buddyIds().map(b=>`<option value="${esc(b)}">${esc(firstName(b))}</option>`).join("")}</select></label>
+     <label>Whoever <select name="m">${Object.entries(BETM).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join("")}</select></label>
+     <label>Over <select name="len"><option value="wk">the rest of this week</option><option value="7">the next 7 days</option><option value="1">today</option></select></label>
+     <label>Loser <input name="stake" maxlength="60" placeholder="buys boba 🧋" value="buys boba 🧋"></label><button class="go">Send bet</button></form>`:""}
+   ${L.map(betRow).join("")||(ui.betNew?"":`<p class="mute" style="margin:6px 0 0">Bet ${esc(firstName(id))} on who studies more, hits the gym more, or finishes more to-dos. The app keeps score from your logs.</p>`)}</section>`}
+const betsIncoming=()=>betsAll().filter(b=>b.from!==me&&!b.ans&&b.b>=today());
+function betsToday(){if(peek)return "";const inc=betsIncoming(),fin=betsAll().filter(b=>b.ans===1&&b.b<today()&&!lsGet(".betSeen."+b.id,0));
+  return inc.map(b=>`<section class="card wide betcard">${betRow(b).replace('<div class="bet','<div class="bet new')}</section>`).join("")+fin.slice(0,1).map(b=>{const s=betScore(b),who=firstName(b.other),you=s.mine>s.theirs,tie=s.mine===s.theirs;
+   return `<section class="card wide betdone" data-burst="1"><div class="grow"><b>${tie?"🤝 Your bet with "+esc(who)+" ended in a tie":you?"🏆 You won the bet against "+esc(who)+"!":"😬 "+esc(who)+" won the bet"}</b><br><span class="mute">${esc(firstName(me))} ${esc(s.fmt(s.mine))} vs ${esc(who)} ${esc(s.fmt(s.theirs))}${b.stake&&!tie?` · ${you?esc(who):"you"} ${esc(b.stake.replace(/^buys/,"buy"+(you?"s":"")))}`:""}</span></div><button data-act="betSeen" data-id="${esc(b.id)}">Nice</button></section>`}).join("")}
+
+/* ---------- forgotten timers ----------
+   S.timer.seen = the last time someone was using the app while the timer ran (written about every 10 minutes, synced).
+   If a timer has run 3+ hours and nobody's been on for 90+ minutes, the app asks before counting all of it. */
+const TM_LONG=3*36e5,TM_AWAY=90*6e4;
+function tmCheck(){const t=S.timer;if(!t||!me||!rlOpen||document.hidden||document.getElementById("tmChk"))return;const now=Date.now(),seen=Math.max(t.seen||0,t.start,t.ok||0),run=elapsed();
+  if(run>TM_LONG&&now-seen>TM_AWAY&&now-(t.ok||0)>TM_LONG){tmAsk(seen);return}
+  if(now-lastAct<2*6e4&&now-(t.seen||0)>10*6e4){t.seen=now;save()}}
+function tmAsk(seen){const t=S.timer,el=document.createElement("div");el.className="sheet";el.id="tmChk";const at=new Date(seen).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}),day=dayOf(seen)!==today()?" "+niceDate(dayOf(seen)):"";
+  el.innerHTML=`<form autocomplete="off"><h2>Still going?</h2><p>Your <b>${esc(timerLabel(S,t))}</b> timer has been running for <b>${fmtDur(elapsed())}</b>. The last time anyone used the app was <b>${esc(at+day)}</b>.</p>
+   <div style="display:grid;gap:8px;margin-top:12px"><button class="go" type="button" data-tm="cut">Stop it at ${esc(at)}</button><button type="button" data-tm="now">Stop it now (count all ${fmtDur(elapsed())})</button><button type="button" data-tm="keep">I'm still studying, keep going</button><button type="button" class="linkb" data-tm="del" style="color:var(--late)">Throw this session away</button></div></form>`;
+  document.body.appendChild(el);el.addEventListener("click",e=>{const b=e.target.closest("[data-tm]");if(!b)return;const k=b.dataset.tm;el.remove();tmDo(k,seen)})}
+function tmDo(k,seen){const t=S.timer;if(!t)return;
+  if(k==="keep"){t.ok=Date.now();t.seen=Date.now();save();toast("Okay, the timer keeps going");return}
+  if(k==="now"){ACT.stop();return}
+  const start=t.start;S.paused=null;S.brk=null;S.timer=null;S.sess=null;
+  if(k==="cut"&&seen-start>3e4)S.time.push({id:uid(),cat:t.cat,subjectId:t.subjectId,start,end:seen,...sessTag(t)});
+  save();closeFocus();render();toast(k==="cut"?"Stopped at "+new Date(seen).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+", logged "+fmtDur(Math.max(0,seen-start)):"Session thrown away")}
+setInterval(()=>{try{tmCheck()}catch(e){}},2e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(()=>{try{tmCheck()}catch(e){}},800)});
+
+/* ---------- wiring ---------- */
+
+{const _duo=V.duo;V.duo=()=>{const h=_duo();return peek?h:h.replace(/(<section class="card wide"><h2>Send )/,(m)=>betsCard()+m)}}
+{const _cal=V.calendar;V.calendar=()=>planCard("calendar")+_cal()}
+{const _st=V.stats;V.stats=()=>`<section class="card wide wrapban"><span class="wrapgift" aria-hidden="true">🎁</span><div class="grow"><b>Week Wrapped</b><br><span class="mute">Your week as a story you can tap through and save as an image.</span></div><button class="go" data-act="wrapOpen" data-id="wk">This week</button><button data-act="wrapOpen" data-id="lwk">Last week</button></section>`+_st()}
+Object.assign(ACT,{
+  tgInvite:id=>{S.tg={at:Date.now(),to:id};save();render();toast("Asked "+firstName(id)+" to study together");try{ACT.nudge(id,{dataset:{n:"🤝 Study together? Join me in the app"}})}catch(e){}},
+  tgJoin:(sid,b)=>{const bid=b.dataset.b;lsSet(".tgSeen."+bid,Date.now());if(S.timer&&S.timer.cat==="Study"){render();return}studyStart(sid||"")},
+  tgNo:(x,b)=>{lsSet(".tgSeen."+b.dataset.b,Date.now());render()},
+  planH:(id,b)=>{const e=find("events",id);if(!e)return;const v=Math.max(0,Math.min(40,planH(e)+(+b.dataset.d||0)));change(()=>{e.planH=v},v?"Goal: "+v+"h for "+e.title:"Plan off for "+e.title)},
+  wrapOpen:k=>wrapOpen(k||"lwk"),wrapClose:()=>wrapClose(),wrapSave:()=>wrapSave(),wrapSkip:()=>{lsSet(".wrapSeen",win(S,"lwk").a);render()},
+  betNew:()=>{ui.betNew=!ui.betNew;render()},
+  betYes:id=>change(()=>{S.betAns={...(S.betAns||{}),[id]:1}},"You're in. May the best one win"),
+  betNo:id=>change(()=>{S.betAns={...(S.betAns||{}),[id]:-1}}),
+  betDel:id=>change(()=>{S.bets=(S.bets||[]).filter(b=>b.id!==id)},"Bet called off"),
+  betSeen:(id,b)=>{lsSet(".betSeen."+id,Date.now());burst(b,true);setTimeout(render,500)},
+});
+Object.assign(FORMS,{
+  bet:f=>{const t=today(),to=buddies[f.to]?f.to:buddyIds()[0];if(!to)return;const b=f.len==="1"?t:f.len==="7"?addDays(t,6):addDays(wkOf(t),6);
+    ui.betNew=false;change(()=>{S.bets=[...(S.bets||[]),{id:uid(),to,m:BETM[f.m]?f.m:"study",stake:String(f.stake||"").trim().slice(0,60),a:t,b,at:Date.now()}].slice(-30)},"Bet sent to "+firstName(to))},
+});
+/* ================= Dec 19 batch 2: flashcards, focus sounds, phone-down mode, homework time learner, distraction tally, insights ================= */
+/* ---------- flashcards (Leitner boxes) ----------
+   S.cards = [{id, sid (subject), q, a, box 0-5, due "YYYY-MM-DD", n reviews, at}]. Box sets the gap before a card comes back:
+   0 same day, then 1, 3, 7, 14, 30 days. "Again" drops a card to box 0, "Hard" keeps its box, "Good" +1, "Easy" +2.
+   S.cardLog = {date: reviews that day}; each review is 1 XP (up to 60 a day). */
+const CARD_GAP=[0,1,3,7,14,30],CARD_XP_CAP=60;
+const cardsDue=sid=>(S.cards||[]).filter(c=>(!sid||c.sid===sid)&&(c.due||"")<=today());
+function cardXP(X,w){const L=X.cardLog||{};return Object.entries(L).filter(([d])=>!w||inWin(d,win(X,w))).reduce((a,[,n])=>a+Math.min(+n||0,CARD_XP_CAP),0)}
+V.cards=()=>{const C=S.cards||[],sids=[...new Set(C.map(c=>c.sid))],decks=S.subjects.map(s=>({s,n:C.filter(c=>c.sid===s.id).length,due:cardsDue(s.id).length})).concat(C.some(c=>!subj(c.sid))?[{s:{id:"",name:"No subject",color:"#888"},n:C.filter(c=>!subj(c.sid)).length,due:C.filter(c=>!subj(c.sid)&&c.due<=today()).length}]:[]);
+  const R=ui.review;if(R)return cardReview(R);const td=(S.cardLog||{})[today()]||0;
+  return `<section class="card wide"><div class="row"><h2 class="grow" style="margin:0">Flashcards</h2><span class="mute">${td} reviewed today${td?` · +${Math.min(td,CARD_XP_CAP)} XP`:""}</span></div>
+   <p class="mute">Cards you get right come back later and later. Cards you miss come back today. A few minutes a day beats cramming.</p>
+   ${cardsDue().length?`<button class="go" data-act="cardGo" data-id="">Review all ${cardsDue().length} due</button>`:C.length?`<p>✅ Nothing due right now. Come back tomorrow.</p>`:""}
+   <div class="decks">${decks.filter(d=>d.n||S.subjects.length<9).map(d=>`<div class="deck" style="--c:${esc(/^#[0-9a-f]{6}$/i.test(d.s.color)?d.s.color:"#8fb0ff")}"><b>${esc(d.s.name)}</b><span class="mute">${d.n} card${d.n===1?"":"s"} · ${d.due} due</span><div class="row" style="gap:6px;margin-top:8px">${d.due?`<button class="go" data-act="cardGo" data-id="${esc(d.s.id)}">Review</button>`:""}<button data-act="cardAdd" data-id="${esc(d.s.id)}">+ Cards</button></div></div>`).join("")||`<p class="mute">Add a subject in Study first.</p>`}</div></section>
+   ${ui.cardAdd!=null?`<section class="card wide"><h2>Add cards${subj(ui.cardAdd)?" · "+esc(subj(ui.cardAdd).name):""}</h2><form data-form="cards" autocomplete="off" style="display:grid;gap:8px"><input type="hidden" name="sid" value="${esc(ui.cardAdd)}">
+    <input name="q" placeholder="Front, e.g. Derivative of sin x" maxlength="300"><input name="a" placeholder="Back, e.g. cos x" maxlength="500">
+    <details><summary class="mute">Or paste a whole list</summary><textarea name="bulk" rows="6" placeholder="One card per line, front and back split by :: or a tab&#10;mitochondria :: powerhouse of the cell&#10;H2O :: water" style="width:100%;margin-top:6px"></textarea></details>
+    <div class="row" style="justify-content:flex-end;gap:8px"><button type="button" data-act="cardAdd" data-id="__close">Close</button><button class="go">Add</button></div></form></section>`:""}
+   ${C.length?`<section class="card wide"><h2>All cards</h2><ul class="list">${C.slice().sort((a,b)=>(a.due||"")<(b.due||"")?-1:1).slice(0,ui.cardAll?999:30).map(c=>`<li><span class="dot" style="background:${esc((subj(c.sid)||{}).color||"#888")}"></span><span class="grow"><b>${esc(c.q)}</b><br><span class="mute">${esc(c.a)}</span></span><span class="mute num" title="Box ${c.box}">${c.due<=today()?"due":esc(whenTxt(daysUntil(c.due)))}</span><button class="x" data-act="cardDel" data-id="${esc(c.id)}" aria-label="Delete card">✕</button></li>`).join("")}</ul>${C.length>30&&!ui.cardAll?`<button class="linkb" data-act="cardAll">Show all ${C.length}</button>`:""}</section>`:""}`};
+function cardReview(R){const c=(S.cards||[]).find(x=>x.id===R.ids[R.i]);if(!c){ui.review=null;return V.cards()}
+  return `<section class="card wide cardrev"><div class="row"><span class="mute grow">${R.i+1} of ${R.ids.length} · ${esc((subj(c.sid)||{}).name||"")}</span><button class="linkb" data-act="cardStop">Stop</button></div>
+   <button class="fcard${R.flip?" flip":""}" data-act="cardFlip" aria-label="${R.flip?"Answer shown":"Tap to show the answer"}"><span class="f">${esc(c.q)}<small>Tap to flip</small></span><span class="b">${esc(c.a)}</span></button>
+   ${R.flip?`<div class="grade">${[["0","Again","Comes back today"],["1","Hard","Same gap"],["2","Good",""],["3","Easy",""]].map(([k,l,s])=>{const nb=k==="0"?0:k==="1"?c.box:Math.min(5,c.box+(+k-1));return `<button class="${k==="0"?"again":k==="2"?"go":""}" data-act="cardGrade" data-id="${k}"><b>${l}</b><small>${s||(CARD_GAP[nb]?whenTxt(CARD_GAP[nb]):"today")}</small></button>`}).join("")}</div>`:`<p class="mute" style="text-align:center">Say the answer in your head, then flip.</p>`}</section>`}
+
+/* ---------- focus sounds ----------
+   Made live with Web Audio, so there are no sound files to load. Per device: localStorage .fsnd = {k, v}. */
+const FSOUNDS=[["off","Off"],["rain","Rain"],["lofi","Lo-fi"],["bells","Temple bells"],["fire","Fire"],["ocean","Ocean"],["brown","Brown noise"]];
+let FSN=null;
+const fsPref=()=>Object.assign({k:"off",v:.5},lsGet(".fsnd",{}));
+function fsNoise(ctx,kind){const n=ctx.sampleRate*3,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);let l=0,p=[0,0,0];for(let i=0;i<n;i++){const w=Math.random()*2-1;if(kind==="brown"){l=(l+.02*w)/1.02;d[i]=l*3.5}else if(kind==="pink"){p[0]=.99765*p[0]+w*.099;p[1]=.963*p[1]+w*.2965;p[2]=.57*p[2]+w*1.0526;d[i]=(p[0]+p[1]+p[2]+w*.1848)*.16}else d[i]=w}
+  const s=ctx.createBufferSource();s.buffer=b;s.loop=true;return s}
+function fsStop(){if(!FSN)return;const F=FSN;FSN=null;clearInterval(F.iv);try{F.out.gain.setTargetAtTime(0,F.ctx.currentTime,.3)}catch(e){}setTimeout(()=>{try{F.ctx.close()}catch(e){}},1200)}
+function fsPlay(k,v){fsStop();if(!k||k==="off")return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=new AC(),out=ctx.createGain();out.gain.value=0;out.connect(ctx.destination);out.gain.setTargetAtTime(v,ctx.currentTime,.8);
+  const F={ctx,out,k,iv:0};FSN=F;const t=()=>ctx.currentTime;
+  const filt=(type,f,q)=>{const x=ctx.createBiquadFilter();x.type=type;x.frequency.value=f;if(q)x.Q.value=q;return x};
+  const bed=(kind,chain,g)=>{const s=fsNoise(ctx,kind),gg=ctx.createGain();gg.gain.value=g;let n=s;for(const c of chain){n.connect(c);n=c}n.connect(gg);gg.connect(out);s.start();return gg};
+  const blip=(f,dur,g,type="sine",at=t())=>{const o=ctx.createOscillator(),e=ctx.createGain();o.type=type;o.frequency.value=f;e.gain.setValueAtTime(0,at);e.gain.linearRampToValueAtTime(g,at+.005);e.gain.exponentialRampToValueAtTime(.0001,at+dur);o.connect(e);e.connect(out);o.start(at);o.stop(at+dur+.05)};
+  const pop=(g,f)=>{const s=fsNoise(ctx,"white"),e=ctx.createGain(),h=filt("bandpass",f,4);e.gain.setValueAtTime(g,t());e.gain.exponentialRampToValueAtTime(.0001,t()+.04+Math.random()*.05);s.connect(h);h.connect(e);e.connect(out);s.start();s.stop(t()+.12)};
+  if(k==="rain"){bed("pink",[filt("highpass",500),filt("lowpass",7000)],.9);bed("brown",[filt("lowpass",400)],.5);F.iv=setInterval(()=>{for(let i=0;i<3;i++)if(Math.random()<.6)setTimeout(()=>pop(.25+Math.random()*.3,2500+Math.random()*3000),Math.random()*200)},220)}
+  if(k==="brown")bed("brown",[filt("lowpass",900)],1.1);
+  if(k==="ocean"){const g=bed("brown",[filt("lowpass",1200)],.2),g2=bed("pink",[filt("bandpass",900,.6)],.05);const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=.09;lg.gain.value=.6;lfo.connect(lg);lg.connect(g.gain);const lg2=ctx.createGain();lg2.gain.value=.12;lfo.connect(lg2);lg2.connect(g2.gain);lfo.start()}
+  if(k==="fire"){bed("brown",[filt("lowpass",500)],.7);F.iv=setInterval(()=>{if(Math.random()<.35)pop(.3+Math.random()*.6,800+Math.random()*2500);if(Math.random()<.05)for(let i=0;i<4;i++)setTimeout(()=>pop(.2,2000+Math.random()*2000),i*30)},90)}
+  if(k==="bells"){const drone=[110,165];drone.forEach(f=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=.025;o.connect(g);g.connect(out);o.start()});
+    const PENT=[440,493.9,554.4,659.3,740,880];const ring=()=>{const f=PENT[Math.floor(Math.random()*PENT.length)]/(Math.random()<.5?2:1);[[1,.16,7],[2.76,.05,3],[5.4,.025,1.5],[8.9,.01,.8]].forEach(([m,g,d])=>blip(f*m,d,g))};ring();F.iv=setInterval(()=>{if(Math.random()<.45)ring()},2600)}
+  if(k==="lofi"){bed("white",[filt("highpass",3000)],.012);const PROG=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,349.2]];let i=0;
+    const lp=filt("lowpass",1400);lp.connect(out);
+    const chord=()=>{const at=t()+.05,c=PROG[i++%PROG.length];c.forEach((f,j)=>{const o=ctx.createOscillator(),e=ctx.createGain();o.type="triangle";o.frequency.value=f/2;o.detune.value=(Math.random()-.5)*12;e.gain.setValueAtTime(0,at);e.gain.linearRampToValueAtTime(.05,at+.4);e.gain.setTargetAtTime(0,at+3.2,.5);o.connect(e);e.connect(lp);o.start(at);o.stop(at+5)});
+      blip(c[0]/4,.5,.25,"sine",at);blip(c[0]/4,.4,.18,"sine",at+2);[1,3].forEach(b=>{const s=fsNoise(ctx,"white"),e=ctx.createGain(),h=filt("highpass",6000);e.gain.setValueAtTime(.05,at+b);e.gain.exponentialRampToValueAtTime(.0001,at+b+.08);s.connect(h);h.connect(e);e.connect(out);s.start(at+b);s.stop(at+b+.1)})};
+    chord();F.iv=setInterval(chord,4000)}}
+function fsBar(){const p=fsPref();return `<div class="fsnd"><label class="fsel">🎧<select data-fs="k" aria-label="Focus sound">${FSOUNDS.map(([k,l])=>`<option value="${k}"${p.k===k?" selected":""}>${l}</option>`).join("")}</select></label>${p.k!=="off"?`<input type="range" data-fs="v" min="0" max="1" step="0.05" value="${p.v}" aria-label="Volume">`:""}<button class="fdis" data-act="distr" aria-label="I got distracted">😵‍💫 Got distracted</button></div>`}
+document.addEventListener("input",e=>{const f=e.target.dataset&&e.target.dataset.fs;if(f!=="v")return;const p=fsPref();p.v=+e.target.value;lsSet(".fsnd",p);if(FSN)FSN.out.gain.setTargetAtTime(p.v,FSN.ctx.currentTime,.1)});
+document.addEventListener("change",e=>{const f=e.target.dataset&&e.target.dataset.fs;if(f!=="k")return;const p=fsPref();p.k=e.target.value;lsSet(".fsnd",p);fsPlay(p.k,p.v);const b=document.querySelector("#focus .fsndw");if(b)b.innerHTML=fsBar()});
+
+/* ---------- phone-down mode ----------
+   While a study timer runs, every time the app goes to the background counts as leaving (on a phone that's switching
+   apps or locking the screen with the app open; on a laptop, switching tabs). Leaves of 5s+ count. Each session keeps
+   lv (times left) and aw (ms away); the focus screen shows the count and Stats adds them up. Per-device switch: .pdown. */
+const pdOn=()=>lsGet(".pdown",true)!==false;
+let pdHid=0;
+document.addEventListener("visibilitychange",()=>{const t=S.timer;if(!t||t.cat!=="Study"||!pdOn()||!me)return;
+  if(document.hidden){pdHid=Date.now();return}
+  if(pdHid){const ms=Date.now()-pdHid;pdHid=0;if(ms<5e3||!S.timer)return;t.lv=(t.lv||0)+1;t.aw=(t.aw||0)+ms;save();setTimeout(()=>toast(`📵 You left for ${ms<6e4?Math.round(ms/1e3)+"s":fmtDur(ms)}. That's ${t.lv} time${t.lv>1?"s":""} this session.`),300)}});
+function pdLine(){const t=S.timer;if(!t||t.cat!=="Study"||!pdOn())return "";return t.lv?`📵 Left ${t.lv} time${t.lv>1?"s":""} · ${(t.aw||0)<6e4?Math.round((t.aw||0)/1e3)+"s":fmtDur(t.aw)} away`:"📵 Phone down · no leaves yet"}
+
+/* ---------- distractions ----------
+   S.distr = [{at, k}] (last 400). One tap from the focus screen or the Today button. */
+const DKINDS=[["phone","📱 Phone"],["yt","▶️ YouTube"],["social","💬 Social media"],["games","🎮 Games"],["people","🗣️ People"],["food","🍪 Snacks"],["mind","☁️ Daydreaming"],["tired","😴 Tired"],["other","❓ Other"]];
+function distrSheet(){document.getElementById("distrSheet")?.remove();const el=document.createElement("div");el.className="sheet";el.id="distrSheet";
+  el.innerHTML=`<form><h2>What got you?</h2><p class="mute" style="margin:0 0 8px">One tap. No judging, just counting, so you can see your real time-wasters.</p><div class="dchips">${DKINDS.map(([k,l])=>`<button type="button" data-dk="${k}">${l}</button>`).join("")}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" data-x>Cancel</button></div></form>`;
+  document.querySelector("#focus")?document.getElementById("focus").appendChild(el):document.body.appendChild(el);
+  el.addEventListener("click",e=>{const b=e.target.closest("[data-dk]");if(b){S.distr=[...(S.distr||[]),{at:Date.now(),k:b.dataset.dk}].slice(-400);save();el.remove();toast("Counted. Back to it 💪");if(!document.getElementById("focus"))render();return}if(e.target===el||e.target.closest("[data-x]"))el.remove()})}
+function distrCard(){const w=win(S,ui.stRange&&ui.stRange>7?ui.stRange:7),D=(S.distr||[]).filter(d=>inWin(dayOf(d.at),w)),by={};D.forEach(d=>by[d.k]=(by[d.k]||0)+1);
+  const L=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=L.length?L[0][1]:1,ses=S.time.filter(e=>e.cat==="Study"&&inWin(dayOf(e.start),w)),lv=ses.reduce((a,e)=>a+(e.lv||0),0),aw=ses.reduce((a,e)=>a+(e.aw||0),0);
+  return `<section class="card"><h2>Time-wasters</h2><p class="mute" style="margin-top:-6px">Last ${winDays(w).length} days. Tap "Got distracted" on the focus screen to count one.</p>
+   ${L.length?L.map(([k,n])=>`<div style="margin:8px 0"><div class="row"><span class="grow">${esc((DKINDS.find(x=>x[0]===k)||[,k])[1])}</span><b class="num">${n}</b></div><div class="bar"><i style="width:${n/mx*100}%;background:var(--late)"></i></div></div>`).join(""):`<p class="mute">Nothing counted yet.</p>`}
+   <p style="margin:10px 0 0">📵 Left the app <b>${lv}</b> time${lv===1?"":"s"} mid-session${lv?`, <b>${fmtDur(aw)}</b> away in total`:""}.</p>${L.length?`<p class="mute" style="margin:4px 0 0">Biggest one: <b>${esc((DKINDS.find(x=>x[0]===L[0][0])||[,L[0][0]])[1])}</b>.</p>`:""}</section>`}
+
+/* ---------- homework time learner ----------
+   Study sessions started from a to-do carry its id (e.todo). Once to-dos are finished, the app learns how long each
+   kind really takes you: same subject + same kind (test prep, assignment, other) first, then subject, then everything.
+   Open to-dos get an estimate, and the To-do tab warns when what's due by tomorrow won't fit before your usual bedtime. */
+function hwKind(t){const e=evOf(S,t.ev);return e?(e.type==="test"?"test":"asg"):/quiz|test|exam|study for/i.test(t.text)?"test":/essay|paper|report|lab/i.test(t.text)?"big":"asg"}
+function hwLearn(){const done=S.todos.filter(t=>t.done),byT={};S.time.forEach(e=>{if(e.todo)byT[e.todo]=(byT[e.todo]||0)+entryMs(e)});
+  const rows=done.filter(t=>byT[t.id]>=5*6e4).map(t=>({sid:todoSubj(t),k:hwKind(t),m:byT[t.id]/6e4}));
+  const med=a=>{if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};return {rows,med,byT}}
+function hwEst(t,L){L=L||hwLearn();const sid=todoSubj(t),k=hwKind(t),A=L.rows,pick=f=>A.filter(f).map(r=>r.m);
+  for(const [f,src] of [[r=>r.sid===sid&&r.k===k,"subj+kind"],[r=>r.sid===sid,"subj"],[r=>r.k===k,"kind"],[()=>true,"all"]]){const a=pick(f);if(a.length>=(src==="all"?3:2))return {m:Math.max(5,Math.round(L.med(a)/5)*5),n:a.length,src,spent:Math.round((L.byT[t.id]||0)/6e4)}}
+  return null}
+function hwBed(){const s=S.sleep.slice(-14).map(e=>e.bed).filter(b=>/^\d+:\d+$/.test(b||"")).map(b=>{let m=+b.split(":")[0]*60+ +b.split(":")[1];if(m<12*60)m+=1440;return m});if(s.length<3)return 23*60;s.sort((a,b)=>a-b);return s[Math.floor(s.length/2)]}
+function hwCard(){if(peek)return "";const L=hwLearn(),t=today(),open=S.todos.filter(x=>!x.done&&x.due&&x.due<=addDays(t,1)),est=open.map(x=>({x,e:hwEst(x,L)})).filter(y=>y.e);
+  if(!L.rows.length)return `<section class="card wide hwcard"><h2>How long will tonight take?</h2><p class="mute" style="margin:0">Start study timers from your to-dos (▶ Study) and tick them off. After a few, the app learns how long each kind of homework really takes you and warns you when a night is overloaded.</p></section>`;
+  const tot=est.reduce((a,y)=>a+Math.max(0,y.e.m-y.e.spent),0),d=new Date(),nowM=d.getHours()*60+d.getMinutes()+(d.getHours()<dayStartH()?1440:0),bed=hwBed(),free=Math.max(0,bed-nowM),over=tot>free&&tot>0;
+  return `<section class="card wide hwcard${over?" over":""}"><div class="row"><h2 class="grow" style="margin:0">${over?"⚠️ Tonight is overloaded":"Tonight's homework"}</h2><span class="mute">learned from ${L.rows.length} finished to-do${L.rows.length>1?"s":""}</span></div>
+   ${est.length?`<p style="margin:8px 0">About <b>${fmtDur(tot*6e4)}</b> of work is due by tomorrow. You usually go to bed around <b>${esc(hm(bed%1440))}</b>, so you have about <b>${fmtDur(free*6e4)}</b>.${over?" Start with the biggest one now, or move something to another day.":tot?" You've got this.":""}</p>
+   <ul class="list">${est.sort((a,b)=>b.e.m-a.e.m).map(({x,e})=>`<li><span class="grow">${esc(x.text)}<br><span class="mute">usually ~${fmtDur(e.m*6e4)}${e.spent?` · ${fmtDur(e.spent*6e4)} done`:""} · based on ${e.n} like it</span></span><button class="go" data-act="studyTodo" data-id="${esc(x.id)}">▶ Study</button></li>`).join("")}</ul>`:`<p class="mute" style="margin:6px 0 0">Nothing due by tomorrow has an estimate yet.</p>`}</section>`}
+
+/* ---------- insights ----------
+   Patterns from your last 60 days. Each one only shows with at least 5 days on each side, so they're not random noise. */
+function insights(X){X=X||S;const out=[],t=today(X),days=[...Array(60)].map((_,i)=>addDays(t,-i-1)),st=d=>timeIn(X,{a:d,b:d},e=>e.cat==="Study")/6e4;
+  const S1=days.map(d=>({d,m:st(d)})),any=S1.filter(x=>x.m>0);if(any.length<6)return out;
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,cmp=(name,yes,no,good,bad)=>{if(yes.length<5||no.length<5)return;const A=avg(yes.map(x=>x.m)),B=avg(no.map(x=>x.m));if(!B&&!A)return;const r=B?(A-B)/B:1;if(Math.abs(r)<.15)return;out.push({w:Math.abs(r),ic:name,txt:r>0?good(Math.round(r*100),A,B):bad(Math.round(-r*100),A,B)})};
+  const slp={};X.sleep.forEach(e=>{try{slp[e.date]=sleepHrs(e)}catch(err){}});
+  cmp("sleep",S1.filter(x=>slp[x.d]>=7),S1.filter(x=>slp[x.d]!=null&&slp[x.d]<7),p=>`You study <b>${p}% more</b> on days after 7+ hours of sleep.`,p=>`Oddly, you study ${p}% less after 7+ hours of sleep.`);
+  const gym=new Set(X.sets.map(s=>s.date).concat(movesOf(X).map(m=>m.date)));cmp("gym",S1.filter(x=>gym.has(x.d)),S1.filter(x=>!gym.has(x.d)),p=>`Gym days are study days: <b>${p}% more</b> study when you work out.`,p=>`You study ${p}% less on gym days. Try lifting after studying.`);
+  const wg=+X.waterGoal||8;cmp("drop",S1.filter(x=>(X.water[x.d]||0)>=wg),S1.filter(x=>(X.water[x.d]||0)<wg),p=>`On days you hit your water goal you study <b>${p}% more</b>.`,p=>`Water goal days come with ${p}% less study. Probably a coincidence.`);
+  const dow=[0,0,0,0,0,0,0],dn=[0,0,0,0,0,0,0];S1.forEach(x=>{const k=parseD(x.d).getDay();dow[k]+=x.m;dn[k]++});const da=dow.map((m,i)=>dn[i]?m/dn[i]:0),bi=da.indexOf(Math.max(...da)),wi=da.indexOf(Math.min(...da));
+  if(da[bi]>0)out.push({w:.5,ic:"calendar",txt:`Your strongest day is <b>${["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][bi]}</b> (${fmtDur(da[bi]*6e4)} on average). Weakest: ${["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][wi]}.`});
+  const hrs=new Array(24).fill(0);X.time.filter(e=>e.cat==="Study"&&e.end&&inWin(dayOf(e.start,X),{a:days[59],b:t})).forEach(e=>{hrs[new Date(e.start).getHours()]+=entryMs(e)});const bh=hrs.indexOf(Math.max(...hrs));
+  if(hrs[bh]>0){const h=bh%12||12;out.push({w:.45,ic:"time",txt:`Most of your studying starts around <b>${h} ${bh<12?"AM":"PM"}</b>. That's your power hour.`})}
+  const ses=X.time.filter(e=>e.cat==="Study"&&e.end&&inWin(dayOf(e.start,X),{a:days[59],b:t}));const lvS=ses.filter(e=>e.lv),noS=ses.filter(e=>!e.lv&&e.end-e.start>10*6e4);
+  if(lvS.length>=4&&noS.length>=4){const a=avg(lvS.map(entryMs)),b=avg(noS.map(entryMs));if(b>a*1.15)out.push({w:.7,ic:"bell",txt:`Sessions where you never leave the app run <b>${Math.round((b-a)/a*100)}% longer</b>.`})}
+  const L=(X.distr||[]).filter(d=>d.at>Date.now()-30*864e5);if(L.length>=5){const by={};L.forEach(d=>by[d.k]=(by[d.k]||0)+1);const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];out.push({w:.6,ic:"bell",txt:`Your #1 distraction lately: <b>${esc((DKINDS.find(x=>x[0]===top[0])||[,top[0]])[1])}</b> (${top[1]} times in 30 days).`})}
+  const lw=timeIn(X,"lwk",e=>e.cat==="Study"),pw=timeIn(X,{a:addDays(win(X,"lwk").a,-7),b:addDays(win(X,"lwk").a,-1)},e=>e.cat==="Study");if(lw&&pw){const r=Math.round((lw-pw)/pw*100);if(Math.abs(r)>=10)out.push({w:.55,ic:"stats",txt:r>0?`Last week you studied <b>${r}% more</b> than the week before. Keep the streak going.`:`Last week was ${-r}% lighter than the week before.`})}
+  return out.sort((a,b)=>b.w-a.w)}
+function insightCard(){const I=insights();return `<section class="card wide inscard"><h2>Insights</h2><p class="mute" style="margin-top:-6px">Patterns from your last 60 days of logs.</p>${I.length?`<div class="ins">${I.slice(0,6).map(x=>`<div class="in">${icon(x.ic)}<p>${x.txt}</p></div>`).join("")}</div>`:`<p class="mute">Log study, sleep and the rest for a couple of weeks and patterns show up here.</p>`}</section>`}
+
+/* ---------- wiring ---------- */
+{const _st=V.stats;V.stats=()=>{const h=_st();return peek?h:h.replace(/(<section class="card wide wrapban">[\s\S]*?<\/section>)/,m=>m+insightCard())+distrCard()}}
+{const _td=V.todo;V.todo=()=>(peek?"":hwCard())+_td()}
+{const _se=V.settings;V.settings=()=>_se()+`<section class="card wide"><h2>Study focus</h2><div class="row" style="gap:10px"><span class="grow"><b>Phone-down mode</b><br><span class="mute">Counts every time you leave the app during a study session, on this device. Focus sounds are on the focus screen.</span></span><button role="switch" aria-checked="${pdOn()}" class="${pdOn()?"go":""}" data-act="pdToggle">${pdOn()?"On":"Off"}</button></div></section>`}
+Object.assign(ACT,{
+  cardGo:sid=>{const ids=cardsDue(sid||"").sort(()=>Math.random()-.5).map(c=>c.id);if(!ids.length)return;ui.review={ids,i:0,flip:false,sid};render()},
+  cardFlip:()=>{if(!ui.review)return;ui.review.flip=!ui.review.flip;render()},
+  cardStop:()=>{ui.review=null;render()},
+  cardGrade:k=>{const R=ui.review;if(!R)return;const c=(S.cards||[]).find(x=>x.id===R.ids[R.i]);if(!c)return;const g=+k;
+    c.box=g===0?0:g===1?c.box:Math.min(5,c.box+(g-1));c.due=addDays(today(),CARD_GAP[c.box]);c.n=(c.n||0)+1;S.cardLog={...(S.cardLog||{}),[today()]:((S.cardLog||{})[today()]||0)+1};
+    if(g===0)R.ids.push(c.id);R.i++;R.flip=false;if(R.i>=R.ids.length){ui.review=null;toast("Deck done. +"+Math.min(R.ids.length,CARD_XP_CAP)+" XP")}save();render()},
+  cardAdd:sid=>{ui.cardAdd=sid==="__close"?null:sid;render();setTimeout(()=>document.querySelector('form[data-form="cards"] input[name="q"]')?.focus(),30)},
+  cardDel:id=>change(()=>{S.cards=(S.cards||[]).filter(c=>c.id!==id)},"Card deleted"),
+  cardAll:()=>{ui.cardAll=true;render()},
+  distr:()=>distrSheet(),
+  pdToggle:()=>{lsSet(".pdown",!pdOn());render()},
+});
+Object.assign(FORMS,{
+  cards:f=>{const sid=subj(f.sid)?f.sid:"",L=[];if(String(f.q||"").trim()&&String(f.a||"").trim())L.push([f.q,f.a]);
+    String(f.bulk||"").split(/\n/).forEach(l=>{const m=l.split(/\s*::\s*|\t/);if(m.length>=2&&m[0].trim()&&m.slice(1).join(" ").trim())L.push([m[0],m.slice(1).join(" ")])});
+    if(!L.length){toast("Write a front and a back");return}
+    change(()=>{S.cards=[...(S.cards||[]),...L.map(([q,a])=>({id:uid(),sid,q:String(q).trim().slice(0,300),a:String(a).trim().slice(0,500),box:0,due:today(),n:0,at:Date.now()}))].slice(-2000)},`Added ${L.length} card${L.length>1?"s":""}`);
+    setTimeout(()=>document.querySelector('form[data-form="cards"] input[name="q"]')?.focus(),30)},
+});
+/* ================= Dec 19 batch 3: daily duo question, bucket list, time capsule, voice notes, edit messages, streak freezes, monthly seasons ================= */
+/* ---------- daily duo question ----------
+   Same question for both of you each day (picked from DQ by date). Answers: S.dq = {date: text}. The app hides your
+   duo's answer until you've answered too. (It's in their synced data like everything else, so it's a fun rule, not a lock.) */
+const DQ=["What's one thing you're proud of from this week?","If you could master one skill overnight, what would it be?","What's a song you've had on repeat lately?","What's the best thing that happened today?","Where would you go if you could teleport anywhere for a day?","What's something small that always makes your day better?","What's one goal you want to hit before the end of the month?","Which class would you drop if you could, and why?","What's a food you could eat every day?","What's the hardest thing on your plate right now?","Who's someone you look up to, and why?","What's a movie or show you'd watch again right now?","If you had a free Saturday with no homework, what would you do?","What's something you changed your mind about recently?","What's a habit you want to build this year?","What's your dream job, honestly?","What's a memory that always makes you laugh?","What's one thing you'd tell your younger self?","Which college or city do you daydream about?","What's something you're looking forward to?","What's the most useful thing you learned this week?","What's your go-to way to recharge?","Morning person or night owl, and do you wish you were the other?","What's a fear you'd like to get over?","What's the best advice anyone's given you?","What would your perfect study spot look like?","Which subject secretly interests you more than you let on?","What's one thing you want us to do together this break?","What's a small win from today?","If today had a title, what would it be?","What's a book, video or podcast that changed how you think?","What do you want to be known for?","What's something you're grateful for right now?","What's a skill you'd love to teach someone?","What would you do with an extra hour every day?","What's the last thing that made you really focused?","What's a weird thing you're good at?","What's your favourite way to spend a rainy day?","If you could ask Krishna one question, what would it be?","What's one thing you'll do differently tomorrow?","What's something that stressed you out that turned out fine?","What's a place that feels like home?","Which emoji describes your week?","What's a goal that scares you a little?","What's your comfort snack while studying?","What would you name your autobiography?","What's a tradition you love?","What did you procrastinate on today, and what was it hiding?","What's one thing you'd change about school?","Describe your ideal day in five words.","What's a compliment you still remember?","What's something you want to try at least once?","What makes a good friend, to you?","What did you learn about yourself this month?","What's your favourite time of day and why?","What's a challenge you'd bet on yourself to win?","What are you most curious about right now?","Which season fits your personality?","What's one thing you want to remember about this year?","Rate today out of 10. What would make it a 10?"];
+const dqOf=d=>DQ[(dayNum(d)*7+3)%DQ.length];
+function dqCard(where){if(peek||!buddyIds().length)return "";const t=today(),q=dqOf(t),mine=(S.dq||{})[t];
+  const theirs=buddyIds().map(id=>({id,a:(buddies[id].dq||{})[t]}));
+  return `<section class="card wide dqcard"><div class="row"><span class="q-k">TODAY'S DUO QUESTION</span><span class="grow"></span>${theirs.map(x=>`<span class="dqdot${x.a?" on":""}" title="${esc(firstName(x.id))} ${x.a?"answered":"hasn't answered yet"}">${initial(x.id)}</span>`).join("")}<span class="dqdot${mine?" on":""}">${initial(me)}</span></div>
+   <h2 class="dqq">${esc(q)}</h2>
+   ${mine?`<div class="dqa me"><b>You</b><p>${esc(mine)}</p>${ui.dqEdit?"":`<button class="linkb" data-act="dqEdit">Edit</button>`}</div>${theirs.map(x=>x.a?`<div class="dqa reveal"><b>${esc(firstName(x.id))}</b><p>${esc(x.a)}</p></div>`:`<div class="dqa wait"><b>${esc(firstName(x.id))}</b><p class="mute">Hasn't answered yet. Their answer shows here once they do.</p></div>`).join("")}`:""}
+   ${!mine||ui.dqEdit?`<form data-form="dq" class="row" autocomplete="off" style="gap:8px;margin-top:8px"><input name="a" class="grow" maxlength="400" placeholder="${theirs.some(x=>x.a)?esc(firstName(theirs.find(x=>x.a).id))+" answered. Yours unlocks theirs":"Your answer"}" value="${esc(mine||"")}" aria-label="Your answer"><button class="go">${mine?"Save":"Answer"}</button></form>`:""}</section>`}
+
+/* ---------- bucket list ----------
+   S.bucket = [{id,text,at,done,note}] is your list; S.bucketDid = {itemId: {at,note}} marks your duo's items done from
+   your side. An item counts as done if either of you ticked it. */
+function bucketAll(){const out=[];[me,...buddyIds()].forEach(o=>{const X=o===me?S:buddies[o];(X.bucket||[]).forEach(b=>out.push({...b,own:o}))});
+  return out.map(b=>{const did=[b.done?{by:b.own,at:b.done,note:b.note}:null,...[me,...buddyIds()].map(o=>{const X=o===me?S:buddies[o],d=(X.bucketDid||{})[b.id];return d&&o!==b.own?{by:o,...d}:null})].filter(Boolean);return {...b,did}}).sort((a,b)=>(!!a.did.length-!!b.did.length)||b.at-a.at)}
+function bucketCard(){if(peek||!buddyIds().length)return "";const L=bucketAll(),open=L.filter(b=>!b.did.length),dn=L.filter(b=>b.did.length);
+  return `<section class="card wide bucket"><div class="row"><h2 class="grow" style="margin:0">Our bucket list</h2><span class="mute">${dn.length} of ${L.length} done</span></div>
+   <form data-form="bucket" class="row" autocomplete="off" style="gap:8px;margin:10px 0"><input name="t" class="grow" maxlength="140" placeholder="Something to do together, e.g. sunrise hike" aria-label="New bucket list item"><button class="go">Add</button></form>
+   <ul class="list">${open.map(b=>`<li><button class="bk" data-act="bucketDo" data-id="${esc(b.id)}" aria-label="Did it"></button><span class="grow">${esc(b.text)}<br><span class="mute" style="font-size:12px">added by ${esc(b.own===me?"you":firstName(b.own))}</span></span>${b.own===me?`<button class="x" data-act="bucketDel" data-id="${esc(b.id)}" aria-label="Delete">✕</button>`:""}</li>`).join("")}
+   ${dn.map(b=>{const d=b.did[0];return `<li class="bdone"><span class="bk on" aria-hidden="true">✓</span><span class="grow"><s>${esc(b.text)}</s><br><span class="mute" style="font-size:12px">done ${esc(niceDate(dayOf(d.at)))}${d.note?` · “${esc(d.note)}”`:""}</span></span></li>`}).join("")}</ul>
+   ${L.length?"":`<p class="mute" style="margin:0">Add the things you two want to do together. Tick one off and you both get the moment.</p>`}</section>`}
+
+/* ---------- time capsule ----------
+   S.caps = [{id,to,text,open:"YYYY-MM-DD",at}] are letters you wrote. Your duo sees a sealed letter and a countdown
+   until the open date, then can open it. Opening is remembered per device (.capOpen.<id>). */
+function capsCard(){if(peek||!buddyIds().length)return "";const t=today(),inc=[];buddyIds().forEach(id=>(buddies[id].caps||[]).forEach(c=>{if(c.to===me)inc.push({...c,from:id})}));
+  const sent=(S.caps||[]).filter(c=>buddies[c.to]);inc.sort((a,b)=>a.open<b.open?-1:1);
+  return `<section class="card wide caps"><div class="row"><h2 class="grow" style="margin:0">Time capsule</h2><button class="linkb" data-act="capNew">${ui.capNew?"Close":"+ Write one"}</button></div>
+   ${ui.capNew?`<form data-form="cap" autocomplete="off" style="display:grid;gap:8px;margin:10px 0"><textarea name="text" rows="5" maxlength="4000" placeholder="Write to future you two. What's going on now, what you hope happens, a promise…" required></textarea>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><label class="row" style="gap:6px">To <select name="to">${buddyIds().map(b=>`<option value="${esc(b)}">${esc(firstName(b))}</option>`).join("")}</select></label><label class="row" style="gap:6px">Opens <input type="date" name="open" min="${addDays(t,1)}" value="${addDays(t,90)}" required></label>
+    ${[["End of semester",addDays(t,45)],["In 3 months",addDays(t,90)],["In a year",addDays(t,365)]].map(([l,d])=>`<button type="button" class="mini" data-capd="${d}">${l}</button>`).join("")}<span class="grow"></span><button class="go">Seal it</button></div></form>`:""}
+   <div class="capgrid">${inc.map(c=>{const n=daysUntil(c.open),ready=n<=0,op=lsGet(".capOpen."+c.id,0);return `<div class="cap${ready?" ready":""}${op?" opened":""}"><span class="env" aria-hidden="true">${op?"📖":ready?"💌":"✉️"}</span><b>From ${esc(firstName(c.from))}</b><span class="mute">${ready?`Opened ${op?esc(niceDate(dayOf(op))):"now"} · written ${esc(niceDate(dayOf(c.at)))}`:`Opens ${esc(niceDate(c.open))} · ${n} day${n>1?"s":""} to go`}</span>${ready?(op?`<p class="captxt">${esc(c.text)}</p>`:`<button class="go" data-act="capOpen" data-id="${esc(c.id)}">Open it</button>`):""}</div>`}).join("")}
+   ${sent.map(c=>`<div class="cap sent"><span class="env" aria-hidden="true">📮</span><b>To ${esc(firstName(c.to))}</b><span class="mute">${daysUntil(c.open)>0?`Opens ${esc(niceDate(c.open))}`:"Ready for them to open"}</span><button class="x" data-act="capDel" data-id="${esc(c.id)}" aria-label="Delete">✕</button></div>`).join("")}</div>
+   ${inc.length||sent.length||ui.capNew?"":`<p class="mute" style="margin:6px 0 0">Write a letter that stays sealed until a date you pick, like graduation or the end of the semester.</p>`}</section>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-capd]");if(!b)return;const f=b.closest("form");if(f&&f.open)f.open.value=b.dataset.capd});
+
+/* ---------- streak freezes ----------
+   You earn one freeze each level (hold at most 3). Missed yesterday on a skill that had a streak? Today offers to use one.
+   S.frozen = {date: [skillIds]} bridges that day: the streak keeps going but the day doesn't count as a check-in. */
+const FRZ_MAX=3;
+const frzUsed=()=>Object.values(S.frozen||{}).reduce((a,v)=>a+(Array.isArray(v)?v.length:0),0);
+const frzHave=()=>Math.max(0,Math.min(FRZ_MAX,lvOf(xpTotal(S)).n-1-frzUsed()));
+function frzAt(X,sk,d){const f=(X.frozen||{})[d];return Array.isArray(f)&&f.includes(sk.id)}
+function frzOffer(){if(peek)return [];const t=today(),y=addDays(t,-1),y2=addDays(t,-2);if(lsGet(".frzNo",""+0)===t)return [];
+  return S.skills.filter(s=>!s.days[y]&&!frzAt(S,s,y)&&(s.days[y2]||frzAt(S,s,y2))).map(s=>({s,n:streak(s,S,y2)})).filter(x=>x.n>=2)}
+function frzCard(){const L=frzOffer();if(!L.length)return "";const have=frzHave();
+  return `<section class="card wide frzcard"><span class="frz" aria-hidden="true">🧊</span><div class="grow"><b>You missed yesterday</b><br><span class="mute">${L.map(x=>`${esc(x.s.name)} (${x.n}-day streak)`).join(", ")}. ${have?`You have ${have} streak freeze${have>1?"s":""}. Use ${L.length>1?"them":"one"} and the streak${L.length>1?"s":""} keep${L.length>1?"":"s"} going.`:"No freezes left. You earn one every level."}</span></div>${have?`<button class="go" data-act="frzUse">Use ${Math.min(have,L.length)} freeze${Math.min(have,L.length)>1?"s":""}</button>`:""}<button class="linkb" data-act="frzNo">Let ${L.length>1?"them":"it"} go</button></section>`}
+
+/* ---------- monthly seasons ----------
+   Each month has a season with its own theme. Log something on 15 days that month and its theme is yours to keep.
+   S.seasons = {"YYYY-MM": true} once earned (checked when you open the app). Theme ids are "s-<month number>". */
+const SEASONS=[["Frost","#08131f","#9be7ff","#c4b5fd"],["Rose","#1c0c14","#ff7aa2","#ffc2d4"],["Bloom","#0e1a10","#f9a8d4","#86efac"],["Rain","#0b1420","#7dd3fc","#a5b4fc"],["Mango","#1a1206","#fbbf24","#fb923c"],["Solstice","#140f02","#fde047","#f97316"],
+  ["Monsoon","#06151a","#2dd4bf","#60a5fa"],["Peacock gold","#04121a","#e8b545","#22d3ee"],["Harvest","#1a1008","#f59e0b","#a3e635"],["Diya","#160b06","#ffb347","#ff7849"],["Lotus","#120a1e","#f0abfc","#a78bfa"],["Starlight","#050814","#facc15","#93c5fd"]];
+const SEASON_NEED=15;
+const seasonKey=m=>"s-"+m;
+const seasonTheme=k=>{const i=(+String(k).slice(2)||1)-1,z=SEASONS[i]||SEASONS[0];return {...customTheme({bg:z[1],acc:z[2],acc2:z[3]}),name:z[0]}};
+function activeDays(X,ym){const d=new Set();(X.time||[]).forEach(e=>{const k=dayOf(e.start,X);if(k.startsWith(ym))d.add(k)});(X.sleep||[]).concat(X.food||[],X.sets||[]).forEach(e=>{if(String(e.date||"").startsWith(ym))d.add(e.date)});
+  (X.skills||[]).forEach(s=>Object.keys(s.days||{}).forEach(k=>{if(k.startsWith(ym))d.add(k)}));Object.entries(X.water||{}).forEach(([k,n])=>{if(n>0&&k.startsWith(ym))d.add(k)});return d.size}
+const seasonOwned=k=>Object.keys(S.seasons||{}).some(ym=>seasonKey(+ym.slice(5))===k);
+function seasonCheck(){if(!me||loading)return;const t=today(),ym=t.slice(0,7),prev=addDays(ym+"-01",-1).slice(0,7);let got=null;
+  for(const m of [ym,prev])if(!(S.seasons||{})[m]&&activeDays(S,m)>=SEASON_NEED){S.seasons={...(S.seasons||{}),[m]:true};got=m}
+  if(got){save();setTimeout(()=>toast("🎉 Season unlocked: the "+SEASONS[+got.slice(5)-1][0]+" theme is yours. Settings → Seasons"),600)}}
+function seasonCard(){const t=today(),ym=t.slice(0,7),m=+ym.slice(5),z=SEASONS[m-1],n=activeDays(S,ym),dim=new Date(+ym.slice(0,4),m,0).getDate(),left=dim-+t.slice(8)+1,own=Object.keys(S.seasons||{});
+  const T=seasonTheme(seasonKey(m));
+  return `<section class="card wide season"><div class="row"><h2 class="grow" style="margin:0">Seasons</h2><span class="mute">${own.length} earned</span></div>
+   <div class="seanow" style="--sa:${T.red};--sb:${T.blue};--sbg:${T.bg}"><div class="grow"><span class="q-k">THIS MONTH · ${esc(z[0].toUpperCase())} SEASON</span><h3>${Math.min(n,SEASON_NEED)} / ${SEASON_NEED} days</h3><div class="q-bar"><i style="width:${Math.min(100,n/SEASON_NEED*100)}%"></i></div>
+    <span class="mute">${(S.seasons||{})[ym]?"Earned! The theme is yours.":n+left<SEASON_NEED?"Not enough days left this month, next season starts on the 1st.":`Log anything on ${SEASON_NEED-n} more day${SEASON_NEED-n>1?"s":""} to keep the ${esc(z[0])} theme.`}</span></div></div>
+   <div class="tiles">${own.sort().map(ym2=>{const k=seasonKey(+ym2.slice(5));return themeTile(k,seasonTheme(k),!ui.themeDraft&&S.theme===k,"Earned "+parseD(ym2+"-01").toLocaleDateString(undefined,{month:"short",year:"numeric"}))}).join("")}</div></section>`}
+
+/* ---------- voice notes ----------
+   Hold-free: tap 🎤 to record, tap again to send (up to 60s). The clip is stored as a small Opus file in your own parts
+   folder (people/<you>/parts/vn-<id>, so no rules change) and the chat message carries v:{id,d}. Clips older than 30 days
+   are deleted by the sender's app. */
+const VN_MAX=60e3,VNC={};let VNR=null;
+const vnRef=(uid,id)=>db.collection("people/"+uid+"/parts").doc("vn-"+id);
+async function vnStart(){if(VNR)return vnStop(true);if(!navigator.mediaDevices||!window.MediaRecorder){toast("This browser can't record audio");return}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){toast("Mic is blocked. Allow it in the browser to send voice notes");return}
+  const mt=["audio/webm;codecs=opus","audio/mp4","audio/webm"].find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x))||"";
+  const rec=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000}),parts=[];VNR={rec,st,parts,t0:Date.now(),mt:rec.mimeType||mt,send:false};
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};rec.onstop=()=>vnDone();rec.start(1000);
+  VNR.iv=setInterval(()=>{const el=document.getElementById("vnLive");const ms=Date.now()-VNR.t0;if(el)el.textContent=fmtClock(ms).slice(2);if(ms>=VN_MAX)vnStop(true)},250);vnPaint()}
+function vnStop(send){if(!VNR)return;VNR.send=send;clearInterval(VNR.iv);try{VNR.rec.stop()}catch(e){}VNR.st.getTracks().forEach(t=>t.stop())}
+async function vnDone(){const R=VNR;VNR=null;vnPaint();if(!R||!R.send)return;const d=Math.min(VN_MAX,Date.now()-R.t0);if(d<800){toast("Too short, hold on a bit longer");return}
+  const blob=new Blob(R.parts,{type:R.mt||"audio/webm"});if(blob.size>700e3){toast("That clip is too big to send");return}
+  const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(",")[1]||"");fr.readAsDataURL(blob)});
+  const id=uid()+uid();try{await vnRef(me,id).set({json:"[]",a:b64,mt:blob.type,d,t:Date.now()})}catch(e){toast("Couldn't send the voice note");return}
+  VNC[me+"/"+id]={a:b64,mt:blob.type};chatSend("",{v:{id,d}})}
+function vnPaint(){const b=document.getElementById("vnBtn");if(b){b.classList.toggle("rec",!!VNR);b.innerHTML=VNR?`<span class="vdot"></span><span id="vnLive">0:00</span> · Send`:"🎤";b.setAttribute("aria-label",VNR?"Stop and send voice note":"Record a voice note")}const x=document.getElementById("vnX");if(x)x.hidden=!VNR}
+async function vnPlay(from,id,btn){const k=from+"/"+id;let c=VNC[k];
+  if(!c){btn.disabled=true;try{const d=await vnRef(from,id).get();c=d.exists?d.data():null;if(c)VNC[k]=c}catch(e){}btn.disabled=false}
+  if(!c||!c.a){toast("That voice note isn't available anymore");return}
+  if(vnPlay.au){vnPlay.au.pause();document.querySelectorAll(".vn.play").forEach(x=>x.classList.remove("play"));if(vnPlay.k===k){vnPlay.au=null;vnPlay.k="";return}}
+  const au=new Audio("data:"+(c.mt||"audio/webm")+";base64,"+c.a);vnPlay.au=au;vnPlay.k=k;const v=btn.closest(".vn");v.classList.add("play");
+  au.ontimeupdate=()=>{const p=v.querySelector(".vbar i");if(p&&au.duration&&isFinite(au.duration))p.style.width=(au.currentTime/au.duration*100)+"%"};au.onended=()=>{v.classList.remove("play");vnPlay.au=null;vnPlay.k=""};au.play().catch(()=>toast("Couldn't play it on this device"))}
+function vnHTML(x){const d=Math.round((+x.v.d||0)/1e3);return `<span class="vn"><button type="button" class="vplay" data-vn="${esc(x.from)}|${esc(x.v.id)}" aria-label="Play voice note">▶</button><span class="vbar">${[...Array(18)].map((_,i)=>`<b style="height:${6+((i*37+d*11)%13)}px"></b>`).join("")}<i></i></span><small>0:${pad(Math.min(59,d))}</small></span>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-vn]");if(!b)return;e.stopPropagation();const[f,id]=b.dataset.vn.split("|");vnPlay(f,id,b)},true);
+async function vnClean(){if(!db||!me||vnClean.done)return;vnClean.done=true;try{const ps=await db.collection("people/"+me+"/parts").get();for(const d of ps.docs){if(!d.id.startsWith("vn-"))continue;const t=+(d.data()||{}).t||0;if(Date.now()-t>30*864e5)await d.ref.delete()}}catch(e){}}
+
+/* ---------- editing sent messages ----------
+   Your own messages get ✎. Editing rewrites that one message in your chat doc ({x, e: edited time}); it shows "edited". */
+function chatEditBar(){const m=ui.chatEdit;return m?`<div class="rbar ebar"><span class="grow"><b>Editing your message</b><span class="s">${esc(clip(m.x0,120))}</span></span><button type="button" data-act="chatEditX" aria-label="Cancel edit">✕</button></div>`:""}
+function chatEditSave(text){const m=ui.chatEdit,mine=CHAT[me];if(!m||!mine)return false;text=String(text).trim().slice(0,1000);ui.chatEdit=null;
+  const i=mine.m.findIndex(x=>x.id===m.id);if(i<0||!text||text===mine.m[i].x){chatPaint();return true}
+  mine.m=mine.m.map(x=>x.id===m.id?{...x,x:text,e:Date.now()}:x);chatRef().set({m:mine.m},{merge:true}).then(()=>toast("Message edited")).catch(chatFail);chatPaint();return true}
+
+/* ---------- wiring ---------- */
+{const _duo=V.duo;V.duo=()=>{const h=_duo();return peek||!buddyIds().length?h:dqCard("duo")+h+bucketCard()+capsCard()}}
+{const _se=V.settings;V.settings=()=>{const h=_se();return h.replace(/(<section class="card wide"><h2>Study focus<\/h2>)/,m=>seasonCard()+m)}}
+
+Object.assign(ACT,{
+  dqEdit:()=>{ui.dqEdit=true;render();setTimeout(()=>document.querySelector('form[data-form="dq"] input')?.focus(),30)},
+  bucketDo:(id,b)=>{const it=bucketAll().find(x=>x.id===id);if(!it)return;const note=prompt("You did it! 🎉 Add a line to remember it by (optional):","");if(note===null)return;burst(b,true);
+    change(()=>{if(it.own===me){const x=(S.bucket||[]).find(y=>y.id===id);if(x){x.done=Date.now();x.note=String(note).slice(0,140)}}else S.bucketDid={...(S.bucketDid||{}),[id]:{at:Date.now(),note:String(note).slice(0,140)}}},"Ticked off: "+it.text)},
+  bucketDel:id=>change(()=>{S.bucket=(S.bucket||[]).filter(x=>x.id!==id)},"Removed"),
+  capNew:()=>{ui.capNew=!ui.capNew;render()},
+  capOpen:(id,b)=>{lsSet(".capOpen."+id,Date.now());burst(b,true);render()},
+  capDel:id=>change(()=>{S.caps=(S.caps||[]).filter(c=>c.id!==id)},"Letter deleted"),
+  frzUse:()=>{const L=frzOffer(),have=frzHave(),y=addDays(today(),-1);if(!have)return;const use=L.slice(0,have).map(x=>x.s.id);change(()=>{S.frozen={...(S.frozen||{}),[y]:[...((S.frozen||{})[y]||[]),...use]}},"🧊 Frozen. Streak"+(use.length>1?"s":"")+" saved")},
+  frzNo:()=>{lsSet(".frzNo",today());render()},
+  vnRec:()=>vnStart(),vnX:()=>vnStop(false),
+  chatEdit:id=>{const x=(CHAT[me]&&CHAT[me].m||[]).find(m=>m.id===id);if(!x||x.s)return;ui.reply=null;ui.chatEdit={id,x0:x.x};const i=document.getElementById("chatIn");if(i){i.value=x.x;chatGrow(i);i.focus()}const r=document.getElementById("chatRe");if(r)r.innerHTML=chatEditBar()},
+  chatEditX:()=>{ui.chatEdit=null;const i=document.getElementById("chatIn");if(i)i.value="";const r=document.getElementById("chatRe");if(r)r.innerHTML=""},
+});
+Object.assign(FORMS,{
+  dq:f=>{const a=String(f.a||"").trim().slice(0,400);if(!a)return;ui.dqEdit=false;change(()=>{const d={...(S.dq||{}),[today()]:a},keys=Object.keys(d).sort().slice(-120);S.dq=Object.fromEntries(keys.map(k=>[k,d[k]]))},"Answered")},
+  bucket:f=>{const t=String(f.t||"").trim().slice(0,140);if(!t)return;change(()=>{S.bucket=[...(S.bucket||[]),{id:uid(),text:t,at:Date.now(),done:0}].slice(-200)},"Added to the bucket list")},
+  cap:f=>{const text=String(f.text||"").trim().slice(0,4000),to=buddies[f.to]?f.to:buddyIds()[0];if(!text||!to||!f.open||f.open<=today())return toast("Pick a date after today");ui.capNew=false;
+    change(()=>{S.caps=[...(S.caps||[]),{id:uid()+uid(),to,text,open:f.open,at:Date.now()}].slice(-50)},"Sealed until "+niceDate(f.open))},
+});
+setInterval(()=>{try{seasonCheck()}catch(e){}try{vnClean()}catch(e){}},6e4);setTimeout(()=>{try{seasonCheck()}catch(e){}},4e3);
+/* ================= Dec 19 batch 4: big countdowns, morning brief, burnout meter, money tracker ================= */
+/* ---------- big countdowns ----------
+   S.cds = [{id,title,date,emoji,at}]. Tiles on Today, soonest first; past ones drop off the day after. */
+const cdList=()=>(S.cds||[]).filter(c=>daysUntil(c.date)>=0).sort((a,b)=>a.date<b.date?-1:1);
+function cdCard(where){if(peek)return "";const L=cdList();if(!L.length&&!ui.cdNew&&where!=="calendar")return "";
+  return `<section class="card wide cdcard"><div class="row"><h2 class="grow" style="margin:0">Countdowns</h2><button class="linkb" data-act="cdNew">${ui.cdNew?"Close":"+ Add"}</button></div>
+   ${ui.cdNew?cdForm():""}<div class="cds">${L.length?"":ui.cdNew?"":`<p class="mute" style="margin:6px 0 0">Count down to the big stuff: SAT, breaks, decision day. They show on Today.</p>`}${L.map(c=>{const n=daysUntil(c.date),tot=Math.max(1,Math.round((parseD(c.date)-parseD(dayOf(c.at||Date.now())))/864e5)),p=Math.max(0,Math.min(1,1-n/tot));
+    return `<div class="cd"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" class="t"/><circle cx="32" cy="32" r="28" class="f" style="stroke-dasharray:${(176*p).toFixed(1)} 200"/></svg><span class="ce">${esc(c.emoji||"⏳")}</span><b class="num">${n===0?"Today!":n}</b><small>${n===0?"":n===1?"day":"days"}</small><span class="ct">${esc(c.title)}</span><span class="mute cdd">${esc(niceDate(c.date))}</span><button class="x" data-act="cdDel" data-id="${esc(c.id)}" aria-label="Remove countdown">✕</button></div>`}).join("")}</div></section>`}
+function cdForm(){const y=new Date().getFullYear();return `<form data-form="cd" autocomplete="off" class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0"><input name="emoji" maxlength="4" value="🎯" style="width:56px;text-align:center" aria-label="Emoji"><input name="title" class="grow" maxlength="60" placeholder="SAT, winter break, decision day…" required><input type="date" name="date" min="${today()}" required><button class="go">Add</button></form>
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><span class="mute" style="font-size:13px">Quick add:</span>${[["🎄","Winter break",y+"-12-22"],["🎓","Graduation",(y+1)+"-06-10"],["📬","College decisions",(y+1)+"-03-28"],["☀️","Summer",(y+1)+"-06-20"]].filter(x=>x[2]>today()).map(([e,t,d])=>`<button class="mini" data-cdq="${esc(e+"|"+t+"|"+d)}">${e} ${esc(t)}</button>`).join("")}</div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cdq]");if(!b)return;const f=b.closest(".cdcard")?.querySelector('form[data-form="cd"]');if(!f)return;const[em,t,d]=b.dataset.cdq.split("|");f.emoji.value=em;f.title.value=t;f.date.value=d});
+
+/* ---------- morning brief ----------
+   Before noon (on your day clock), Today opens with one card: what's on today, what's due, last night's sleep and the
+   weather. Weather is opt-in per device: tapping "Add weather" asks for location once and keeps a rough spot (.wx.at)
+   to fetch from Open-Meteo (free, no key). Dismissed for the day with "Got it". */
+const WXC={0:["☀️","Clear"],1:["🌤️","Mostly clear"],2:["⛅","Partly cloudy"],3:["☁️","Cloudy"],45:["🌫️","Fog"],48:["🌫️","Fog"],51:["🌦️","Drizzle"],53:["🌦️","Drizzle"],55:["🌧️","Drizzle"],61:["🌧️","Rain"],63:["🌧️","Rain"],65:["🌧️","Heavy rain"],66:["🌧️","Freezing rain"],67:["🌧️","Freezing rain"],71:["🌨️","Snow"],73:["🌨️","Snow"],75:["❄️","Heavy snow"],77:["🌨️","Snow"],80:["🌦️","Showers"],81:["🌧️","Showers"],82:["⛈️","Heavy showers"],85:["🌨️","Snow showers"],86:["🌨️","Snow showers"],95:["⛈️","Thunderstorm"],96:["⛈️","Thunderstorm"],99:["⛈️","Thunderstorm"]};
+let WX=null;
+async function wxLoad(force){const at=lsGet(".wx.at",null);if(!at)return;const c=lsGet(".wx.cache",null);if(!force&&c&&Date.now()-c.t<45*6e4){WX=c;return}
+  try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${(+at.la).toFixed(2)}&longitude=${(+at.lo).toFixed(2)}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=1&temperature_unit=${at.f?"fahrenheit":"celsius"}`;
+    const r=await fetch(u);if(!r.ok)return;const j=await r.json();WX={t:Date.now(),now:Math.round(j.current.temperature_2m),code:j.current.weather_code,hi:Math.round(j.daily.temperature_2m_max[0]),lo:Math.round(j.daily.temperature_2m_min[0]),rain:j.daily.precipitation_probability_max[0],u:at.f?"°F":"°C"};lsSet(".wx.cache",WX);if(tab==="today")render()}catch(e){}}
+function wxAsk(){if(!navigator.geolocation){toast("Location isn't available here");return}navigator.geolocation.getCurrentPosition(p=>{const f=/^en-US|^en-LR|^my/.test(navigator.language||"");lsSet(".wx.at",{la:Math.round(p.coords.latitude*100)/100,lo:Math.round(p.coords.longitude*100)/100,f});wxLoad(true)},()=>toast("No location, no weather. That's okay"),{maximumAge:864e5,timeout:15e3})}
+function briefCard(){if(peek)return "";const t=today(),h=new Date().getHours();if(lsGet(".brief","")===t||!(h>=dayStartH()&&h<12))return "";
+  const ev=S.events.filter(e=>!e.done&&e.date===t),due=S.todos.filter(x=>!x.done&&x.due&&x.due<=t),tmr=S.events.filter(e=>!e.done&&e.date===addDays(t,1)).concat(S.todos.filter(x=>!x.done&&x.due===addDays(t,1))),test=S.events.filter(e=>!e.done&&e.type==="test"&&daysUntil(e.date)>=1&&daysUntil(e.date)<=5).sort((a,b)=>a.date<b.date?-1:1)[0];
+  const sl=S.sleep.find(e=>e.date===t);let slh=null;try{slh=sl?sleepHrs(sl):null}catch(e){}const w=WX,wc=w?WXC[w.code]||["🌡️",""]:null,cd=cdList()[0];
+  const line=(ic,txt)=>`<li><span class="bi">${ic}</span><span>${txt}</span></li>`;
+  const items=[ev.length?line("📅",`<b>Today:</b> ${ev.map(e=>esc(e.title)+(e.time?" at "+esc(e.time):"")).join(", ")}`):"",due.length?line("✅",`<b>${due.length} to-do${due.length>1?"s":""} due</b>: ${due.slice(0,3).map(x=>esc(x.text)).join(", ")}${due.length>3?"…":""}`):line("✅","Nothing due today."),
+    tmr.length?line("⏭️",`<b>Tomorrow:</b> ${tmr.slice(0,3).map(x=>esc(x.title||x.text)).join(", ")}`):"",test?line("🎯",`<b>${esc(test.title)}</b> ${esc(whenTxt(daysUntil(test.date)))}${planOn(test)?`. Prep today: ${testPlan(test).leftToday}m`:""}`):"",
+    line("😴",sl?`Slept <b>${slh.toFixed(1)}h</b>${slh<(+S.sleepGoal||8)-1?". Go easy on yourself today.":slh>=(+S.sleepGoal||8)?". Fully charged.":""}`:`Sleep not logged yet. <button class="linkb" data-tab="sleep">Log it</button>`),
+    cd?line(esc(cd.emoji||"⏳"),`${daysUntil(cd.date)} days to <b>${esc(cd.title)}</b>`):""].join("");
+  return `<section class="card wide brief"><div class="row" style="align-items:flex-start"><div class="grow"><span class="q-k">MORNING BRIEF</span><h2 style="margin:4px 0 0">${esc(parseD(t).toLocaleDateString(undefined,{weekday:"long"}))} at a glance</h2></div>
+    ${w?`<div class="wx"><span class="wxi">${wc[0]}</span><b>${w.now}${w.u}</b><small>${esc(wc[1])} · ${w.hi}°/${w.lo}°${w.rain>=30?` · ${w.rain}% rain`:""}</small></div>`:lsGet(".wx.at",null)?"":`<button class="mini" data-act="wxAdd">☀️ Add weather</button>`}</div>
+   <ul class="blist">${items}</ul><div class="row" style="justify-content:flex-end"><button data-act="briefOk">Got it</button></div></section>`}
+
+/* ---------- burnout meter ----------
+   Looks at the last 7 days: short or late nights, study load against your own usual (previous 4 weeks), days without
+   a break, and skipped meals. 0-100. Shows on Today when it's 55+ (Stretched) and always in Stats. */
+function burnout(X){X=X||S;const t=today(X),w={a:addDays(t,-6),b:t},days=winDays(w);let sc=0;const why=[];
+  const nights=X.sleep.filter(e=>inWin(e.date,w));let short=0,late=0;nights.forEach(e=>{let h=0;try{h=sleepHrs(e)}catch(err){}if(h&&h<6)short++;const b=/^(\d+):(\d+)$/.exec(e.bed||"");if(b&&+b[1]>=1&&+b[1]<6)late++});
+  if(short){sc+=Math.min(30,short*8);why.push(`${short} night${short>1?"s":""} under 6h`)}if(late){sc+=Math.min(20,late*5);why.push(`${late} bedtime${late>1?"s":""} after 1 AM`)}
+  const wk=timeIn(X,w,e=>e.cat==="Study")/36e5,base=timeIn(X,{a:addDays(t,-34),b:addDays(t,-7)},e=>e.cat==="Study")/36e5/4;
+  if(base>=2&&wk>base*1.4){sc+=Math.min(25,Math.round((wk/base-1)*30));why.push(`studying ${Math.round((wk/base-1)*100)}% more than usual`)}
+  const rest=days.filter(d=>timeIn(X,{a:d,b:d},e=>e.cat==="Study")<20*6e4).length;if(wk>6&&rest===0){sc+=15;why.push("no light day all week")}
+  const meals=days.filter(d=>(X.food||[]).some(f=>f.date===d)).length;if((X.food||[]).length>10&&meals<4){sc+=8;why.push("meals not logged most days")}
+  const hevy=days.filter(d=>timeIn(X,{a:d,b:d},e=>e.cat==="Study")>5*36e5).length;if(hevy>=2){sc+=Math.min(15,hevy*5);why.push(`${hevy} day${hevy>1?"s":""} over 5h of study`)}
+  sc=Math.min(100,sc);const lv=sc<25?["Fresh","var(--ok)","You're in a good place. Keep the rhythm."]:sc<55?["Steady","var(--blue)","Working hard, still fine. Protect your sleep."]:sc<75?["Stretched","var(--warn)","Plan a lighter day soon: an early night or a real break."]:["Burning out","var(--late)","Your body's asking for rest. Make tomorrow light, sleep early, and do something fun."];
+  return {sc,lv,why}}
+function burnHTML(B,big){return `<div class="burn"><div class="bm"><i style="left:${B.sc}%"></i></div><div class="row" style="gap:10px;margin-top:6px"><b style="color:${B.lv[1]}">${B.lv[0]}</b><span class="mute num">${B.sc}/100</span></div><p style="margin:6px 0 0">${B.lv[2]}</p>${B.why.length?`<p class="mute" style="margin:4px 0 0;font-size:13px">Why: ${esc(B.why.join(", "))}.</p>`:""}</div>`}
+function burnToday(){if(peek)return "";const B=burnout();if(B.sc<55||lsGet(".burnOk","")===today())return "";return `<section class="card wide burncard"><div class="row"><h2 class="grow" style="margin:0">🔥 Burnout check</h2><button class="linkb" data-act="burnOk">Okay</button></div>${burnHTML(B)}</section>`}
+const burnCard=()=>`<section class="card"><h2>Burnout meter</h2><p class="mute" style="margin-top:-6px">Last 7 days: sleep, late nights, study load vs your usual, rest days.</p>${burnHTML(burnout())}</section>`;
+
+/* ---------- money ----------
+   S.money = [{id,date,amt,in (true for money in),cat,note}], S.budget = monthly spending limit,
+   S.saves = [{id,name,target,saved}]. Not shown when your duo looks at your stuff. */
+const MCATS=[["food","🍔 Food"],["fun","🎮 Fun"],["shop","🛍️ Shopping"],["school","📚 School"],["ride","🚗 Rides & gas"],["subs","📱 Subscriptions"],["gift","🎁 Gifts"],["other","💸 Other"]];
+const money=n=>(n<0?"-":"")+"$"+Math.abs(n).toFixed(Math.abs(n)%1?2:0);
+V.money=()=>{const t=today(),ym=(ui.mMonth||t.slice(0,7)),M=(S.money||[]).filter(m=>String(m.date).startsWith(ym)),out=M.filter(m=>!m.in),inn=M.filter(m=>m.in),spent=out.reduce((a,m)=>a+(+m.amt||0),0),got=inn.reduce((a,m)=>a+(+m.amt||0),0),bud=+S.budget||0;
+  const by={};out.forEach(m=>by[m.cat]=(by[m.cat]||0)+(+m.amt||0));const L=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=L.length?L[0][1]:1;
+  const prevM=addDays(ym+"-01",-1).slice(0,7),nextM=addDays(ym+"-28",7).slice(0,7),mName=parseD(ym+"-01").toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  const dim=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate(),dayN=ym===t.slice(0,7)?+t.slice(8):dim,pace=bud?spent/(bud*dayN/dim):0;
+  return `<section class="card wide"><div class="row"><button class="mini" data-act="mMonth" data-id="${prevM}" aria-label="Previous month">‹</button><h2 class="grow" style="margin:0;text-align:center">${esc(mName)}</h2><button class="mini" data-act="mMonth" data-id="${nextM}"${nextM>t.slice(0,7)?" disabled":""} aria-label="Next month">›</button></div>
+   <div class="mtop"><div><small class="mute">Spent</small><b class="num">${money(spent)}</b></div><div><small class="mute">Money in</small><b class="num" style="color:var(--ok)">${money(got)}</b></div><div><small class="mute">${bud?"Left in budget":"Net"}</small><b class="num" style="color:${bud&&spent>bud?"var(--late)":"inherit"}">${bud?money(bud-spent):money(got-spent)}</b></div></div>
+   ${bud?`<div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,spent/bud*100)}%;background:${spent>bud?"var(--late)":pace>1.1?"var(--warn)":"var(--ok)"}"></i></div><p class="mute" style="margin:6px 0 0;font-size:13px">${spent>bud?"Over budget this month.":pace>1.1?"Spending faster than your budget allows for this point in the month.":"On track."} Budget ${money(bud)} a month.</p>`:""}
+   <form data-form="money" autocomplete="off" class="mform"><div class="seg" role="radiogroup"><label><input type="radio" name="dir" value="out" checked><span>Spent</span></label><label><input type="radio" name="dir" value="in"><span>Got</span></label></div>
+    <input name="amt" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="$0" required aria-label="Amount"><select name="cat" aria-label="Category">${MCATS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select><input name="note" maxlength="60" placeholder="What for? (optional)"><input type="date" name="date" value="${t}" max="${t}" aria-label="Date"><button class="go">Add</button></form></section>
+  <section class="card"><h2>Where it went</h2>${L.length?L.map(([k,v])=>`<div style="margin:8px 0"><div class="row"><span class="grow">${esc((MCATS.find(c=>c[0]===k)||[,k])[1])}</span><b class="num">${money(v)}</b></div><div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join(""):`<p class="mute">Nothing spent this month.</p>`}
+   <form data-form="budget" class="row" autocomplete="off" style="gap:8px;margin-top:12px"><label class="grow">Monthly budget <input name="b" type="number" min="0" step="1" value="${bud||""}" placeholder="none" style="width:100px"></label><button>Save</button></form></section>
+  <section class="card"><h2>Saving up</h2>${(S.saves||[]).map(g=>{const p=Math.min(100,g.target?g.saved/g.target*100:0);return `<div class="msave"><div class="row"><b class="grow">${esc(g.name)}</b><span class="num mute">${money(+g.saved||0)} / ${money(+g.target||0)}</span><button class="x" data-act="saveDel" data-id="${esc(g.id)}" aria-label="Delete">✕</button></div><div class="bar"><i style="width:${p}%;background:var(--ok)"></i></div><div class="row" style="gap:6px;margin-top:6px">${[5,10,20].map(n=>`<button class="mini" data-act="saveAdd" data-id="${esc(g.id)}" data-n="${n}">+$${n}</button>`).join("")}<button class="mini" data-act="saveAdd" data-id="${esc(g.id)}" data-n="ask">Other</button>${p>=100?`<b style="color:var(--ok)">🎉 Reached!</b>`:""}</div></div>`}).join("")}
+   <form data-form="saveNew" class="row" autocomplete="off" style="gap:8px;margin-top:10px;flex-wrap:wrap"><input name="name" class="grow" maxlength="40" placeholder="e.g. AirPods" required><input name="target" type="number" min="1" step="1" placeholder="$ goal" required style="width:100px"><button>Add goal</button></form></section>
+  <section class="card wide"><h2>This month's list</h2><ul class="list">${M.slice().sort((a,b)=>a.date<b.date?1:-1).map(m=>`<li><span class="grow">${esc((MCATS.find(c=>c[0]===m.cat)||[,"💸"])[1].split(" ")[0])} ${esc(m.note||(MCATS.find(c=>c[0]===m.cat)||[,"Other"])[1].replace(/^\S+ /,""))}<br><span class="mute">${esc(niceDate(m.date))}</span></span><b class="num" style="color:${m.in?"var(--ok)":"inherit"}">${m.in?"+":"-"}${money(+m.amt||0).replace("-","")}</b><button class="x" data-act="mDel" data-id="${esc(m.id)}" aria-label="Delete">✕</button></li>`).join("")||`<li class="mute">Nothing yet.</li>`}</ul><p class="mute" style="font-size:13px;margin:8px 0 0">Your duo doesn't see this tab when they look at your stuff.</p></section>`};
+
+/* ---------- wiring ---------- */
+/* Today: things to act on go above the hero, the rest below the main grid so the top stays short */
+const topToday=()=>canvasHealth()+briefCard()+wrapBanner()+betsToday()+tgCard()+frzCard();
+const lowToday=()=>cdCard()+dqCard("today")+burnToday()+(lookQuest()?"":planCard("today"));
+{const _st=V.stats;V.stats=()=>{const h=_st();return peek?h:h+burnCard()}}
+{const _cal=V.calendar;V.calendar=()=>{const h=_cal();return peek?h:cdCard("calendar")+h}}
+Object.assign(ACT,{
+  cdNew:()=>{ui.cdNew=!ui.cdNew;render()},cdDel:id=>change(()=>{S.cds=(S.cds||[]).filter(c=>c.id!==id)},"Countdown removed"),
+  briefOk:()=>{lsSet(".brief",today());render()},wxAdd:()=>wxAsk(),burnOk:()=>{lsSet(".burnOk",today());render()},
+  mMonth:id=>{ui.mMonth=id;render()},mDel:id=>change(()=>{S.money=(S.money||[]).filter(m=>m.id!==id)},"Deleted"),
+  saveDel:id=>change(()=>{S.saves=(S.saves||[]).filter(g=>g.id!==id)},"Savings goal deleted"),
+  saveAdd:(id,b)=>{const g=(S.saves||[]).find(x=>x.id===id);if(!g)return;let n=b.dataset.n;if(n==="ask"){n=prompt("How much to add? Use a minus to take some out.","");if(n===null)return}n=+n;if(!isFinite(n)||!n)return;const was=+g.saved||0;change(()=>{g.saved=Math.max(0,Math.round((was+n)*100)/100)});if(was<g.target&&was+n>=g.target)burst(b,true)},
+});
+Object.assign(FORMS,{
+  cd:f=>{const title=String(f.title||"").trim().slice(0,60);if(!title||!f.date||f.date<today())return;ui.cdNew=false;change(()=>{S.cds=[...(S.cds||[]),{id:uid(),title,date:f.date,emoji:String(f.emoji||"").trim().slice(0,4)||"⏳",at:Date.now()}].slice(-30)},"Countdown added")},
+  money:f=>{const amt=Math.round(+f.amt*100)/100;if(!(amt>0))return;change(()=>{S.money=[...(S.money||[]),{id:uid(),date:f.date&&f.date<=today()?f.date:today(),amt,in:f.dir==="in",cat:MCATS.some(c=>c[0]===f.cat)?f.cat:"other",note:String(f.note||"").trim().slice(0,60)}].slice(-3000)},(f.dir==="in"?"Added ":"Logged ")+money(amt));setTimeout(()=>document.querySelector('form[data-form="money"] input[name="amt"]')?.focus(),30)},
+  budget:f=>change(()=>{S.budget=Math.max(0,Math.round(+f.b||0))},"Budget saved"),
+  saveNew:f=>{const name=String(f.name||"").trim().slice(0,40),target=Math.round(+f.target||0);if(!name||!(target>0))return;change(()=>{S.saves=[...(S.saves||[]),{id:uid(),name,target,saved:0}]},"Goal added")},
+});
+setTimeout(()=>{try{wxLoad()}catch(e){}},2500);
+/* ================= Dec 19 batch 5: recently deleted + undo, search, sync dot, data size guard, Calendar sign-in kept,
+   Canvas sync health, bug report, CSV export (faster loading lives in sw.js + firebase.json) ================= */
+/* ---------- recently deleted ----------
+   change() now notices anything that disappears from a list (to-dos, events, sessions, cards, money, goals…) and keeps a
+   copy on this device for 14 days (localStorage .trash, newest 80). Settings → Recently deleted puts them back. */
+const TRASH_DAYS=14,TRASH_N=80,TRASH_SKIP=new Set(["nudges","gcalDel","gotDuo","duoLogs","care","distr"]);
+const trashGet=()=>(lsGet(".trash",[])||[]).filter(t=>Date.now()-t.at<TRASH_DAYS*864e5);
+function trashDiff(before){try{const B=JSON.parse(before),out=[];for(const k in B){if(TRASH_SKIP.has(k)||!Array.isArray(B[k])||!Array.isArray(S[k]))continue;const ids=new Set(S[k].map(x=>x&&x.id));B[k].forEach(x=>{if(x&&typeof x==="object"&&x.id&&!ids.has(x.id))out.push({k,x,at:Date.now()})})}
+  if(out.length)lsSet(".trash",out.concat(trashGet()).slice(0,TRASH_N))}catch(e){}}
+const TRASH_L={todos:"To-do",events:"Calendar",time:"Session",sleep:"Sleep",food:"Food",sets:"Gym set",skills:"Skill",goals:"Goal",subjects:"Subject",cards:"Flashcard",money:"Money",saves:"Savings goal",cds:"Countdown",bets:"Bet",caps:"Letter",bucket:"Bucket list",moves:"Workout"};
+const trashName=t=>{const x=t.x;return String(x.text||x.title||x.name||x.q||x.note||(t.k==="time"?(subj(x.subjectId)||{}).name||x.cat:"")||(x.amt?money(+x.amt):"")||(x.date?niceDate(x.date):"")||"Item").slice(0,80)};
+function trashCard(){const L=trashGet();return `<section class="card wide"><h2>Recently deleted</h2><p class="mute" style="margin-top:-6px">Things you deleted on this device in the last ${TRASH_DAYS} days. Tap Restore to put one back.</p>${L.length?`<ul class="list">${L.slice(0,ui.trashAll?80:8).map((t,i)=>`<li><span class="grow"><span class="stag">${esc(TRASH_L[t.k]||t.k)}</span> ${esc(trashName(t))}<br><span class="mute" style="font-size:12px">deleted ${esc(agoTxt(t.at))}</span></span><button data-act="trashBack" data-id="${i}">Restore</button></li>`).join("")}</ul>${L.length>8&&!ui.trashAll?`<button class="linkb" data-act="trashAll">Show all ${L.length}</button>`:""}`:`<p class="mute" style="margin:0">Nothing deleted lately.</p>`}</section>`}
+
+/* ---------- search ----------
+   "/" or Ctrl/⌘+K, or the 🔍 button in the header. Looks through to-dos, calendar, subjects, flashcards, chat,
+   session notes, goals, skills, bucket list, money and countdowns. Enter opens the top result. */
+function srchItems(){const I=[],add=(kind,tab,txt,sub,id,when)=>I.push({kind,tab,txt:String(txt||""),sub:String(sub||""),id,when});
+  S.todos.forEach(t=>add("To-do","todo",t.text,(t.done?"done":"")+(t.due?" · due "+niceDate(t.due):""),t.id,t.due));
+  S.events.forEach(e=>add("Calendar","calendar",e.title,niceDate(e.date)+(e.type?" · "+e.type:""),e.id,e.date));
+  S.subjects.forEach(s=>add("Subject","study",s.name,"",s.id));
+  (S.cards||[]).forEach(c=>add("Flashcard","cards",c.q,c.a,c.id));
+  S.goals.forEach(g=>add("Goal","goals",g.title,g.unit?g.cur+"/"+g.target+" "+g.unit:"",g.id));S.skills.forEach(k=>add("Skill","skills",k.name,"🔥 "+streak(k),k.id));
+  S.time.filter(e=>e.note).forEach(e=>add("Study note","study",e.note,((subj(e.subjectId)||{}).name||"")+" · "+niceDate(dayOf(e.start)),e.id,dayOf(e.start)));
+  (S.bucket||[]).forEach(b=>add("Bucket list","duo",b.text,"",b.id));(S.money||[]).forEach(m=>add("Money","money",m.note||m.cat,money(+m.amt)+" · "+niceDate(m.date),m.id,m.date));
+  (S.cds||[]).forEach(c=>add("Countdown","calendar",c.title,niceDate(c.date),c.id,c.date));
+  try{if(!chatOff()&&!myLock())chatAll().filter(m=>m.x&&!m.s).forEach(m=>add("Chat","chat",m.x,(m.from===me?"You":firstName(m.from))+" · "+niceDate(dk(new Date(m.t))),m.id,dk(new Date(m.t))))}catch(e){}
+  return I}
+function srchFind(q){q=q.trim().toLowerCase();if(!q)return [];const w=q.split(/\s+/);return srchItems().map(it=>{const h=(it.txt+" "+it.sub).toLowerCase();if(!w.every(x=>h.includes(x)))return null;const s=(it.txt.toLowerCase().startsWith(q)?3:0)+(it.txt.toLowerCase().includes(q)?2:0)+(it.when&&it.when>=addDays(today(),-30)?1:0);return {...it,s}}).filter(Boolean).sort((a,b)=>b.s-a.s||(b.when||"").localeCompare(a.when||"")).slice(0,40)}
+const srchMark=(t,q)=>{let h=esc(t);q.trim().split(/\s+/).filter(Boolean).forEach(w=>{h=h.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/[&<>"']/g,"")+")","ig"),"<mark>$1</mark>")});return h};
+function srchOpen(){if(document.getElementById("srch")||!me||!rlOpen)return;const el=document.createElement("div");el.id="srch";el.className="sheet srch";el.setAttribute("role","dialog");el.setAttribute("aria-label","Search");
+  el.innerHTML=`<form autocomplete="off" onsubmit="return false"><div class="row" style="gap:8px"><span aria-hidden="true">🔍</span><input id="srchIn" class="grow" placeholder="Search to-dos, tests, cards, chat…" aria-label="Search" enterkeyhint="go"><button type="button" data-x aria-label="Close">Esc</button></div><div id="srchOut" class="srchout" role="listbox"></div></form>`;
+  document.body.appendChild(el);const inp=el.querySelector("#srchIn"),out=el.querySelector("#srchOut");let R=[],sel=0;
+  const paint=()=>{const q=inp.value;R=srchFind(q);sel=Math.min(sel,Math.max(0,R.length-1));out.innerHTML=q.trim()?(R.length?R.map((r,i)=>`<button type="button" class="sres${i===sel?" on":""}" data-i="${i}" role="option" aria-selected="${i===sel}"><span class="stag">${esc(r.kind)}</span><span class="grow"><b>${srchMark(clip(r.txt,90),q)}</b>${r.sub?`<br><span class="mute">${srchMark(clip(r.sub,90),q)}</span>`:""}</span></button>`).join(""):`<p class="mute">Nothing matches “${esc(q)}”.</p>`):`<p class="mute">Tip: press / or Ctrl+K anywhere to search.</p>`};
+  const go=i=>{const r=R[i];if(!r)return;close();peek=null;tab=r.tab;history.replaceState(null,"","#"+tab);render();scrollTo(0,0);
+    setTimeout(()=>{if(r.kind==="Chat"){try{chatJump(r.id)}catch(e){}return}const t=document.querySelector(`[data-id="${CSS.escape(r.id)}"]`);const row=t&&(t.closest("li,.deck,.cd,.cap,.tile,.msave")||t);if(row){row.scrollIntoView({block:"center",behavior:"smooth"});row.classList.add("flash");setTimeout(()=>row.classList.remove("flash"),1700)}},120)};
+  const close=()=>{el.remove();removeEventListener("keydown",key,true)};
+  const key=e=>{if(e.key==="Escape"){e.preventDefault();close()}else if(e.key==="ArrowDown"){e.preventDefault();sel=Math.min(R.length-1,sel+1);paint()}else if(e.key==="ArrowUp"){e.preventDefault();sel=Math.max(0,sel-1);paint()}else if(e.key==="Enter"&&document.activeElement===inp){e.preventDefault();go(sel)}};
+  addEventListener("keydown",key,true);inp.addEventListener("input",()=>{sel=0;paint()});el.addEventListener("click",e=>{const b=e.target.closest(".sres");if(b)return go(+b.dataset.i);if(e.target===el||e.target.closest("[data-x]"))close()});paint();inp.focus()}
+addEventListener("keydown",e=>{const ae=document.activeElement,typing=ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable);
+  if((e.key==="k"||e.key==="K")&&(e.ctrlKey||e.metaKey)){e.preventDefault();srchOpen();return}if(e.key==="/"&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();srchOpen()}});
+
+/* ---------- sync dot ----------
+   The header word ("Synced", "Saving…", "Offline…") now has a coloured dot: green synced, amber saving or
+   reconnecting, red when saving to the cloud failed. Tap it for the details. */
+function syncKind(t){return /fail|full|isn't allowed|stopped|Too big/i.test(t)?"bad":/Synced/.test(t)?"ok":"busy"}
+function syncPaint(){const el=document.getElementById("sync");if(!el)return;const t=el.textContent,k=syncKind(t);if(el.dataset.k!==k){el.dataset.k=k;el.classList.remove("ok","busy","bad");el.classList.add("sd",k)}el.title=k==="ok"?"Everything's saved to the cloud":k==="bad"?"Saved on this device only. Tap to retry":"Working on it"}
+new MutationObserver(syncPaint).observe(document.getElementById("sync"),{childList:true,characterData:true,subtree:true});syncPaint();
+
+/* ---------- data size guard ----------
+   Firestore caps one document at 1 MB, and everything except food/sets/time/sleep lives in the "core" doc. Each save
+   measures it. Past 800 KB the app tidies (finished to-dos older than a year, old done events, old nudges, old review
+   counts) and if it's still big it says so in Settings → Storage, with what takes the room. */
+const CORE_CAP=1048000,CORE_TIDY=800e3;
+function coreSize(X){const c={...(X||S)};LOGS.forEach(k=>delete c[k]);return new Blob([JSON.stringify(c)]).size}
+function coreTidy(){const t=today(),y1=addDays(t,-365),y2=addDays(t,-180);let n=0;const cut=(k,f)=>{if(!Array.isArray(S[k]))return;const b=S[k].length;S[k]=S[k].filter(x=>!f(x));n+=b-S[k].length};
+  cut("todos",x=>x.done&&(x.doneOn||"")<y1);cut("events",x=>(x.date||"")<y1&&!x.gid);cut("nudges",x=>Date.now()-(x.at||0)>60*864e5);
+  if(S.cardLog)S.cardLog=Object.fromEntries(Object.entries(S.cardLog).filter(([d])=>d>=y2));if(S.distr)S.distr=S.distr.filter(d=>Date.now()-d.at<180*864e5);return n}
+function sizeCheck(){try{let b=coreSize();if(b>CORE_TIDY){const n=coreTidy();b=coreSize();if(n)toast(`Tidied ${n} old item${n>1?"s":""} so your data stays under the cloud limit`)}lsSet(".coreB",b);if(b>CORE_CAP*.92&&!sizeCheck.warned){sizeCheck.warned=1;toast("Your data is close to the cloud's size limit. See Settings → Storage")}}catch(e){}}
+function sizeCard(){const b=coreSize(),p=Math.min(100,b/CORE_CAP*100),c={...S};LOGS.forEach(k=>delete c[k]);const parts=Object.entries(c).map(([k,v])=>[k,JSON.stringify(v||"").length]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  return `<section class="card"><h2>Storage</h2><p class="mute" style="margin-top:-6px">Your main cloud record can hold up to 1 MB. Logs (study, sleep, food, gym) are stored by month and don't count.</p><div class="bar"><i style="width:${Math.max(1,p)}%;background:${p>85?"var(--late)":p>65?"var(--warn)":"var(--ok)"}"></i></div><p style="margin:6px 0 0"><b>${(b/1024).toFixed(0)} KB</b> of 1,024 KB used (${p.toFixed(0)}%)</p><p class="mute" style="font-size:13px;margin:4px 0 0">Biggest: ${parts.map(([k,n])=>`${esc(k)} ${(n/1024).toFixed(0)} KB`).join(", ")}</p></section>`}
+
+/* ---------- Google Calendar sign-in kept across reloads ----------
+   Google's calendar permission lasts about an hour. It used to be lost on every reload; now it's kept on this device
+   until it runs out (.gtok), so syncing keeps working when you reopen the app within the hour. */
+function gTokSave(){try{if(gTok&&gExp>Date.now())lsSet(".gtok",{t:gTok,e:gExp,u:me})}catch(e){}}
+function gTokLoad(){try{const v=lsGet(".gtok",null);if(v&&v.u===me&&v.e>Date.now()+6e4&&!gTok){gTok=v.t;gExp=v.e}}catch(e){}}
+setInterval(()=>{if(gTok)gTokSave()},3e4);
+
+/* ---------- Canvas sync health ----------
+   If Canvas is set up but hasn't synced for 12+ hours (or the last try failed), Today and Calendar say so with the
+   error and a retry button, instead of failing quietly. */
+function canvasHealth(){if(peek||!(helperOk(S.canvasHelper)||S.canvasCal))return "";const last=S.canvasLast||0,age=Date.now()-last;if(age<12*36e5&&!canvasErr)return "";if(!canvasErr&&age<24*36e5)return "";
+  return `<section class="card wide row cvwarn"><span class="grow">⚠️ <b>Canvas hasn't synced ${last?"since "+esc(agoTxt(last)):"yet"}.</b>${canvasErr?`<br><span class="mute">${esc(canvasErr)}</span>`:""}</span><button class="go" data-act="cvRetry">Try again</button></section>`}
+
+/* ---------- bug report ----------
+   Errors, sync problems and failed saves are written to a small log on this device (.log, last 150 lines).
+   Settings → Report a problem copies a report (no message text, no reflections) to paste to Claude or download. */
+function logL(kind,msg){try{const L=lsGet(".log",[]);L.push([Date.now(),kind,String(msg).slice(0,300)]);lsSet(".log",L.slice(-150))}catch(e){}}
+addEventListener("error",e=>logL("error",(e.message||"")+" @"+(e.lineno||"")+":"+(e.colno||"")));
+addEventListener("unhandledrejection",e=>logL("promise",e.reason&&(e.reason.message||e.reason.code||e.reason)));
+new MutationObserver(()=>{const t=document.getElementById("sync").textContent;if(syncKind(t)!=="ok")logL("sync",t)}).observe(document.getElementById("sync"),{childList:true,characterData:true,subtree:true});
+function bugReport(){const L=lsGet(".log",[]),n=k=>Array.isArray(S[k])?S[k].length:0;
+  return ["Duo Tracker problem report",new Date().toString(),"Page: "+location.host+location.pathname+" tab="+tab+" look="+(lookQuest()?"quest":"classic"),"Browser: "+navigator.userAgent,"Online: "+navigator.onLine+" · standalone: "+!!(matchMedia("(display-mode: standalone)").matches||navigator.standalone),
+    "Sync: "+document.getElementById("sync").textContent+" · last cloud update "+(S.updated?new Date(S.updated).toISOString():"never")+" · core "+Math.round(coreSize()/1024)+" KB",
+    "Data: subjects "+n("subjects")+", sessions "+n("time")+", todos "+n("todos")+", events "+n("events")+", sleep "+n("sleep")+", food "+n("food")+", cards "+n("cards")+", buddies "+buddyIds().length,
+    "Timer: "+(S.timer?S.timer.cat+" running "+fmtDur(elapsed()):"none")+" · Canvas: "+(helperOk(S.canvasHelper)?"helper":S.canvasCal?"calendar":"off")+(canvasErr?" ERR "+canvasErr:"")+" · GCal: "+(S.gcalOn?(gTok&&gExp>Date.now()?"connected":"needs tap"):"off"),
+    "","Recent log ("+L.length+"):",...L.slice(-60).map(([t,k,m])=>new Date(t).toISOString().slice(5,19)+" "+k+" "+m)].join("\n")}
+function bugCard(){return `<section class="card"><h2>Report a problem</h2><p class="mute" style="margin-top:-6px">Something broken? This makes a short report of what the app saw on this device (errors, sync state, how much data). It doesn't include your messages or reflections.</p><div class="row" style="gap:8px"><button class="go" data-act="bugCopy">Copy report</button><button data-act="bugSave">Download</button></div></section>`}
+
+/* ---------- CSV export ---------- */
+const csvCell=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const CSVS={study:["Study & time sessions",()=>[["date","start","end","minutes","category","subject","note","assignment"],...S.time.map(e=>[dayOf(e.start),new Date(e.start).toLocaleTimeString(),e.end?new Date(e.end).toLocaleTimeString():"",Math.round(entryMs(e)/6e4),e.cat,(subj(e.subjectId)||{}).name||"",e.note||"",(evOf(S,e.ev)||{}).title||""])]],
+  sleep:["Sleep",()=>[["night of","bed","wake","hours","quality"],...S.sleep.map(e=>{let h="";try{h=sleepHrs(e).toFixed(2)}catch(x){}return [e.date,e.bed,e.wake,h,e.q||""]})]],
+  food:["Food",()=>[["date","name","calories","protein"],...S.food.map(f=>[f.date,f.name,f.kcal||"",f.p||""])]],
+  water:["Water",()=>[["date","glasses"],...Object.entries(S.water).sort()]],
+  gym:["Gym sets",()=>[["date","exercise","weight","reps"],...S.sets.map(s=>[s.date,s.ex||s.name||"",s.w||"",s.r||""])]],
+  todos:["To-dos",()=>[["text","due","done","done on","subject"],...S.todos.map(t=>[t.text,t.due||"",t.done?"yes":"no",t.doneOn||"",(subj(todoSubj(t))||{}).name||""])]],
+  events:["Calendar",()=>[["date","time","title","type","subject"],...S.events.map(e=>[e.date,e.time||"",e.title,e.type||"",(subj(e.subjectId)||{}).name||""])]],
+  money:["Money",()=>[["date","in/out","amount","category","note"],...(S.money||[]).map(m=>[m.date,m.in?"in":"out",m.amt,m.cat,m.note||""])]]};
+function csvDl(k){const c=CSVS[k];if(!c)return;const rows=c[1](),blob=new Blob(["\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n")],{type:"text/csv"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="duo-"+k+"-"+today()+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);toast("Downloaded "+(rows.length-1)+" rows")}
+const csvCard=()=>`<section class="card"><h2>Export as spreadsheet</h2><p class="mute" style="margin-top:-6px">CSV files open in Google Sheets or Excel.</p><div class="shorts csvb">${Object.entries(CSVS).map(([k,[l]])=>`<button data-act="csv" data-id="${k}">${esc(l)}</button>`).join("")}</div></section>`;
+
+/* ---------- wiring ---------- */
+{const _se=V.settings;V.settings=()=>_se()+trashCard()+sizeCard()+csvCard()+bugCard()}
+{const _cal=V.calendar;V.calendar=()=>{const h=_cal();return peek?h:canvasHealth()+h}}
+Object.assign(ACT,{
+  trashBack:i=>{const L=trashGet(),t=L[+i];if(!t)return;if(!Array.isArray(S[t.k]))S[t.k]=[];if(!S[t.k].some(x=>x.id===t.x.id))S[t.k].push(t.x);L.splice(+i,1);lsSet(".trash",L);save();render();toast("Restored: "+trashName(t))},
+  trashAll:()=>{ui.trashAll=true;render()},search:()=>srchOpen(),
+  cvRetry:()=>{canvasErr="";if(helperOk(S.canvasHelper)){canvasImport(true);try{gradesSync(false)}catch(e){}}else canvasImport(true)},
+  bugCopy:async()=>{const r=bugReport();try{await navigator.clipboard.writeText(r);toast("Report copied. Paste it to Claude")}catch(e){ACT.bugSave()}},
+  bugSave:()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([bugReport()],{type:"text/plain"}));a.download="duo-report-"+today()+".txt";a.click();toast("Report downloaded")},
+  csv:k=>csvDl(k),
+});
+setTimeout(()=>{try{gTokLoad()}catch(e){}},1500);setInterval(()=>{try{sizeCheck()}catch(e){}},5*6e4);setTimeout(()=>{try{sizeCheck()}catch(e){}},8e3);
+/* ================= Dec 19 batch 6: Home Screen shortcuts, keyboard shortcuts, sleep dial, text size + contrast,
+   welcome tour + what's new, XP balancing, night theme ================= */
+/* ---------- XP balancing (from Dec 20 on; earlier days keep the XP they had) ----------
+   Per day: study XP stops at 6 hours, skill XP at 6 check-ins, to-do XP at 10 to-dos, together bonus at 3 hours,
+   and a to-do ticked within 10 minutes of adding it earns nothing (same rule as points). */
+const XP_FROM="2026-12-20",XPCAP={studyMin:360,skills:6,todos:10,tgMin:180};
+function xpExcess(X,d){let x=0;const w={a:d,b:d};
+  const sm=Math.floor(timeIn(X,w,e=>e.cat==="Study")/6e4);if(sm>XPCAP.studyMin)x+=(sm-XPCAP.studyMin)*QXP.studyMin;
+  const sk=(X.skills||[]).filter(s=>s.days&&s.days[d]).length;if(sk>XPCAP.skills)x+=(sk-XPCAP.skills)*QXP.skill;
+  const td=(X.todos||[]).filter(t=>t.done&&t.doneOn===d),quick=td.filter(t=>t.at&&t.doneAt&&t.doneAt-t.at<10*6e4).length,rest=td.length-quick;x+=quick*QXP.todo;if(rest>XPCAP.todos)x+=(rest-XPCAP.todos)*QXP.todo;
+  try{const tg=Math.floor(tgMs(X,w)/6e4);if(tg>XPCAP.tgMin)x+=tg-XPCAP.tgMin}catch(e){}return x}
+function xpExcessAll(X){const t=today(X);let x=0;if(t<XP_FROM)return 0;for(let d=XP_FROM;d<=t;d=addDays(d,1))x+=xpExcess(X,d);return x}
+const XPM=new WeakMap();
+{const _t=xpTotal,_d=xpToday;
+ xpTotal=X=>{if(!X)return 0;const k=today(X)+"|"+Math.floor(Date.now()/6e4)+"|"+(X.updated||0)+"|"+buddyIds().length,c=XPM.get(X);if(c&&c.k===k)return c.v;const v=Math.max(0,_t(X)-xpExcessAll(X));XPM.set(X,{k,v});return v};
+ xpToday=X=>{const t=today(X);return Math.max(0,_d(X)-(t>=XP_FROM?xpExcess(X,t):0))}}
+
+/* ---------- night theme ----------
+   Per device (.night = {on, k}): from 10 PM until your day starts, the app switches to a darker theme. */
+const nightPref=()=>Object.assign({on:false,k:"night"},lsGet(".night",{}));
+function nightNow(){const p=nightPref();if(!p.on)return false;const h=new Date().getHours();return h>=22||h<Math.max(5,dayStartH())}
+const themeNow=()=>{const p=nightPref();return nightNow()&&(THEMES[p.k]||p.k==="custom")?p.k:S.theme||"ocean"};
+{let was=null;setInterval(()=>{const n=nightNow();if(was!==null&&n!==was&&me)render();was=n},6e4)}
+
+/* ---------- text size + high contrast (per device: .disp = {z, hc}) ---------- */
+const dispPref=()=>Object.assign({z:100,hc:false},lsGet(".disp",{}));
+function dispApply(){const p=dispPref();document.documentElement.style.setProperty("--zoom",String(p.z/100));document.body.classList.toggle("zoomed",p.z!==100);document.body.classList.toggle("hc",!!p.hc)}
+dispApply();
+function dispCard(){const p=dispPref(),n=nightPref();return `<section class="card wide"><h2>Display</h2>
+  <div class="row" style="gap:12px;flex-wrap:wrap"><label class="grow">Text size <b class="num" id="zv">${p.z}%</b><br><input type="range" min="85" max="140" step="5" value="${p.z}" data-disp="z" style="width:100%" aria-label="Text size"></label>
+   <button role="switch" aria-checked="${!!p.hc}" class="${p.hc?"go":""}" data-act="hcToggle">High contrast: ${p.hc?"On":"Off"}</button></div>
+  <div class="row" style="gap:10px;margin-top:12px;flex-wrap:wrap"><span class="grow"><b>Night theme</b><br><span class="mute">From 10 PM until your day starts, switch to a darker theme on this device.</span></span>
+   <select data-disp="nk" aria-label="Night theme"${n.on?"":" disabled"}>${Object.entries(THEMES).filter(([,T])=>T.dark).map(([k,T])=>`<option value="${k}"${n.k===k?" selected":""}>${esc(T.name)}</option>`).join("")}</select><button role="switch" aria-checked="${n.on}" class="${n.on?"go":""}" data-act="nightToggle">${n.on?"On":"Off"}</button></div>
+  <p class="mute" style="font-size:13px;margin:10px 0 0">Keyboard: press <b>?</b> on a laptop to see shortcuts. These settings are just for this device.</p></section>`}
+document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.disp;if(k!=="z")return;const p=dispPref();p.z=+e.target.value;lsSet(".disp",p);dispApply();const v=document.getElementById("zv");if(v)v.textContent=p.z+"%"});
+document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.disp;if(k!=="nk")return;const p=nightPref();p.k=e.target.value;lsSet(".night",p);render()});
+
+/* ---------- keyboard shortcuts (laptop) ----------
+   Single keys when you're not typing: t Today · s Study · o To-do · k Calendar · d Duo · c Chat · g Gym · l Sleep ·
+   f focus screen · w +1 water · n new to-do · / search · ? this list. */
+const KEYS=[["t","Today","today"],["s","Study","study"],["o","To-do","todo"],["k","Calendar","calendar"],["d","Duo","duo"],["c","Chat","chat"],["g","Gym","gym"],["l","Sleep","sleep"],["f","Focus screen",()=>ACT.focus&&ACT.focus()],["w","+1 glass of water",()=>ACT.water()],["n","New to-do",()=>{goTo("todo");setTimeout(()=>document.querySelector('form[data-form="todo"] input[name="text"]')?.focus(),60)}],["/","Search",()=>srchOpen()],["?","Show shortcuts",()=>keysSheet()]];
+function goTo(k){if(peek)peek=null;tab=k;history.replaceState(null,"","#"+k);render();scrollTo(0,0)}
+function keysSheet(){document.getElementById("keysSheet")?.remove();const el=document.createElement("div");el.className="sheet";el.id="keysSheet";el.innerHTML=`<form><h2>Keyboard shortcuts</h2><div class="keys">${KEYS.map(([k,l])=>`<div><kbd>${esc(k)}</kbd><span>${esc(l)}</span></div>`).join("")}<div><kbd>Ctrl</kbd>+<kbd>K</kbd><span>Search</span></div><div><kbd>Esc</kbd><span>Close</span></div></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" data-x>Close</button></div></form>`;document.body.appendChild(el);el.addEventListener("click",e=>{if(e.target===el||e.target.closest("[data-x]"))el.remove()})}
+addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||!me||!rlOpen)return;const ae=document.activeElement;if(ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable))return;if(document.querySelector(".sheet,#wrap,#tourov,#srch")){if(e.key==="Escape")document.querySelector(".sheet:not(#srch)")?.remove();return}
+  if(document.getElementById("focus")&&e.key!=="?")return;const m=KEYS.find(x=>x[0]===e.key);if(!m)return;if(typeof m[2]==="string"){if(m[2]==="chat"&&chatOff())return;e.preventDefault();goTo(m[2])}else{e.preventDefault();m[2]()}});
+
+/* ---------- Home Screen shortcuts ----------
+   manifest.webmanifest lists shortcuts (long-press the app icon on Android): ?do=study | water | chat | search.
+   They're handled once the app has loaded. */
+function doParam(){const u=new URL(location.href),d=u.searchParams.get("do");if(!d)return;u.searchParams.delete("do");history.replaceState(null,"",u.pathname+(u.search?u.search:"")+(location.hash||""));
+  setTimeout(()=>{if(d==="water")ACT.water();else if(d==="study"){goTo("study");const r=recs().find(x=>x.score>0)||recs()[0];if(r&&!S.timer)studyStart(r.s.id)}else if(d==="chat"&&!chatOff())goTo("chat");else if(d==="search")srchOpen();else if(d==="todo")KEYS.find(k=>k[0]==="n")[2]()},300)}
+{const iv=setInterval(()=>{if(me&&!loading&&rlOpen){clearInterval(iv);try{doParam()}catch(e){}}},400);setTimeout(()=>clearInterval(iv),12e4)}
+
+/* ---------- sleep dial ----------
+   A 24-hour clock above the sleep form: drag the moon (bed) and the sun (wake). It stays in step with the two time boxes. */
+const sdA=m=>m/1440*Math.PI*2-Math.PI/2,sdXY=(m,r)=>[100+r*Math.cos(sdA(m)),100+r*Math.sin(sdA(m))],sdM=v=>{const[h,mm]=String(v||"0:0").split(":").map(Number);return (h*60+(mm||0))%1440},sdT=m=>pad(Math.floor(m/60)%24)+":"+pad(m%60);
+function sdDraw(el,bed,wake){const dur=((wake-bed)+1440)%1440||1440,[bx,by]=sdXY(bed,78),[wx,wy]=sdXY(wake,78),big=dur>720?1:0;
+  el.innerHTML=`<svg viewBox="0 0 200 200" role="group" aria-label="Sleep dial: bed ${sdT(bed)}, wake ${sdT(wake)}"><circle cx="100" cy="100" r="78" class="sdt"/>${[...Array(24)].map((_,h)=>{const[a,b]=sdXY(h*60,h%6?66:62),[c,d]=sdXY(h*60,70);return `<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" class="sdk"/>`}).join("")}
+   ${[["12a",0],["6a",360],["12p",720],["6p",1080]].map(([l,m])=>{const[x,y]=sdXY(m,52);return `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" class="sdl">${l}</text>`}).join("")}
+   <path d="M${bx.toFixed(1)} ${by.toFixed(1)} A78 78 0 ${big} 1 ${wx.toFixed(1)} ${wy.toFixed(1)}" class="sda"/>
+   <text x="100" y="98" class="sdh">${Math.floor(dur/60)}h ${pad(dur%60)}m</text><text x="100" y="116" class="sds">${sdT(bed)} → ${sdT(wake)}</text>
+   <g class="sdhand" data-h="bed" transform="translate(${bx.toFixed(1)} ${by.toFixed(1)})" tabindex="0" role="slider" aria-label="Bedtime" aria-valuetext="${sdT(bed)}"><circle r="13"/><text y="5">🌙</text></g>
+   <g class="sdhand" data-h="wake" transform="translate(${wx.toFixed(1)} ${wy.toFixed(1)})" tabindex="0" role="slider" aria-label="Wake time" aria-valuetext="${sdT(wake)}"><circle r="13"/><text y="5">☀️</text></g></svg>`}
+function sdInit(){const f=document.getElementById("sleepForm"),el=document.getElementById("sdial");if(!f||!el||el.dataset.on)return;el.dataset.on=1;
+  const get=()=>[sdM(f.bed.value),sdM(f.wake.value)],paint=()=>{const[b,w]=get();sdDraw(el,b,w)};paint();f.bed.addEventListener("input",paint);f.wake.addEventListener("input",paint);
+  let drag=null;const at=e=>{const r=el.querySelector("svg").getBoundingClientRect(),x=(e.clientX-r.left)/r.width*200-100,y=(e.clientY-r.top)/r.height*200-100;let a=Math.atan2(y,x)+Math.PI/2;if(a<0)a+=Math.PI*2;return Math.round(a/(Math.PI*2)*1440/5)*5%1440};
+  el.addEventListener("pointerdown",e=>{const h=e.target.closest(".sdhand");if(!h)return;drag=h.dataset.h;el.setPointerCapture(e.pointerId);e.preventDefault()});
+  el.addEventListener("pointermove",e=>{if(!drag)return;f[drag].value=sdT(at(e));paint()});
+  const up=()=>{drag=null};el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+  el.addEventListener("keydown",e=>{const h=e.target.closest&&e.target.closest(".sdhand");if(!h)return;const d=e.key==="ArrowRight"||e.key==="ArrowUp"?5:e.key==="ArrowLeft"||e.key==="ArrowDown"?-5:0;if(!d)return;e.preventDefault();const k=h.dataset.h;f[k].value=sdT((sdM(f[k].value)+d+1440)%1440);paint();el.querySelector(`[data-h="${k}"]`)?.focus()})}
+
+/* ---------- welcome tour + what's new ----------
+   New accounts get a 6-step tour that points at each part of the app. People who already use it see a one-time
+   "What's new" with the Dec 19 features. Both can be replayed from Settings → Help. */
+const TOUR=[["#tabs [data-tab=\"today\"]","Today","Your day as a game: main quest, side quests, the next test as a boss, and anything that needs you."],["#tabs [data-tab=\"study\"]","Study","Start a timer on a subject. The app ranks what to study first from your tests and due dates."],["#tabs [data-tab=\"todo\"]","To-do","Add homework with a due date. Link it to a Canvas assignment and study time on it scores points."],["#tabs [data-tab=\"duo\"]","Duo","You vs your duo: the weekly score, bets, study together, the bucket list and time capsule."],["#tabs [data-tab=\"chat\"]","Chat","Text, send voice notes or call your duo, all inside the app."],["#srchBtn","Search","Find anything fast. On a laptop just press /."]];
+const NEWS=[["🤝","Study together","Both studying at once = double XP. Invite from Duo.","duo"],["🎯","Test prep planner","Each test gets a study goal split across the days before it.","calendar"],["🎁","Week Wrapped","Your week as a story you can save. In Stats.","stats"],["🧋","Duo bets","Bet on who studies more. Duo tab → Bets.","duo"],["🃏","Flashcards","Cards that come back right when you're about to forget.","cards"],["🎧","Focus sounds","Rain, lo-fi, temple bells on the focus screen.","study"],["💬","Duo question","One question a day; answers unlock when you both reply.","today"],["🎤","Voice notes","Tap 🎤 in chat. Plus edit sent messages with ✎.","chat"],["💸","Money","Spending, budget and savings goals. Only you see it.","money"],["🔍","Search","Press / or tap 🔍 to find anything.","today"]];
+function newsSheet(){document.getElementById("newsSheet")?.remove();const el=document.createElement("div");el.className="sheet";el.id="newsSheet";
+  el.innerHTML=`<form><h2>What's new ✨</h2><p class="mute" style="margin:0 0 10px">40 new things landed. The highlights:</p><div class="news">${NEWS.map(([e,t,d,k])=>`<button type="button" data-nk="${k}"><span>${e}</span><b>${esc(t)}</b><small>${esc(d)}</small></button>`).join("")}</div><div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button type="button" data-tour>Take the tour</button><button type="button" class="go" data-x>Let's go</button></div></form>`;
+  document.body.appendChild(el);el.addEventListener("click",e=>{const b=e.target.closest("[data-nk]");if(b){el.remove();goTo(b.dataset.nk);return}if(e.target.closest("[data-tour]")){el.remove();tourStart();return}if(e.target===el||e.target.closest("[data-x]"))el.remove()})}
+function tourStart(i=0){document.getElementById("tourov")?.remove();if(lookQuest()&&matchMedia("(max-width:760px)").matches&&!ui.navMore&&i>0){}
+  const steps=TOUR.filter(([s])=>{const el=document.querySelector(s);return el&&el.getClientRects().length});if(!steps.length)return;i=Math.max(0,Math.min(i,steps.length-1));const [sel,t,d]=steps[i],tg=document.querySelector(sel);
+  tg.scrollIntoView({block:"nearest"});const r=tg.getBoundingClientRect(),ov=document.createElement("div");ov.id="tourov";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Tour");
+  const below=r.top<innerHeight/2,left=Math.max(12,Math.min(innerWidth-332,r.left));
+  ov.innerHTML=`<div class="tspot" style="left:${r.left-6}px;top:${r.top-6}px;width:${r.width+12}px;height:${r.height+12}px"></div><div class="tbox" style="left:${left}px;${below?`top:${r.bottom+14}px`:`bottom:${innerHeight-r.top+14}px`}"><small class="mute">${i+1} of ${steps.length}</small><h3>${esc(t)}</h3><p>${esc(d)}</p><div class="row" style="gap:8px;justify-content:flex-end">${i?`<button data-tg="${i-1}">Back</button>`:`<button data-tg="x">Skip</button>`}<button class="go" data-tg="${i+1<steps.length?i+1:"x"}">${i+1<steps.length?"Next":"Done"}</button></div></div>`;
+  document.body.appendChild(ov);ov.addEventListener("click",e=>{const b=e.target.closest("[data-tg]");if(!b)return;const v=b.dataset.tg;if(v==="x"){ov.remove();lsSet(".tour",1);return}tourStart(+v)});ov.querySelector(".tbox .go")?.focus()}
+function tourAuto(){if(!me||loading||!rlOpen||peek||document.querySelector(".sheet,#tourov,#wrap"))return false;const fresh=!S.subjects.length&&!S.time.length&&!S.sleep.length&&!S.todos.length;
+  if(fresh&&!lsGet(".tour",0)){lsSet(".tour",1);lsSet(".news","dec19");setTimeout(()=>tourStart(0),600);return true}
+  if(!fresh&&lsGet(".news","")!=="dec19"){lsSet(".news","dec19");setTimeout(newsSheet,600);return true}return true}
+{const iv=setInterval(()=>{try{if(tourAuto())clearInterval(iv)}catch(e){}},1500);setTimeout(()=>clearInterval(iv),3e5)}
+const helpCard=()=>`<section class="card"><h2>Help</h2><div class="row" style="gap:8px;flex-wrap:wrap"><button data-act="tourGo">Take the tour</button><button data-act="newsGo">What's new</button><button data-act="keysGo">Keyboard shortcuts</button></div></section>`;
+
+/* ---------- wiring ---------- */
+{const _se=V.settings;V.settings=()=>{const h=_se();return h.replace(/(<section class="card wide"><h2>Study focus<\/h2>)/,m=>dispCard()+m)+helpCard()}}
+{const _sl=V.sleep;V.sleep=()=>{const h=_sl();setTimeout(sdInit,0);return h.replace(/(<div class="row"><label class="grow">Went to bed)/,'<div class="sdial" id="sdial"></div>$1')}}
+Object.assign(ACT,{
+  hcToggle:()=>{const p=dispPref();p.hc=!p.hc;lsSet(".disp",p);dispApply();render()},
+  nightToggle:()=>{const p=nightPref();p.on=!p.on;lsSet(".night",p);render();toast(p.on?"Night theme on from 10 PM":"Night theme off")},
+  tourGo:()=>{goTo("today");setTimeout(()=>tourStart(0),200)},newsGo:()=>newsSheet(),keysGo:()=>keysSheet(),
+});
 document.addEventListener("submit",e=>{const fm=e.target.closest("[data-form]");if(!fm)return;e.preventDefault();if(peek&&fm.closest("main"))return;FORMS[fm.dataset.form](Object.fromEntries(new FormData(fm)))});
 
 render();
@@ -4192,7 +5020,7 @@ render();
       const wait=setTimeout(()=>{setSync("Can't reach sync yet, still trying");if(loading){loading=false;render()}},10000);
       const mine=await fdb.collection("people/"+me+"/parts").get();clearTimeout(wait);
       db=fdb;fdb.doc("people/"+me).set({name:S.nick||authUser?.displayName||"",photo:authUser?.photoURL||"",email:authUser?.email||""},{merge:true}).catch(()=>{});try{rlCheck()}catch(e){}
-      mine.docs.forEach(x=>{if(x.id!=="chat"&&x.id!=="call")written[x.id]=x.data().json});
+      mine.docs.forEach(x=>{if(x.id!=="chat"&&x.id!=="call"&&!x.id.startsWith("vn-"))written[x.id]=x.data().json});
       const R=assemble(mine.docs),ru=R?(R.updated||0):0,lu=S.updated||0;
       if(!R){if(lu)flush()}
       else if(lu>ru&&getBase()===ru){flush()}
@@ -4207,7 +5035,7 @@ render();
         const vcc=ps.docChanges().find(x=>x.doc.id==="call");if(vcc){try{vcMineDoc(vcc.type==="removed"?null:vcc.doc.data())}catch(e){}}
         if(ps.metadata&&ps.metadata.hasPendingWrites)return;
         const X=assemble(ps.docs);if(!X||saving||saveT||(X.updated||0)<=(S.updated||0))return;
-        ps.docs.forEach(x=>{if(x.id!=="chat"&&x.id!=="call")written[x.id]=x.data().json});S=X;setBase(X.updated);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();
+        ps.docs.forEach(x=>{if(x.id!=="chat"&&x.id!=="call"&&!x.id.startsWith("vn-"))written[x.id]=x.data().json});S=X;setBase(X.updated);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();
       },liveErr));
       offs.push(fdb.collection("people").onSnapshot(snap=>{
         pplIds.clear();snap.docs.forEach(p=>pplIds.add(p.id));if(!snap.metadata.fromCache&&!pplReady){pplReady=true;if(["today","reflect"].includes(tab))setTimeout(render,0)}
@@ -4215,7 +5043,7 @@ render();
         for(const w in movedTo)if(w!==me&&subs[w]){subs[w]();subs[w]=()=>{}}
         if(mv)render();
         snap.docs.forEach(p=>{if(movedTo[p.id]&&p.id!==me){if(!subs[p.id])subs[p.id]=()=>{};oldChat(p.id);return}const d=p.data()||{};if(d.name)names[p.id]=d.name;if(typeof d.email==="string"&&d.email.includes("@"))mails[p.id]=d.email.split("@")[0];try{presTake(p)}catch(e){}if(p.id===me||subs[p.id])return;
-          subs[p.id]=fdb.collection("people/"+p.id+"/parts").onSnapshot(ps=>{let ch=ps.docChanges();const vcc=ch.find(x=>x.doc.id==="call");if(vcc){try{vcPeerDoc(p.id,vcc.type==="removed"?null:vcc.doc.data())}catch(e){}ch=ch.filter(x=>x!==vcc);if(!ch.length&&buddies[p.id])return}const c=ch.find(x=>x.doc.id==="chat");if(c){try{chatIn(p.id,c.type==="removed"?null:c.doc)}catch(e){}if(ch.length===1&&buddies[p.id])return}else if(!CHAT[p.id])CHAT[p.id]={m:[],read:0};const X=assemble(ps.docs)||(ps.docs.length?fix(blank()):null);if(X){const fresh=!buddies[p.id];buddies[p.id]=X;takeDuoLogs();const lk=JSON.stringify(mgLock(X,p.id)),lkCh=lk!==(chatLockKey[p.id]||"null");chatLockKey[p.id]=lk;if(["today","duo"].includes(tab)||(fresh&&tab==="sleep")||(tab==="chat"&&!peek&&(fresh||lkCh))||(tab==="dharma"&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))))render()}},e=>{if(e&&e.code==="permission-denied")return;delete subs[p.id];liveErr(e)});
+          subs[p.id]=fdb.collection("people/"+p.id+"/parts").onSnapshot(ps=>{let ch=ps.docChanges();{const vn=ch.filter(x=>x.doc.id.startsWith("vn-"));if(vn.length){vn.forEach(x=>{if(x.type!=="removed")VNC[p.id+"/"+x.doc.id.slice(3)]=x.doc.data()});ch=ch.filter(x=>!x.doc.id.startsWith("vn-"));if(!ch.length&&buddies[p.id])return}}const vcc=ch.find(x=>x.doc.id==="call");if(vcc){try{vcPeerDoc(p.id,vcc.type==="removed"?null:vcc.doc.data())}catch(e){}ch=ch.filter(x=>x!==vcc);if(!ch.length&&buddies[p.id])return}const c=ch.find(x=>x.doc.id==="chat");if(c){try{chatIn(p.id,c.type==="removed"?null:c.doc)}catch(e){}if(ch.length===1&&buddies[p.id])return}else if(!CHAT[p.id])CHAT[p.id]={m:[],read:0};const X=assemble(ps.docs)||(ps.docs.length?fix(blank()):null);if(X){const fresh=!buddies[p.id];buddies[p.id]=X;takeDuoLogs();const lk=JSON.stringify(mgLock(X,p.id)),lkCh=lk!==(chatLockKey[p.id]||"null");chatLockKey[p.id]=lk;if(["today","duo"].includes(tab)||(fresh&&tab==="sleep")||(tab==="chat"&&!peek&&(fresh||lkCh))||(tab==="dharma"&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))))render()}},e=>{if(e&&e.code==="permission-denied")return;delete subs[p.id];liveErr(e)});
         });
         presPaint();
       },liveErr));
