@@ -2,7 +2,7 @@
    Run: node tests/smoke.mjs   (feature tests: node tests/run.mjs) */
 import { openApp, goTab, check } from "./harness.mjs";
 
-const TABS = ["today", "cards", "duo", "chat", "dharma", "study", "calendar", "todo", "food", "gym", "sleep", "time", "skills", "goals", "stats", "reflect", "grades", "college", "settings"];
+const TABS = ["today", "cards", "money", "duo", "chat", "dharma", "study", "calendar", "todo", "food", "gym", "sleep", "time", "skills", "goals", "stats", "reflect", "grades", "college", "settings"];
 const day = d => { const x = new Date(Date.now() - d * 864e5); return x.toISOString().slice(0, 10); };
 const sample = {
   subjects: [{ id: "s1", name: "Calculus", color: "#4f8cff" }, { id: "s2", name: "Chemistry", color: "#ff7a59" }],
