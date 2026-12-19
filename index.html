@@ -2643,15 +2643,25 @@ function callMenu(b){const ph=cleanPhone(buddies[b]&&buddies[b].phone),mt=meetLi
    with the same id: st:"ans" + answer sdp, or st:"dec". Either side hangs up with st:"end".
    ICE is gathered fully before the sdp is written (no trickle), so each side writes once per step.
    Voice goes straight between the two devices (Google STUN, no relay server). Rings only while the app is open. */
-const VC_ICE=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}],VC_RING_MS=45e3,VC_DEV=Math.random().toString(36).slice(2,10);
+const VC_RING_MS=45e3,VC_DEV=Math.random().toString(36).slice(2,10);
 let vc=null,vcSeen={},vcMine=null;
+/* 2026-12-19: STUN alone failed on Arjun's first real call ("couldn't connect"), so calls also get a relay (TURN).
+   Open Relay's static-auth server uses the standard TURN REST scheme: username "<expiry>:<name>", password = base64 HMAC-SHA1(secret, username).
+   Ports 80/443 + TLS on 443 get through most home, school and phone networks. The relay is only used when a direct path fails. */
+const VC_TURN={host:"staticauth.openrelay.metered.ca",secret:"openrelayprojectsecret"};
+async function vcIce(){const ice=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}];
+  try{const user=Math.floor(Date.now()/1e3+86400)+":duo",k=await crypto.subtle.importKey("raw",new TextEncoder().encode(VC_TURN.secret),{name:"HMAC",hash:"SHA-1"},false,["sign"]),
+    sig=new Uint8Array(await crypto.subtle.sign("HMAC",k,new TextEncoder().encode(user))),cred=btoa(String.fromCharCode(...sig)),h=VC_TURN.host;
+    ice.push({urls:["turn:"+h+":80","turn:"+h+":80?transport=tcp","turn:"+h+":443","turn:"+h+":443?transport=tcp","turns:"+h+":443?transport=tcp"],username:user,credential:cred})}catch(e){}
+  return ice}
+const vcTypes=sdp=>[...new Set((String(sdp).match(/ typ (host|srflx|prflx|relay)/g)||[]).map(x=>x.slice(5)))].join(",")||"none";
 const vcRef=()=>db.doc("people/"+me+"/parts/call");
 const vcOK=()=>!!(window.RTCPeerConnection&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
 function vcWrite(o){if(!db||!me)return Promise.resolve();return vcRef().set({json:"[]",at:Date.now(),dev:VC_DEV,...o}).catch(e=>{toast("Couldn't reach the call server. Check your connection.");throw e})}
-function vcGather(pc){return new Promise(r=>{if(pc.iceGatheringState==="complete")return r();const t=setTimeout(r,3500);pc.addEventListener("icegatheringstatechange",()=>{if(pc.iceGatheringState==="complete"){clearTimeout(t);r()}})})}
+function vcGather(pc){return new Promise(r=>{if(pc.iceGatheringState==="complete")return r();const t=setTimeout(r,6000);pc.addEventListener("icegatheringstatechange",()=>{if(pc.iceGatheringState==="complete"){clearTimeout(t);r()}})})}
 async function vcMic(){try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
   catch(e){toast(e&&e.name==="NotAllowedError"?"The app needs your microphone for calls. Allow it in the browser's site settings.":"Couldn't open your microphone.");return null}}
-function vcPeer(){const pc=new RTCPeerConnection({iceServers:VC_ICE});
+async function vcPeer(){const pc=new RTCPeerConnection({iceServers:await vcIce()});
   pc.ontrack=e=>{const a=document.getElementById("vcAudio");if(a){a.srcObject=e.streams[0]||new MediaStream([e.track]);a.play().catch(()=>{})}};
   pc.onconnectionstatechange=()=>{if(!vc||vc.pc!==pc)return;const s=pc.connectionState;
     if(s==="connected"){if(!vc.live){vc.live=Date.now();vcRingStop();vcPaint()}clearTimeout(vc.drop)}
@@ -2665,16 +2675,16 @@ async function vcCall(b){
   if(vc){toast("You're already in a call");return}if(!vcOK()){toast("This browser can't do voice calls.");return}if(!db||!me){toast("Still connecting, try again in a second");return}
   vc={id:uid(),peer:b,role:"out",st:"mic"};vcPaint();
   const ms=await vcMic();if(!ms||!vc||vc.st!=="mic"){if(ms)ms.getTracks().forEach(t=>t.stop());if(vc&&vc.st==="mic"){vc=null;vcPaint()}return}
-  const pc=vcPeer();vc.pc=pc;vc.ms=ms;vc.st="ring";ms.getTracks().forEach(t=>pc.addTrack(t,ms));vcPaint();vcRingStart(false);
+  const pc=await vcPeer();if(!vc||vc.st!=="mic"){pc.close();ms.getTracks().forEach(t=>t.stop());if(vc&&vc.st==="mic"){vc=null;vcPaint()}return}vc.pc=pc;vc.ms=ms;vc.st="ring";ms.getTracks().forEach(t=>pc.addTrack(t,ms));vcPaint();vcRingStart(false);
   try{await pc.setLocalDescription(await pc.createOffer());await vcGather(pc);if(!vc||vc.pc!==pc)return;
-    await vcWrite({id:vc.id,to:b,st:"ring",sdp:pc.localDescription.sdp})}catch(e){if(vc&&vc.pc===pc)vcEnd(false,"Couldn't start the call");return}
+    await vcWrite({id:vc.id,to:b,st:"ring",sdp:pc.localDescription.sdp,ct:vcTypes(pc.localDescription.sdp)})}catch(e){if(vc&&vc.pc===pc)vcEnd(false,"Couldn't start the call");return}
   vc.giveUp=setTimeout(()=>{if(vc&&vc.pc===pc&&!vc.live){chatSend("tried to call you 📞 (missed call)",{s:1});vcEnd(true,"No answer")}},VC_RING_MS);
   const d=vcSeen[b];if(d)vcPeerDoc(b,d)}
 async function vcAccept(){if(!vc||vc.role!=="in"||vc.st!=="inc")return;vc.st="mic";vcRingStop();vcPaint();const c=vc;
   const ms=await vcMic();if(vc!==c){if(ms)ms.getTracks().forEach(t=>t.stop());return}if(!ms){vcDecline();return}
-  const pc=vcPeer();c.pc=pc;c.ms=ms;c.st="conn";ms.getTracks().forEach(t=>pc.addTrack(t,ms));vcPaint();
+  const pc=await vcPeer();if(vc!==c){pc.close();ms.getTracks().forEach(t=>t.stop());return}c.pc=pc;c.ms=ms;c.st="conn";ms.getTracks().forEach(t=>pc.addTrack(t,ms));vcPaint();
   try{await pc.setRemoteDescription({type:"offer",sdp:c.offer});await pc.setLocalDescription(await pc.createAnswer());await vcGather(pc);if(vc!==c)return;
-    await vcWrite({id:c.id,to:c.peer,st:"ans",sdp:pc.localDescription.sdp})}catch(e){if(vc===c)vcEnd(true,"Couldn't connect the call")}}
+    await vcWrite({id:c.id,to:c.peer,st:"ans",sdp:pc.localDescription.sdp,ct:vcTypes(pc.localDescription.sdp)})}catch(e){if(vc===c)vcEnd(true,"Couldn't connect the call")}}
 function vcDecline(){if(!vc)return;const c=vc;vcWrite({id:c.id,to:c.peer,st:"dec"}).catch(()=>{});vcEnd(false,"")}
 function vcHang(){vcEnd(true,"Call ended")}
 function vcEnd(tell,msg){const c=vc;if(!c)return;vc=null;vcRingStop();clearTimeout(c.giveUp);clearTimeout(c.drop);clearInterval(c.tick);
@@ -2770,7 +2780,7 @@ function sndCard(){const N="Notification" in window,perm=N?Notification.permissi
   <p class="mute" style="font-size:13px">Study lock still wins: while chat is locked only Important messages ring. When the app is on its passcode screen, pop-ups say who wrote but not what. Phone on silent? The sound follows your phone's volume and ringer.</p>
   <div class="row"><button data-act="sndTest" data-id="msg">Test message sound</button><button data-act="sndTest" data-id="alert">Test alert sound</button>${osNotifyOn()?`<button data-act="osTest">Test pop-up</button>`:""}</div></section>`}
 V.settings=()=>`<section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&(S.theme||"ocean")===k)).join("")}${S.customTheme?themeTile("custom",customTheme(S.customTheme),!ui.themeDraft&&S.theme==="custom"):""}<button class="tile tm-new" data-act="tmOpen"><b>${S.customTheme?"Edit my theme":"Make your own"}</b><span style="display:flex;gap:4px">${["#f472b6","#facc15","#4ade80","#38bdf8","#a78bfa"].map(c=>`<i style="width:18px;height:18px;border-radius:50%;background:${c}"></i>`).join("")}</span><span class="mute" style="font-size:12px">Colour palette</span></button></div>${themeMaker()}</section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Name your duo sees <span class="mute">(blank = your Google name)</span><br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
-<p class="mute">App version: call-1 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
+<p class="mute">App version: call-2 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 ${sndCard()}<section class="card"><h2>Home page</h2><p class="mute" style="margin-top:-6px">A soft Krishna and lotus glow behind the dots on Today.</p><button data-act="heroK" aria-pressed="${S.heroKrishna!==false}">${S.heroKrishna===false?"Show Krishna on Today":"Hide Krishna on Today"}</button></section><section class="card"><h2>Chat</h2><p class="mute" style="margin-top:-6px">${chatOff()?"Chat is hidden: no tab, no popups, no unread count. Messages still arrive and wait for you.":"Hide the Chat tab, popups and unread count while you focus. Messages still arrive, and you'll see them all when you turn it back on."}</p><div class="row"><button class="${chatOff()?"go":""}" data-act="chatHide" aria-pressed="${chatOff()}">${chatOff()?"Show Chat again":"Hide Chat"}</button></div><p class="mute">Just for you. ${esc(chatWho())} can still text you.</p></section>${rlSettings()}
 <section class="card"><h2>Micro goals</h2><p class="mute" style="margin-top:-6px">When you start studying, the app picks one small goal from your assignment. Chat and its unread count stay hidden till you tick it off.</p><button class="${S.mgOn?"go":""}" data-act="mgToggle" aria-pressed="${!!S.mgOn}">${S.mgOn?"On · turn off":"Turn on"}</button>
  <details class="rules"><summary>When does it unlock?</summary><ol><li>You tick the goal off.</li><li>You hit <b>Unlock anyway</b>. ${esc(capW())} gets a message saying you did.</li><li>You pause, go on a break or stop the timer.</li><li>The focus block runs out (plus 10 minutes), and never more than 2 hours after you set the goal. So a session you forget to stop, or the app closing, can't keep it locked.</li></ol><p class="mute" style="font-size:13px">While it's locked you won't see chat or the unread count. The app suggests the goal from the assignment you're studying for; you can swap or edit it. If ${esc(capW())} tags a message <b>❗ Important</b> (or calls), that one message pops up on your study screen and sits pinned on the lock, but the rest of chat stays locked. They get ${IMP_MAX} Important tags per session.</p><p class="mute" style="font-size:13px">No goal, no lock. It never locks outside a study session. Just for you: ${esc(capW())} turns theirs on for themselves. Calls always work.</p></details></section>
