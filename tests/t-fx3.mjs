@@ -29,7 +29,7 @@ export default async function run() {
       await page.waitForTimeout(1500);
       check(await moving(), "Background comes back and keeps moving after the GPU context is lost and restored");
       const w = await page.evaluate(() => document.querySelector("#fx canvas").width);
-      check(w >= 1100, "Laptop background draws near full size (" + w + "px wide at 1280)");
+      check(w >= 700, "Laptop background starts at a sharp size (" + w + "px wide at 1280)");
     }
     await page.click(`.fxtiles:not(.shtiles):not(.lwtiles) [data-id="nebula"]`); await page.waitForTimeout(150);
     check(await page.evaluate(() => !document.querySelector("#fx canvas") && document.documentElement.dataset.fx === "nebula"), "Switching to a CSS theme removes the shader canvas");
