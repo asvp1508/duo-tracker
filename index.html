@@ -2982,16 +2982,25 @@ V.reflect=()=>{
    Reflect is never named as a tab. Instead seen.act="reflect" says you're on it right now, so your duo sees
    "Reflecting right now". Only that flag goes out: no text, no mood, no length, no day. The entries themselves
    stay in people/<uid>/private, which only you can read. */
-const PRES={},HB=45e3,STALE=150e3,IDLE=2*6e4,PEEK_ON=6e4;let presAt=0,presSent="",presT=null,lastAct=Date.now(),useAt=Date.now(),skew=0;const skewL=[],skewSeen=new Set();
+const PRES={},HB=45e3,STALE=100e3,IDLE=2*6e4,PEEK_ON=3e4;let presAt=0,presSent="",presT=null,lastAct=Date.now(),useAt=Date.now(),skew=0;const skewL=[],skewSeen=new Set();
 function presTab(){if(focusOn)return "Study focus";return tab==="reflect"?"":(TABS.find(t=>t[0]===tab)||[])[1]||""}
 const presAct=()=>!focusOn&&tab==="reflect"&&!peek&&rlOpen?"reflect":"";
-function presActive(){return document.visibilityState==="visible"&&Date.now()-lastAct<IDLE}
+/* Dec 20 "false online" fixes: the window must also have focus (a browser left visible on a second screen or
+   behind another app's window isn't use); a mouse "move" only counts if the pointer really moved, because Chrome
+   fires pointer events at a still mouse when the page under it changes (moving themes, re-renders); automatic chat
+   lines (missed call) don't count as use; a screen merely coming on counts 30s, not 1 min; and Online goes stale
+   after 100s, not 150s, when a phone sleeps before it can say it left.
+   Online writes now start their tab with ON_MARK (an invisible character). Versions before PR 52 still open in an
+   old tab count "on screen" as online forever and kept showing Online; they never send the mark, so their "on" is
+   read as "Last seen" instead. tab is overwritten by every version, so the mark can't be left behind by a merge. */
+const ON_MARK="\u200b";
+function presActive(){return document.visibilityState==="visible"&&document.hasFocus()&&Date.now()-lastAct<IDLE}
 function presWrite(force){
   if(!db||!me)return;const on=presActive(),t=on?presTab():"",act=on?presAct():"",sig=on+"|"+t+"|"+act;
   if(!on&&presSent.startsWith("false"))return;
   if(!force&&sig===presSent&&Date.now()-presAt<HB-3e3)return;
   presAt=Date.now();presSent=sig;
-  db.doc("people/"+me).set({seen:{on,tab:on?t:AGO_MARK,act,ago:presAgo(on),lt:firebase.firestore.FieldValue.delete(),at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).then(liveOk,()=>{});
+  db.doc("people/"+me).set({seen:{on,tab:on?ON_MARK+t:AGO_MARK,act,ago:presAgo(on),lt:firebase.firestore.FieldValue.delete(),at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).then(liveOk,()=>{});
 }
 /* seen.ago only counts when this same write set it. Writes merge into the seen map, so a device still running an
    older version (a phone or school laptop tab left open for days) overwrites on/tab/at but leaves the last ago behind,
@@ -3021,7 +3030,8 @@ function presTake(doc){
   if(doc.id===me){if(!doc.metadata.hasPendingWrites&&presAt&&Date.now()-presAt<2e4&&!skewSeen.has(presAt)){skewSeen.add(presAt);skewL.push(at-presAt);if(skewL.length>5)skewL.shift();skew=Math.min(...skewL)}return}
   // the real moment of use: the write's landing time minus how long before it you'd last used the app (seen.ago above)
   const ago=+x.ago;if(!x.on&&x.tab===AGO_MARK&&isFinite(ago)&&ago>0&&ago<864e5)at-=ago;
-  PRES[doc.id]={on:!!x.on,tab:x.tab===AGO_MARK?"":String(x.tab||""),act:x.act==="reflect"?"reflect":"",at};
+  const tb=String(x.tab||""),ok=!!x.on&&tb.startsWith(ON_MARK);
+  PRES[doc.id]={on:ok,tab:ok?tb.slice(ON_MARK.length):"",act:ok&&x.act==="reflect"?"reflect":"",at};
 }
 function presInfo(id){
   const x=PRES[id];if(!x)return null;const ago=Date.now()+skew-x.at;
@@ -3040,7 +3050,11 @@ setInterval(()=>{presWrite();presPaint();if(me&&!peek){const lk=!!myLock();if(lk
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){useAt=Date.now();lastAct=Math.max(lastAct,useAt-IDLE+PEEK_ON)}presWrite();chatMarkRead()});
 document.addEventListener("focusout",e=>{if(e.target.id==="chatIn")typingSend(false)});
 addEventListener("pagehide",()=>{if(db&&me){presSent="false|";db.doc("people/"+me).set({seen:{on:false,tab:AGO_MARK,act:"",ago:presAgo(false),lt:firebase.firestore.FieldValue.delete(),at:firebase.firestore.FieldValue.serverTimestamp()},...(typSent?{typing:firebase.firestore.FieldValue.delete()}:{})},{merge:true}).catch(()=>{})}});
-["pointerdown","keydown","wheel","touchstart","pointermove"].forEach(ev=>addEventListener(ev,()=>{const n=Date.now();if(ev==="pointermove"&&n-lastAct<5e3)return;const was=n-lastAct>=IDLE;lastAct=useAt=n;if(was)presWrite()},{passive:true,capture:true}));
+let ptrX=null,ptrY=null;
+["pointerdown","keydown","wheel","touchstart","pointermove"].forEach(ev=>addEventListener(ev,e=>{if(!e.isTrusted)return;const n=Date.now();
+  if(ev==="pointermove"){const mv=ptrX!==null&&Math.abs(e.screenX-ptrX)+Math.abs(e.screenY-ptrY)>=4;ptrX=e.screenX;ptrY=e.screenY;if(!mv||!document.hasFocus()||n-lastAct<5e3)return}
+  const was=n-lastAct>=IDLE;lastAct=useAt=n;if(was)presWrite()},{passive:true,capture:true}));
+addEventListener("blur",()=>presWrite());addEventListener("focus",()=>presWrite());
 /* ---------- chat: text your duo ----------
    Your messages live in your own doc people/<uid>/parts/chat {json:"[]", m:[{id,t,x}], read}, so the existing rules cover it
    (you write only your own, your duo can read it). The app merges both people's m into one conversation.
@@ -3109,7 +3123,7 @@ function chatMarkRead(){
 function chatSend(text,o){
   const pic=o&&o.pic;text=String(text).trim().slice(0,1000);if(!text&&!(o&&o.v)&&!pic)return false;
   if(!db||!me||!chatReady){toast("Chat is still connecting, try again in a second");return false}
-  presUse();
+  if(!(o&&o.s)||(navigator.userActivation&&navigator.userActivation.isActive))presUse();
   const msg={id:uid()+uid().slice(0,4),t:Date.now(),x:text,...(pic?{i:{w:pic.w,h:pic.h}}:{}),...(o&&o.u?{u:1}:{}),...(o&&o.v&&o.v.id?{v:{id:String(o.v.id).slice(0,40),d:Math.round(+o.v.d||0)}}:{}),...(o&&o.s?{s:1}:{}),...(o&&o.r&&o.r.id?{r:{id:String(o.r.id).slice(0,40),f:String(o.r.from||"").slice(0,128),x:String(o.r.x||"").slice(0,140)}}:{})},mine=CHAT[me]||(CHAT[me]={m:[],read:0});
   if(pic)return picSend(msg,pic);
   if(mine.server&&mine.m.length>=CHAT_MAX){mine.m=mine.m.concat(msg).slice(-(CHAT_MAX-200));chatRef().set({json:"[]",m:mine.m},{merge:true}).catch(chatFail)}
