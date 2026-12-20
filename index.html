@@ -1891,8 +1891,8 @@ function glMake(cv,src){const gl=cv.getContext("webgl",{antialias:false,alpha:fa
 function glDraw(G,t){const gl=G.gl,c=gl.canvas;gl.viewport(0,0,c.width,c.height);gl.uniform2f(G.uR,c.width,c.height);gl.uniform1f(G.uT,t);gl.drawArrays(gl.TRIANGLES,0,3)}
 function glStart(fx,L){const def=GLS[fx],cv=document.createElement("canvas");L.appendChild(cv);const G=glMake(cv,def.f);if(!G){cv.remove();L.style.background=def.bg;return}
   const coarse=matchMedia("(pointer:coarse)").matches,still=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  Object.assign(GLX,G,{cv,fx,scale:1,budget:coarse?220000:900000,last:0,avg:33,slow:0,fast:0});
-  const size=()=>{const w=innerWidth,h=innerHeight,s=Math.min(1,Math.sqrt(GLX.budget/(w*h)))*GLX.scale;cv.width=Math.max(32,Math.round(w*s));cv.height=Math.max(32,Math.round(h*s))};
+  Object.assign(GLX,G,{cv,fx,scale:1,budget:coarse?150000:380000,max:coarse?1.25:1.55,last:0,avg:33,slow:0,fast:0});
+  const size=()=>{const w=innerWidth,h=innerHeight,s=Math.min(1,Math.sqrt(GLX.budget/(w*h))*GLX.scale);cv.width=Math.max(32,Math.round(w*s));cv.height=Math.max(32,Math.round(h*s))};
   const now=()=>40+(performance.now()/1000)%2000;
   size();glDraw(G,now());cv.classList.add("on");L.style.background="";
   /* The browser can take the GPU context away (driver reset, sleep, too many 3D canvases). Show the gradient meanwhile and start again,
@@ -1905,10 +1905,10 @@ function glStart(fx,L){const def=GLS[fx],cv=document.createElement("canvas");L.a
   const frame=ts=>{GLX.raf=requestAnimationFrame(frame);if(document.hidden||document.getElementById("focus")){GLX.last=0;return}
     if(GLX.last&&ts-GLX.last<31)return;const dt=GLX.last?ts-GLX.last:33;GLX.last=ts;
     /* Slow-frame guard, only while the window is focused and frames come in steadily (a busy page or a throttled background window
-       says nothing about the GPU). Sustained slow frames draw fewer pixels, never below half size; fast frames climb back to full. */
+       says nothing about the GPU). Sustained slow frames draw fewer pixels, never below half size; fast frames climb back and keep sharpening, up to about 900k pixels on a laptop (starting there would bog down a weak chip). */
     if(document.hasFocus()&&dt<250){GLX.avg=GLX.avg*.95+dt*.05;
       if(GLX.avg>65){GLX.fast=0;if(++GLX.slow>90&&GLX.scale>.5){GLX.slow=0;GLX.avg=40;GLX.scale=Math.max(.5,GLX.scale*.8);size()}}
-      else if(GLX.avg<42){GLX.slow=0;if(++GLX.fast>150&&GLX.scale<1){GLX.fast=0;GLX.scale=Math.min(1,GLX.scale*1.25);size()}}}
+      else if(GLX.avg<42){GLX.slow=0;if(++GLX.fast>90&&GLX.scale<GLX.max){GLX.fast=0;GLX.scale=Math.min(GLX.max,GLX.scale*1.2);size()}}}
     glDraw(G,now())};
   GLX.raf=requestAnimationFrame(frame)}
 addEventListener("resize",()=>{clearTimeout(glStart.rt);glStart.rt=setTimeout(()=>GLX.resize&&GLX.resize(),150)});
