@@ -3241,8 +3241,10 @@ function presTake(doc){
   if(doc.id===me){if(!doc.metadata.hasPendingWrites&&presAt&&Date.now()-presAt<2e4&&!skewSeen.has(presAt)){skewSeen.add(presAt);skewL.push(at-presAt);if(skewL.length>5)skewL.shift();skew=Math.min(...skewL)}return}
   // the real moment of use: the write's landing time minus how long before it you'd last used the app (seen.ago above)
   const ago=+x.ago;if(!x.on&&x.tab===AGO_MARK&&isFinite(ago)&&ago>0&&ago<864e5)at-=ago;
-  const tb=String(x.tab||""),ok=!!x.on&&tb.startsWith(ON_MARK);
-  PRES[doc.id]={on:ok,tab:ok?tb.slice(ON_MARK.length):"",act:ok&&x.act==="reflect"?"reflect":"",at};
+  /* Trust "on" from current versions (ON_MARK) and from Dec 14-20 versions (PR 59+ send ago:0 with every "on").
+     Only versions from before PR 52 send neither, and those were the ones counting "on screen" as online. */
+  const tb=String(x.tab||""),ok=!!x.on&&(tb.startsWith(ON_MARK)||x.ago===0);
+  PRES[doc.id]={on:ok,tab:ok?tb.replace(ON_MARK,""):"",act:ok&&x.act==="reflect"?"reflect":"",at};
 }
 function presInfo(id){
   const x=PRES[id];if(!x)return null;const ago=Date.now()+skew-x.at;
@@ -3265,7 +3267,16 @@ let ptrX=null,ptrY=null;
 ["pointerdown","keydown","wheel","touchstart","pointermove"].forEach(ev=>addEventListener(ev,e=>{if(!e.isTrusted)return;const n=Date.now();
   if(ev==="pointermove"){const mv=ptrX!==null&&Math.abs(e.screenX-ptrX)+Math.abs(e.screenY-ptrY)>=4;ptrX=e.screenX;ptrY=e.screenY;if(!mv||!document.hasFocus()||n-lastAct<5e3)return}
   const was=n-lastAct>=IDLE;lastAct=useAt=n;if(was)presWrite()},{passive:true,capture:true}));
-addEventListener("blur",()=>presWrite());addEventListener("focus",()=>presWrite());
+addEventListener("blur",()=>presWrite());
+/* Pick up new versions by itself: when you come back after 5+ min away (the passcode is asked again then anyway),
+   ask the server whether the page changed and reload if it did and nothing is mid-way (typing, saving, a call, focus).
+   A HEAD request, so nothing is downloaded unless there's an update. Old tabs left open for days kept old bugs alive. */
+let verTag=null,verHid=0;
+const verNow=()=>fetch(location.pathname,{method:"HEAD",cache:"no-store"}).then(r=>r.ok?r.headers.get("etag")||r.headers.get("last-modified"):null,()=>null);
+setTimeout(()=>verNow().then(t=>{verTag=t}),8e3);
+document.addEventListener("visibilitychange",async()=>{if(document.hidden){verHid=Date.now();return}
+  if(!verTag||!verHid||Date.now()-verHid<RL_AWAY)return;verHid=0;const t=await verNow();
+  if(t&&t!==verTag&&!document.hidden&&liveSafe()&&!saving&&!vc)location.reload()});addEventListener("focus",()=>presWrite());
 /* ---------- chat: text your duo ----------
    Your messages live in your own doc people/<uid>/parts/chat {json:"[]", m:[{id,t,x}], read}, so the existing rules cover it
    (you write only your own, your duo can read it). The app merges both people's m into one conversation.
