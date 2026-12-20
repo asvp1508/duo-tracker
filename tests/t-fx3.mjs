@@ -19,6 +19,18 @@ export default async function run() {
       else check(r.fx === k && /gradient/.test(r.bg), k + " falls back to its gradient without WebGL");
     }
     if (gl) check(await page.evaluate(() => [...document.querySelectorAll(".shtiles [data-act=theme]")].every(b => /url\("?data:image\/jpeg/.test(b.style.backgroundImage))), "Settings tiles show a real frame of each shader");
+    if (gl) {
+      /* Keeps moving: after the Settings pictures are made, and after the browser takes the GPU context away and gives it back. */
+      const snap = () => page.evaluate(() => { const c = document.querySelector("#fx canvas"); if (!c) return "none"; const x = document.createElement("canvas"); x.width = 48; x.height = 30; const g = x.getContext("2d"); g.drawImage(c, 0, 0, 48, 30); return Array.from(g.getImageData(0, 0, 48, 30).data).join() });
+      const moving = async () => { const a = await snap(); await page.waitForTimeout(700); const b = await snap(); return a !== "none" && a !== b };
+      await page.click(`.shtiles [data-id="galaxy"]`); await page.waitForTimeout(1500);
+      check(await page.evaluate(() => document.querySelector("#fx canvas").getContext("webgl").isContextLost() === false) && await moving(), "Background is still live and moving after the Settings pictures are drawn");
+      await page.evaluate(() => { const g = document.querySelector("#fx canvas").getContext("webgl").getExtension("WEBGL_lose_context"); g.loseContext(); setTimeout(() => g.restoreContext(), 300) });
+      await page.waitForTimeout(1500);
+      check(await moving(), "Background comes back and keeps moving after the GPU context is lost and restored");
+      const w = await page.evaluate(() => document.querySelector("#fx canvas").width);
+      check(w >= 1100, "Laptop background draws near full size (" + w + "px wide at 1280)");
+    }
     await page.click(`.fxtiles:not(.shtiles):not(.lwtiles) [data-id="nebula"]`); await page.waitForTimeout(150);
     check(await page.evaluate(() => !document.querySelector("#fx canvas") && document.documentElement.dataset.fx === "nebula"), "Switching to a CSS theme removes the shader canvas");
     await page.click('.shufb[data-id="infinity"]'); await page.waitForTimeout(150);

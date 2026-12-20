@@ -1881,7 +1881,7 @@ c+=vec3(1.,.9,1.)*s*.75+vec3(1.)*pow(max(sin(T*1.3+h21(v.yz)*60.),0.),40.)*.6;c*
 return c*.9;}`}
 };
 const GLX={};
-function glStop(){if(GLX.raf)cancelAnimationFrame(GLX.raf);GLX.raf=0;if(GLX.gl&&!GLX.keep)try{GLX.gl.getExtension("WEBGL_lose_context")?.loseContext()}catch(e){}if(GLX.cv)GLX.cv.remove();for(const k in GLX)delete GLX[k]}
+function glStop(){if(GLX.raf)cancelAnimationFrame(GLX.raf);GLX.raf=0;clearTimeout(GLX.retry);if(GLX.gl&&!GLX.gl.isContextLost())try{GLX.gl.getExtension("WEBGL_lose_context")?.loseContext()}catch(e){}if(GLX.cv)GLX.cv.remove();for(const k in GLX)delete GLX[k]}
 function glMake(cv,src){const gl=cv.getContext("webgl",{antialias:false,alpha:false,depth:false,stencil:false,preserveDrawingBuffer:true,powerPreference:"low-power"});if(!gl)return null;
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn("shader",gl.getShaderInfoLog(o));return null}return o};
   const v=sh(gl.VERTEX_SHADER,"attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}"),f=sh(gl.FRAGMENT_SHADER,GLH+src);if(!v||!f)return null;
@@ -1889,19 +1889,26 @@ function glMake(cv,src){const gl=cv.getContext("webgl",{antialias:false,alpha:fa
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
   return {gl,uR:gl.getUniformLocation(pr,"R"),uT:gl.getUniformLocation(pr,"T")}}
 function glDraw(G,t){const gl=G.gl,c=gl.canvas;gl.viewport(0,0,c.width,c.height);gl.uniform2f(G.uR,c.width,c.height);gl.uniform1f(G.uT,t);gl.drawArrays(gl.TRIANGLES,0,3)}
-function glStart(fx,L){const def=GLS[fx],cv=document.createElement("canvas");L.appendChild(cv);const G=glMake(cv,def.f);if(!G){cv.remove();return}
+function glStart(fx,L){const def=GLS[fx],cv=document.createElement("canvas");L.appendChild(cv);const G=glMake(cv,def.f);if(!G){cv.remove();L.style.background=def.bg;return}
   const coarse=matchMedia("(pointer:coarse)").matches,still=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  Object.assign(GLX,G,{cv,fx,scale:1,budget:coarse?150000:380000,last:0,avg:33,slow:0,n:0});
+  Object.assign(GLX,G,{cv,fx,scale:1,budget:coarse?220000:900000,last:0,avg:33,slow:0,fast:0});
   const size=()=>{const w=innerWidth,h=innerHeight,s=Math.min(1,Math.sqrt(GLX.budget/(w*h)))*GLX.scale;cv.width=Math.max(32,Math.round(w*s));cv.height=Math.max(32,Math.round(h*s))};
   const now=()=>40+(performance.now()/1000)%2000;
   size();glDraw(G,now());cv.classList.add("on");L.style.background="";
-  cv.addEventListener("webglcontextlost",e=>{e.preventDefault();if(GLX.cv!==cv)return;GLX.keep=1;glStop();L.style.background=def.bg});
+  /* The browser can take the GPU context away (driver reset, sleep, too many 3D canvases). Show the gradient meanwhile and start again,
+     either when the browser hands it back or after a few seconds. */
+  const again=()=>{if(GLX.cv!==cv)return;const el=document.getElementById("fx");glStop();if(el&&document.documentElement.dataset.fx===fx)glStart(fx,el)};
+  cv.addEventListener("webglcontextlost",e=>{e.preventDefault();if(GLX.cv!==cv)return;cancelAnimationFrame(GLX.raf);GLX.raf=0;L.style.background=def.bg;cv.classList.remove("on");clearTimeout(GLX.retry);GLX.retry=setTimeout(again,3000)});
+  cv.addEventListener("webglcontextrestored",()=>{clearTimeout(GLX.retry);again()});
   GLX.resize=()=>{if(GLX.cv!==cv)return;size();if(!GLX.raf)glDraw(G,now())};
   if(still)return;
   const frame=ts=>{GLX.raf=requestAnimationFrame(frame);if(document.hidden||document.getElementById("focus")){GLX.last=0;return}
     if(GLX.last&&ts-GLX.last<31)return;const dt=GLX.last?ts-GLX.last:33;GLX.last=ts;
-    /* Slow-frame guard: if frames average over ~55 ms for a while, draw fewer pixels; below a fifth of the size, stop on a still frame. */
-    if(++GLX.n>15&&dt<400){GLX.avg=GLX.avg*.9+dt*.1;if(GLX.avg>55){if(++GLX.slow>12){GLX.slow=0;GLX.avg=33;GLX.scale*=.72;if(GLX.scale<.2){cancelAnimationFrame(GLX.raf);GLX.raf=0;GLX.frozen=1;return}size()}}else GLX.slow=Math.max(0,GLX.slow-1)}
+    /* Slow-frame guard, only while the window is focused and frames come in steadily (a busy page or a throttled background window
+       says nothing about the GPU). Sustained slow frames draw fewer pixels, never below half size; fast frames climb back to full. */
+    if(document.hasFocus()&&dt<250){GLX.avg=GLX.avg*.95+dt*.05;
+      if(GLX.avg>65){GLX.fast=0;if(++GLX.slow>90&&GLX.scale>.5){GLX.slow=0;GLX.avg=40;GLX.scale=Math.max(.5,GLX.scale*.8);size()}}
+      else if(GLX.avg<42){GLX.slow=0;if(++GLX.fast>150&&GLX.scale<1){GLX.fast=0;GLX.scale=Math.min(1,GLX.scale*1.25);size()}}}
     glDraw(G,now())};
   GLX.raf=requestAnimationFrame(frame)}
 addEventListener("resize",()=>{clearTimeout(glStart.rt);glStart.rt=setTimeout(()=>GLX.resize&&GLX.resize(),150)});
@@ -1910,7 +1917,9 @@ const GLTHUMB={};
 function glThumbs(){const tiles=[...document.querySelectorAll(".shtiles [data-act=theme]")];if(!tiles.length)return;
   const paint=()=>document.querySelectorAll(".shtiles [data-act=theme]").forEach(b=>{const u=GLTHUMB[b.dataset.id];if(u)b.style.backgroundImage=`linear-gradient(180deg,transparent 35%,rgba(0,0,0,.55)),url(${u})`,b.style.backgroundSize="cover",b.style.backgroundPosition="center"});
   paint();const todo=tiles.map(b=>b.dataset.id).filter(k=>GLS[k]&&!(k in GLTHUMB));if(!todo.length)return;
-  setTimeout(()=>{for(const k of todo){GLTHUMB[k]="";const cv=document.createElement("canvas");cv.width=320;cv.height=200;const G=glMake(cv,GLS[k].f);if(!G)break;glDraw(G,40+[...k].length*3.7);GLTHUMB[k]=cv.toDataURL("image/jpeg",.82);G.gl.getExtension("WEBGL_lose_context")?.loseContext();}paint()},60)}
+  /* One small canvas (one GPU context) for all ten pictures: making a context per picture used to push the live background's context out. */
+  setTimeout(()=>{const cv=document.createElement("canvas");cv.width=320;cv.height=200;let gl=null;for(const k of todo){GLTHUMB[k]="";const G=glMake(cv,GLS[k].f);if(!G)break;gl=G.gl;glDraw(G,40+[...k].length*3.7);GLTHUMB[k]=cv.toDataURL("image/jpeg",.82)}
+    try{gl&&gl.getExtension("WEBGL_lose_context")?.loseContext()}catch(e){}paint()},60)}
 for(const k in GLS)if(THEMES[k])THEMES[k].tile=GLS[k].bg;
 function applyTheme(k,cust){const T=themeOf(k,cust),r=document.documentElement.style;r.removeProperty("--grad");document.documentElement.classList.toggle("gold",!!(T.gold||T.metal));fxLayer(T.fx);for(const [n,v] of Object.entries(T))if(typeof v==="string"&&n!=="name"&&n!=="fx"&&n!=="tile"&&n!=="row"&&n!=="font")r.setProperty("--"+n,v);r.setProperty("color-scheme",T.dark?"dark":"light");document.querySelector('meta[name=theme-color]')?.setAttribute("content",T.bg);if(!cust)try{localStorage.setItem("duoTracker.theme",k);if(k==="custom"&&S&&S.customTheme)localStorage.setItem("duoTracker.themeCustom",JSON.stringify(S.customTheme))}catch(e){}}
 try{applyTheme(localStorage.getItem("duoTracker.theme")||"ocean")}catch(e){}
