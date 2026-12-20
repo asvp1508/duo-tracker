@@ -1125,6 +1125,62 @@ body.hc{--mute:color-mix(in srgb,var(--ink) 82%,var(--bg));--line:color-mix(in s
 }
 /* On touch screens the hidden reply/edit buttons used to keep their space and squeeze every bubble. Now they only take room once you tap a message. */
 @media (hover:none){.msg:not(.sel) .rbtn{display:none}}
+/* ---------- Visual upgrades (Dec 20): galaxy, celebrations, pond, living sky, motion ---------- */
+html.gx-on,html.gx-on body{overflow:hidden}
+#galaxy{position:fixed;inset:0;z-index:60;background:#02020a;color:#eef1ff;animation:gxIn .5s ease both}
+#galaxy canvas{position:absolute;inset:0;touch-action:none;cursor:grab}
+#galaxy canvas:active{cursor:grabbing}
+#galaxy .gx-top{position:absolute;left:0;right:0;top:0;display:flex;gap:16px;align-items:flex-start;padding:clamp(16px,3vw,30px);pointer-events:none;background:linear-gradient(#02020acc,transparent)}
+#galaxy .gx-top>div{max-width:520px}
+#galaxy .gx-top small,.gx-ban small,#celeb small,.pond-over small{font:800 11px Manrope,sans-serif;letter-spacing:.22em;color:#ffd36b}
+#galaxy h2{font-size:clamp(26px,4vw,42px);letter-spacing:-.03em;margin:4px 0 6px;background:linear-gradient(90deg,#fff,#ffd9a8 45%,#b9c6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#galaxy p{margin:0;color:#aab3d6;font-size:14px;line-height:1.45}
+#galaxy .gx-x{pointer-events:auto;margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;padding:0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:18px;backdrop-filter:blur(6px)}
+#galaxy .gx-n{position:absolute;left:0;top:0;text-align:center;pointer-events:none;opacity:0;white-space:nowrap}
+#galaxy .gx-n b{display:block;font-size:16px}#galaxy .gx-n span{font-size:12px;color:#aab3d6}
+#galaxy .gx-leg{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:12px;color:#c9d0ee;pointer-events:none;width:min(94vw,620px)}
+#galaxy .gx-leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle;background:var(--c);box-shadow:0 0 8px var(--c)}
+#galaxy .gx-leg i.gd{background:#fff;box-shadow:0 0 10px #ffe9b8,0 0 2px #fff}
+#galaxy .gx-hint{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:12px;color:#7d86ad;pointer-events:none}
+#galaxy .gx-tip{position:absolute;max-width:230px;padding:8px 11px;border-radius:10px;background:rgba(14,14,34,.9);border:1px solid rgba(255,255,255,.16);font-size:13px;pointer-events:none;backdrop-filter:blur(6px)}
+@keyframes gxIn{from{opacity:0}}
+.gx-ban{display:flex;align-items:center;gap:14px;background:radial-gradient(120% 140% at 85% 50%,#2a1b5c 0%,#0b0a24 55%,#05050f 100%);border-color:#2c2a5a;color:#eef1ff;position:relative;overflow:hidden}
+.gx-ban::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.2px 1.2px at 12% 30%,#fff,transparent),radial-gradient(1px 1px at 35% 70%,#cfd8ff,transparent),radial-gradient(1.4px 1.4px at 58% 22%,#ffe2b8,transparent),radial-gradient(1px 1px at 72% 80%,#fff,transparent),radial-gradient(1.6px 1.6px at 88% 40%,#fff,transparent),radial-gradient(1px 1px at 24% 88%,#fff,transparent);pointer-events:none}
+.gx-ban>*{position:relative}.gx-ban b{display:block;font-size:19px;margin:2px 0}.gx-ban .mute{color:#aab3d6}
+#celeb{position:fixed;inset:0;z-index:70;display:grid;place-items:center;cursor:pointer;animation:gxIn .4s ease both;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#celeb.out{opacity:0;transition:opacity .45s ease}
+#celeb canvas{position:absolute;inset:0;width:100%;height:100%}
+#celeb .cb-art{position:absolute;left:50%;top:6vh;width:min(92vw,980px);transform:translateX(-50%);display:flex;justify-content:center;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%);mix-blend-mode:screen;animation:cbRise 2.2s cubic-bezier(.2,.8,.2,1) both .25s}
+#celeb .cb-art img{max-width:100%;max-height:52vh;height:auto}
+#celeb .cb-txt{position:relative;margin-top:34vh;text-align:center;padding:0 22px;max-width:620px;animation:cbTxt .9s cubic-bezier(.2,.9,.2,1.15) both .55s}
+#celeb h2{font-size:clamp(40px,8vw,84px);line-height:1;letter-spacing:-.04em;margin:8px 0 10px;background:linear-gradient(100deg,#fff 0%,#ffe1a1 30%,#ffb36b 50%,#fff3d6 70%,#fff 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cbShine 3.2s linear infinite;filter:drop-shadow(0 4px 30px rgba(255,190,90,.45))}
+#celeb p{color:#e9e3ff;font-size:17px;margin:0 0 20px}
+#celeb.cb-goal small{color:#7cffc4}#celeb.cb-streak small{color:#ffb36b}
+#celeb button{min-width:160px;border-radius:99px;font-size:16px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+@keyframes cbRise{from{opacity:0;transform:translate(-50%,22vh)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes cbTxt{from{opacity:0;transform:translateY(26px) scale(.92)}}
+@keyframes cbShine{to{background-position:-220% 0}}
+.pond{position:relative;overflow:hidden;padding:0;min-height:clamp(250px,30vw,320px);background:#05070f;border-color:#1b2044}
+.pond canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pond-over{position:relative;z-index:1;padding:clamp(16px,2.6vw,26px);max-width:min(440px,60%);color:#eef1ff}
+.pond-over h2{font-size:clamp(18px,2.2vw,24px);margin:6px 0;line-height:1.2}.pond-over .mute{color:#aab3d6;font-size:13px}
+.pond-over .pond-gx{margin-top:6px;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.2);color:#fff;border-radius:99px;min-height:36px;font-size:13px;backdrop-filter:blur(4px)}
+#heroSky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;cursor:default;opacity:.92}
+.hero.sky{background:var(--bg)}
+.vx-xp{position:fixed;z-index:65;font:800 15px Manrope,sans-serif;color:var(--warn,#ffd36b);text-shadow:0 2px 12px rgba(0,0,0,.6);pointer-events:none;animation:vxXp 1.25s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes vxXp{0%{opacity:0;transform:translateY(6px) scale(.8)}20%{opacity:1;transform:translateY(-8px) scale(1.15)}100%{opacity:0;transform:translateY(-58px) scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes rise{from{opacity:0;transform:translate(var(--tdx,0px),14px) scale(.985)}to{opacity:1;transform:none}}
+ button{transition:transform .5s cubic-bezier(.34,1.8,.5,1),background-color .2s,border-color .2s,color .2s}
+ button:active{transform:scale(.94);transition-duration:.08s}
+ .vx-bump{display:inline-block;animation:vxBump .5s cubic-bezier(.34,1.8,.5,1)}
+ @keyframes vxBump{40%{transform:scale(1.18)}}
+ main.enter .q-bar i{transform-origin:left;animation:growX 1s cubic-bezier(.2,.8,.2,1) both .2s}
+ .vx-rv{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+ .vx-rv.vx-in{opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:reduce){#celeb .cb-art,#celeb .cb-txt,#celeb h2,#galaxy{animation:none!important}.vx-xp{display:none}}
+@media(max-width:700px){.gx-ban{flex-wrap:wrap}.gx-ban .go{width:100%}.pond-over{max-width:100%}.pond{min-height:470px}#celeb .cb-txt{margin-top:30vh}#galaxy .gx-leg{bottom:40px}}
 </style>
 </head>
 <body>
@@ -1757,8 +1813,8 @@ function gCard(){const n=gPending();return `<section class="card wide"><h2>Googl
 
 /* ---------- living hero ---------- */
 const HERO_DAYS=28;
-function heroItems(X){
-  const t=today(X),out=[],from=addDays(t,-HERO_DAYS+1),inR=d=>d>=from&&d<=t,di=d=>HERO_DAYS-1+daysUntil(d,X);
+function heroItems(X,N=HERO_DAYS){
+  const t=today(X),out=[],from=addDays(t,-N+1),inR=d=>d>=from&&d<=t,di=d=>N-1+daysUntil(d,X);
   X.time.filter(e=>e.cat==="Study").forEach(e=>{const d=dayOf(e.start,X);if(inR(d))out.push({cat:"study",day:di(d),w:Math.min(2.2,.7+entryMs(e)/36e5*.6),label:"Study · "+(subjOf(X,e.subjectId)?.name||"session")+" · "+fmtDur(entryMs(e))+" · "+niceDate(d)})});
   const g={};X.sets.forEach(x=>{if(inR(x.date))g[x.date]=(g[x.date]||0)+1});Object.entries(g).forEach(([d,n])=>out.push({cat:"gym",day:di(d),w:Math.min(2.2,.8+n*.12),label:"Gym · "+n+" sets · "+niceDate(d)}));
   movesOf(X).forEach(m=>{if(inR(m.date)&&MOVES[m.kind])out.push({cat:"gym",day:di(m.date),w:Math.min(2.2,.7+(+m.min||0)/60),label:MOVES[m.kind].l+" · "+(m.type?m.type+" · ":"")+(+m.min||0)+" min · "+niceDate(m.date)})});
@@ -5504,6 +5560,254 @@ render();
     }catch(e){loading=false;if(e&&e.code==="permission-denied"){denied=true;S=blank()}render();setSync(e&&e.code==="permission-denied"?"This Google account isn't allowed. Ask Arjun to add it.":"Saved on this device, sync failed")}
   });
 })();
+/* ---------- Visual upgrades (Dec 20): year galaxy, celebration moments, duo bond pond, living sky on Today, smoother motion.
+   Everything here is drawn from what's already logged. Device-only switches (localStorage): .sky (live sky, default on),
+   .celeb (celebrations, default on), .celebSeen (what this device already celebrated). Nothing new is stored in the cloud.
+   Reduced motion: no spinning, no falling petals, no rain; scenes draw one still frame. ---------- */
+const VX_CAT={study:"#ffd36b",gym:"#ff6b7d",sleep:"#9aa6ff",skill:"#5ff0b4",food:"#ffa25e",good:"#fff3d6",core:"#ffd9a8",dust:"#a9bbff",haze:"#c78bff"};
+const VX_LBL={study:"Study",gym:"Workout",sleep:"Sleep",skill:"Skills",food:"Food"};
+const vxWeak=()=>(navigator.hardwareConcurrency||4)<=2||matchMedia("(max-width:700px)").matches;
+const vxRGB=h=>{h=String(h||"").trim().replace("#","");if(h.length===3)h=h.split("").map(c=>c+c).join("");const n=parseInt(h.slice(0,6),16);return isNaN(n)?[255,255,255]:[n>>16&255,n>>8&255,n&255]};
+const vxA=(h,a)=>{const[r,g,b]=vxRGB(h);return `rgba(${r},${g},${b},${a})`};
+const vxMix=(h1,h2,k)=>{const a=vxRGB(h1),b=vxRGB(h2);return "#"+a.map((v,i)=>Math.round(v+(b[i]-v)*k).toString(16).padStart(2,"0")).join("")};
+const vxVar=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const vxRand=sd=>{let s=sd;return ()=>(s=(s*16807)%2147483647)/2147483647};
+const VX_SPR={};
+function vxSprite(col,sz=64){const k=col+sz;if(VX_SPR[k])return VX_SPR[k];const c=document.createElement("canvas");c.width=c.height=sz;const x=c.getContext("2d"),g=x.createRadialGradient(sz/2,sz/2,0,sz/2,sz/2,sz/2);
+  g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.1,vxA(col,1));g.addColorStop(.3,vxA(col,.32));g.addColorStop(.6,vxA(col,.08));g.addColorStop(1,vxA(col,0));x.fillStyle=g;x.fillRect(0,0,sz,sz);return VX_SPR[k]=c}
+function vxSpikes(){if(VX_SPR.spk)return VX_SPR.spk;const sz=128,c=document.createElement("canvas");c.width=c.height=sz;const x=c.getContext("2d");x.translate(sz/2,sz/2);
+  for(const [a,l] of [[0,1],[Math.PI/2,1],[Math.PI/4,.45],[-Math.PI/4,.45]]){x.save();x.rotate(a);const g=x.createLinearGradient(-sz/2*l,0,sz/2*l,0);g.addColorStop(0,"rgba(255,240,210,0)");g.addColorStop(.5,"rgba(255,248,232,.9)");g.addColorStop(1,"rgba(255,240,210,0)");x.fillStyle=g;x.fillRect(-sz/2*l,-.8,sz*l,1.6);x.restore()}
+  return VX_SPR.spk=c}
+
+/* ===== 1. Year galaxy: a full-screen 3D spiral of the last 12 months. Five arms, one per kind of log; the newest stars sit on the rim.
+   A day with 4+ kinds of logs becomes a bright white star with spikes. Your duo's galaxy spins beside yours. ===== */
+function gxBuild(X,sd,who,dustN){
+  const R=vxRand(sd),G=()=>(R()+R()+R()-1.5)/1.5,N=365,TW=3.3,ARM={study:0,skill:1,gym:2,food:3,sleep:4};
+  const pos=(arm,r,sp)=>{const a=arm*Math.PI*2/5+r*TW+G()*sp*(1.25-r*.45),rr=Math.max(.02,r*(1+G()*sp*.6));return [Math.cos(a)*rr,G()*.04*(1.35-r),Math.sin(a)*rr]};
+  const stars=[],dust=[],days={},cnt={study:0,gym:0,sleep:0,skill:0,food:0};let items=[];try{items=heroItems(X,N)}catch(e){}
+  for(const it of items){cnt[it.cat]=(cnt[it.cat]||0)+1;(days[it.day]=days[it.day]||new Set()).add(it.cat);const r=.16+.84*((it.day+R())/N),[x,y,z]=pos(ARM[it.cat]??R()*5,r,.12);stars.push({x,y,z,r,w:it.w,c:it.cat,label:(who?who+": ":"")+it.label})}
+  const good=Object.keys(days).filter(d=>days[d].size>=4);
+  for(const d of good){const r=.16+.84*((+d+.5)/N),[x,y,z]=pos(((R()*5)|0)+.5,r,.04);stars.push({x,y,z,r,w:2.8,c:"good",good:1,label:(who?who+": ":"")+"Great day · "+[...days[d]].map(k=>VX_LBL[k]).join(", ")+" · "+niceDate(addDays(today(X),+d-N+1))})}
+  const cols=["study","skill","gym","food","sleep"];
+  for(let i=0;i<dustN;i++){if(R()<.2){const r=Math.abs(G())*.2,a=R()*6.283;dust.push({x:Math.cos(a)*r,y:G()*.06*(1-r*2),z:Math.sin(a)*r,r:r*.5,w:.5+R()*.8,c:R()<.6?"core":"good",a:.5})}
+    else{const arm=(R()*5)|0,r=.06+Math.pow(R(),.75)*1.02,[x,y,z]=pos(arm+(R()-.5)*.25,r,.2);dust.push({x,y,z,r,w:.3+R()*.55,c:R()<.55?cols[arm]:"dust",a:.22+R()*.2})}}
+  for(let i=0;i<70;i++){const arm=(R()*5)|0,r=.1+R()*.95,[x,y,z]=pos(arm,r,.1);dust.push({x,y,z,r,w:5+R()*5,c:R()<.5?cols[arm]:R()<.5?"dust":"haze",a:.05+R()*.04})}
+  return {stars,dust,cnt,good:good.length,total:items.length}}
+let gxOpenNow=false;
+function galaxyOpen(){
+  if(gxOpenNow||!me)return;gxOpenNow=true;const weak=vxWeak(),dustN=weak?700:1700;
+  const ids=[me,...buddyIds().slice(0,1)],gals=ids.map((id,i)=>{const X=id===me?S:buddies[id];return {id,X,...gxBuild(X,7+i*101,i?firstName(id):"",dustN)}}).filter(g=>g.X);
+  const el=document.createElement("div");el.id="galaxy";el.setAttribute("role","dialog");el.setAttribute("aria-label","Your year as a galaxy");
+  el.innerHTML=`<canvas aria-hidden="true"></canvas><div class="gx-top"><div><small>YOUR YEAR</small><h2>The galaxy you built</h2><p>Every study session, workout, night of sleep, skill and meal from the last 12 months is a star. Newest stars are on the rim. White stars with spikes are your best days.</p></div><button class="gx-x" data-gx="close" aria-label="Close">✕</button></div>
+   <div class="gx-names">${gals.map((g,i)=>`<div class="gx-n" data-i="${i}"><b>${esc(g.id===me?"You":firstName(g.id))}</b><span>${g.total} stars · ${g.good} great day${g.good===1?"":"s"}</span></div>`).join("")}</div>
+   <div class="gx-leg">${Object.keys(VX_LBL).map(k=>`<span><i style="--c:${VX_CAT[k]}"></i>${VX_LBL[k]}</span>`).join("")}<span><i class="gd"></i>Great day</span></div>
+   <div class="gx-tip" hidden></div><div class="gx-hint">Drag to turn · scroll or pinch to zoom · tap a star</div>`;
+  document.body.appendChild(el);document.documentElement.classList.add("gx-on");
+  const cv=el.querySelector("canvas"),ctx=cv.getContext("2d"),tip=el.querySelector(".gx-tip"),names=[...el.querySelectorAll(".gx-n")];
+  let W=0,H=0,dpr=Math.min(weak?1.25:1.75,devicePixelRatio||1),bg=null,raf=0,yaw=.4,pitch=1.02,zoom=1,spin=0,t0=performance.now(),last=t0,hits=[],drag=null;const ptrs=new Map();
+  const size=()=>{W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";
+    bg=document.createElement("canvas");bg.width=Math.ceil(W/2);bg.height=Math.ceil(H/2);const b=bg.getContext("2d"),R=vxRand(99),w=bg.width,h=bg.height;
+    const g=b.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*.75);g.addColorStop(0,"#0c0a22");g.addColorStop(.55,"#05061a");g.addColorStop(1,"#010108");b.fillStyle=g;b.fillRect(0,0,w,h);
+    for(const [x,y,r,c] of [[.2,.3,.45,"#5b2a8a"],[.82,.72,.5,"#14507a"],[.6,.18,.35,"#7a2a55"],[.35,.85,.4,"#1d3f7a"]]){const n=b.createRadialGradient(w*x,h*y,0,w*x,h*y,Math.max(w,h)*r);n.addColorStop(0,vxA(c,.28));n.addColorStop(1,vxA(c,0));b.fillStyle=n;b.fillRect(0,0,w,h)}
+    for(let i=0;i<(w*h)/700;i++){b.globalAlpha=.15+R()*.6;b.fillStyle=R()<.15?"#ffe6c4":R()<.3?"#c4d4ff":"#fff";const s=R()<.06?1.2:.55;b.fillRect(R()*w,R()*h,s,s)}b.globalAlpha=1};
+  size();addEventListener("resize",size);
+  const close=()=>{cancelAnimationFrame(raf);removeEventListener("resize",size);removeEventListener("keydown",key);el.remove();document.documentElement.classList.remove("gx-on");gxOpenNow=false};
+  const key=e=>{if(e.key==="Escape")close()};addEventListener("keydown",key);
+  el.querySelector("[data-gx=close]").onclick=close;el.querySelector("[data-gx=close]").focus();
+  const ease=k=>1-Math.pow(1-Math.max(0,Math.min(1,k)),3);
+  function frame(now){
+    const dt=Math.max(0,Math.min(50,now-last));last=now;const t=Math.max(0,(now-t0)/1000),intro=reduce?1:t/2.6;
+    if(!reduce){spin+=dt*.00006;if(!drag)yaw+=dt*.000035}
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;ctx.drawImage(bg,0,0,W,H);
+    const two=gals.length>1,tall=H>W*1.15,base=two?(tall?Math.min(W*.4,H*.18):Math.min(W*.2,H*.33)):Math.min(W*.4,H*.38),D=3.4,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+    ctx.globalCompositeOperation="lighter";hits=[];
+    gals.forEach((g,gi)=>{const CX=two&&!tall?W*(gi?.73:.27):W/2,CY=two&&tall?H*(gi?.7:.38):H*.55,sn=Math.sin(spin+gi*1.7),cs=Math.cos(spin+gi*1.7),tl=two?(gi?-.22:.22):0,ct=Math.cos(tl),st=Math.sin(tl);
+      const P=(p)=>{const m=ease(intro*1.25-p.r*.55),x1=(p.x*cs-p.z*sn)*m,z1=(p.x*sn+p.z*cs)*m,y0=p.y*m,x2=x1*ct-y0*st,y2=x1*st+y0*ct;
+        const xc=x2*cy-z1*sy,zc=x2*sy+z1*cy,yc=y2*cp-zc*sp,zz=y2*sp+zc*cp,f=base*zoom*D/(D+zz);return [CX+xc*f,CY-yc*f,f,zz,m]};
+      for(const p of g.dust){const [X,Y,f,,m]=P(p);if(m<=0)continue;const s=p.w*f*.06;if(X<-s||X>W+s||Y<-s||Y>H+s)continue;ctx.globalAlpha=p.a*Math.min(1,m*1.4);ctx.drawImage(vxSprite(VX_CAT[p.c],32),X-s/2,Y-s/2,s,s)}
+      let my=CY;for(const p of g.stars){const [X,Y,f,zz,m]=P(p);if(m<=0)continue;if(Y>my&&Y<H)my=Y;const tw=reduce?1:.85+.15*Math.sin(t*2.2+p.x*40),s=(p.good?.11:.05+p.w*.03)*f*tw;ctx.globalAlpha=Math.min(1,m*1.3)*(.75+.25*(1-zz/2));
+        ctx.drawImage(vxSprite(VX_CAT[p.c]),X-s/2,Y-s/2,s,s);if(p.good){const k=s*1.5;ctx.globalAlpha*=.65;ctx.save();ctx.translate(X,Y);if(!reduce)ctx.rotate(t*.15);ctx.drawImage(vxSpikes(),-k/2,-k/2,k,k);ctx.restore()}
+        hits.push([X,Y,p])}
+      const c=P({x:0,y:0,z:0,r:0}),core=base*zoom*.55*Math.min(1,intro+.2);ctx.globalAlpha=.55;ctx.drawImage(vxSprite("#ffcf9a",64),c[0]-core/2,c[1]-core/2,core,core);
+      const n=names[gi];if(n){n.style.transform=`translate(${Math.round(c[0])}px,${Math.round(Math.min(H-(tall?160:120),my+12))}px) translateX(-50%)`;n.style.opacity=Math.min(1,intro)}});
+    if(!reduce)raf=requestAnimationFrame(frame)}
+  const kick=()=>{if(reduce){cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}};
+  cv.addEventListener("pointerdown",e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,moved:0,d:0}});
+  cv.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;const pr=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+    if(ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(drag.d)zoom=Math.max(.5,Math.min(3.2,zoom*d/drag.d));drag.d=d;drag.moved=99;kick();return}
+    if(!drag)return;const dx=e.clientX-pr[0],dy=e.clientY-pr[1];drag.moved+=Math.abs(dx)+Math.abs(dy);yaw+=dx*.006;pitch=Math.max(.15,Math.min(1.5,pitch+dy*.004));kick()});
+  const up=e=>{ptrs.delete(e.pointerId);if(drag&&drag.moved<6&&!ptrs.size){let best=null,bd=22*22;for(const [x,y,p] of hits){const d=(x-e.clientX)**2+(y-e.clientY)**2;if(d<bd){bd=d;best=[x,y,p]}}
+      if(best){tip.hidden=false;tip.textContent=best[2].label;tip.style.left=Math.min(W-240,Math.max(10,best[0]+14))+"px";tip.style.top=Math.max(10,best[1]-14)+"px"}else tip.hidden=true}
+    if(!ptrs.size)drag=null};
+  cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  cv.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.5,Math.min(3.2,zoom*Math.exp(-e.deltaY*.0012)));kick()},{passive:false});
+  raf=requestAnimationFrame(frame);
+}
+const gxBanner=()=>`<section class="card wide gx-ban"><div class="grow"><small>NEW · YOUR YEAR</small><b>Your year as a galaxy</b><span class="mute">Every session, workout, night and skill from the last 12 months as a star you can spin.${buddyIds().length?" "+esc(firstName(buddyIds()[0]))+"'s spins beside yours.":""}</span></div><button class="go" data-act="galaxy">✦ Open galaxy</button></section>`;
+
+/* ===== 2. Celebration moments: level up, a goal reached, a streak milestone. Full-screen rays, falling lotus petals, sparks,
+   and the person's own Krishna art rising (shown as is: same file, no filters). Only fires for things new on this device. ===== */
+const VX_MS=[3,7,14,21,30,50,75,100,150,200,365];
+function celebState(){const L=lvOf(xpTotal(S)).n,st=topStreak(S),g=(S.goals||[]).filter(x=>+x.target>0&&+x.cur>=+x.target).map(x=>x.id);return {lv:L,st,g}}
+function celebCheck(){
+  if(!me||peek||loading||!S.updated||lsGet(".celeb",1)===0)return;
+  if(document.querySelector("#celeb,#focus,#galaxy,.bday,#vcall.on"))return;
+  let now;try{now=celebState()}catch(e){return}const seen=lsGet(".celebSeen",null);
+  if(!seen){lsSet(".celebSeen",{...now,day:{}});return}
+  const day=seen.day||{},t=today();let ev=null;
+  if(now.lv>seen.lv)ev={k:"lv",n:now.lv};
+  else{const ng=now.g.find(id=>!(seen.g||[]).includes(id));if(ng)ev={k:"goal",g:S.goals.find(x=>x.id===ng)};
+    else{const ms=VX_MS.filter(m=>m>(seen.st||0)&&m<=now.st).pop();if(ms&&day["st"+ms]!==t)ev={k:"streak",n:ms}}}
+  if(ev&&ev.k==="streak")day["st"+ev.n]=t;
+  lsSet(".celebSeen",{lv:Math.max(now.lv,seen.lv||0),st:now.st,g:[...new Set([...(seen.g||[]).filter(id=>now.g.includes(id)||(S.goals||[]).some(x=>x.id===id)),...now.g])],day});
+  if(ev)setTimeout(()=>celebrate(ev),450)}
+function vxPetal(ctx,len,wid){ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(wid,-len*.25,wid*.85,-len*.78,0,-len);ctx.bezierCurveTo(-wid*.85,-len*.78,-wid,-len*.25,0,0);ctx.closePath()}
+function celebrate(ev){
+  if(document.getElementById("celeb"))return;const K=kartSet(),art=S.heroKrishna===false?null:K[K.length-1];
+  const T=ev.k==="lv"?{kick:"LEVEL UP",big:"Level "+ev.n,sub:(LVNAME(ev.n)!==LVNAME(ev.n-1)?"New rank: "+LVNAME(ev.n)+". ":LVNAME(ev.n)+" · ")+lvNeed(ev.n)+" XP to level "+(ev.n+1)+"."}
+    :ev.k==="goal"?{kick:"GOAL REACHED",big:ev.g?ev.g.title:"Goal reached",sub:ev.g?`${ev.g.cur}${ev.g.unit?" "+ev.g.unit:""} of ${ev.g.target}. You did what you said you would.`:""}
+    :{kick:"STREAK MILESTONE",big:ev.n+" days in a row",sub:ev.n>=30?"That's not a streak anymore. That's who you are.":ev.n>=14?"Two weeks and counting. Keep the fire going.":"Momentum is real. Don't break the chain."};
+  const el=document.createElement("div");el.id="celeb";el.className="cb-"+ev.k;el.setAttribute("role","dialog");el.setAttribute("aria-label",T.kick);
+  el.innerHTML=`<canvas aria-hidden="true"></canvas>${art?`<div class="cb-art" aria-hidden="true"><img src="${esc(art.src)}" alt=""></div>`:""}<div class="cb-txt"><small>${T.kick}</small><h2>${esc(T.big)}</h2><p>${esc(T.sub)}</p><button class="go" data-cb="x">Keep going</button></div>`;
+  document.body.appendChild(el);const cv=el.querySelector("canvas"),ctx=cv.getContext("2d"),weak=vxWeak(),R=Math.random;
+  const gold=ev.k==="goal"?"#7cffc4":ev.k==="streak"?"#ffb36b":"#ffd36b",acc=vxVar("--red")||"#ff7aa8";
+  let W=innerWidth,H=innerHeight,dpr=Math.min(1.5,devicePixelRatio||1),raf=0,t0=performance.now(),gone=false;cv.width=W*dpr;cv.height=H*dpr;
+  const petals=[...Array(weak?34:70)].map(()=>({x:R()*W,y:-R()*H*1.1,vy:.6+R()*1.3,sw:R()*6.28,fl:R()*6.28,vf:.02+R()*.05,s:8+R()*12,c:R()<.5?"#ffb3cf":R()<.5?"#ffd9a0":vxMix(acc,"#ffffff",.45)}));
+  const sparks=[...Array(weak?70:150)].map(()=>{const a=R()*6.283,v=4+R()*11;return {x:W/2,y:H*.42,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,l:1,c:R()<.5?gold:"#ffffff"}});
+  const close=()=>{if(gone)return;gone=true;cancelAnimationFrame(raf);el.classList.add("out");setTimeout(()=>el.remove(),450);removeEventListener("keydown",key)};
+  const key=e=>{if(e.key==="Escape"||e.key==="Enter")close()};addEventListener("keydown",key);el.addEventListener("click",close);setTimeout(close,9000);el.querySelector("[data-cb]").focus({preventScroll:true});
+  function frame(now){const t=Math.max(0,(now-t0)/1000);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+    const cx=W/2,cy=H*.42,fade=Math.min(1,t/.6);
+    ctx.fillStyle="rgba(4,3,14,"+(.95*fade)+")";ctx.fillRect(0,0,W,H);const v=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.6);v.addColorStop(0,vxA(gold,.3*fade));v.addColorStop(.35,vxA(gold,.08*fade));v.addColorStop(1,vxA(gold,0));ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(reduce?0:t*.12);ctx.globalCompositeOperation="lighter";const RL=Math.max(W,H);
+    for(let i=0;i<28;i++){ctx.rotate(Math.PI*2/28+(i%3)*.05);const g=ctx.createLinearGradient(0,0,RL*.8,0),a=(i%3===0?.14:.07)*fade;g.addColorStop(0,vxA(gold,a));g.addColorStop(.6,vxA(gold,a*.3));g.addColorStop(1,vxA(gold,0));ctx.fillStyle=g;const w=i%3===0?.06:.03;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(RL,-RL*w);ctx.lineTo(RL,RL*w);ctx.fill()}
+    ctx.restore();ctx.globalCompositeOperation="lighter";
+    if(!reduce){const ring=t*520;if(ring<RL&&t<1.2){ctx.strokeStyle=vxA(gold,Math.max(0,.45-t*.38));ctx.lineWidth=2+t*4;ctx.beginPath();ctx.arc(cx,cy,ring,0,7);ctx.stroke()}
+      for(const s of sparks){if(s.l<=0)continue;s.x+=s.vx;s.y+=s.vy;s.vy+=.16;s.vx*=.985;s.l-=.011;ctx.globalAlpha=Math.max(0,s.l);const sz=10*s.l+2;ctx.drawImage(vxSprite(s.c,32),s.x-sz/2,s.y-sz/2,sz,sz)}}
+    ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
+    for(const p of petals){if(!reduce){p.y+=p.vy;p.sw+=.02;p.fl+=p.vf;p.x+=Math.sin(p.sw)*.8;if(p.y>H+30){p.y=-30;p.x=R()*W}}
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.sin(p.sw)*.8);ctx.scale(Math.max(.15,Math.abs(Math.cos(p.fl))),1);const g=ctx.createLinearGradient(0,0,0,-p.s);g.addColorStop(0,vxMix(p.c,"#7a2850",.35));g.addColorStop(1,p.c);ctx.fillStyle=g;ctx.globalAlpha=.85*fade;vxPetal(ctx,p.s,p.s*.42);ctx.fill();ctx.restore()}
+    if(!reduce&&!gone)raf=requestAnimationFrame(frame)}
+  raf=requestAnimationFrame(frame)}
+
+/* ===== 3. Duo bond pond (Duo tab): two lotuses on a moonlit pond, one each. Bloom grows with your best streak and showing up today;
+   they lean in when you're both in today and droop a little when you've both missed today and yesterday. ===== */
+function bondOf(X){const it=(()=>{try{return heroItems(X,2)}catch(e){return []}})(),on=(()=>{try{return xpToday(X)>0}catch(e){return false}})()||it.some(i=>i.day===1),yd=it.some(i=>i.day===0),st=(()=>{try{return topStreak(X)}catch(e){return 0}})();
+  return {on,yd,st,bloom:Math.max(.12,Math.min(1,.18+Math.min(st,21)/21*.55+(on?.27:0))),droop:on?0:yd?.3:1}}
+function pondCard(){const id=buddyIds()[0];if(!id||!buddies[id])return "";const a=bondOf(S),b=bondOf(buddies[id]),bn=esc(firstName(id));
+  const cap=a.on&&b.on?"You're both in today. Your lotuses are leaning in.":a.on?`You showed up. ${bn}'s lotus is waiting on ${bn}.`:b.on?`${bn} is in today. Log anything and yours leans back.`:"Both lotuses are drooping a little. One small log each wakes them up.";
+  return `<section class="card wide pond"><canvas id="pondCv" aria-hidden="true"></canvas><div class="pond-over"><small>YOUR BOND</small><h2>${cap}</h2><p class="mute">Bloom grows with your best streak and with showing up today. Yours ${Math.round(a.bloom*100)}% · ${bn} ${Math.round(b.bloom*100)}%.</p><button class="pond-gx" data-act="galaxy">✦ Your year as a galaxy</button></div></section>`}
+let pondRAF=0;
+function startPond(){cancelAnimationFrame(pondRAF);const cv=document.getElementById("pondCv");if(!cv)return;const id=buddyIds()[0];if(!id||!buddies[id])return;
+  const box=cv.parentElement,ctx=cv.getContext("2d"),weak=vxWeak(),R=vxRand(23),A=bondOf(S),B=bondOf(buddies[id]),C={a:vxVar("--red")||"#ff7aa8",b:vxVar("--blue")||"#7cc4ff"};
+  const lean=A.on&&B.on?1:A.on||B.on?.35:0;let W=0,H=0,dpr=Math.min(1.5,devicePixelRatio||1),vis=true,lastF=0;
+  const stars=[...Array(70)].map(()=>({x:R(),y:R()*.36,s:R()*1.3+.3,p:R()*6.28}));
+  const flies=[...Array(weak?8:16)].map(()=>({x:R(),y:.35+R()*.45,p:R()*6.28,q:R()*6.28}));
+  const pads=[...Array(7)].map((_,i)=>({x:.04+R()*.92,y:.74+R()*.22,s:.5+R()*.6,r:R()*6.28}));
+  const size=()=>{W=box.clientWidth;H=box.clientHeight;cv.width=W*dpr;cv.height=H*dpr};const ro=new ResizeObserver(size);ro.observe(box);size();
+  const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting});io.observe(box);
+  let GA=1;function lotus(cx,cy,s,o,d,col,side,t,tilt){ctx.save();ctx.translate(cx,cy);ctx.rotate(tilt+d*.55*side+(reduce?0:Math.sin(t*.9+side)*.025));
+    const deep=vxMix(col,"#2a1630",.25+d*.35),tipc=vxMix(vxMix(col,"#ffffff",.6),"#6b6070",d*.5);
+    const halo=ctx.createRadialGradient(0,-s*.45,0,0,-s*.45,s*1.5);halo.addColorStop(0,vxA(col,.28*o*(1-d*.6)));halo.addColorStop(1,vxA(col,0));ctx.fillStyle=halo;ctx.fillRect(-s*1.6,-s*2,s*3.2,s*3);
+    const layers=[[9,1.12,.4,1.3,.75],[7,1,.38,.95,.88],[5,.86,.34,.55,1],[3,.7,.3,.2,1]],op=.15+.85*o;
+    for(const [n,len,wid,spread,lt] of layers){for(let j=0;j<n;j++){const k=n>1?(j/(n-1))*2-1:0,ord=[...Array(n).keys()].sort((p,q)=>Math.abs((q/(n-1))*2-1)-Math.abs((p/(n-1))*2-1))[j],kk=(ord/(n-1))*2-1;
+      ctx.save();ctx.rotate(kk*spread*op+(reduce?0:Math.sin(t*1.3+ord)*.015));const L=s*len*(.72+.28*o),g=ctx.createLinearGradient(0,0,0,-L);g.addColorStop(0,deep);g.addColorStop(.55,vxMix(col,tipc,.45));g.addColorStop(1,tipc);
+      ctx.fillStyle=g;ctx.globalAlpha=lt*GA;vxPetal(ctx,L,s*wid*(.6+.4*o));ctx.fill();ctx.globalAlpha=.35*lt*GA;ctx.strokeStyle=vxMix(tipc,"#ffffff",.5);ctx.lineWidth=.8;ctx.stroke();ctx.restore()}}
+    if(o>.45){const c=ctx.createRadialGradient(0,-s*.18,0,0,-s*.18,s*.22);c.addColorStop(0,"rgba(255,240,170,"+(o-.45)*1.6+")");c.addColorStop(1,"rgba(255,200,90,0)");ctx.globalAlpha=GA;ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,-s*.18,s*.22,0,7);ctx.fill()}
+    ctx.restore()}
+  const ov=box.querySelector(".pond-over"),geo=()=>{const nar=W<640,top=nar&&ov?ov.offsetHeight-10:0,h=H-top;return {nar,top,y0:top+h*(nar?.6:.7),s:Math.min(W*(nar?.17:.11),h*(nar?.3:.27)),xs:nar?[.3,.7]:[.56,.8]}};
+  function scene(t,refl){const G=geo(),y0=G.y0,s=G.s;
+    [[A,C.a,-1,G.xs[0]],[B,C.b,1,G.xs[1]]].forEach(([P,col,side,fx])=>{const bx=W*fx,tilt=-side*lean*.2,o=P.bloom*(1-P.droop*.35),s2=s*(.65+.35*P.bloom),sway=reduce?0:Math.sin(t*.7+side)*3;
+      const tx=bx+Math.sin(tilt)*s*.9+sway,ty=y0-s*(.95-P.droop*.25);
+      ctx.strokeStyle=vxMix("#3f7a52","#4a4a40",P.droop*.6);ctx.lineWidth=Math.max(2,s*.045);ctx.beginPath();ctx.moveTo(bx,y0+2);ctx.quadraticCurveTo(bx+sway*.3,y0-s*.4,tx,ty);ctx.stroke();
+      lotus(tx,ty,s2,o,P.droop,col,side,t,tilt*1.2);
+      if(!refl){ctx.globalAlpha=.85;ctx.fillStyle=vxVar("--ink")||"#eee";ctx.font="700 12px Manrope,sans-serif";ctx.textAlign="center";ctx.shadowColor="rgba(0,0,0,.8)";ctx.shadowBlur=6;ctx.fillText(side<0?"You":firstName(id),bx,y0+20);ctx.shadowBlur=0;ctx.globalAlpha=1}})}
+  function draw(t){ctx.setTransform(dpr,0,0,dpr,0,0);const G=geo(),y0=G.y0;
+    const sky=ctx.createLinearGradient(0,0,0,y0);sky.addColorStop(0,"#060a1e");sky.addColorStop(1,"#1a1c44");ctx.fillStyle=sky;ctx.fillRect(0,0,W,y0);
+    for(const s of stars){ctx.globalAlpha=.35+.45*(reduce?.6:.5+.5*Math.sin(t*1.7+s.p));ctx.fillStyle="#fff";ctx.fillRect(s.x*W,s.y*H,s.s,s.s)}ctx.globalAlpha=1;
+    const mx=W*(G.nar?.86:.93),my=G.nar?G.top+(y0-G.top)*.22:H*.16,mr=Math.min(W,H)*.06,mg=ctx.createRadialGradient(mx,my,mr*.6,mx,my,mr*5);mg.addColorStop(0,"rgba(255,240,215,.35)");mg.addColorStop(1,"rgba(255,240,215,0)");ctx.fillStyle=mg;ctx.fillRect(0,0,W,y0);
+    ctx.fillStyle="#fff4e0";ctx.beginPath();ctx.arc(mx,my,mr,0,7);ctx.fill();
+    ctx.fillStyle="#0a0c1c";ctx.beginPath();ctx.moveTo(0,y0);for(let x=0;x<=W;x+=W/24)ctx.lineTo(x,y0-H*.05-Math.abs(Math.sin(x*.013)*Math.cos(x*.007))*H*.09);ctx.lineTo(W,y0);ctx.fill();
+    const wt=ctx.createLinearGradient(0,y0,0,H);wt.addColorStop(0,"#151a3e");wt.addColorStop(1,"#05070f");ctx.fillStyle=wt;ctx.fillRect(0,y0,W,H-y0);
+    for(let i=0;i<14;i++){const yy=y0+6+i*i*.9*(H-y0)/190;ctx.globalAlpha=.25-i*.014;ctx.fillStyle="#fff0d0";const w=mr*(1.2+i*.25)*(reduce?1:1+.25*Math.sin(t*2+i));ctx.fillRect(mx-w/2+(reduce?0:Math.sin(t*1.3+i*.8)*4),yy,w,1.4)}ctx.globalAlpha=1;
+    ctx.save();ctx.beginPath();ctx.rect(0,y0,W,H-y0);ctx.clip();ctx.translate(0,y0*1.6);ctx.scale(1,-.6);ctx.globalAlpha=.12;GA=.12;scene(t,1);GA=1;ctx.restore();ctx.globalAlpha=1;
+    for(const p of pads){const px=p.x*W,py=p.y*H,r=Math.min(W,H)*.06*p.s;if(py<y0+r*.4||G.xs.some(x=>Math.abs(px-W*x)<r*1.8))continue;ctx.save();ctx.translate(px,py+(reduce?0:Math.sin(t+p.r)*1.2));ctx.scale(1,.34);ctx.fillStyle="#173a2c";ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r,p.r,p.r+5.8);ctx.closePath();ctx.fill();ctx.strokeStyle="rgba(120,200,150,.25)";ctx.stroke();ctx.restore()}
+    if(!reduce)for(const fx of G.xs){const k=(t*.35+fx)%1;ctx.strokeStyle="rgba(200,220,255,"+(.35*(1-k))+")";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(W*fx,y0+3,10+k*Math.min(W,H)*.22,(10+k*Math.min(W,H)*.22)*.22,0,0,7);ctx.stroke()}
+    scene(t,0);ctx.globalCompositeOperation="lighter";
+    for(const f of flies){const x=(f.x+(reduce?0:Math.sin(t*.21+f.p)*.05))*W,y=(f.y+(reduce?0:Math.sin(t*.33+f.q)*.04))*H,a=reduce?.6:.5+.5*Math.sin(t*2.4+f.p*3);ctx.globalAlpha=a;ctx.drawImage(vxSprite("#e8ff9a",32),x-9,y-9,18,18)}
+    ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1}
+  const loop=now=>{if(!cv.isConnected){ro.disconnect();io.disconnect();return}if(vis&&!document.hidden&&now-lastF>32){lastF=now;draw(now/1000)}pondRAF=requestAnimationFrame(loop)};
+  if(reduce){draw(1);return}pondRAF=requestAnimationFrame(loop)}
+
+/* ===== 4. Living sky behind the Today hero: follows the real sun (from the weather spot if you added one, else your time zone),
+   with dawn, golden hour, day, dusk and a starry night with the moon in its real phase. Weather adds clouds, rain, snow, fog or a storm. ===== */
+function vxSun(d,la,lo){const doy=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5),decl=-23.44*Math.cos(2*Math.PI/365*(doy+10))*Math.PI/180;
+  const lon=lo??-d.getTimezoneOffset()/4,lat=(la??40)*Math.PI/180,sol=d.getUTCHours()+d.getUTCMinutes()/60+lon/15,ha=((sol-12)*15)*Math.PI/180;
+  const el=Math.asin(Math.sin(lat)*Math.sin(decl)+Math.cos(lat)*Math.cos(decl)*Math.cos(ha))*180/Math.PI,hs=Math.acos(Math.max(-1,Math.min(1,-Math.tan(lat)*Math.tan(decl))));
+  const ph=((d.getTime()/864e5-10957.76)/29.530589)%1;return {el,ha:Math.atan2(Math.sin(ha),Math.cos(ha)),hs,ph:(ph+1)%1,lat}}
+const VX_SKY=[[-90,"#03050f","#070b1d"],[-14,"#050818","#121a3a"],[-7,"#0c1236","#3a2d62"],[-2,"#1a1d4c","#a8506a"],[2,"#26306a","#e9875a"],[8,"#1f417f","#d99a6a"],[18,"#163f7c","#3c76b4"],[90,"#123a74","#3a78bd"]];
+function vxSkyCol(e){let i=0;while(i<VX_SKY.length-2&&e>VX_SKY[i+1][0])i++;const [a,b]=[VX_SKY[i],VX_SKY[i+1]],k=Math.max(0,Math.min(1,(e-a[0])/(b[0]-a[0])));return [vxMix(a[1],b[1],k),vxMix(a[2],b[2],k)]}
+function vxWxKind(c){c=+c;if(c==null||isNaN(c))return {cl:1};if(c>=95)return {cl:3,rain:1,storm:1};if((c>=71&&c<=77)||c===85||c===86)return {cl:3,snow:1};if((c>=51&&c<=67)||(c>=80&&c<=82))return {cl:3,rain:1};if(c===45||c===48)return {cl:2,fog:1};return {cl:Math.min(3,c)}}
+let skyRAF=0;
+function startSky(){cancelAnimationFrame(skyRAF);const hero=document.getElementById("hero");if(!hero||lsGet(".sky",1)===0)return;
+  let cv=document.getElementById("heroSky");if(!cv){cv=document.createElement("canvas");cv.id="heroSky";cv.setAttribute("aria-hidden","true");hero.prepend(cv)}hero.classList.add("sky");
+  const ctx=cv.getContext("2d"),at=lsGet(".wx.at",null),wk=vxWxKind(WX?WX.code:(window.__SKYWX??null)),weak=vxWeak(),R=vxRand(41),bgc=vxVar("--bg")||"#061626";
+  let W=0,H=0,dpr=Math.min(1.5,devicePixelRatio||1),base=null,stamp=0,sun=null,vis=true,lastF=0,flash=0,nextBolt=4,shoot=null;
+  const stars=[...Array(weak?90:170)].map(()=>({x:R(),y:Math.pow(R(),1.4)*.85,s:R()<.08?1.6:.4+R()*.8,p:R()*6.28}));
+  const clouds=[...Array(wk.cl===3?9:wk.cl===2?5:wk.cl===1?2:0)].map((_,i)=>({x:R(),y:.05+R()*.4,s:.6+R()*.8,v:.004+R()*.006,puffs:[...Array(6)].map(()=>[(R()-.5)*1.6,(R()-.5)*.5,.35+R()*.45])}));
+  const drops=[...Array(wk.rain?(weak?70:140):wk.snow?(weak?50:100):0)].map(()=>({x:R(),y:R(),v:.6+R()*.6,p:R()*6.28}));
+  const size=()=>{W=hero.clientWidth;H=hero.clientHeight;cv.width=W*dpr;cv.height=H*dpr;stamp=0};const ro=new ResizeObserver(size);ro.observe(hero);size();
+  const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting});io.observe(hero);
+  function bake(){const d=new Date(window.__SKYAT||Date.now());sun=vxSun(d,at&&at.la,at&&at.lo);base=document.createElement("canvas");base.width=Math.ceil(W*dpr);base.height=Math.ceil(H*dpr);const b=base.getContext("2d");b.scale(dpr,dpr);
+    const e=sun.el,[top,hor]=vxSkyCol(e),dim=wk.cl===3?.45:wk.cl===2?.2:0,g=b.createLinearGradient(0,0,0,H);g.addColorStop(0,vxMix(top,"#1a1f2b",dim));g.addColorStop(1,vxMix(hor,"#2b303c",dim));b.fillStyle=g;b.fillRect(0,0,W,H);
+    const sx=W*(.5+.42*sun.ha/Math.max(.5,sun.hs)),sy=H*(.88-Math.max(-.3,e)/45*.8);sun.x=sx;sun.y=sy;
+    if(e>-8){const hz=b.createRadialGradient(sx,H,0,sx,H,W*.7),warm=e<10?"#ff9a62":"#9fd0ff";hz.addColorStop(0,vxA(warm,Math.max(0,.4-Math.abs(e)/40)*(1-dim)));hz.addColorStop(1,vxA(warm,0));b.fillStyle=hz;b.fillRect(0,0,W,H)}
+    if(e>-3){const r=Math.min(W,H)*.06,sc=e<6?"#ffb070":"#fff2d0",gl=b.createRadialGradient(sx,sy,0,sx,sy,r*7);gl.addColorStop(0,vxA(sc,.55*(1-dim)));gl.addColorStop(.25,vxA(sc,.18*(1-dim)));gl.addColorStop(1,vxA(sc,0));b.fillStyle=gl;b.fillRect(0,0,W,H);b.fillStyle=vxA(sc,1-dim*.8);b.beginPath();b.arc(sx,sy,r*.55,0,7);b.fill()}
+    else{const mha=sun.ha-sun.ph*2*Math.PI,mh=Math.atan2(Math.sin(mha),Math.cos(mha)),mel=Math.asin(Math.cos(sun.lat)*Math.cos(mh))*180/Math.PI;
+      if(mel>0){const mx=W*(.5+.42*mh/(Math.PI/2)),my=H*(.85-mel/60*.75),r=Math.min(W,H)*.045,gl=b.createRadialGradient(mx,my,0,mx,my,r*6);gl.addColorStop(0,"rgba(220,230,255,"+(.3*(1-dim))+")");gl.addColorStop(1,"rgba(220,230,255,0)");b.fillStyle=gl;b.fillRect(0,0,W,H);
+        b.save();b.fillStyle="#f4f1e6";b.globalAlpha=1-dim*.7;b.beginPath();b.arc(mx,my,r,0,7);b.fill();const ill=sun.ph<.5?1-sun.ph*2:(sun.ph-.5)*2;b.globalCompositeOperation="source-atop";b.fillStyle="rgba(10,14,40,.92)";b.beginPath();b.ellipse(mx+(sun.ph<.5?-1:1)*r*(1-ill)*1.05,my,r,r,0,0,7);b.fill();b.restore()}}
+    const sc=b.createLinearGradient(0,0,W,0);sc.addColorStop(0,vxA(bgc,.62));sc.addColorStop(.55,vxA(bgc,.18));sc.addColorStop(1,vxA(bgc,0));b.fillStyle=sc;b.fillRect(0,0,W,H);
+    const bt=b.createLinearGradient(0,H*.7,0,H);bt.addColorStop(0,vxA(bgc,0));bt.addColorStop(1,vxA(bgc,.5));b.fillStyle=bt;b.fillRect(0,0,W,H);stamp=Date.now()}
+  function cloud(c,t,night){const x=((c.x+(reduce?0:t*c.v*.02))%1.3-.15)*W,y=c.y*H,s=c.s*Math.min(W,H)*.22,col=wk.cl===3?(night?"#1c2030":"#4a5262"):(night?"#2a3150":"#c9d6ee");
+    for(const [px,py,r] of c.puffs){const g=ctx.createRadialGradient(x+px*s,y+py*s,0,x+px*s,y+py*s,r*s);g.addColorStop(0,vxA(col,night?.5:.42));g.addColorStop(1,vxA(col,0));ctx.fillStyle=g;ctx.fillRect(x+px*s-r*s,y+py*s-r*s,r*s*2,r*s*2)}}
+  function draw(t){if(!base||Date.now()-stamp>6e4)bake();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(base,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);const e=sun.el,night=e<-4,starA=Math.max(0,Math.min(1,(-e-4)/10))*(1-(wk.cl>=2?.75:0));
+    if(starA>0){ctx.fillStyle="#fff";for(const s of stars){ctx.globalAlpha=starA*(reduce?.7:.45+.55*Math.abs(Math.sin(t*.9+s.p)));ctx.fillRect(s.x*W,s.y*H,s.s,s.s)}
+      if(!reduce&&!weak&&starA>.6){if(!shoot&&R()<.0025)shoot={x:R()*W*.8+W*.2,y:R()*H*.35,k:0};if(shoot){shoot.k+=.025;const x=shoot.x-shoot.k*W*.3,y=shoot.y+shoot.k*H*.18,g=ctx.createLinearGradient(x,y,x+60,y-36);g.addColorStop(0,"rgba(255,255,255,"+(1-shoot.k)+")");g.addColorStop(1,"rgba(255,255,255,0)");ctx.globalAlpha=1;ctx.strokeStyle=g;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+60,y-36);ctx.stroke();if(shoot.k>=1)shoot=null}}}
+    ctx.globalAlpha=1;for(const c of clouds)cloud(c,t,night);
+    if(wk.fog){for(let i=0;i<3;i++){const y=H*(.55+i*.14)+(reduce?0:Math.sin(t*.2+i)*6),g=ctx.createLinearGradient(0,y-30,0,y+30);g.addColorStop(0,"rgba(190,200,215,0)");g.addColorStop(.5,"rgba(190,200,215,.16)");g.addColorStop(1,"rgba(190,200,215,0)");ctx.fillStyle=g;ctx.fillRect(0,y-30,W,60)}}
+    if(wk.rain&&!reduce){ctx.strokeStyle="rgba(180,200,235,.35)";ctx.lineWidth=1;ctx.beginPath();for(const d of drops){d.y+=.022*d.v;if(d.y>1){d.y=0;d.x=R()}const x=d.x*W-d.y*H*.12,y=d.y*H;ctx.moveTo(x,y);ctx.lineTo(x-3,y+12)}ctx.stroke()}
+    if(wk.snow&&!reduce){ctx.fillStyle="rgba(240,245,255,.75)";for(const d of drops){d.y+=.0035*d.v;d.p+=.02;if(d.y>1){d.y=0;d.x=R()}ctx.beginPath();ctx.arc(d.x*W+Math.sin(d.p)*8,d.y*H,1+d.v*1.2,0,7);ctx.fill()}}
+    if(wk.storm&&!reduce){if(t>nextBolt){flash=1;nextBolt=t+7+R()*9}if(flash>0){ctx.fillStyle="rgba(220,225,255,"+flash*.16+")";ctx.fillRect(0,0,W,H);flash-=.05}}}
+  const loop=now=>{if(!cv.isConnected){ro.disconnect();io.disconnect();return}if(vis&&!document.hidden&&now-lastF>(weak?48:32)){lastF=now;draw(now/1000)}skyRAF=requestAnimationFrame(loop)};
+  if(reduce){draw(1);return}skyRAF=requestAnimationFrame(loop)}
+
+/* ===== 5. Motion: tabs slide in from the side you tapped toward, hero numbers count from their old value, the XP bar glides,
+   "+N XP" floats up from a side quest you tick, and cards further down rise in as you scroll to them. ===== */
+let vxPrevTab=tab;
+function vxNums(){const m=document.getElementById("main");if(!m||tab!=="today")return null;return {chips:[...m.querySelectorAll(".hero .chip b")].map(b=>b.textContent),xp:(m.querySelector(".q-lv .num")||{}).textContent,bar:(m.querySelector(".q-lv .q-bar i")||{style:{}}).style.width}}
+function vxTween(el,from,to){if(reduce||!el||from===to)return;const fa=from.match(/-?\d+(\.\d+)?/g),ta=to.match(/-?\d+(\.\d+)?/g);if(!fa||!ta||fa.length!==ta.length)return;const t0=performance.now();
+  const step=now=>{const k=Math.min(1,(now-t0)/650),e=1-Math.pow(1-k,3);let i=0;el.textContent=to.replace(/-?\d+(\.\d+)?/g,n=>{const a=parseFloat(fa[i++]),v=a+(parseFloat(n)-a)*e,dp=(n.split(".")[1]||"").length;return dp?v.toFixed(dp):String(Math.round(v))});if(k<1)requestAnimationFrame(step);else el.textContent=to};requestAnimationFrame(step);el.classList.remove("vx-bump");void el.offsetWidth;el.classList.add("vx-bump")}
+function vxReveal(m){if(reduce||!("IntersectionObserver" in window))return;const cards=[...m.querySelectorAll(":scope>.card,:scope>section,.q-grid .card,.dash .card")].filter(c=>c.getBoundingClientRect().top>innerHeight+20);if(!cards.length)return;
+  const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("vx-in");io.unobserve(x.target)}}),{rootMargin:"0px 0px -6% 0px"});cards.forEach(c=>{c.classList.add("vx-rv");io.observe(c)})}
+{const _render=render;render=function(){
+  const before=vxNums(),from=TABS.findIndex(x=>x[0]===vxPrevTab),to=TABS.findIndex(x=>x[0]===tab),moved=vxPrevTab!==tab;
+  const m=document.getElementById("main");if(m&&moved)m.style.setProperty("--tdx",(reduce?0:(to>=from?28:-28))+"px");
+  _render.apply(this,arguments);vxPrevTab=tab;
+  if(!me||peek)return;
+  try{if(tab==="today"){startSky();if(before&&!moved){const after=vxNums(),bs=[...m.querySelectorAll(".hero .chip b")];before.chips.forEach((v,i)=>bs[i]&&vxTween(bs[i],v,after.chips[i]));vxTween(m.querySelector(".q-lv .num"),before.xp||"",after.xp||"");
+      const bar=m.querySelector(".q-lv .q-bar i");if(bar&&before.bar&&before.bar!==after.bar&&!reduce){bar.style.transition="none";bar.style.width=before.bar;void bar.offsetWidth;bar.style.transition="width .8s cubic-bezier(.2,.8,.2,1)";bar.style.width=after.bar}}}}catch(e){}
+  try{if(tab==="duo")startPond()}catch(e){}
+  if(moved&&m){try{vxReveal(m)}catch(e){}try{m.querySelectorAll(".hero .chip b,.q-lv .num,.mtop b").forEach(el=>{const txt=el.textContent;vxTween(el,txt.replace(/\d+(\.\d+)?/g,n=>n.includes(".")?(0).toFixed(n.split(".")[1].length):"0"),txt)})}catch(e){}}
+  clearTimeout(render.vx);render.vx=setTimeout(()=>{try{celebCheck()}catch(e){}},600)}}
+document.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest(".q-row[data-act]");if(!r||r.classList.contains("done")||reduce||peek)return;
+  const xp=(r.querySelector(".q-xp")||{}).textContent,rc=r.getBoundingClientRect(),act=r.dataset.act,id=r.dataset.id||"";if(!xp)return;
+  setTimeout(()=>{const n=document.querySelector(`.q-row[data-act="${act}"]${id?`[data-id="${CSS.escape(id)}"]`:""}`);if(n&&!n.classList.contains("done")&&act!=="water")return;
+    const f=document.createElement("div");f.className="vx-xp";f.textContent=xp;f.style.left=(rc.right-70)+"px";f.style.top=(rc.top+rc.height/2-12)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),1300)},30)},true);
+{const _st=V.stats;V.stats=()=>{const h=_st();return peek?h:gxBanner()+h}}
+{const _duo=V.duo;V.duo=()=>{const h=_duo();return peek||!buddyIds().length?h:pondCard()+h}}
+{const _set=V.settings;V.settings=()=>_set().replace(/(<section class="card"><h2>Home page<\/h2>[\s\S]*?)(<\/section>)/,(m,a,b)=>a+`<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><button data-act="skyTog" aria-pressed="${lsGet(".sky",1)!==0}">${lsGet(".sky",1)!==0?"Live sky on Today: on":"Live sky on Today: off"}</button><button data-act="celebTog" aria-pressed="${lsGet(".celeb",1)!==0}">${lsGet(".celeb",1)!==0?"Celebrations: on":"Celebrations: off"}</button><button data-act="celebTry">Preview a celebration</button></div><p class="mute" style="font-size:13px;margin:8px 0 0">The live sky follows the real sun and your weather (add weather on Today for rain, snow and clouds). Celebrations play when you level up, reach a goal or hit a streak milestone. Just this device.</p>`+b)}
+Object.assign(ACT,{galaxy:()=>galaxyOpen(),skyTog:()=>{lsSet(".sky",lsGet(".sky",1)===0?1:0);render()},celebTog:()=>{lsSet(".celeb",lsGet(".celeb",1)===0?1:0);render()},
+  celebTry:()=>{const L=lvOf(xpTotal(S)).n;celebrate({k:"lv",n:L})}});
 }
 </script>
 </body>
