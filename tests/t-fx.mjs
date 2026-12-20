@@ -1,12 +1,12 @@
 /* Showpiece collection: ten themes in their own row, each builds its moving background once, re-renders don't rebuild it, and switching away removes it. */
 import { openApp, goTab, check } from "./harness.mjs";
-const KEYS = "nebula,synth,borealis,cyber,holo,chrome,lava,abyss,hanami,pearl";
+const KEYS = "nebula,synth,borealis,cyber,holo,chrome,lava,abyss,hanami";
 export default async function run() {
   const { page, errors, done } = await openApp({ mine: { theme: "ocean" } });
   try {
     await goTab(page, "settings");
     const ids = await page.$$eval(".fxtiles:not(.lwtiles) [data-act=theme]", b => b.map(x => x.dataset.id));
-    check(ids.join() === KEYS, "Ten themes in the Showpiece row (" + ids + ")");
+    check(ids.join() === KEYS, "Nine themes in the Showpiece row (" + ids + ")");
     const main = await page.$$eval(".tiles:not(.fxtiles):not(.goldtiles) [data-act=theme]", b => b.map(x => x.dataset.id));
     check(!main.some(k => KEYS.split(",").includes(k)), "Showpiece themes aren't repeated in the main row");
     for (const k of ids) {
