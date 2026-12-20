@@ -5,7 +5,7 @@ export default async function run() {
   const { page, errors, done } = await openApp({ mine: { theme: "ocean" } });
   try {
     await goTab(page, "settings");
-    const ids = await page.$$eval(".fxtiles:not(.lwtiles) [data-act=theme]", b => b.map(x => x.dataset.id));
+    const ids = await page.$$eval(".fxtiles:not(.lwtiles):not(.shtiles) [data-act=theme]", b => b.map(x => x.dataset.id));
     check(ids.join() === KEYS, "Nine themes in the Showpiece row (" + ids + ")");
     const main = await page.$$eval(".tiles:not(.fxtiles):not(.goldtiles) [data-act=theme]", b => b.map(x => x.dataset.id));
     check(!main.some(k => KEYS.split(",").includes(k)), "Showpiece themes aren't repeated in the main row");

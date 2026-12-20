@@ -908,6 +908,8 @@ html[data-fx=frost] .card{box-shadow:inset 0 1px 0 #ffffff26,0 18px 40px -28px #
 .fx-mandala .m1{width:130vmin;height:130vmin;margin:-65vmin 0 0 -65vmin;opacity:.22;animation:fxspin 180s linear infinite;filter:drop-shadow(0 0 6px #f5c35a88)}
 .fx-mandala .m2{width:62vmin;height:62vmin;margin:-31vmin 0 0 -31vmin;opacity:.28;color:#e86a92;animation:fxspin 120s linear infinite reverse}
 @media(prefers-reduced-motion:reduce){#fx .ff,#fx .ln,#fx .col,#fx .flash,#fx .bolt,#fx .rain{display:none}}
+#fx.fx-gl canvas{inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}#fx.fx-gl canvas.on{opacity:1}
+.fxh.inf{background:linear-gradient(100deg,#ff9b3d,#ff8fc8 25%,#7aa0ff 50%,#2ad8d0 72%,#c58bff)!important;-webkit-background-clip:text!important;background-clip:text!important}
 .fxh.lw{background:linear-gradient(100deg,#8ecbff,#39ff7a 25%,#d9ff5c 45%,#ffad66 65%,#ffb547 80%,#e86a92)!important;-webkit-background-clip:text!important;background-clip:text!important}
 .shuf{margin:18px 0 4px;padding:14px 16px;border-radius:16px;border:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .shuf.on{border-style:solid;border-color:color-mix(in srgb,var(--red) 50%,var(--line));background:linear-gradient(100deg,color-mix(in srgb,var(--red) 10%,transparent),transparent 70%)}
@@ -1651,7 +1653,18 @@ const THEMES={
  dunes:{name:"Desert dusk",fx:"dunes",row:2,dark:1,bg:"#1b0f12",panel:"#26161a",panel2:"#2f1c20",line:"#4d2f33",ink:"#fff2e8",mute:"#d1ad9e",red:"#ffad66",blue:"#ff7b6b",g1:"#c2563a",hi:"#3a2125",core:"#40252a",track:"#2f1d21",sun1:"#ffe2b0",sun2:"#ff9a5a",hill:"#7a3b30",on:"#1f0a02",ok:"#9be3a8",warn:"#ffd27a",late:"#ff6b7a",grad:"linear-gradient(100deg,#c2563a,#ffad66 55%,#ffe2b0)",tile:"radial-gradient(ellipse 90% 40% at 30% 100%,#5a2a24 60%,transparent 61%),radial-gradient(ellipse 80% 35% at 85% 100%,#7a3b30 60%,transparent 61%),radial-gradient(circle at 70% 55%,#ffd59a 0 10%,transparent 11%),linear-gradient(#3a1a2e,#c2563a 70%,#ffad66)"},
  lamp:{name:"Lava lamp",fx:"lamp",row:2,dark:1,bg:"#160a26",panel:"#21123a",panel2:"#2a1747",line:"#45286e",ink:"#fff0f6",mute:"#c8a8d6",red:"#ff7a3d",blue:"#ff4fa3",g1:"#9b3fd1",hi:"#331b57",core:"#371d5e",track:"#2a1748",sun1:"#ffd0a8",sun2:"#ff7a3d",hill:"#5c2a8a",on:"#200800",ok:"#8ef0b0",warn:"#ffd166",late:"#ff5c7a",grad:"linear-gradient(100deg,#ff4fa3,#ff7a3d 55%,#ffd166)",tile:"radial-gradient(28% 22% at 30% 70%,#ff7a3d 98%,transparent),radial-gradient(18% 15% at 65% 35%,#ff4fa3 98%,transparent),radial-gradient(14% 11% at 75% 80%,#ff7a3d 98%,transparent),#160a26"},
  lanterns:{name:"Sky lanterns",fx:"lanterns",row:2,dark:1,bg:"#0b0920",panel:"#141133",panel2:"#1a1640",line:"#2f2a62",ink:"#fff5e8",mute:"#bdb3d6",red:"#ffb547",blue:"#ff7a59",g1:"#c2562a",hi:"#221d4d",core:"#252055",track:"#1d1946",sun1:"#ffe2a8",sun2:"#ffb547",hill:"#3d2f7a",on:"#1f1000",ok:"#8ef0b0",warn:"#ffd27a",late:"#ff6b8b",grad:"linear-gradient(100deg,#ff7a59,#ffb547 55%,#ffe2a8)",tile:"radial-gradient(5% 8% at 25% 40%,#ffb547 90%,transparent),radial-gradient(4% 6% at 60% 25%,#ffc46b 90%,transparent),radial-gradient(3% 5% at 80% 55%,#ff9a47 90%,transparent),radial-gradient(70% 40% at 50% 110%,#ff7a5966,transparent),#0b0920"},
- mandala:{name:"Golden mandala",fx:"mandala",row:2,metal:1,dark:1,bg:"#12071a",panel:"#1c0f27",panel2:"#241431",line:"#43284f",ink:"#fff4e2",mute:"#cbb29e",red:"#f5c35a",blue:"#e86a92",g1:"#a8721f",hi:"#2f1a3a",core:"#331c40",track:"#271630",sun1:"#ffe7a8",sun2:"#f5c35a",hill:"#5a2f5e",on:"#1c0f02",ok:"#8ee6a8",warn:"#ffb36b",late:"#ff6b8b",grad:"linear-gradient(120deg,#8f5f16 0%,#fbe3a0 24%,#d39a30 46%,#fff2c8 62%,#a8721f 82%,#8f5f16 100%)",tile:"repeating-conic-gradient(from 0deg at 50% 50%,#f5c35a55 0 6deg,transparent 6deg 15deg),radial-gradient(circle,#12071a 0 20%,transparent 21% 40%,#12071a 41%)"}
+ mandala:{name:"Golden mandala",fx:"mandala",row:2,metal:1,dark:1,bg:"#12071a",panel:"#1c0f27",panel2:"#241431",line:"#43284f",ink:"#fff4e2",mute:"#cbb29e",red:"#f5c35a",blue:"#e86a92",g1:"#a8721f",hi:"#2f1a3a",core:"#331c40",track:"#271630",sun1:"#ffe7a8",sun2:"#f5c35a",hill:"#5a2f5e",on:"#1c0f02",ok:"#8ee6a8",warn:"#ffb36b",late:"#ff6b8b",grad:"linear-gradient(120deg,#8f5f16 0%,#fbe3a0 24%,#d39a30 46%,#fff2c8 62%,#a8721f 82%,#8f5f16 100%)",tile:"repeating-conic-gradient(from 0deg at 50% 50%,#f5c35a55 0 6deg,transparent 6deg 15deg),radial-gradient(circle,#12071a 0 20%,transparent 21% 40%,#12071a 41%)"},
+/* Infinity collection (row:3): backgrounds drawn live by a WebGL shader (GLS), not CSS shapes. */
+ horizon:{name:"Event horizon",fx:"horizon",row:3,dark:1,bg:"#050302",panel:"#120c08",panel2:"#18100b",line:"#3a2716",ink:"#fff4e6",mute:"#c4a688",red:"#ff9b3d",blue:"#ffd28a",g1:"#b8501a",hi:"#261810",core:"#2c1b10",track:"#20150d",sun1:"#fff0d0",sun2:"#ff9b3d",hill:"#5a3216",on:"#1f0d00",ok:"#8fe0a0",warn:"#ffd28a",late:"#ff6b6b",grad:"linear-gradient(100deg,#b8501a,#ff9b3d 50%,#fff0d0)"},
+ galaxy:{name:"Spiral galaxy",fx:"galaxy",row:3,dark:1,bg:"#04030b",panel:"#0e0b1c",panel2:"#140f26",line:"#2c2450",ink:"#f6f2ff",mute:"#ada5cf",red:"#ff8fc8",blue:"#7aa0ff",g1:"#5a4fd0",hi:"#1c1740",core:"#201a48",track:"#181436",sun1:"#fff1d6",sun2:"#ff8fc8",hill:"#3a2f7a",on:"#1e0414",ok:"#7ff0c0",warn:"#ffd98a",late:"#ff6b8b",grad:"linear-gradient(100deg,#7aa0ff,#ff8fc8 55%,#fff1d6)"},
+ planet:{name:"Ringed giant",fx:"planet",row:3,dark:1,bg:"#030308",panel:"#0d0c14",panel2:"#13111c",line:"#2c2838",ink:"#fbf5ec",mute:"#b8ab9a",red:"#f2b872",blue:"#7fb2ff",g1:"#b0743c",hi:"#1d1a26",core:"#221d2a",track:"#18161f",sun1:"#fff0d6",sun2:"#f2b872",hill:"#3d3448",on:"#1c0f02",ok:"#8ee6a8",warn:"#ffd27a",late:"#ff7a7a",grad:"linear-gradient(100deg,#b0743c,#f2b872 50%,#fff0d6)"},
+ sea:{name:"Midnight sea",fx:"sea",row:3,dark:1,bg:"#02060f",panel:"#08121f",panel2:"#0c1828",line:"#1c3350",ink:"#eef4ff",mute:"#9fb1cc",red:"#cfe0ff",blue:"#7aa7ff",g1:"#2f5d9e",hi:"#10223a",core:"#132841",track:"#0f1f33",sun1:"#ffffff",sun2:"#cfe0ff",hill:"#1f4170",on:"#061020",ok:"#86e6b4",warn:"#ffd98a",late:"#ff8a9a",grad:"linear-gradient(100deg,#2f5d9e,#7aa7ff 50%,#eef4ff)"},
+ warp:{name:"Hyperspace",fx:"warp",row:3,dark:1,bg:"#03030c",panel:"#0c0c1e",panel2:"#121228",line:"#262a55",ink:"#f0f2ff",mute:"#a6abd6",red:"#8fa8ff",blue:"#d08cff",g1:"#4a4fd8",hi:"#191a40",core:"#1c1e48",track:"#15163a",sun1:"#ffffff",sun2:"#8fa8ff",hill:"#33368a",on:"#05061a",ok:"#7ff0c0",warn:"#ffd98a",late:"#ff7a9a",grad:"linear-gradient(100deg,#4a4fd8,#8fa8ff 50%,#d08cff)"},
+ rainglass:{name:"City rain",fx:"rainglass",row:3,dark:1,bg:"#04050a",panel:"#0d0f18",panel2:"#121520",line:"#282d40",ink:"#f4f1ec",mute:"#ada9b8",red:"#ffad5c",blue:"#ff5c7a",g1:"#b0603a",hi:"#1b1d2c",core:"#1e2032",track:"#171925",sun1:"#ffe6c2",sun2:"#ffad5c",hill:"#3a2f40",on:"#1e0e00",ok:"#86e6a8",warn:"#ffd27a",late:"#ff5c7a",grad:"linear-gradient(100deg,#ff5c7a,#ffad5c 50%,#ffe6c2)"},
+ ink:{name:"Ink bloom",fx:"ink",row:3,dark:1,bg:"#020405",panel:"#0a1214",panel2:"#0e181b",line:"#1f3438",ink:"#ecfbfb",mute:"#95b6b8",red:"#2ad8d0",blue:"#e04aa6",g1:"#138a86",hi:"#102a2c",core:"#123033",track:"#0e2124",sun1:"#d8fffb",sun2:"#2ad8d0",hill:"#1a4f50",on:"#00141a",ok:"#5ef0a8",warn:"#ffcf7a",late:"#ff6b8b",grad:"linear-gradient(100deg,#138a86,#2ad8d0 45%,#e04aa6)"},
+ silk:{name:"Velvet silk",fx:"silk",row:3,dark:1,bg:"#0d0207",panel:"#1a0a12",panel2:"#221019",line:"#45202f",ink:"#fff0f4",mute:"#cfa3b3",red:"#ff6f9b",blue:"#ffb3c7",g1:"#a3164a",hi:"#2e1020",core:"#331226",track:"#26101c",sun1:"#ffe0ea",sun2:"#ff6f9b",hill:"#5e1a38",on:"#22030f",ok:"#8ee6b0",warn:"#ffcf7a",late:"#ff6b6b",grad:"linear-gradient(100deg,#a3164a,#ff6f9b 55%,#ffd1dd)"},
+ geode:{name:"Amethyst geode",fx:"geode",row:3,dark:1,bg:"#07040d",panel:"#140c1f",panel2:"#1b1128",line:"#3a2556",ink:"#faf3ff",mute:"#bda9d4",red:"#c58bff",blue:"#f0c4ff",g1:"#7c3fc4",hi:"#24163a",core:"#291842",track:"#1e1230",sun1:"#fbefff",sun2:"#c58bff",hill:"#4b2a7a",on:"#14031f",ok:"#8ee6b0",warn:"#ffd27a",late:"#ff6b8b",grad:"linear-gradient(100deg,#7c3fc4,#c58bff 50%,#fbefff)"},
+ kaleido:{name:"Fractal bloom",fx:"kaleido",row:3,metal:1,dark:1,bg:"#07030c",panel:"#130a1c",panel2:"#1a0f26",line:"#382352",ink:"#fbf2ff",mute:"#bfa8d6",red:"#ffb35e",blue:"#c77dff",g1:"#8a3fd1",hi:"#26143a",core:"#2a1642",track:"#1f1130",sun1:"#ffe6c4",sun2:"#ffb35e",hill:"#4d2a80",on:"#1c0c00",ok:"#8ef0b8",warn:"#ffd36b",late:"#ff6b8b",grad:"linear-gradient(120deg,#8a5a1c 0%,#ffe2a6 24%,#c99236 46%,#fff0cc 62%,#a8721f 82%,#8a5a1c 100%)"},
 };
 /* Custom theme: you pick a background and two accents, the app works out every other colour (panels, lines, text, chart colours, warn/late). */
 const hx=h=>{h=String(h||"").replace("#","");return /^[0-9a-f]{6}$/i.test(h)?[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)):null};
@@ -1675,7 +1688,7 @@ function mandalaSvg(n,alt){let g="";const ring=(r,len,w,k)=>{for(let i=0;i<k;i++
    Random bits (stars, embers, petals) use a fixed seed so a re-render never reshuffles them. */
 function fxLayer(fx){const H=document.documentElement;if(!document.body){if(fx)document.addEventListener("DOMContentLoaded",()=>fxLayer(fx),{once:true});return}
   let L=document.getElementById("fx");if((H.dataset.fx||"")===(fx||"")&&(!fx||L))return;
-  H.classList.toggle("fx",!!fx);if(fx)H.dataset.fx=fx;else delete H.dataset.fx;
+  H.classList.toggle("fx",!!fx);if(fx)H.dataset.fx=fx;else delete H.dataset.fx;glStop();
   if(!fx){if(L)L.remove();return}
   if(!L){L=document.createElement("div");L.id="fx";L.setAttribute("aria-hidden","true");document.body.prepend(L)}
   let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,R=(a,b)=>a+(b-a)*rnd();
@@ -1700,7 +1713,149 @@ function fxLayer(fx){const H=document.documentElement;if(!document.body){if(fx)d
     lamp:()=>`<div class="goo">${many(10,"lb",i=>`left:${R(4,86).toFixed(0)}%;width:${R(60,180).toFixed(0)}px;height:${R(60,180).toFixed(0)}px;--d:${R(22,40).toFixed(1)}s;animation-delay:-${R(0,36).toFixed(1)}s`)}<b class="pool"></b><b class="cap"></b></div><b class="tint"></b>`,
     lanterns:()=>`<b class="horizon"></b>${sky(110)}`+many(24,"ln",()=>{const z=R(.4,1.2);return `left:${R(0,96).toFixed(1)}%;--z:${z.toFixed(2)};--d:${(34/z).toFixed(1)}s;--w:${R(-80,80).toFixed(0)}px;filter:blur(${z<.6?1.5:0}px);animation-delay:-${R(0,60).toFixed(1)}s`}),
     mandala:()=>`<b class="mglow"></b><b class="mand m1">${mandalaSvg(12,0)}</b><b class="mand m2">${mandalaSvg(18,1)}</b>`};
-  L.className="fx-"+fx;L.innerHTML=(M[fx]||(()=>""))()}
+  if(GLS[fx]){L.className="fx-gl fx-"+fx;L.innerHTML="";L.style.background=GLS[fx].bg;glStart(fx,L);return}
+  L.style.background="";L.className="fx-"+fx;L.innerHTML=(M[fx]||(()=>""))()}
+/* ---------- Infinity collection: real-time shader backgrounds (WebGL fragment shaders) ----------
+   One canvas inside #fx. It is drawn at a reduced resolution and stretched (the art is soft, so it looks the same) and capped at 30 fps.
+   Paused while the tab is hidden or the study focus screen is open. If frames come in slow it lowers the resolution step by step and,
+   as a last resort, freezes on a still frame. No WebGL: the CSS gradient in GLS[k].bg. Reduced motion: one still frame. */
+const GLH=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 R;uniform float T;vec2 E;
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+vec2 h22(vec2 p){float n=h21(p);return vec2(n,h21(p+n+17.3));}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+1.),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+vec3 stars(vec2 p){vec3 c=vec3(0);for(int i=0;i<2;i++){float s=i==0?14.:32.;vec2 g=p*s+float(i)*9.1,id=floor(g),f=fract(g)-.5;float h=h21(id);vec2 o=(h22(id+3.)-.5)*.6;float d=length(f-o);c+=mix(vec3(.75,.82,1.),vec3(1.,.85,.7),h21(id+1.))*smoothstep(.09,.0,d)*step(.86,h)*(.55+.45*sin(T*(1.+h*2.)+h*40.));}return c;}
+vec3 vor(vec2 x){vec2 n=floor(x),f=fract(x),mid=vec2(0);float a=8.,b=8.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(i,j),r=g+h22(n+g)-f;float d=dot(r,r);if(d<a){b=a;a=d;mid=n+g;}else if(d<b)b=d;}return vec3(sqrt(b)-sqrt(a),mid);}
+vec3 scene(vec2 p,vec2 q);
+void main(){E=.5*R/min(R.x,R.y);vec2 q=gl_FragCoord.xy/R,p=(gl_FragCoord.xy-.5*R)/min(R.x,R.y);vec3 c=scene(p,q);
+c*=1.-.4*pow(length(q-.5)*1.25,2.);c+=(h21(gl_FragCoord.xy+fract(T*7.))-.5)/160.;gl_FragColor=vec4(clamp(c,0.,1.),1.);}
+`;
+const GLS={
+silk:{bg:"radial-gradient(70% 60% at 30% 30%,#5e1a38,transparent),radial-gradient(60% 50% at 80% 80%,#a3164a66,transparent),#0d0207",f:`
+float sh(vec2 p,float t){p+=.35*vec2(sin(p.y*1.2+t),sin(p.x*1.0-t*.8));return .6*sin(p.x*1.7+p.y*.6+1.3*sin(p.y*1.4+t*.7))+.4*sin(p.y*2.6-p.x*.7+1.1*sin(p.x*1.8-t*.9))+.15*sin(p.x*4.1+p.y*3.3+t*.5);}
+vec3 scene(vec2 p,vec2 q){float t=T*.22;p=rot(.35)*p*3.;float e=.004,h=sh(p,t);
+vec2 g=vec2(sh(p+vec2(e,0),t)-h,sh(p+vec2(0,e),t)-h)/e;vec3 n=normalize(vec3(-g*.22,1.));
+vec3 L=normalize(vec3(-.25,.35,.9)),H=normalize(L+vec3(0,0,1));float d=max(dot(n,L),0.),s=pow(max(dot(n,H),0.),48.),f=pow(1.-n.z,1.2);
+vec3 c=mix(vec3(.03,.002,.014),vec3(.5,.06,.2),pow(d,7.));c+=vec3(.5,.12,.26)*f*.5;c+=vec3(1.,.72,.8)*s*.55;return c*(.6+.4*smoothstep(-1.,1.2,h));}`},
+horizon:{bg:"radial-gradient(circle at 50% 50%,#000 0 14%,#ffb36b 15%,#ff7a2a55 19%,transparent 30%),radial-gradient(60% 12% at 50% 50%,#ff9b3d88,transparent),#050302",f:`
+vec3 scene(vec2 p,vec2 q){p=rot(-.16)*p*1.15;float t=T*.5,rs=.16,r=length(p);
+vec2 sp=p-normalize(p)*rs*rs*1.6/max(r,.06);vec3 c=stars(sp)*.9+vec3(.07,.03,.08)*fbm(sp*3.+5.)*smoothstep(.2,.8,r);
+vec2 d=vec2(p.x,p.y/.24);float rd=length(d),w=.7/(rd*rd+.12),f1=fract(t/3.),f2=fract(t/3.+.5);vec2 d1=rot(w*f1*3.)*d,d2=rot(w*f2*3.+1.7)*d;
+/* Two copies of the swirl, each reset every few seconds and cross-faded, so the spin never winds the texture into fine rings. */
+float tx=mix(fbm(d1*4.+3.)*.75+.35*fbm(d1*12.),fbm(d2*4.+9.)*.75+.35*fbm(d2*12.+5.),abs(f1*2.-1.));float band=smoothstep(rs*1.3,rs*1.9,rd)*smoothstep(1.15,.4,rd);
+float dop=max(.25,1.-.7*d.x/max(rd,.001));vec3 hot=mix(vec3(1.,.36,.08),vec3(1.,.88,.66),smoothstep(.8,.25,rd)*tx);vec3 disk=hot*band*tx*tx*2.4*dop;
+float ar=r/rs;vec2 ap=rot(t*.7)*p;float tx2=fbm(ap*9.+1.)*.8+.3;float arc=smoothstep(1.,1.1,ar)*smoothstep(2.4,1.15,ar);
+c+=mix(vec3(1.,.4,.12),vec3(1.,.82,.58),.5)*arc*tx2*1.4*(.25+.75*smoothstep(-.4,.7,p.y/max(r,.001)));c+=vec3(1.,.78,.5)*exp(-pow((ar-1.05)*24.,2.))*1.1;
+float sd=smoothstep(rs*.97,rs*1.03,r);c*=sd;c+=disk*mix(sd,1.,smoothstep(.03,-.03,d.y));c+=vec3(.9,.32,.08)*.07/(1.+pow(max(r-rs,0.)*5.,2.));return c*.85;}`},
+sea:{bg:"radial-gradient(circle at 50% 22%,#e6eeff 0 3%,#cfe0ff55 4%,transparent 18%),linear-gradient(transparent 52%,#cfe0ff44 52.5%,transparent 70%),linear-gradient(#030814,#0a1426 50%,#02060f 52%,#050d1c)",f:`
+float W(vec2 x,float t){return .35*sin(dot(x,vec2(.8,.6))*1.1+t*1.3)+.25*sin(dot(x,vec2(-.7,.7))*1.7+t*1.7)+.12*sin(dot(x,vec2(.2,-1.))*3.1+t*2.3)+.06*sin(dot(x,vec2(.9,-.4))*5.3+t*2.9)+.22*fbm(x*1.4+vec2(t*.3,t*.2));}
+vec3 sky(vec3 d){vec3 md=normalize(vec3(0,.22,1));float h=max(d.y,0.),m=max(dot(d,md),0.);
+vec3 c=mix(vec3(.05,.08,.16),vec3(.006,.01,.03),pow(h,.45));c+=stars(d.xy/(d.z+.3)*1.3)*smoothstep(.02,.15,d.y)*.8;
+float cl=fbm(d.xz/(d.y+.12)*1.5+vec2(T*.01,0.));c=mix(c,vec3(.09,.11,.18)+vec3(.35,.38,.45)*pow(m,8.),smoothstep(.45,.85,cl)*smoothstep(.0,.2,d.y)*.7);
+c+=vec3(.9,.93,1.)*smoothstep(.99955,.9997,m)+vec3(.3,.38,.6)*pow(m,260.)*.7+vec3(.12,.17,.3)*pow(m,10.)*.35;return c;}
+vec3 scene(vec2 p,vec2 q){float t=T*.7;vec3 rd=normalize(vec3(p.x,p.y-.06,1.3));vec3 md=normalize(vec3(0,.22,1));if(rd.y>=-.002)return sky(rd);
+float dist=-1.4/rd.y;vec2 x=rd.xz*dist;float e=.03,h0=W(x,t),hx=W(x+vec2(e,0),t),hz=W(x+vec2(0,e),t),k=.4/(1.+dist*.06);
+vec3 n=normalize(vec3(-(hx-h0)/e*k,1.,-(hz-h0)/e*k));vec3 rf=reflect(rd,n);rf.y=abs(rf.y);float fr=.03+.97*pow(1.-max(dot(-rd,n),0.),5.);
+vec3 c=mix(vec3(.004,.014,.035),sky(rf),fr);float g=max(dot(rf,md),0.);c+=vec3(.9,.93,1.)*pow(g,700.)*2.5+vec3(.25,.3,.45)*pow(g,50.)*.3;
+return mix(c,vec3(.04,.065,.13),1.-exp(-dist*.02));}`},
+warp:{bg:"repeating-conic-gradient(from 0deg at 50% 50%,#8fa8ff33 0 2deg,transparent 2deg 9deg),radial-gradient(circle,#c7d2ff 0 3%,#4a4fd855 10%,transparent 45%),#03030c",f:`
+vec3 scene(vec2 p,vec2 q){float r=length(p),a=atan(p.y,p.x);vec3 c=vec3(0);float z0=.22/max(r,.001);
+for(int i=0;i<3;i++){float fi=float(i),N=48.+fi*40.,u=a/6.2832*N,id=floor(u),fu=fract(u)-.5,h=h21(vec2(id,fi*13.+1.));
+float z=z0*(.8+.4*h)+T*(.35+fi*.18)*(.6+h),seg=fract(z*.25+h*7.),len=.1+.22*h;float s=smoothstep(0.,.015,seg)*smoothstep(len,0.,seg);
+float w=smoothstep(.22,.0,abs(fu)/(1.+fi*.4));c+=mix(vec3(.45,.6,1.),vec3(.85,.5,1.),h)*s*w*step(.35,h21(vec2(id,fi+7.)))*(1.3-fi*.25);}
+c*=smoothstep(.03,.45,r);vec2 cs=vec2(cos(a),sin(a));float tx=fbm(cs*1.8+vec2(z0+T*.25,-z0*.5));
+c+=(vec3(.12,.05,.32)*tx+vec3(.03,.1,.28)*fbm(cs*3.-vec2(z0*.7+T*.2)))*smoothstep(.0,.5,r)*.7;c+=vec3(.55,.65,1.)*.008/(r*r+.03);return c;}`},
+galaxy:{bg:"radial-gradient(ellipse 18% 10% at 50% 50%,#fff1d6,#ffcf9a88 40%,transparent),conic-gradient(from 30deg at 50% 50%,#7aa0ff44,transparent 25%,#ff8fc844 50%,transparent 75%,#7aa0ff44),#04030b",f:`
+vec3 scene(vec2 p,vec2 q){vec3 c=stars(p*1.3)*.8;float t=T*.025;vec2 g=rot(-.45)*p;g.y/=.5;float r=length(g)+.001,a=atan(g.y,g.x),sp=a-log(r)*2.4+t;
+float arm=pow(.5+.5*cos(2.*sp),2.5);vec2 rp=rot(log(r)*2.4-t)*g;float tx=fbm(rp*5.+2.),dust=smoothstep(.45,.72,fbm(rp*9.+7.));
+vec3 ac=mix(vec3(.3,.45,1.),vec3(1.,.55,.78),smoothstep(.3,.7,tx));c+=ac*arm*tx*1.6*exp(-r*1.7)*(1.-.75*dust*arm);
+c+=vec3(1.,.4,.6)*smoothstep(.75,.95,vn(rp*24.))*arm*exp(-r*2.)*.9;c+=vec3(.9,.95,1.)*smoothstep(.8,1.,vn(rp*40.+3.))*arm*exp(-r*1.5)*.7;
+c+=vec3(1.,.82,.6)*(exp(-r*9.)*1.3+exp(-r*3.)*.25);c+=vec3(.12,.08,.25)*fbm(p*2.+9.)*.6;return c*.9;}`},
+ink:{bg:"radial-gradient(45% 40% at 30% 40%,#2ad8d066,transparent),radial-gradient(40% 35% at 70% 65%,#e04aa666,transparent),#020405",f:`
+vec3 scene(vec2 p,vec2 q){float t=T*.05;vec2 w=p*1.7;vec2 a=vec2(fbm(w+vec2(0,t)),fbm(w+vec2(5.2,1.3)+t*.7));
+vec2 b=vec2(fbm(w+3.*a+vec2(1.7,9.2)+t*.5),fbm(w+3.*a+vec2(8.3,2.8)-t*.4));float f=fbm(w+3.5*b);
+vec3 c=mix(vec3(.004,.01,.016),vec3(.0,.42,.46),clamp(f*f*2.4,0.,1.));c=mix(c,vec3(.75,.08,.48),clamp((b.x-b.y)*2.2+.15,0.,1.)*smoothstep(.3,.75,f)*.85);
+c=mix(c,vec3(1.,.78,.55),clamp(length(a)-.95,0.,1.)*.5*f);return c*smoothstep(.2,.8,f)*1.25;}`},
+kaleido:{bg:"repeating-conic-gradient(from 0deg at 50% 50%,#c77dff44 0 11.25deg,#ffa95e33 11.25deg 22.5deg),radial-gradient(circle,#07030c 0 8%,transparent 60%),#07030c",f:`
+vec3 scene(vec2 p,vec2 q){float t=T*.03,r=length(p);p=rot(t*.6)*p;float n=8.,a=atan(p.y,p.x);a=mod(a,6.2832/n);a=abs(a-3.1416/n);p=vec2(cos(a),sin(a))*r;
+vec2 z=p*.9;float tr=1e3,tr2=1e3,acc=0.;vec2 k=vec2(.86+.07*sin(t*2.1),.62+.06*cos(t*1.7));
+for(int i=0;i<9;i++){z=abs(z)/clamp(dot(z,z),.06,8.)-k;tr=min(tr,abs(z.x*z.y));tr2=min(tr2,length(z-vec2(.25,.1)));acc+=exp(-length(z)*3.);}
+float ph=fract(tr2*.8+t*1.5);vec3 col=mix(mix(vec3(.42,.12,.8),vec3(1.,.42,.55),smoothstep(.0,.5,ph)),vec3(1.,.75,.35),smoothstep(.5,1.,ph));vec3 c=col*exp(-tr*140.)*1.2+vec3(1.,.72,.42)*exp(-tr2*40.)*.15+vec3(.25,.1,.45)*acc*.03;
+return c*smoothstep(1.6,.1,r)*smoothstep(.04,.38,r)*.6+vec3(.55,.3,.9)*.18*exp(-r*7.);}`},
+rainglass:{bg:"radial-gradient(circle at 20% 70%,#ffad5c88 0 5%,transparent 6%),radial-gradient(circle at 55% 80%,#ff5c7a77 0 7%,transparent 8%),radial-gradient(circle at 80% 65%,#5cb4ff66 0 5%,transparent 6%),radial-gradient(circle at 38% 58%,#ffe6c255 0 4%,transparent 5%),linear-gradient(#04050a,#140c12)",f:`
+vec3 bk(vec2 u){vec3 c=mix(vec3(.015,.02,.04),vec3(.09,.04,.05),smoothstep(.4,-.7,u.y));
+for(int i=0;i<3;i++){float fi=float(i),s=2.6+fi*2.2;vec2 g=u*s+vec2(fi*3.1,fi*1.7),id=floor(g),f=fract(g)-.5;float h=h21(id+fi*11.);vec2 o=(h22(id+fi)-.5)*.45;float rad=.16+.22*h21(id+3.),d=length(f-o);
+vec3 lc=h<.3?vec3(1.,.55,.2):h<.55?vec3(1.,.22,.3):h<.78?vec3(.3,.65,1.):vec3(1.,.88,.65);float on=step(.4,h21(id+7.1+fi));
+float disc=smoothstep(rad,rad*.8,d)*(.65+.35*smoothstep(rad*.3,rad,d));c+=lc*disc*on*(.22+.1*fi)*(.85+.15*sin(T*1.3+h*50.))*(smoothstep(.8,-.5,u.y)*.85+.15);}return c;}
+vec3 drops(vec2 u,float t,float sc){vec2 C=vec2(6.,2.2)*sc,st=u*C;vec2 id=floor(st),f=fract(st);float n=h21(id),n2=h21(id+5.);
+float y=.88-.76*pow(fract(t*(.06+.06*n)+n*5.),1.5);float x=.5+(n-.5)*.36+.05*sin(f.y*12.+n*20.);vec2 dp=(f-vec2(x,y))/C;float d=length(dp*vec2(1.,1.25));
+float rd=.034/sc,m=smoothstep(rd,rd*.7,d)*step(.25,n2);float tr=smoothstep(.012/sc,.0,abs(f.x-x)/C.x)*step(y,f.y)*smoothstep(1.,y,f.y)*step(.25,n2);
+float by=fract(f.y*6.),bd=length(vec2((f.x-x)/C.x,(by-.5)/C.y/6.));float bead=smoothstep(.006/sc,.003/sc,bd)*tr;return vec3(-dp/rd*.06*m-vec2((f.x-x)/C.x,0.)*bead*3.,max(m,max(bead,tr*.35)));}
+vec3 scene(vec2 p,vec2 q){vec3 a=drops(p,T,1.),b=drops(p*1.0+vec2(.37,.11),T*1.15+3.,1.6);
+vec2 g=p*vec2(22.,26.),gi=floor(g),gf=fract(g)-.5;float gh=h21(gi);float gr=.07+.14*h21(gi+9.);vec2 go=(h22(gi+2.)-.5)*(.9-2.*gr);float gd=length(gf-go);
+float sm=smoothstep(gr,gr*.6,gd)*step(.55,gh)*smoothstep(.0,.15,fract(T*.03+gh*7.));vec2 so=-(gf-go)/gr*.012*sm;
+float m=clamp(max(a.z,max(b.z,sm*.9)),0.,1.);vec2 off=a.xy+b.xy+so;
+vec3 fog=bk(p)*.5+vec3(.025,.03,.045);vec3 thru=bk(p-off*7.)*1.7+vec3(.03,.035,.05);float rim=smoothstep(.5,1.,length(off)*22.);
+vec3 c=mix(fog,thru*(1.-.25*rim),m);c+=vec3(.8,.85,1.)*m*pow(max(dot(normalize(off+1e-5),vec2(-.6,.8)),0.),6.)*rim*.5;return c;}`},
+planet:{bg:"radial-gradient(ellipse 70% 14% at 32% 78%,transparent 62%,#f2b87288 63% 68%,transparent 70%),radial-gradient(circle at 32% 85%,#c98a50 0 30%,#7fb2ff55 31%,transparent 36%),#030308",f:`
+vec3 scene(vec2 p,vec2 q){vec3 c=stars(p)*.85+vec3(.05,.025,.09)*fbm(p*2.2+20.)*1.2;
+vec2 C=vec2(-E.x*.3,-E.y*.5);float rad=max(E.x,E.y)*.72;vec2 l=(p-C)/rad;float r2=dot(l,l),r=sqrt(r2),tl=.32;vec3 sun=normalize(vec3(.75,.5,.35));
+vec2 rl=rot(tl)*l,re=vec2(rl.x,rl.y/.22);float rr=length(re);
+float rb=smoothstep(1.28,1.33,rr)*smoothstep(2.3,2.18,rr),rt=(.5+.5*sin(rr*38.+sin(rr*91.)))*.6+.4*vn(vec2(rr*55.,1.));rt*=smoothstep(.015,.04,abs(rr-1.78))*(.6+.4*smoothstep(.0,.03,abs(rr-1.5)));
+vec3 rc=mix(vec3(.6,.47,.35),vec3(.95,.86,.72),rt)*(.3+.7*smoothstep(-1.4,.6,rl.x));
+if(r2<1.){float z=sqrt(1.-r2);vec3 n=vec3(l,z),nt=n;nt.xy=rot(tl)*nt.xy;float lat=nt.y,lon=atan(nt.x,nt.z)+T*.012;
+float b=fbm(vec2(lon*1.6,lat*7.)+vec2(fbm(vec2(lon*3.+T*.006,lat*22.))*.7,0.));vec3 pc=mix(vec3(.5,.28,.15),vec3(.96,.8,.58),b);
+pc=mix(pc,vec3(.32,.17,.12),smoothstep(.5,.75,.5+.5*sin(lat*20.+b*4.))*.55);float dif=max(dot(n,sun),0.);
+c=pc*(dif*1.15+.015)+vec3(.3,.5,1.)*pow(1.-z,2.5)*.55*(.15+dif);}
+c+=vec3(.3,.55,1.)*exp(-(r-1.)*16.)*step(1.,r)*.55*(.15+.85*max(dot(normalize(vec3(l,.2)),sun),0.));
+float hide=step(r2,1.)*step(0.,rl.y);c=mix(c,rc,rb*rt*.85*(1.-hide));return c;}`},
+geode:{bg:"radial-gradient(circle at 50% 50%,#3a1a66 0 18%,#c58bff 19% 21%,#7c3fc4 22% 27%,#e8d8ff 28% 29%,#4b2a7a 30% 40%,#07040d 55%)",f:`
+vec3 scene(vec2 p,vec2 q){float t=T*.12;float rr=length(p)+.13*fbm(p*3.)-.06;vec3 c;
+if(rr>.5){float k=rr-.5,s=sin(k*60.+fbm(p*4.)*4.);c=mix(vec3(.07,.03,.13),vec3(.42,.23,.6),.5+.5*s);c=mix(c,vec3(.86,.8,.95),smoothstep(.8,1.,s)*.55);
+c*=smoothstep(1.3,.5,rr)*.75+.08;c=mix(vec3(.9,.85,1.)*.7,c,smoothstep(.0,.025,k));}
+else{vec3 v=vor(p*(11.+8.*(.5-rr)));vec2 hh=h22(v.yz);vec3 n=normalize(vec3((hh-.5)*1.7,1.));vec3 L=normalize(vec3(cos(t*2.),sin(t*1.6),1.1));
+float d=max(dot(n,L),0.),s=pow(max(dot(reflect(-L,n),vec3(0,0,1)),0.),26.);c=mix(vec3(.12,.03,.26),vec3(.68,.38,1.),d*d)*(.45+.55*smoothstep(0.,.07,v.x));
+c+=vec3(1.,.9,1.)*s*.75+vec3(1.)*pow(max(sin(T*1.3+h21(v.yz)*60.),0.),40.)*.6;c*=.35+.65*smoothstep(.0,.42,rr);}
+return c*.9;}`}
+};
+const GLX={};
+function glStop(){if(GLX.raf)cancelAnimationFrame(GLX.raf);GLX.raf=0;if(GLX.gl&&!GLX.keep)try{GLX.gl.getExtension("WEBGL_lose_context")?.loseContext()}catch(e){}if(GLX.cv)GLX.cv.remove();for(const k in GLX)delete GLX[k]}
+function glMake(cv,src){const gl=cv.getContext("webgl",{antialias:false,alpha:false,depth:false,stencil:false,preserveDrawingBuffer:true,powerPreference:"low-power"});if(!gl)return null;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn("shader",gl.getShaderInfoLog(o));return null}return o};
+  const v=sh(gl.VERTEX_SHADER,"attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}"),f=sh(gl.FRAGMENT_SHADER,GLH+src);if(!v||!f)return null;
+  const pr=gl.createProgram();gl.attachShader(pr,v);gl.attachShader(pr,f);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  return {gl,uR:gl.getUniformLocation(pr,"R"),uT:gl.getUniformLocation(pr,"T")}}
+function glDraw(G,t){const gl=G.gl,c=gl.canvas;gl.viewport(0,0,c.width,c.height);gl.uniform2f(G.uR,c.width,c.height);gl.uniform1f(G.uT,t);gl.drawArrays(gl.TRIANGLES,0,3)}
+function glStart(fx,L){const def=GLS[fx],cv=document.createElement("canvas");L.appendChild(cv);const G=glMake(cv,def.f);if(!G){cv.remove();return}
+  const coarse=matchMedia("(pointer:coarse)").matches,still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  Object.assign(GLX,G,{cv,fx,scale:1,budget:coarse?150000:380000,last:0,avg:33,slow:0,n:0});
+  const size=()=>{const w=innerWidth,h=innerHeight,s=Math.min(1,Math.sqrt(GLX.budget/(w*h)))*GLX.scale;cv.width=Math.max(32,Math.round(w*s));cv.height=Math.max(32,Math.round(h*s))};
+  const now=()=>40+(performance.now()/1000)%2000;
+  size();glDraw(G,now());cv.classList.add("on");L.style.background="";
+  cv.addEventListener("webglcontextlost",e=>{e.preventDefault();if(GLX.cv!==cv)return;GLX.keep=1;glStop();L.style.background=def.bg});
+  GLX.resize=()=>{if(GLX.cv!==cv)return;size();if(!GLX.raf)glDraw(G,now())};
+  if(still)return;
+  const frame=ts=>{GLX.raf=requestAnimationFrame(frame);if(document.hidden||document.getElementById("focus")){GLX.last=0;return}
+    if(GLX.last&&ts-GLX.last<31)return;const dt=GLX.last?ts-GLX.last:33;GLX.last=ts;
+    /* Slow-frame guard: if frames average over ~55 ms for a while, draw fewer pixels; below a fifth of the size, stop on a still frame. */
+    if(++GLX.n>15&&dt<400){GLX.avg=GLX.avg*.9+dt*.1;if(GLX.avg>55){if(++GLX.slow>12){GLX.slow=0;GLX.avg=33;GLX.scale*=.72;if(GLX.scale<.2){cancelAnimationFrame(GLX.raf);GLX.raf=0;GLX.frozen=1;return}size()}}else GLX.slow=Math.max(0,GLX.slow-1)}
+    glDraw(G,now())};
+  GLX.raf=requestAnimationFrame(frame)}
+addEventListener("resize",()=>{clearTimeout(glStart.rt);glStart.rt=setTimeout(()=>GLX.resize&&GLX.resize(),150)});
+/* Settings tiles for these themes show a real frame of each shader, drawn once on a small hidden canvas. */
+const GLTHUMB={};
+function glThumbs(){const tiles=[...document.querySelectorAll(".shtiles [data-act=theme]")];if(!tiles.length)return;
+  const paint=()=>document.querySelectorAll(".shtiles [data-act=theme]").forEach(b=>{const u=GLTHUMB[b.dataset.id];if(u)b.style.backgroundImage=`linear-gradient(180deg,transparent 35%,rgba(0,0,0,.55)),url(${u})`,b.style.backgroundSize="cover",b.style.backgroundPosition="center"});
+  paint();const todo=tiles.map(b=>b.dataset.id).filter(k=>GLS[k]&&!(k in GLTHUMB));if(!todo.length)return;
+  setTimeout(()=>{for(const k of todo){GLTHUMB[k]="";const cv=document.createElement("canvas");cv.width=320;cv.height=200;const G=glMake(cv,GLS[k].f);if(!G)break;glDraw(G,40+[...k].length*3.7);GLTHUMB[k]=cv.toDataURL("image/jpeg",.82);G.gl.getExtension("WEBGL_lose_context")?.loseContext();}paint()},60)}
+for(const k in GLS)if(THEMES[k])THEMES[k].tile=GLS[k].bg;
 function applyTheme(k,cust){const T=themeOf(k,cust),r=document.documentElement.style;r.removeProperty("--grad");document.documentElement.classList.toggle("gold",!!(T.gold||T.metal));fxLayer(T.fx);for(const [n,v] of Object.entries(T))if(typeof v==="string"&&n!=="name"&&n!=="fx"&&n!=="tile"&&n!=="row"&&n!=="font")r.setProperty("--"+n,v);r.setProperty("color-scheme",T.dark?"dark":"light");document.querySelector('meta[name=theme-color]')?.setAttribute("content",T.bg);if(!cust)try{localStorage.setItem("duoTracker.theme",k);if(k==="custom"&&S&&S.customTheme)localStorage.setItem("duoTracker.themeCustom",JSON.stringify(S.customTheme))}catch(e){}}
 try{applyTheme(localStorage.getItem("duoTracker.theme")||"ocean")}catch(e){}
 
@@ -3434,7 +3589,7 @@ function sndCard(){const N="Notification" in window,perm=N?Notification.permissi
   ${why?`<p class="mute" style="font-size:13px">${why}</p>`:""}
   <p class="mute" style="font-size:13px">Study lock still wins: while chat is locked only Important messages ring. When the app is on its passcode screen, pop-ups say who wrote but not what. Phone on silent? The sound follows your phone's volume and ringer.</p>
   <div class="row"><button data-act="sndTest" data-id="msg">Test message sound</button><button data-act="sndTest" data-id="alert">Test alert sound</button>${osNotifyOn()?`<button data-act="osTest">Test pop-up</button>`:""}</div></section>`}
-V.settings=()=>`<section class="card wide"><h2>Look</h2><p class="mute" style="margin-top:-6px">How the app is laid out. Your theme colours and Krishna stay either way. Just for you.</p><div class="tiles">${[["quest","Quest","Your day as a game: level, XP, main quest, side quests, a boss for your next test, badges. Grouped menu."],["classic","Classic","The original layout from before December 19."]].map(([k,n,d])=>`<button class="tile" data-act="look" data-id="${k}" aria-pressed="${(S.look||"quest")===k}" style="text-align:left;min-height:96px;border:2px solid ${(S.look||"quest")===k?"var(--red)":"var(--line)"}"><b>${n}${(S.look||"quest")===k?" ✓":""}</b><span class="mute" style="font-size:13px">${d}</span></button>`).join("")}</div></section><section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).filter(([,T])=>!T.gold&&!T.fx).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&(S.theme||"ocean")===k)).join("")}${S.customTheme?themeTile("custom",customTheme(S.customTheme),!ui.themeDraft&&S.theme==="custom"):""}<button class="tile tm-new" data-act="tmOpen"><b>${S.customTheme?"Edit my theme":"Make your own"}</b><span style="display:flex;gap:4px">${["#f472b6","#facc15","#4ade80","#38bdf8","#a78bfa"].map(c=>`<i style="width:18px;height:18px;border-radius:50%;background:${c}"></i>`).join("")}</span><span class="mute" style="font-size:12px">Colour palette</span></button></div>${shuffleCard()}<h3 class="fxh">Showpiece collection <span>moving backgrounds</span></h3><div class="tiles fxtiles">${Object.entries(THEMES).filter(([,T])=>T.fx&&!T.row).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&S.theme===k)).join("")}</div><h3 class="fxh lw">Living worlds <span>weather, light and motion</span></h3><div class="tiles fxtiles lwtiles">${Object.entries(THEMES).filter(([,T])=>T.row===2).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&S.theme===k)).join("")}</div><h3 class="goldh">Gold collection</h3><div class="tiles goldtiles">${Object.entries(THEMES).filter(([,T])=>T.gold).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&S.theme===k)).join("")}</div>${themeMaker()}</section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Name your duo sees <span class="mute">(blank = your Google name)</span><br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
+V.settings=()=>`<section class="card wide"><h2>Look</h2><p class="mute" style="margin-top:-6px">How the app is laid out. Your theme colours and Krishna stay either way. Just for you.</p><div class="tiles">${[["quest","Quest","Your day as a game: level, XP, main quest, side quests, a boss for your next test, badges. Grouped menu."],["classic","Classic","The original layout from before December 19."]].map(([k,n,d])=>`<button class="tile" data-act="look" data-id="${k}" aria-pressed="${(S.look||"quest")===k}" style="text-align:left;min-height:96px;border:2px solid ${(S.look||"quest")===k?"var(--red)":"var(--line)"}"><b>${n}${(S.look||"quest")===k?" ✓":""}</b><span class="mute" style="font-size:13px">${d}</span></button>`).join("")}</div></section><section class="card wide"><h2>Theme</h2><p class="mute" style="margin-top:-6px">Just for you. Your buddy keeps their own.</p><div class="tiles">${Object.entries(THEMES).filter(([,T])=>!T.gold&&!T.fx).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&(S.theme||"ocean")===k)).join("")}${S.customTheme?themeTile("custom",customTheme(S.customTheme),!ui.themeDraft&&S.theme==="custom"):""}<button class="tile tm-new" data-act="tmOpen"><b>${S.customTheme?"Edit my theme":"Make your own"}</b><span style="display:flex;gap:4px">${["#f472b6","#facc15","#4ade80","#38bdf8","#a78bfa"].map(c=>`<i style="width:18px;height:18px;border-radius:50%;background:${c}"></i>`).join("")}</span><span class="mute" style="font-size:12px">Colour palette</span></button></div>${shuffleCard()}<h3 class="fxh inf">Infinity collection <span>live-rendered art, drawn by your graphics chip</span></h3><div class="tiles fxtiles shtiles">${Object.entries(THEMES).filter(([,T])=>T.row===3).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&S.theme===k)).join("")}</div><h3 class="fxh">Showpiece collection <span>moving backgrounds</span></h3><div class="tiles fxtiles">${Object.entries(THEMES).filter(([,T])=>T.fx&&!T.row).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&S.theme===k)).join("")}</div><h3 class="fxh lw">Living worlds <span>weather, light and motion</span></h3><div class="tiles fxtiles lwtiles">${Object.entries(THEMES).filter(([,T])=>T.row===2).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&S.theme===k)).join("")}</div><h3 class="goldh">Gold collection</h3><div class="tiles goldtiles">${Object.entries(THEMES).filter(([,T])=>T.gold).map(([k,T])=>themeTile(k,T,!ui.themeDraft&&S.theme===k)).join("")}</div>${themeMaker()}</section><section class="card"><h2>Settings</h2><form autocomplete="off" style="display:grid;gap:10px" data-form="settings"><label>Name your duo sees <span class="mute">(blank = your Google name)</span><br><input autocomplete="off" name="nick" value="${esc(S.nick)}" placeholder="e.g. Arjun"></label><label>Daily study goal (minutes)<br><input autocomplete="off" name="sg" type="number" min="10" step="5" value="${S.studyGoal||120}"></label><label>Weight unit <select name="unit"><option${S.unit==="kg"?" selected":""}>kg</option><option${S.unit==="lb"?" selected":""}>lb</option></select></label><button class="go">Save</button></form>
 <p class="mute">App version: photo-2 · Signed in as ${esc(authUser?.email||"")}. Your data syncs to your account and shows in your buddy\'s Duo tab, except Reflect, which only you can see.</p><div class="row"><button data-act="signout">Sign out</button><button data-act="wipe">Erase everything</button></div></section>
 ${sndCard()}<section class="card"><h2>Home page</h2><p class="mute" style="margin-top:-6px">A soft Krishna and lotus glow behind the dots on Today.</p><button data-act="heroK" aria-pressed="${S.heroKrishna!==false}">${S.heroKrishna===false?"Show Krishna on Today":"Hide Krishna on Today"}</button></section><section class="card"><h2>Chat</h2><p class="mute" style="margin-top:-6px">${chatOff()?"Chat is hidden: no tab, no popups, no unread count. Messages still arrive and wait for you.":"Hide the Chat tab, popups and unread count while you focus. Messages still arrive, and you'll see them all when you turn it back on."}</p><div class="row"><button class="${chatOff()?"go":""}" data-act="chatHide" aria-pressed="${chatOff()}">${chatOff()?"Show Chat again":"Hide Chat"}</button></div><p class="mute">Just for you. ${esc(chatWho())} can still text you.</p></section>${rlSettings()}
 <section class="card"><h2>Micro goals</h2><p class="mute" style="margin-top:-6px">When you start studying, the app picks one small goal from your assignment. Chat and its unread count stay hidden till you tick it off.</p><button class="${S.mgOn?"go":""}" data-act="mgToggle" aria-pressed="${!!S.mgOn}">${S.mgOn?"On · turn off":"Turn on"}</button>
@@ -3715,6 +3870,7 @@ function render(){
   if(fk){const el=m.querySelector(`[data-item="${fk[0]}"] [data-f="${fk[1]}"]`);if(el)el.focus()}
   presPaint();presSoon();chatBadge();bellPaint();notifPanel();if(tab==="chat"&&!pk)chatOpened();
   if(tab==="today"&&!pk){try{startHero()}catch(e){}try{startHeroK()}catch(e){}}
+  if(tab==="settings"&&!pk)try{glThumbs()}catch(e){}
   if(popAt){const el=m.querySelector(`[data-act="${popAt.act}"][data-id="${CSS.escape(popAt.id||"")}"]`);if(el){el.classList.add("pop")}popAt=null}
   clearTimeout(render.bd);render.bd=setTimeout(()=>{try{bdCheck();bdHash()}catch(e){}},0);
 }
@@ -5324,7 +5480,7 @@ const nightPref=()=>Object.assign({on:false,k:"night"},lsGet(".night",{}));
 function nightNow(){const p=nightPref();if(!p.on)return false;const h=new Date().getHours();return h>=22||h<Math.max(5,dayStartH())}
 /* Surprise me: S.shuffle picks a pool; the theme changes every 30 minutes. The pick comes from the clock (30-minute slot + S.shuffleOff), so every device shows the same theme, nothing is written to the cloud each time, and it never repeats twice in a row. */
 const SHUFFLE_MS=30*6e4;
-const SHUFFLE_POOLS={moving:["Every moving theme",T=>!!T.fx],show:["Showpiece",T=>T.fx&&!T.row],living:["Living worlds",T=>T.row===2],all:["Every theme",()=>true]};
+const SHUFFLE_POOLS={moving:["Every moving theme",T=>!!T.fx],show:["Showpiece",T=>T.fx&&!T.row],living:["Living worlds",T=>T.row===2],infinity:["Infinity",T=>T.row===3],all:["Every theme",()=>true]};
 const shufflePool=()=>{const P=SHUFFLE_POOLS[S.shuffle];return P?Object.keys(THEMES).filter(k=>P[1](THEMES[k])):[]};
 const shuffleSlot=()=>Math.floor(Date.now()/SHUFFLE_MS)+(S.shuffleOff||0);
 function shufflePick(slot){const ks=shufflePool(),n=ks.length;if(!n)return null;slot=slot==null?shuffleSlot():slot;
