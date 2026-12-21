@@ -54,7 +54,7 @@ export function seedDocs({ mine = {}, theirs = {}, extra = {} } = {}) {
   };
 }
 
-export async function openApp({ mine, theirs, extra, viewport = { width: 1280, height: 860 }, as = ME, browser: given, now } = {}) {
+export async function openApp({ mine, theirs, extra, viewport = { width: 1280, height: 860 }, as = ME, browser: given, now, noUnlock } = {}) {
   const srv = await serve();
   const args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"];
   const browser = given || await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM, args } : { args });
@@ -75,8 +75,10 @@ export async function openApp({ mine, theirs, extra, viewport = { width: 1280, h
   }, [seed, now || 0]);
   const port = srv.address().port;
   await page.goto(`http://127.0.0.1:${port}/index.html`);
-  await unlock(page);
-  await page.waitForSelector("#tabs [data-tab]", { timeout: 15000 });
+  if (!noUnlock) {
+    await unlock(page);
+    await page.waitForSelector("#tabs [data-tab]", { timeout: 15000 });
+  }
   const done = async () => { await ctx.close(); if (!given) await browser.close(); srv.close(); };
   return { page, errors, done, browser, port };
 }

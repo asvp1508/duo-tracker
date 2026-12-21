@@ -1286,11 +1286,11 @@ function keepCopy(X,why){const c=lsGet(".copies",[]);c.push({at:Date.now(),why,j
    which the Firestore rules let only the owner read or write. Local cache: KEY+".refl". */
 const MOODS=[["1","😞","Rough"],["2","😕","Meh"],["3","😐","Okay"],["4","🙂","Good"],["5","😄","Great"]];
 let RF={e:{},dirty:{}},rfState="",rfT=null,rfDay="",rfBusy=false;
-function rfLoad(){RF=lsGet(".refl",null)||{};RF.e=RF.e||{};RF.dirty=RF.dirty||{};rfDay=today();rfState=""}
+function rfLoad(){RF=lsGet(".refl",null)||{};RF.e=RF.e||{};RF.dirty=RF.dirty||{};rfDay=today();rfState="";rfMig={};RK={};rkCur="";rkDoc=null;rkKnown=false;rkCode="";rkStale=false;rfDocs={};rfLost={};clearTimeout(rkGo)}
 const rfStore=()=>lsSet(".refl",RF);
 const rfCol=()=>db.collection("people/"+me+"/private");
 const rfHas=x=>!!(x&&!x.del&&(x.mood||String(x.went||"").trim()||String(x.change||"").trim()||String(x.text||"").trim()));
-function rfMsg(){const n=Object.keys(RF.dirty).length;if(n&&rfStuck().length&&rfState!=="rules")return "Not in your account yet, only on this device. Trying again…";return rfState==="rules"?"Saved on this device only. Private syncing needs a one-time Firebase rules update.":rfState==="off"?"Saved on this device. It syncs when you're back online.":n?"Saving…":"Saved privately"}
+function rfMsg(){const n=Object.keys(RF.dirty).length;if(n&&rfStuck().length&&rfState!=="rules")return "Not in your account yet, only on this device. Trying again…";if(n&&!rkCur&&Object.keys(RF.dirty).some(d=>rfHas(RF.e[d])))return rkStale?"Saved on this device. It goes to your account once your earlier passcode opens your key (see above).":"Saved on this device. It goes to your account, encrypted, once you're online.";return rfState==="rules"?"Saved on this device only. Private syncing needs a one-time Firebase rules update.":rfState==="off"?"Saved on this device. It syncs when you're back online.":n?"Saving…":"Saved privately"}
 function rfMark(){const el=document.getElementById("rfMark");if(el)el.textContent=rfMsg()}
 function rfEdit(d,f,v){const x=RF.e[d]=RF.e[d]&&!RF.e[d].del?RF.e[d]:{date:d};x[f]=v;x.updated=Date.now();RF.dirty[d]=1;rfStore();rfMark();clearTimeout(rfT);rfT=setTimeout(rfFlush,1200)}
 /* A write that never gets an answer (phone froze, connection died quietly) used to keep rfBusy on for good, so every
@@ -1300,7 +1300,8 @@ async function rfFlush(){
   if(!db||!me)return;if(rfBusy){clearTimeout(rfT);rfT=setTimeout(rfFlush,800);return}rfBusy=true;const uid0=me,R=RF;
   try{
     for(const d of Object.keys(R.dirty)){if(me!==uid0)break;const x=R.e[d],u=x&&x.updated,ref=db.collection("people/"+uid0+"/private").doc("r-"+d);
-      await liveWait(rfHas(x)?ref.set({date:d,mood:x.mood||"",went:x.went||"",change:x.change||"",text:x.text||"",updated:u}):ref.delete(),2e4);
+      if(rfHas(x)&&!(rkCur&&RK[rkCur]))continue;/* never sent unsealed: waits on this device until the key is open */
+      await liveWait(rfHas(x)?ref.set(await rfSeal(x,d)):ref.delete(),2e4);
       if(R.e[d]===x&&(!x||x.updated===u)){delete R.dirty[d];if(!rfHas(x))delete R.e[d]}
     }
     if(R===RF)rfState="";
@@ -1310,7 +1311,7 @@ async function rfFlush(){
 setInterval(()=>{if(db&&me&&!rfBusy&&Object.keys(RF.dirty).length)rfFlush()},6e4);
 /* entries this device still hasn't got into your account, a few minutes after you wrote them */
 let rfStuckN=0;
-function rfStuck(){const n=Date.now(),l=Object.keys(RF.dirty).filter(d=>rfHas(RF.e[d])&&n-(RF.e[d].updated||0)>18e4).sort();rfStuckN=l.length;return l}
+function rfStuck(){const n=Date.now(),l=Object.keys(RF.dirty).filter(d=>rfHas(RF.e[d])&&rfMig[d]!==RF.e[d].updated&&n-(RF.e[d].updated||0)>18e4).sort();rfStuckN=l.length;return l}
 function rfStuckCard(){
   if(peek)return "";const l=rfStuck();if(!l.length)return "";
   return `<div class="card wide rfwarn" role="alert"><b>🪷 Your reflection${l.length>1?"s":""} for ${esc(l.map(niceDate).join(", "))} ${l.length>1?"haven't":"hasn't"} reached your account yet</b><p class="mute" style="margin:4px 0 10px">${rfState==="rules"?"Your account was refused permission to save it.":"This device couldn't get it through."} It's safe on this device, so don't clear the browser or sign out here. Keep the app open while online and tap Try again.</p><button class="go" data-act="rfRetry">Try again</button></div>`;
@@ -1344,14 +1345,81 @@ function rfListen(){
     if(ps.metadata&&ps.metadata.hasPendingWrites)return;
     const seen={};let ch=false;
     const lk=ps.docs.find(doc=>doc.id==="lock"),hadL=rlHas(),knew=rlKnown,wasO=rlOpen;rlTake(lk?lk.data():null,!!(ps.metadata&&ps.metadata.fromCache));if((rlHas()!==hadL||rlKnown!==knew||wasO!==rlOpen)&&!rlOpen)setTimeout(render,0);
-    ps.docs.forEach(doc=>{const c=doc.data()||{},d=c.date;if(!d)return;seen[d]=1;if(RF.dirty[d])return;const l=RF.e[d];if(!l||(c.updated||0)>(l.updated||0)){RF.e[d]={date:d,mood:c.mood||"",went:c.went||"",change:c.change||"",text:c.text||"",updated:c.updated||0};ch=true}});
+    const kd=ps.docs.find(doc=>doc.id==="key");rkTake(kd?kd.data():null,!!(ps.metadata&&ps.metadata.fromCache));
+    const docs={};ps.docs.forEach(doc=>{const c=doc.data()||{},d=c.date;if(!d||!/^\d{4}-\d\d-\d\d$/.test(d))return;seen[d]=1;docs[d]=c});rfDocs=docs;
     for(const d in RF.e)if(!seen[d]&&!RF.dirty[d]&&!(ps.metadata&&ps.metadata.fromCache)){delete RF.e[d];ch=true}
-    const was=rfState;rfState="";if(ch)rfStore();
+    const was=rfState;rfState="";if(ch)rfStore();rfRun();
     if(Object.keys(RF.dirty).length)rfFlush();
     if(tab==="reflect"&&(ch||was)){const ae=document.activeElement;if(ae&&ae.dataset&&ae.dataset.rf&&ae.tagName==="TEXTAREA")rfMark();else if(!(ae&&ae.closest&&ae.closest(".rlform")))render()}
   },e=>{rfState=e&&e.code==="permission-denied"?"rules":"off";if(rfState==="rules"&&!rlKnown){rlKnown=true;render()}if(tab==="reflect")rfMark();liveErr(e)});
 }
 function rfMerge(arr){if(!Array.isArray(arr))return 0;let n=0;arr.forEach(c=>{if(!c||!/^\d{4}-\d\d-\d\d$/.test(c.date||""))return;const l=RF.e[c.date];if(!rfHas(l)||(c.updated||0)>(l.updated||0)){RF.e[c.date]={date:c.date,mood:String(c.mood||""),went:String(c.went||""),change:String(c.change||""),text:String(c.text||""),updated:Date.now()};RF.dirty[c.date]=1;n++}});if(n){rfStore();rfFlush()}return n}
+/* ---------- end-to-end encryption for reflections (Dec 21) ----------
+   Entries are sealed on your device before they go to Firestore, so nobody who can open the Firebase console (the
+   project owner included) can read them. A random 256-bit AES-GCM key encrypts every entry; that key is stored in
+   people/<uid>/private/key only wrapped (AES-GCM) under a key made from YOUR passcode (PBKDF2-SHA256, own salt).
+   The passcode never leaves the device. Entry doc: {date, updated, k:<key id>, iv, ct}; mood and all text are inside ct,
+   bound to your uid + the date. Only the date and save time are readable outside. Unwrapped keys live in memory only.
+   Old plaintext docs are re-saved sealed as soon as the key is open. Forgetting the passcode: Reset with Google makes a
+   NEW key; entries this device still has cached are re-sealed with it, anything else stays sealed under the old key
+   ({old:[...]} keeps its wrap) and opens again only if you remember the old passcode. Nobody can recover it otherwise.
+   Docs without a date (lock, key, push, coach, ai...) are never treated as entries. */
+let rfMig={},RK={},rkCur="",rkDoc=null,rkKnown=false,rkCode="",rkStale=false,rkGo=null,rfDocs={},rfLost={},rfQ=Promise.resolve();
+const rkTE=s=>new TextEncoder().encode(s),rkB=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rkId=()=>[...crypto.getRandomValues(new Uint8Array(6))].map(b=>b.toString(16).padStart(2,"0")).join("");
+const rkRef=()=>rfCol().doc("key");
+async function rkKek(code,ks,it){const k=await crypto.subtle.importKey("raw",rkTE(code),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:rkB(ks),iterations:it},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function rkWrap(code,key,kid){const raw=await crypto.subtle.exportKey("raw",key),ks=rlB64(crypto.getRandomValues(new Uint8Array(16))),it=300000,iv=crypto.getRandomValues(new Uint8Array(12));
+  return {kid,ks,it,iv:rlB64(iv),w:rlB64(await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:rkTE("duo-key|"+kid)},await rkKek(code,ks,it),raw))}}
+async function rkUnwrap(code,w){try{if(!w||!w.w)return null;const raw=await crypto.subtle.decrypt({name:"AES-GCM",iv:rkB(w.iv),additionalData:rkTE("duo-key|"+w.kid)},await rkKek(code,w.ks,+w.it||300000),rkB(w.w));
+  return await crypto.subtle.importKey("raw",raw,"AES-GCM",true,["encrypt","decrypt"])}catch(e){return null}}
+const rkNew=()=>crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
+async function rfSeal(x,d){const iv=crypto.getRandomValues(new Uint8Array(12)),pt=rkTE(JSON.stringify({mood:x.mood||"",went:x.went||"",change:x.change||"",text:x.text||""}));
+  return {date:d,updated:x.updated||0,k:rkCur,iv:rlB64(iv),ct:rlB64(await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:rkTE("duo-refl|"+me+"|"+d)},RK[rkCur],pt))}}
+async function rfOpenDoc(c,d){const key=RK[c.k];if(!key)return null;try{const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:rkB(c.iv),additionalData:rkTE("duo-refl|"+me+"|"+d)},key,rkB(c.ct))));return o&&typeof o==="object"?o:null}catch(e){return null}}
+/* the key doc as the server has it (the cache can be empty on a new device even when one exists) */
+async function rkFetch(){const d=await rkRef().get({source:"server"});rkDoc=d.exists?d.data():null;rkKnown=true;return rkDoc}
+/* try one passcode on every wrap we have; returns true if it opened the current key */
+async function rkTry(code){const doc=rkDoc||{};let cur=false;for(const w of [doc.cur,...(doc.old||[])]){if(!w||RK[w.kid])continue;const k=await rkUnwrap(code,w);if(k)RK[w.kid]=k}
+  if(doc.cur&&RK[doc.cur.kid]){rkCur=doc.cur.kid;cur=true}return cur}
+async function rkSave(doc){doc.set=Date.now();await liveWait(rkRef().set(doc),2e4);rkDoc=doc}
+/* after unlocking (or setting the first passcode): open the key, or make one if there's none yet */
+async function rkOpen(code,fresh){rkCode=code;if(!(window.crypto&&crypto.subtle))return;const uid0=me;
+  try{
+    if(!rkKnown){try{await rkFetch()}catch(e){if(fresh||!(rkDoc&&rkDoc.cur))throw e}}if(me!==uid0)return;/* offline: a cached key doc is fine for opening, never for making a new one */
+    if(fresh||!rkDoc||!rkDoc.cur){
+      const prev=rkDoc&&rkDoc.cur?[rkDoc.cur,...(rkDoc.old||[])].slice(0,12):[];
+      const key=await rkNew(),kid=rkId();await rkSave({cur:await rkWrap(code,key,kid),old:prev});RK[kid]=key;rkCur=kid;rkStale=false;
+      await rkFetch();if(rkDoc&&rkDoc.cur&&rkDoc.cur.kid!==kid){rkCur="";await rkTry(code)}/* another device made one at the same moment: use theirs */
+    }else rkStale=!(await rkTry(code));
+  }catch(e){clearTimeout(rkGo);rkGo=setTimeout(()=>{if(me===uid0&&rkCode&&!rkCur)rkOpen(rkCode,fresh)},3e4);return}
+  if(me!==uid0)return;rfRun();
+}
+/* new passcode: same key, wrapped again under the new code */
+async function rkRewrap(code){rkCode=code;if(!rkCur||!RK[rkCur]){await rkOpen(code);return}
+  try{const doc={cur:await rkWrap(code,RK[rkCur],rkCur),old:(rkDoc&&rkDoc.old)||[]};await rkSave(doc)}catch(e){toast("Couldn't update your reflection key. Change the passcode again once you're online.")}}
+/* key doc from the listener */
+function rkTake(c,fromCache){if(!fromCache)rkKnown=true;if(!c||!c.cur)return;
+  if((c.set||0)<=(rkDoc&&rkDoc.set||0))return;rkDoc=c;
+  if(c.cur.kid!==rkCur){rkCur="";if(RK[c.cur.kid])rkCur=c.cur.kid;else if(rkCode)rkTry(rkCode).then(ok=>{rkStale=!ok;rfRun()})}}
+/* turn the latest server docs into local entries (serialized: decrypting is async) */
+function rfRun(){const uid0=me;rfQ=rfQ.then(()=>me===uid0&&rfApply()).catch(()=>{});return rfQ}
+async function rfApply(){let ch=false,dirt=false;
+  for(const d of Object.keys(rfDocs)){const c=rfDocs[d];if(RF.dirty[d])continue;let o=null,reseal=false;
+    if(!c.ct){o=c;reseal=true}/* written before encryption existed */
+    else{o=await rfOpenDoc(c,d);if(!o){const l=RF.e[d];if(rkCur&&rfHas(l)&&c.k!==rkCur){RF.dirty[d]=1;dirt=true;delete rfLost[d]}else if(rkCur&&!rfHas(l))rfLost[d]=c.k||"?";continue}reseal=c.k!==rkCur}
+    delete rfLost[d];const l=RF.e[d];
+    if(!l||(c.updated||0)>(l.updated||0)){RF.e[d]={date:d,mood:String(o.mood||""),went:String(o.went||""),change:String(o.change||""),text:String(o.text||""),updated:c.updated||0};ch=true}
+    if(reseal){RF.dirty[d]=1;rfMig[d]=RF.e[d].updated;dirt=true}}
+  for(const d in rfLost)if(!rfDocs[d])delete rfLost[d];
+  if(ch||dirt)rfStore();if(dirt||Object.keys(RF.dirty).length)rfFlush();
+  if(tab==="reflect"&&(ch||dirt)){const ae=document.activeElement;if(ae&&ae.dataset&&ae.dataset.rf&&ae.tagName==="TEXTAREA")rfMark();else if(!(ae&&ae.closest&&ae.closest("form")))render()}
+}
+/* entries the current key can't open (sealed under a key from before a passcode reset), shown in Reflect */
+function rkCard(){
+  if(peek||!rlOpen)return "";const n=Object.keys(rfLost).length;if(!n&&!rkStale)return "";
+  return `<div class="card wide rfwarn"><b>🔐 ${rkStale?"Your reflections are sealed with an earlier passcode":`${n} older reflection${n>1?"s are":" is"} sealed with an earlier passcode`}</b><p class="mute" style="margin:4px 0 10px">${rkStale?"Your passcode was changed somewhere the key didn't follow. Type the passcode you used before to open them again.":"They were written before your passcode was reset. If you remember the old passcode, type it to open them again. Without it nobody can read them, not even you."}</p><form class="row" data-form="rkOld" autocomplete="off"><input type="password"${rlPadA()} name="code" placeholder="Earlier passcode" aria-label="Earlier passcode" class="grow" required><button class="go">Open them</button></form>${rkStale?`<p class="mute" style="margin-top:8px">Can't remember it? <button class="linkb" data-act="rkFresh">Start a new key</button> keeps what this device has and leaves the rest sealed.</p>`:""}</div>`;
+}
 /* ---------- App passcode (started as the Reflect lock, now guards the whole app) ----------
    Only a PBKDF2 hash (random salt) is kept, in people/<uid>/private/lock (owner-only like the entries) plus a local copy.
    The newest "set" time wins across devices. Unlocked lives in memory only: a reload, 15 min without a tap or key
@@ -3177,8 +3245,8 @@ V.reflect=()=>{
   const emo=e=>e&&e.mood&&MOODS[+e.mood-1]?MOODS[+e.mood-1][1]:"";
   const snip=e=>{const s=[e.went,e.change,e.text].map(v=>String(v||"").trim()).find(Boolean)||"";return s.length>90?s.slice(0,90)+"…":s};
   const ta=(f,q,ph,rows)=>`<label class="rq">${q}<textarea data-f="${f}" data-rf="${f}" rows="${rows}" maxlength="5000" placeholder="${ph}">${esc(x[f]||"")}</textarea></label>`;
-  return `${rfStrayCard()}<section class="card wide refl" data-item="refl"><div class="row"><h2 class="grow" style="margin:0">${rfDay===t?"Today":esc(niceDate(rfDay))}</h2><button data-act="rfDay" data-id="-1" aria-label="Day before">‹</button><input type="date" data-rf="day" value="${rfDay}" max="${t}" aria-label="Pick a day"><button data-act="rfDay" data-id="1" aria-label="Day after"${rfDay>=t?" disabled":""}>›</button></div>
-  <p class="mute lock">🔒 Just for you. This never shows in Duo, and ${esc(bud)} can't open it. While you're on this page ${esc(bud)} only sees that you're reflecting, never what you write.</p>
+  return `${rkCard()}${rfStrayCard()}<section class="card wide refl" data-item="refl"><div class="row"><h2 class="grow" style="margin:0">${rfDay===t?"Today":esc(niceDate(rfDay))}</h2><button data-act="rfDay" data-id="-1" aria-label="Day before">‹</button><input type="date" data-rf="day" value="${rfDay}" max="${t}" aria-label="Pick a day"><button data-act="rfDay" data-id="1" aria-label="Day after"${rfDay>=t?" disabled":""}>›</button></div>
+  <p class="mute lock">🔒 Just for you. This never shows in Duo, and ${esc(bud)} can't open it. While you're on this page ${esc(bud)} only sees that you're reflecting, never what you write. Entries are encrypted on this device with your passcode before they're saved, so nobody else can read them, not even whoever runs the app's Firebase. A longer passcode with letters makes that stronger.</p>
   <span class="rq">How are you feeling?</span><div class="moods" role="group" aria-label="Mood">${MOODS.map(([v,e,l])=>`<button type="button" data-act="rfMood" data-id="${v}" aria-pressed="${x.mood===v}" class="${x.mood===v?"on":""}"><span aria-hidden="true">${e}</span>${l}</button>`).join("")}</div>
   ${ta("went","How did the day go?","What happened, what felt good, what didn't",3)}
   ${ta("change","One thing to do differently tomorrow","Keep it small",2)}
@@ -3967,7 +4035,8 @@ const ACT={
     document.querySelectorAll(".rlabc").forEach(b=>b.textContent=on?"Use number pad":"Has letters? Use the ABC keyboard");
     const f=ins.find(i=>!i.value)||ins[0];if(f&&!f.disabled){f.blur();setTimeout(()=>f.focus(),30)}},
   rlLockNow:()=>{rlLock()},
-  rlForgot:async()=>{if(!confirm("Reset your passcode? You'll sign in with Google again to prove it's you, then pick a new one. Your data stays as it is."))return;
+  rkFresh:async()=>{if(!rkCode||!confirm("Start a new key? Reflections on this device are kept and sealed with your current passcode. Any that are only in your account stay sealed under the old one and open again only if you remember the old passcode."))return;await rkOpen(rkCode,true);render()},
+  rlForgot:async()=>{if(!confirm("Reset your passcode? You'll sign in with Google again to prove it's you, then pick a new one. Your tracker data stays as it is.\n\nReflections are encrypted with your passcode. The ones saved on this device are kept and re-sealed with the new passcode. Any that are only in your account stay sealed and open again only if you remember the old passcode. Nobody can recover them otherwise."))return;
     const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:"select_account",login_hint:authUser?.email||""});
     try{const r=await firebase.auth().currentUser.reauthenticateWithPopup(pv);if(!r||!r.user||r.user.uid!==me)throw{code:"wrong"};rlFresh=true;rlOpen=false;rlErr="";render()}
     catch(e){toast(e&&e.code==="wrong"||/mismatch/i.test(e&&e.code||"")?"That's a different Google account. Use the one you're signed in with.":/popup-closed|cancelled/i.test(e&&e.code||"")?"Reset cancelled":"Couldn't confirm with Google. Try again.")}},
@@ -4119,14 +4188,17 @@ document.addEventListener("change",e=>{const cf=e.target.dataset&&e.target.datas
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){tab=h;render();scrollTo(0,0)}});
 const FORMS={
   rlUnlock:async f=>{if(!rlHas()||Date.now()<rlUntil)return;const ok=await rlHash(String(f.code||""),RL.salt,RL.it)===RL.hash;
-    if(ok){rlOpen=true;rlTries=0;rlErr="";lastAct=Date.now();render();presWrite();return}
+    if(ok){rlOpen=true;rlTries=0;rlErr="";lastAct=Date.now();render();presWrite();rkOpen(String(f.code||""));return}
     rlTries++;rlErr="That's not it.";if(rlTries>=5){rlUntil=Date.now()+Math.min(300,30*2**(rlTries-5))*1e3;setTimeout(()=>{if(!rlOpen)render()},rlUntil-Date.now()+50)}render();const i=document.querySelector('.rlform input');if(i)i.focus()},
   rlSet:async f=>{const a=String(f.a||""),b=String(f.b||"");if(rlHas()&&!rlFresh)return;if(a.length<4){rlErr="Use at least 4 characters.";return render()}if(a!==b){rlErr="Those two don't match.";return render()}
-    await rlSave(a);rlFresh=false;rlOpen=true;rlTries=0;rlErr="";lastAct=Date.now();render();presWrite();toast("Passcode saved")},
+    const reset=rlFresh&&rlHas();await rlSave(a);rlFresh=false;rlOpen=true;rlTries=0;rlErr="";lastAct=Date.now();render();presWrite();toast("Passcode saved");rkOpen(a,reset)},
   rlChange:async f=>{const a=String(f.a||""),b=String(f.b||"");if(!rlHas())return;if(Date.now()<rlUntil){rlErr="Too many tries. Wait a bit.";return render()}
     if(await rlHash(String(f.cur||""),RL.salt,RL.it)!==RL.hash){rlTries++;if(rlTries>=5)rlUntil=Date.now()+Math.min(300,30*2**(rlTries-5))*1e3;rlErr="Current passcode is wrong.";return render()}
     if(a.length<4){rlErr="Use at least 4 characters.";return render()}if(a!==b){rlErr="The new ones don't match.";return render()}
-    await rlSave(a);rlTries=0;rlErr="";ui.rlChg=false;render();toast("Passcode changed")},
+    await rlSave(a);rlTries=0;rlErr="";ui.rlChg=false;render();toast("Passcode changed");rkRewrap(a)},
+  rkOld:async f=>{const c=String(f.code||"");if(!c||!rlOpen)return;if(!rkKnown)try{await rkFetch()}catch(e){return toast("Get online first")}
+    const had=Object.keys(RK).length,wasStale=rkStale,ok=await rkTry(c);if(Object.keys(RK).length===had)return toast("That passcode doesn't open them");
+    if(wasStale&&ok){rkStale=false;if(rkCode&&rkCode!==c)await rkRewrap(rkCode)}toast("Opened");await rfRun();render()},
   care:f=>{const b=f.to,t=String(f.text||"").trim().slice(0,600),g=!!f.gentle;if(!buddies[b]||(!t&&!g))return toast("Write something first");
     change(()=>{S.care=[...(S.care||[]).filter(c=>Date.now()-c.at<2*864e5),{id:uid(),to:b,text:t,gentle:g,at:Date.now()}].slice(-10)},"Left for "+firstName(b)+". It's on their Today now")},
   chat:f=>{if(ui.chatEdit){if(chatEditSave(f.x||"")){const el=document.getElementById("chatIn");if(el){el.value="";chatGrow(el)}const r=document.getElementById("chatRe");if(r)r.innerHTML=""}return}let u=!!f.u;if(ui.pic&&ui.pic.busy)return toast("One sec, still getting the photo ready");const pic=ui.pic&&ui.pic.d?ui.pic:null;if(u){const bl=buddyIds().map(id=>[id,mgLock(buddies[id],id)]).filter(x=>x[1]);if(bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)){toast("You've used all "+IMP_MAX+" Important tags for this study session. Sent as a normal message.");u=false}}
