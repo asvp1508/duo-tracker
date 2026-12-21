@@ -1,0 +1,19 @@
+/* ---------- Moving-background layer (html.fx + html[data-fx=...]): one fixed #fx layer behind the app, used by Living worlds (CSS) and the Infinity and Odyssey shader themes. Cards and the menu turn slightly see-through. ---------- */
+#fx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict;background:var(--bg)}
+#fx>*{position:absolute;display:block}
+#fx .sky{left:50%;top:50%;width:2400px;height:2400px;margin:-1200px 0 0 -1200px;animation:fxspin 420s linear infinite}
+#fx .stars{position:absolute;left:0;top:0;border-radius:50%;background:transparent}
+#fx .stars.s1{animation:fxtw 5s ease-in-out infinite alternate}
+#fx .stars.s2{animation:fxtw 7s ease-in-out -3s infinite alternate}
+#fx .blob{border-radius:50%;filter:blur(60px);will-change:transform}
+html.fx .card{background:linear-gradient(180deg,color-mix(in srgb,var(--red) 5%,transparent),transparent 160px),color-mix(in srgb,var(--panel) 88%,transparent);border-color:color-mix(in srgb,var(--red) 16%,var(--line));box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 7%,transparent),0 18px 40px -28px color-mix(in srgb,var(--red) 70%,transparent)}
+html.fx .side{background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+html.fx .hero{background:radial-gradient(ellipse 70% 80% at 72% 50%,color-mix(in srgb,var(--g1) 20%,transparent),transparent 70%),color-mix(in srgb,var(--bg) 66%,transparent)}
+html.fx .hero h1 em{background-size:200% 100%;animation:gsheen 8s linear infinite}
+html.fx .bar>i,html.fx .gpin .gbar i{box-shadow:0 0 12px -2px color-mix(in srgb,var(--red) 80%,transparent)}
+html.fx button.go{box-shadow:0 6px 22px -8px color-mix(in srgb,var(--red) 90%,transparent)}
+html.fx body,html.fx.gold body{background:var(--bg)}
+@keyframes fxspin{to{transform:rotate(360deg)}}
+@keyframes fxtw{from{opacity:.35}to{opacity:1}}
+@keyframes fxdrift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(var(--dx,8vw),var(--dy,-6vh)) scale(1.15)}100%{transform:translate(calc(var(--dx,8vw)*-.6),calc(var(--dy,-6vh)*-.8)) scale(.92)}}
+@keyframes fxglow{from{box-shadow:0 0 50px 14px #ffd6e644,0 0 160px 50px #ff8fbe1c}to{box-shadow:0 0 80px 26px #ffd6e666,0 0 220px 80px #ff8fbe2a}}

@@ -3,12 +3,12 @@ import { openApp, goTab, check, unlock } from "./harness.mjs";
 export default async function run() {
   const { page, errors, done } = await openApp({ mine: { theme: "ocean" } });
   const cur = () => page.evaluate(() => localStorage.getItem("duoTracker.theme"));
-  const rowOf = k => page.evaluate(k => { const b = document.querySelector(`[data-act=theme][data-id="${k}"]`); return b ? (b.closest(".lwtiles") ? "living" : b.closest(".fxtiles") ? "show" : b.closest(".goldtiles") ? "gold" : "main") : "none"; }, k);
+  const rowOf = k => page.evaluate(k => { const b = document.querySelector(`[data-act=theme][data-id="${k}"]`); return b ? (b.closest(".lwtiles") ? "living" : b.closest(".odtiles") ? "odyssey" : b.closest(".shtiles") ? "infinity" : b.closest(".goldtiles") ? "gold" : "main") : "none"; }, k);
   try {
     await goTab(page, "settings");
     await page.click('.shufb[data-id="moving"]'); await page.waitForTimeout(150);
     const k1 = await cur(), txt = await page.$eval(".shuf", e => e.innerText);
-    check(["show", "living"].includes(await rowOf(k1)) && await page.evaluate(() => document.documentElement.dataset.fx) === k1, "Every moving theme: switched to a moving theme (" + k1 + ")");
+    check(["living", "infinity", "odyssey"].includes(await rowOf(k1)) && await page.evaluate(() => document.documentElement.dataset.fx) === k1, "Every moving theme: switched to a moving theme (" + k1 + ")");
     check(/next one in \d+ min/.test(txt) && await page.$eval('.shufb[data-id="moving"]', b => b.getAttribute("aria-pressed")) === "true", "Card shows the pool, current theme and minutes until the next");
     const seq = [k1];
     for (let i = 0; i < 14; i++) { await page.click('[data-act="shuffleNext"]'); await page.waitForTimeout(80); seq.push(await cur()); }
@@ -18,8 +18,8 @@ export default async function run() {
     check(await rowOf(await cur()) === "living", "Living worlds pool only picks Living worlds themes");
     await page.reload(); await unlock(page); await page.waitForSelector("#tabs [data-tab]"); await goTab(page, "settings");
     check(await page.$eval('.shufb[data-id="living"]', b => b.getAttribute("aria-pressed")) === "true", "Setting is remembered after reload");
-    await page.click('.fxtiles [data-id="nebula"]'); await page.waitForTimeout(150);
-    check(await cur() === "nebula" && await page.$eval('.shufb[data-id=""]', b => b.getAttribute("aria-pressed")) === "true", "Tapping a theme turns Surprise me off and keeps that theme");
+    await page.click('.lwtiles [data-id="storm"]'); await page.waitForTimeout(150);
+    check(await cur() === "storm" && await page.$eval('.shufb[data-id=""]', b => b.getAttribute("aria-pressed")) === "true", "Tapping a theme turns Surprise me off and keeps that theme");
     check(!errors.length, "No page errors (" + errors.join(" | ") + ")");
   } finally { await done(); }
 }

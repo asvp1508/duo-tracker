@@ -4,8 +4,10 @@ const nightPref=()=>Object.assign({on:false,k:"night"},lsGet(".night",{}));
 function nightNow(){const p=nightPref();if(!p.on)return false;const h=new Date().getHours();return h>=22||h<Math.max(5,dayStartH())}
 /* Surprise me: S.shuffle picks a pool; the theme changes every 30 minutes. The pick comes from the clock (30-minute slot + S.shuffleOff), so every device shows the same theme, nothing is written to the cloud each time, and it never repeats twice in a row. */
 const SHUFFLE_MS=30*6e4;
-const SHUFFLE_POOLS={moving:["Every moving theme",T=>!!T.fx],show:["Showpiece",T=>T.fx&&!T.row],living:["Living worlds",T=>T.row===2],infinity:["Infinity",T=>T.row===3],all:["Every theme",()=>true]};
-const shufflePool=()=>{const P=SHUFFLE_POOLS[S.shuffle];return P?Object.keys(THEMES).filter(k=>P[1](THEMES[k])):[]};
+const SHUFFLE_POOLS={moving:["Every moving theme",T=>!!T.fx],living:["Living worlds",T=>T.row===2],infinity:["Infinity",T=>T.row===3],odyssey:["Odyssey",T=>T.row===4],all:["Every theme",()=>true]};
+/* "show" was the removed Showpiece pool: it carries on as Odyssey. */
+const shuffleKey=()=>S.shuffle==="show"?"odyssey":S.shuffle;
+const shufflePool=()=>{const P=SHUFFLE_POOLS[shuffleKey()];return P?Object.keys(THEMES).filter(k=>P[1](THEMES[k])):[]};
 const shuffleSlot=()=>Math.floor(Date.now()/SHUFFLE_MS)+(S.shuffleOff||0);
 function shufflePick(slot){const ks=shufflePool(),n=ks.length;if(!n)return null;slot=slot==null?shuffleSlot():slot;
   /* Walk a shuffled order of the pool, a new order each round; the first of a round is never the last of the round before. */

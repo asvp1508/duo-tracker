@@ -6,11 +6,11 @@ export default async function run() {
   const { page, errors, done } = await openApp({ mine: { theme: "ocean" } });
   try {
     await goTab(page, "settings");
-    const ids = await page.$$eval(".shtiles [data-act=theme]", b => b.map(x => x.dataset.id));
+    const ids = await page.$$eval(".shtiles:not(.odtiles) [data-act=theme]", b => b.map(x => x.dataset.id));
     check(ids.join() === KEYS, "Ten themes in the Infinity row (" + ids + ")");
     const gl = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl"));
     for (const k of ids) {
-      await page.click(`.shtiles [data-id="${k}"]`); await page.waitForTimeout(150);
+      await page.click(`.shtiles:not(.odtiles) [data-id="${k}"]`); await page.waitForTimeout(150);
       const r = await page.evaluate(() => { const L = document.querySelector("#fx"), c = L && L.querySelector("canvas"); let lit = 0;
         if (c) { const x = document.createElement("canvas"); x.width = 40; x.height = 25; const g = x.getContext("2d"); g.drawImage(c, 0, 0, 40, 25); const d = g.getImageData(0, 0, 40, 25).data; for (let i = 0; i < d.length; i += 4) lit = Math.max(lit, d[i] + d[i + 1] + d[i + 2]) }
         return { fx: document.documentElement.dataset.fx, canvases: document.querySelectorAll("#fx canvas").length, lit, bg: L && L.style.background };
@@ -31,8 +31,8 @@ export default async function run() {
       const w = await page.evaluate(() => document.querySelector("#fx canvas").width);
       check(w >= 700, "Laptop background starts at a sharp size (" + w + "px wide at 1280)");
     }
-    await page.click(`.fxtiles:not(.shtiles):not(.lwtiles) [data-id="nebula"]`); await page.waitForTimeout(150);
-    check(await page.evaluate(() => !document.querySelector("#fx canvas") && document.documentElement.dataset.fx === "nebula"), "Switching to a CSS theme removes the shader canvas");
+    await page.click(`.lwtiles [data-id="storm"]`); await page.waitForTimeout(150);
+    check(await page.evaluate(() => !document.querySelector("#fx canvas") && document.documentElement.dataset.fx === "storm"), "Switching to a CSS theme removes the shader canvas");
     await page.click('.shufb[data-id="infinity"]'); await page.waitForTimeout(150);
     const cur = await page.evaluate(() => document.documentElement.dataset.fx);
     check(KEYS.split(",").includes(cur), "Surprise me \"Infinity\" picks one of the ten (" + cur + ")");
