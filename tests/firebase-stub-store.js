@@ -4,9 +4,9 @@
    This half is the in-memory Firestore; firebase-stub.js builds window.firebase on top of it (the harness serves both). */
 (() => {
   const seed = window.__SEED || {};
-  const store = new Map(Object.entries(seed.docs || {}));
   const user = seed.me ? { uid: seed.me.uid, email: seed.me.email, displayName: seed.me.name, photoURL: "", emailVerified: true } : null;
   const ts = ms => ({ toMillis: () => ms, toDate: () => new Date(ms), seconds: Math.floor(ms / 1e3) });
+  const store = new Map(window.__stubKeep.load(seed.docs, ts));
   const DEL = { __del: true }, STAMP = { __stamp: true };
   const listeners = new Set();
   const clean = (o, prev) => {
@@ -21,7 +21,7 @@
   };
   const parentOf = p => p.split("/").slice(0, -1).join("/");
   const snapDoc = (p) => ({ id: p.split("/").pop(), exists: store.has(p), data: () => store.get(p), ref: docRef(p), metadata: { hasPendingWrites: false, fromCache: false } });
-  const changed = (p) => { window.__writes.push(p); setTimeout(() => listeners.forEach(l => l(p)), 0); };
+  const changed = (p) => { window.__writes.push(p); window.__stubKeep.save(store); setTimeout(() => listeners.forEach(l => l(p)), 0); };
   window.__writes = [];
   window.__store = store;
   function docRef(p) {
