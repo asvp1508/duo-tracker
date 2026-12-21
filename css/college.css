@@ -10,6 +10,8 @@ details.school{border-top:1px solid var(--line);padding:8px 0}
 .cg-sch{min-height:auto;padding:6px 8px;font-size:13px;max-width:110px;white-space:normal;line-height:1.2;border:2px solid transparent}
 .cg-sch.on{border-color:var(--red);background:var(--hi)}
 .chk.sm{width:36px;height:36px;font-size:17px;border-radius:10px}
+/* Finished steps stay neutral here so green only ever means Accepted */
+.cgrid .chk.on,details.school[class*="st-"] .chk.on{background:color-mix(in srgb,var(--ink) 13%,transparent);border-color:color-mix(in srgb,var(--ink) 26%,transparent);color:var(--ink)}
 .cg-add{width:36px;height:36px;min-height:auto;padding:0;border:2px dashed var(--line);background:transparent;color:var(--mute);border-radius:10px;opacity:.55}
 .cg-all{min-height:auto;padding:6px 10px;font-size:13px;white-space:nowrap}
 .cg-all.on{color:var(--mute)}
