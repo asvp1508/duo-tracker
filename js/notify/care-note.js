@@ -3,7 +3,7 @@
    A gentle day only quiets the app's own nagging on their side (no Catch up, no check-in prompts, Heads up loses its red).
    Nothing here reads or guesses anything from anyone's data. */
 const careIn=()=>{if(!me||peek)return [];const t=today();return buddyIds().flatMap(id=>(buddies[id].care||[]).filter(c=>c&&c.to===me&&typeof c.text==="string"&&dayOf(+c.at)===t).map(c=>({...c,from:id}))).sort((a,b)=>a.at-b.at)};
-const gentle=()=>careIn().some(c=>c.gentle);
+const gentle=()=>careIn().some(c=>c.gentle)||!!brNow(S); /* a vacation or school break day is quiet too (js/today/break-mode.js) */
 const careOut=b=>(S.care||[]).filter(c=>c.to===b&&dayOf(c.at,buddies[b])===today(buddies[b]));
 function careCard(){const all=careIn(),hid=lsGet(".careHide",0),list=all.filter(c=>c.at>hid);if(!list.length)return "";
   const tm=ms=>new Date(ms).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}),g=all.some(c=>c.gentle);
