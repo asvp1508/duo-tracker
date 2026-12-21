@@ -1,0 +1,16 @@
+/* ---------- Theme rows in Settings, Surprise me card, shader canvas fade-in, reduced motion for moving backgrounds ---------- */
+#fx.fx-gl canvas{inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}#fx.fx-gl canvas.on{opacity:1}
+.fxh.inf{background:linear-gradient(100deg,#ff9b3d,#ff8fc8 25%,#7aa0ff 50%,#2ad8d0 72%,#c58bff)!important;-webkit-background-clip:text!important;background-clip:text!important}
+.fxh.ody{background:linear-gradient(100deg,#2bff9a,#5ff2dc 20%,#5a9cff 40%,#ff5ce0 60%,#ffa86b 80%,#fff6c8)!important;-webkit-background-clip:text!important;background-clip:text!important}
+.fxh.lw{background:linear-gradient(100deg,#8f5f16,#fbe3a0 25%,#d39a30 45%,#fff2c8 62%,#16d6c0 80%,#f5c35a)!important;-webkit-background-clip:text!important;background-clip:text!important}
+.shuf{margin:18px 0 4px;padding:14px 16px;border-radius:16px;border:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.shuf.on{border-style:solid;border-color:color-mix(in srgb,var(--red) 50%,var(--line));background:linear-gradient(100deg,color-mix(in srgb,var(--red) 10%,transparent),transparent 70%)}
+.shuf>div:first-child{display:flex;flex-direction:column;gap:2px;min-width:220px}.shuf .mute{font-size:13px}
+.shufc{display:flex;flex-wrap:wrap;gap:6px}.shufb{min-height:32px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.shufb[aria-pressed=true]{background:var(--red);color:var(--on);border-color:var(--red)}
+/* Settings row */
+.fxh{margin:20px 0 8px;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(100deg,#ff6ad5,#8c9bff 30%,#4dffb0 55%,#fcee0a 75%,#ff6a1f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fxh span{letter-spacing:.04em;text-transform:none;font-weight:600;opacity:.8}
+.fxtiles .tile{position:relative;overflow:hidden;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+@media(prefers-reduced-motion:reduce){#fx *,html.fx .hero h1,html.fx .hero h1 em{animation:none!important}#fx .em,#fx .pl,#fx .pt,#fx .comet,#fx .sweep{display:none}}
+@media(max-width:700px){#fx .blob{filter:blur(44px)}}

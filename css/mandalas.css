@@ -1,0 +1,17 @@
+/* ---------- Mandala collection: a huge piece of sacred geometry turning slowly behind everything, a smaller one counter-turning in
+   the middle, and a soft breathing glow. Each theme sets its background and two line colours (--c1 outer, --c2 inner). ---------- */
+.fx-mandala{--c1:#f5c35a;--c2:#e86a92;background:radial-gradient(70% 70% at 50% 45%,#2a1236,#12071a 70%)!important}
+.fx-yantra{--c1:#f5c35a;--c2:#ff6a3c;background:radial-gradient(70% 70% at 50% 45%,#3a0c14,#1a0508 70%)!important}
+.fx-flower{--c1:#f3dca0;--c2:#8fbaff;background:radial-gradient(70% 70% at 50% 45%,#14204a,#050a1f 70%)!important}
+.fx-lotus{--c1:#f5c35a;--c2:#3ddc97;background:radial-gradient(70% 70% at 50% 45%,#0d3324,#03140e 70%)!important}
+.fx-chakra{--c1:#e7a862;--c2:#ffd27a;background:radial-gradient(70% 70% at 50% 45%,#33190a,#140904 70%)!important}
+.fx-feather{--c1:#e8c25a;--c2:#16d6c0;background:radial-gradient(70% 70% at 50% 45%,#08303a,#020c14 70%)!important}
+.fx-metatron{--c1:#e4ebf8;--c2:#8fd0ff;background:radial-gradient(70% 70% at 50% 45%,#16203a,#04060c 70%)!important}
+#fx .mglow{left:50%;top:50%;width:80vmin;height:80vmin;margin:-40vmin 0 0 -40vmin;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c1) 22%,transparent),transparent);animation:fxtw 6s ease-in-out infinite alternate}
+#fx .mand{left:50%;top:50%;color:var(--c1);will-change:transform}
+#fx .mand svg{width:100%;height:100%;display:block}
+#fx .m1{width:130vmin;height:130vmin;margin:-65vmin 0 0 -65vmin;opacity:.22;animation:fxspin 180s linear infinite;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c1) 55%,transparent))}
+#fx .m2{width:62vmin;height:62vmin;margin:-31vmin 0 0 -31vmin;opacity:.28;color:var(--c2);animation:fxspin 120s linear infinite reverse}
+.fx-yantra .m1,.fx-metatron .m1,.fx-flower .m1{opacity:.26}
+.fx-chakra .m1{animation-duration:90s}
+.fx-feather .m1{opacity:.3}

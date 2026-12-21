@@ -1,7 +1,7 @@
-/* The Showpiece collection was removed (Dec 21). Its row is gone, and anyone still on one of its themes, or on its Surprise me
+/* The Showpiece collection and most of Living worlds were removed (Dec 21). Its row is gone, and anyone still on one of its themes, or on its Surprise me
    pool, carries on with the closest live-rendered theme instead of a broken background. */
 import { openApp, goTab, check } from "./harness.mjs";
-const OLD = { nebula: "nursery", synth: "lattice", chrome: "mercury", hanami: "cloudsea" };
+const OLD = { nebula: "nursery", synth: "lattice", chrome: "mercury", hanami: "cloudsea", storm: "nursery", lanterns: "lotus" };
 export default async function run() {
   for (const [old, now] of Object.entries(OLD)) {
     const { page, errors, done } = await openApp({ mine: { theme: old } });
@@ -12,7 +12,7 @@ export default async function run() {
       if (old === "nebula") {
         await goTab(page, "settings");
         const rows = await page.$$eval(".fxh", h => h.map(x => x.firstChild.textContent.trim()));
-        check(!rows.some(r => /Showpiece/.test(r)) && await page.$$eval("[data-act=theme]", b => !b.some(x => x.dataset.id === "nebula")), "No Showpiece row or tiles in Settings (" + rows + ")");
+        check(!rows.some(r => /Showpiece|Living worlds/.test(r)) && await page.$$eval("[data-act=theme]", b => !b.some(x => x.dataset.id === "nebula")), "No Showpiece or Living worlds row or tiles in Settings (" + rows + ")");
       }
     } finally { await done(); }
   }

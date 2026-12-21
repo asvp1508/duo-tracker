@@ -18,7 +18,8 @@ async function trial(file) {
     await page.evaluate(() => { window.__still = 1; }); await away();
     check(await page.evaluate(() => window.__still === 1), `Nothing changed: no reload after 5+ min away (${file})`);
     tags["/" + file] = "v2"; await away();
-    check(await page.evaluate(() => !window.__still), `${file} changed on the server: reloads when you come back`);
+    /* The reload waits on a HEAD request per file, so on a slow machine it can still be under way here: wait for it instead of reading mid-navigation. */
+    check(await page.waitForFunction(() => !window.__still, null, { timeout: 15000 }).then(() => true, () => false), `${file} changed on the server: reloads when you come back`);
     check(!errors.length, "No page errors (" + errors.join(" | ") + ")");
   } finally { await done(); }
 }

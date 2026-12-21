@@ -31,8 +31,8 @@ export default async function run() {
       const w = await page.evaluate(() => document.querySelector("#fx canvas").width);
       check(w >= 700, "Laptop background starts at a sharp size (" + w + "px wide at 1280)");
     }
-    await page.click(`.lwtiles [data-id="storm"]`); await page.waitForTimeout(150);
-    check(await page.evaluate(() => !document.querySelector("#fx canvas") && document.documentElement.dataset.fx === "storm"), "Switching to a CSS theme removes the shader canvas");
+    await page.click(`.lwtiles [data-id="code"]`); await page.waitForTimeout(150);
+    check(await page.evaluate(() => !document.querySelector("#fx canvas") && document.documentElement.dataset.fx === "code"), "Switching to a CSS theme removes the shader canvas");
     await page.click('.shufb[data-id="infinity"]'); await page.waitForTimeout(150);
     const cur = await page.evaluate(() => document.documentElement.dataset.fx);
     check(KEYS.split(",").includes(cur), "Surprise me \"Infinity\" picks one of the ten (" + cur + ")");
