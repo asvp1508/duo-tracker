@@ -1,0 +1,25 @@
+/* ---------- duo bets ----------
+   S.bets = [{id,to,m,stake,a,b,at}] are bets you made. Your duo answers in THEIR S.betAns[{betId}] = 1 (on) or -1 (no),
+   so nobody writes into the other person's data. Scores come straight from both people's logs between a and b. */
+const BETM={study:["studies more",X=>w=>studyMs(X,w)/36e5,v=>v.toFixed(1)+"h"],gym:["has more gym days",X=>w=>gymDays(X,w),v=>v+" days"],todo:["finishes more to-dos",X=>w=>todosDone(X,w),v=>String(v)],
+  water:["hits the water goal more",X=>w=>waterDays(X,w),v=>v+" days"],sleep:["sleeps more on average",X=>w=>sleepAvg(X,w),v=>v?v.toFixed(1)+"h":"–"],skill:["ticks more skill check-ins",X=>w=>skillChecks(X,w),v=>String(v)]};
+function betsAll(){const out=[];(S.bets||[]).forEach(b=>{if(buddies[b.to])out.push({...b,from:me,other:b.to,ans:(buddies[b.to].betAns||{})[b.id]||0})});
+  buddyIds().forEach(id=>(buddies[id].bets||[]).forEach(b=>{if(b.to===me)out.push({...b,from:id,other:id,ans:(S.betAns||{})[b.id]||0})}));return out.sort((a,b)=>b.at-a.at)}
+function betScore(b){const M=BETM[b.m]||BETM.study,w={a:b.a,b:b.b<today()?b.b:today()},X=b.from===me?S:buddies[b.from],Y=b.from===me?buddies[b.to]:S;return {mine:M[1](S)(w),theirs:M[1](b.from===me?Y:X)(w),fmt:M[2],l:M[0]}}
+function betRow(b){const s=betScore(b),over=b.b<today(),live=b.ans===1,who=firstName(b.other),youStart=b.from===me;
+  const lead=s.mine===s.theirs?"tied":s.mine>s.theirs?"you":who;
+  const st=b.ans===-1?`<span class="mute">${youStart?esc(who)+" passed on this one":"You passed"}</span>`:!live?(youStart?`<span class="mute">Waiting for ${esc(who)} to accept</span>`:`<button class="go" data-act="betYes" data-id="${esc(b.id)}">I'm in</button><button data-act="betNo" data-id="${esc(b.id)}">Nah</button>`):over?`<b class="betwin">${lead==="tied"?"🤝 Tie, nobody pays":lead==="you"?"🏆 You won":"🏆 "+esc(who)+" won"}</b>`:`<span class="mute">${lead==="tied"?"Tied right now":lead==="you"?"You're ahead":esc(who)+" is ahead"} · ends ${esc(niceDate(b.b))}</span>`;
+  return `<div class="bet${live&&over?" over":""}"><div class="row" style="gap:8px"><b class="grow">Whoever ${esc(s.l)} ${b.a===b.b?"today":`by ${esc(niceDate(b.b))}`}${b.stake?` · loser: ${esc(b.stake)}`:""}</b>${youStart&&(!live||!over)?`<button class="x" data-act="betDel" data-id="${esc(b.id)}" aria-label="Call off this bet">✕</button>`:""}</div>
+   ${live?`<div class="betvs"><span class="${s.mine>s.theirs?"win":""}">${esc(firstName(me))} <b class="num">${esc(s.fmt(s.mine))}</b></span><div class="betbar"><i style="width:${s.mine+s.theirs?Math.round(s.mine/(s.mine+s.theirs)*100):50}%"></i></div><span class="${s.theirs>s.mine?"win":""}"><b class="num">${esc(s.fmt(s.theirs))}</b> ${esc(who)}</span></div>`:""}
+   <div class="row" style="gap:8px;margin-top:6px">${st}</div></div>`}
+function betsCard(){if(peek||!buddyIds().length)return "";const L=betsAll().filter(b=>!(b.b<addDays(today(),-7)));const id=buddyIds()[0];
+  return `<section class="card wide betcard"><div class="row"><h2 class="grow" style="margin:0">Bets</h2><button class="linkb" data-act="betNew">${ui.betNew?"Close":"+ New bet"}</button></div>
+   ${ui.betNew?`<form data-form="bet" autocomplete="off" class="betform"><label>Against <select name="to">${buddyIds().map(b=>`<option value="${esc(b)}">${esc(firstName(b))}</option>`).join("")}</select></label>
+     <label>Whoever <select name="m">${Object.entries(BETM).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join("")}</select></label>
+     <label>Over <select name="len"><option value="wk">the rest of this week</option><option value="7">the next 7 days</option><option value="1">today</option></select></label>
+     <label>Loser <input name="stake" maxlength="60" placeholder="buys boba 🧋" value="buys boba 🧋"></label><button class="go">Send bet</button></form>`:""}
+   ${L.map(betRow).join("")||(ui.betNew?"":`<p class="mute" style="margin:6px 0 0">Bet ${esc(firstName(id))} on who studies more, hits the gym more, or finishes more to-dos. The app keeps score from your logs.</p>`)}</section>`}
+const betsIncoming=()=>betsAll().filter(b=>b.from!==me&&!b.ans&&b.b>=today());
+function betsToday(){if(peek)return "";const inc=betsIncoming(),fin=betsAll().filter(b=>b.ans===1&&b.b<today()&&!lsGet(".betSeen."+b.id,0));
+  return inc.map(b=>`<section class="card wide betcard">${betRow(b).replace('<div class="bet','<div class="bet new')}</section>`).join("")+fin.slice(0,1).map(b=>{const s=betScore(b),who=firstName(b.other),you=s.mine>s.theirs,tie=s.mine===s.theirs;
+   return `<section class="card wide betdone" data-burst="1"><div class="grow"><b>${tie?"🤝 Your bet with "+esc(who)+" ended in a tie":you?"🏆 You won the bet against "+esc(who)+"!":"😬 "+esc(who)+" won the bet"}</b><br><span class="mute">${esc(firstName(me))} ${esc(s.fmt(s.mine))} vs ${esc(who)} ${esc(s.fmt(s.theirs))}${b.stake&&!tie?` · ${you?esc(who):"you"} ${esc(b.stake.replace(/^buys/,"buy"+(you?"s":"")))}`:""}</span></div><button data-act="betSeen" data-id="${esc(b.id)}">Nice</button></section>`}).join("")}

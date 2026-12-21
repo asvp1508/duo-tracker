@@ -1,0 +1,18 @@
+/* ---------- Gold collection (html.gold): metal buttons, bars and badges, a soft glow behind the page, a slow sheen. ---------- */
+html.gold body{background:radial-gradient(1100px 520px at 85% -8%,color-mix(in srgb,var(--sun2) 13%,transparent),transparent 62%),radial-gradient(900px 500px at -10% 110%,color-mix(in srgb,var(--sun2) 7%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+html.gold .card{background:linear-gradient(180deg,color-mix(in srgb,var(--red) 5%,var(--panel)),var(--panel) 140px);border-color:color-mix(in srgb,var(--red) 22%,var(--line));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--sun1) 22%,transparent),0 10px 30px -22px color-mix(in srgb,var(--sun2) 60%,transparent)}
+html.gold button.go,html.gold button.red{background:var(--grad);background-size:220% 100%;background-position:35% 0;border-color:color-mix(in srgb,var(--sun2) 70%,#000);color:var(--on);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.18),0 4px 14px -6px color-mix(in srgb,var(--sun2) 80%,transparent);text-shadow:0 1px 0 rgba(255,255,255,.35);transition:background-position .6s ease}
+html.gold button.go:hover,html.gold button.red:hover{background-position:75% 0}
+html.gold .pill,html.gold .av,html.gold body.quest .q-brand span,html.gold .tag.test,html.gold .tag.assignment{background:var(--grad);color:var(--on)}
+html.gold .tag.assignment{filter:saturate(.8) brightness(.95)}
+html.gold .bar>i,html.gold .gpin .gbar i{background:var(--grad);background-size:200% 100%;animation:gsheen 5s linear infinite}
+html.gold .hero h1 em{background-size:200% 100%;animation:gsheen 7s linear infinite}
+html.gold h2{letter-spacing:-.005em}
+html.gold .side{background:linear-gradient(180deg,color-mix(in srgb,var(--sun2) 6%,var(--bg)),var(--bg))}
+html.gold ::selection{background:color-mix(in srgb,var(--red) 45%,transparent)}
+html.gold body.quest .q-go{background:var(--grad);background-size:220% 100%;background-position:35% 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.18),0 6px 18px -8px color-mix(in srgb,var(--sun2) 85%,transparent);text-shadow:0 1px 0 rgba(255,255,255,.35);transition:background-position .6s ease}
+html.gold body.quest .q-go:hover{background-position:75% 0}
+html.gold body.quest .q-bar i,html.gold body.quest .q-bar.g i{background:var(--grad);background-size:200% 100%;animation:gsheen 5s linear infinite,qgrow 1.3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes gsheen{from{background-position:0 0}to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){html.gold .bar>i,html.gold .gpin .gbar i,html.gold .hero h1 em,html.gold body.quest .q-bar i{animation:none}}
+.goldh{margin:20px 0 8px;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(120deg,#8a6420,#f0cf6a 35%,#c99a32 60%,#e7c25d);-webkit-background-clip:text;background-clip:text;color:transparent}

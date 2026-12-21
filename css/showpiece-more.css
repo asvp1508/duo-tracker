@@ -1,0 +1,43 @@
+/* Hologram: iridescent foil light turning slowly, rainbow card edges */
+.fx-holo .iri{width:130vmax;height:130vmax;left:50%;top:50%;margin:-65vmax 0 0 -65vmax;border-radius:50%;filter:blur(90px);will-change:transform}
+.fx-holo .i1{background:conic-gradient(from 0deg,#8a5cff44,#ff5ec444,#2ee6ff44,#ffe86a33,#3dffb044,#8a5cff44);animation:fxspin 60s linear infinite;opacity:.6}
+.fx-holo .h1{width:50vmax;height:44vmax;left:-12vmax;top:-12vmax;background:radial-gradient(closest-side,#8a5cffaa,transparent);--dx:12vw;--dy:10vh;animation:fxdrift 24s ease-in-out infinite alternate}
+.fx-holo .h2{width:46vmax;height:40vmax;right:-10vmax;top:5vh;background:radial-gradient(closest-side,#2ee6ff88,transparent);--dx:-10vw;--dy:12vh;animation:fxdrift 30s ease-in-out -8s infinite alternate}
+.fx-holo .h3{width:44vmax;height:36vmax;left:25%;bottom:-14vmax;background:radial-gradient(closest-side,#ff5ec488,transparent);--dx:10vw;--dy:-10vh;animation:fxdrift 27s ease-in-out -4s infinite alternate}
+.fx-holo .h4{width:30vmax;height:28vmax;right:15%;bottom:5vh;background:radial-gradient(closest-side,#b6ff6a55,transparent);--dx:-8vw;--dy:-8vh;animation:fxdrift 21s ease-in-out -11s infinite alternate}
+.fx-holo .i2{width:70vmax;height:70vmax;margin:-35vmax 0 0 -35vmax;left:20%;top:80%;background:conic-gradient(from 180deg,#a6f0ff66,#ffc2ea44,#b9a2ff66,#a6f0ff66);animation:fxspin 40s linear infinite reverse}
+@keyframes fxsheen{from{transform:translateX(-40%)}to{transform:translateX(40%)}}
+html[data-fx=holo] .card{border:1px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,conic-gradient(from 210deg,#b9a2ff,#ffc2ea,#a6f0ff,#fff6c9,#9ffcd2,#b9a2ff) border-box;box-shadow:0 18px 44px -30px #b9a2ff}
+/* Liquid chrome: brushed steel with bright reflections gliding across */
+.fx-chrome{background:radial-gradient(120% 80% at 50% -10%,#2a2e36,#0a0b0e 60%)!important}
+.fx-chrome .brush{inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),repeating-linear-gradient(0deg,rgba(255,255,255,.01) 0 1px,transparent 1px 4px)}
+.fx-chrome .ray{top:-50%;height:200%;width:34vw;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08) 40%,rgba(255,255,255,.16) 50%,rgba(255,255,255,.08) 60%,transparent);transform:rotate(18deg);will-change:transform}
+.fx-chrome .x1{left:-40vw;animation:fxray 13s ease-in-out infinite}
+.fx-chrome .x2{left:-40vw;width:14vw;animation:fxray 13s ease-in-out -5s infinite;opacity:.7}
+@keyframes fxray{0%{transform:translateX(0) rotate(18deg)}60%,100%{transform:translateX(190vw) rotate(18deg)}}
+.fx-chrome .pool{left:10%;right:10%;bottom:-30vh;height:60vh;border-radius:50%;background:radial-gradient(closest-side,rgba(200,215,235,.12),transparent);filter:blur(30px)}
+html[data-fx=chrome] .card{background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 120px),color-mix(in srgb,var(--panel) 86%,transparent);border-color:#3c414b;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 20px 40px -30px #000}
+html[data-fx=chrome] .hero h1{background:linear-gradient(180deg,#fff 30%,#9aa2ae 55%,#f1f3f6 75%);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Molten: magma glowing up from below, embers rising */
+.fx-lava .m1{width:75vmax;height:48vmax;left:-10vmax;bottom:-24vmax;background:radial-gradient(closest-side,#ff4a12,#ff4a1288 50%,transparent);--dx:8vw;--dy:-6vh;animation:fxdrift 16s ease-in-out infinite alternate}
+.fx-lava .m2{width:62vmax;height:42vmax;right:-8vmax;bottom:-20vmax;background:radial-gradient(closest-side,#ffa42eee,#ff6a1f77 50%,transparent);--dx:-10vw;--dy:-8vh;animation:fxdrift 21s ease-in-out -5s infinite alternate}
+.fx-lava .m3{width:46vmax;height:32vmax;left:30%;bottom:-16vmax;background:radial-gradient(closest-side,#ff2a0add,transparent);--dx:5vw;--dy:-10vh;animation:fxdrift 13s ease-in-out -3s infinite alternate}
+.fx-lava .m4{width:70vmax;height:40vmax;left:15%;top:-30vmax;background:radial-gradient(closest-side,#5a120644,transparent)}
+.fx-lava .em,.fx-abyss .pl{bottom:-10px;width:var(--s);height:var(--s);border-radius:50%;will-change:transform,opacity}
+.fx-lava .em{background:#ffd27a;box-shadow:0 0 8px 2px #ff6a1f,0 0 18px 4px #ff3a0a88;animation:fxrise var(--d) linear infinite}
+@keyframes fxrise{0%{transform:translate(0,0);opacity:0}8%{opacity:1}50%{transform:translate(var(--w),-55vh)}80%{opacity:.8}100%{transform:translate(calc(var(--w)*-.4),-112vh);opacity:0}}
+html[data-fx=lava] .card{box-shadow:inset 0 1px 0 #ff6a1f22,0 24px 50px -30px #ff4a12}
+/* Abyss: god-rays from the surface, caustic shimmer, glowing plankton drifting up */
+.fx-abyss{background:linear-gradient(180deg,#06304f 0%,#031a30 35%,#010912 75%)!important}
+.fx-abyss .rays{left:50%;top:-30vh;width:200vmax;height:160vh;margin-left:-100vmax;background:repeating-conic-gradient(from 160deg at 50% 0,rgba(160,240,255,.10) 0 2.5deg,transparent 2.5deg 9deg);-webkit-mask:radial-gradient(70% 90% at 50% 0,#000 20%,transparent 75%);mask:radial-gradient(70% 90% at 50% 0,#000 20%,transparent 75%);transform-origin:50% 0;animation:fxsway 18s ease-in-out infinite alternate}
+@keyframes fxsway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.fx-abyss .caust{left:-10%;right:-10%;top:-5%;height:40%;background:radial-gradient(40% 30% at 30% 40%,#29f0ff18,transparent),radial-gradient(35% 25% at 70% 30%,#5b8cff18,transparent);filter:blur(20px);animation:fxdrift 14s ease-in-out infinite alternate;--dx:4vw;--dy:2vh}
+.fx-abyss .pl{background:#bffaff;box-shadow:0 0 10px 3px #29f0ffaa;animation:fxfloat var(--d) ease-in-out infinite}
+@keyframes fxfloat{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}40%{opacity:.3}55%{transform:translate(var(--w),-55vh);opacity:1}85%{opacity:.6}100%{transform:translate(calc(var(--w)*-1),-112vh);opacity:0}}
+/* Moonlit sakura: a big soft moon, night mist, petals drifting down */
+.fx-hanami .moon{right:8vw;top:8vh;width:min(22vw,200px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 38%,#fffaf4,#ffe4ee 60%,#f5c4d8);box-shadow:0 0 60px 20px #ffd6e655,0 0 180px 60px #ff8fbe22;animation:fxglow 7s ease-in-out infinite alternate}
+@keyframes fxglow{from{box-shadow:0 0 50px 14px #ffd6e644,0 0 160px 50px #ff8fbe1c}to{box-shadow:0 0 80px 26px #ffd6e666,0 0 220px 80px #ff8fbe2a}}
+.fx-hanami .mist{left:-10%;right:-10%;bottom:-10vh;height:45vh;background:radial-gradient(50% 60% at 30% 100%,#c7a6ff22,transparent),radial-gradient(50% 60% at 75% 100%,#ff8fbe22,transparent);filter:blur(20px)}
+.fx-hanami .sky{opacity:.55}
+.fx-hanami .pt{top:-30px;width:13px;height:10px;border-radius:13px 0 13px 0;background:linear-gradient(135deg,#ffe3ee,#ff9cc4);box-shadow:0 0 6px #ff8fbe66;animation:fxfall var(--d) linear infinite;will-change:transform}
+@keyframes fxfall{0%{transform:translate(0,0) rotate(0) scale(var(--z))}25%{transform:translate(calc(var(--w)*.5),28vh) rotate(120deg) rotateX(60deg) scale(var(--z))}50%{transform:translate(calc(var(--w)*-.2),56vh) rotate(220deg) rotateX(0) scale(var(--z))}75%{transform:translate(var(--w),84vh) rotate(300deg) rotateY(70deg) scale(var(--z))}100%{transform:translate(calc(var(--w)*.6),112vh) rotate(400deg) scale(var(--z))}}

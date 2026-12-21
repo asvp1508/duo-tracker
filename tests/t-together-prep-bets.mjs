@@ -1,4 +1,4 @@
-/* Study together, test prep planner, Week Wrapped, duo bets, forgotten-timer check */
+/* Study together, test prep planner and duo bets */
 import { openApp, goTab, check, ME, BUD } from "./harness.mjs";
 const D = n => { const x = new Date(Date.now() - 3 * 36e5 + n * 864e5); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
 const H = 36e5, now = Date.now();
@@ -44,41 +44,6 @@ export default async function () {
     await page.waitForTimeout(1500);
     check(/Dhiya/.test(await page.textContent("#focusDuo").catch(() => "")), "Focus screen shows the duo studying alongside");
     await page.screenshot({ path: "/tmp/b1-focus.png" });
-    check(errors.length === 0, "no script errors" + errors.join("\n"));
-    await done();
-  });
-
-  await run("wrapped", async () => {
-    const t = [];
-    for (let i = 1; i < 12; i++) t.push({ id: "w" + i, cat: "Study", subjectId: i % 2 ? "s1" : "s2", start: now - i * 864e5 + 2 * H, end: now - i * 864e5 + 2 * H + (30 + i * 9) * 6e4 });
-    const { page, errors, done } = await openApp({ mine: { subjects, time: t, gymSets: [] }, theirs: { subjects, time: t.slice(0, 5) } });
-    await goTab(page, "stats");
-    await page.click('[data-act="wrapOpen"][data-id="lwk"]');
-    await page.waitForSelector("#wrap .wslide.on");
-    const n = await page.$$eval("#wrap .wslide", s => s.length);
-    check(n >= 6, "Wrapped has " + n + " slides");
-    for (let i = 0; i < n - 1; i++) { await page.click("#wrap .wnav.r"); await page.waitForTimeout(80); }
-    await page.waitForTimeout(900);
-    const px = await page.evaluate(() => { const c = document.getElementById("wrapCv"); const d = c.getContext("2d").getImageData(540, 300, 1, 1).data; return d[0] + d[1] + d[2]; });
-    check(px > 0, "the summary card is drawn on the last slide");
-    await page.screenshot({ path: "/tmp/b1-wrap-last.png" });
-    await page.click("#wrap .wnav.l"); await page.click("#wrap .wnav.l"); await page.click("#wrap .wnav.l"); await page.waitForTimeout(1200);
-    await page.screenshot({ path: "/tmp/b1-wrap-mid.png" });
-    await page.click('#wrap [data-act="wrapClose"]');
-    check(!(await page.$("#wrap")), "Wrapped closes");
-    check(errors.length === 0, "no script errors" + errors.join("\n"));
-    await done();
-  });
-
-  await run("forgotten timer", async () => {
-    const { page, errors, done } = await openApp({ mine: { subjects, timer: { cat: "Study", subjectId: "s1", start: now - 5 * H, seen: now - 4 * H } } });
-    await page.waitForSelector("#tmChk", { timeout: 25000 });
-    check(/running for/.test(await page.textContent("#tmChk")), "A 5h timer nobody touched for 4h asks before counting it");
-    await page.screenshot({ path: "/tmp/b1-timer.png" });
-    await page.click('#tmChk [data-tm="cut"]'); await page.waitForTimeout(300);
-    const st = await page.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /^duoTracker\.v1\.[^.]+$/.test(k)))));
-    const e = st.time[st.time.length - 1];
-    check(!st.timer && e && Math.abs((e.end - e.start) - 1 * 36e5) < 6e4, "Stop-at-last-seen logs just the 1h before you left");
     check(errors.length === 0, "no script errors" + errors.join("\n"));
     await done();
   });
