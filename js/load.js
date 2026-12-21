@@ -172,6 +172,7 @@ const DUO_FILES=[
 "coach/coach-context",
 "coach/coach-prompt",
 "coach/coach-gemini",
+"coach/coach-stream",
 "coach/coach-actions",
 "coach/coach-chips",
 "coach/coach-view",

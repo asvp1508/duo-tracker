@@ -4,10 +4,10 @@ function coRender(){if(tab!=="coach")return;const ae=document.activeElement,f=ae
 function coScroll(){const L=document.getElementById("coLog");if(L)L.scrollTop=L.scrollHeight}
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="coIn")ui.coDraft=e.target.value});
 document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="coIn"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();const f=e.target.form;if(f)f.requestSubmit()}});
-async function coGo(){if(CO_.busy||!CO_.key)return;CO_.busy=true;coRender();
-  try{const raw=await coAsk(),p=coSplit(raw);CO_.msgs.push({id:uid(),r:"m",t:p.t||"Done.",acts:p.acts||undefined,at:Date.now()})}
+async function coGo(){if(CO_.busy||!CO_.key)return;CO_.busy=true;CO_.live="";coRender();
+  try{const raw=await coAsk(t=>{CO_.live=t;const el=document.getElementById("coLive");if(el){el.innerHTML=coMd(coSplit(t).t);coScroll()}}),p=coSplit(raw);CO_.msgs.push({id:uid(),r:"m",t:p.t||"Done.",acts:p.acts||undefined,at:Date.now()})}
   catch(e){CO_.msgs.push({id:uid(),r:"e",t:typeof e==="string"?e:"Something went wrong. Try again.",at:Date.now()})}
-  CO_.busy=false;coSave();if(tab==="coach")coRender();else toast("Your coach replied")}
+  CO_.busy=false;CO_.live="";coSave();if(tab==="coach")coRender();else toast("Your coach replied")}
 function coSendText(t){t=String(t||"").trim();if(!t||CO_.busy)return;CO_.msgs=CO_.msgs.filter(m=>m.r!=="e");CO_.msgs.push({id:uid(),r:"u",t:t.slice(0,4000),at:Date.now()});ui.coDraft="";coSave();coGo()}
 Object.assign(FORMS,{
   coSend:f=>coSendText(f.t),
