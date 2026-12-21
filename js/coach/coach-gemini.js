@@ -6,7 +6,7 @@ function coRank(ms){/* best free chat models first: newest flash, then flash-lit
   return [...new Set(ok)].sort((a,b)=>sc(b)-sc(a)).slice(0,6)}
 async function coCheckKey(key){
   let r;try{r=await fetch(AI_API+"models?pageSize=200",{headers:{"x-goog-api-key":key}})}catch(e){throw "Couldn't reach Google. Check your internet, or turn off an ad blocker for this site."}
-  if(r.status===400||r.status===401||r.status===403)throw "Google says that key isn't valid. Copy it again from AI Studio (it starts with AIza).";
+  if(r.status===400||r.status===401||r.status===403)throw "Google says that key isn't valid. Copy it again from AI Studio and paste all of it.";
   if(!r.ok)throw "Google answered with an error ("+r.status+"). Try again in a minute.";
   const j=await r.json(),L=coRank(j.models||[]);if(!L.length)L.push("gemini-2.5-flash","gemini-2.5-flash-lite");return L}
 async function coAsk(){
