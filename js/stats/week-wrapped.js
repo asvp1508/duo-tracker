@@ -1,0 +1,41 @@
+/* ---------- Week Wrapped ----------
+   A story you tap through: study hours, best day, top subject, body stuff, you vs your duo, then a card you can save
+   as an image. Shows up on Today on Sunday and Monday for the week that just ended; Stats has it for any week. */
+function wrapData(X,w){const days=winDays(w),st=X.time.filter(e=>e.cat==="Study"&&e.end&&inWin(dayOf(e.start,X),w));
+  const per=days.map(d=>timeIn(X,{a:d,b:d},e=>e.cat==="Study")),tot=per.reduce((a,b)=>a+b,0),bi=per.indexOf(Math.max(...per));
+  const bySub={};st.forEach(e=>{bySub[e.subjectId]=(bySub[e.subjectId]||0)+entryMs(e)});
+  const subs=Object.entries(bySub).map(([id,ms])=>({s:subjOf(X,id)||{name:"Other",color:"#8892b0"},ms})).sort((a,b)=>b.ms-a.ms);
+  const prevW={a:addDays(w.a,-7),b:addDays(w.b,-7)},prev=timeIn(X,prevW,e=>e.cat==="Study");
+  return {w,days,per,tot,best:tot?days[bi]:null,bestMs:per[bi]||0,subs,long:st.reduce((a,e)=>Math.max(a,entryMs(e)),0),n:st.length,prev,
+    gym:gymDays(X,w),sleep:sleepAvg(X,w),water:waterDays(X,w),todos:todosDone(X,w),skills:skillChecks(X,w),tg:tgMs(X,w)}}
+const wrapWeek=k=>k==="lwk"?win(S,"lwk"):win(S,"wk");
+function wrapBanner(){if(peek)return "";const t=today(),dow=parseD(t).getDay();if(dow>1)return "";const w=win(S,"lwk");if(lsGet(".wrapSeen","")===w.a)return "";
+  if(!S.time.some(e=>e.cat==="Study"&&inWin(dayOf(e.start),w)))return "";
+  return `<section class="card wide wrapban"><span class="wrapgift" aria-hidden="true">🎁</span><div class="grow"><b>Your week is wrapped</b><br><span class="mute">${esc(niceDate(w.a))} to ${esc(niceDate(w.b))}: your hours, best day, top subject and how you did against your duo.</span></div><button class="go" data-act="wrapOpen" data-id="lwk">Open</button><button class="linkb" data-act="wrapSkip">Later</button></section>`}
+function wrapOpen(k){const w=wrapWeek(k),D=wrapData(S,w),bs=buddyIds().map(id=>({id,D:wrapData(buddies[id],w)}));lsSet(".wrapSeen",win(S,"lwk").a);
+  const hrs=ms=>(ms/36e5).toFixed(1),ch=D.prev?Math.round((D.tot-D.prev)/D.prev*100):null,mx=Math.max(1,...D.per),range=`${niceDate(w.a)} – ${niceDate(w.b)}`;
+  const slides=[
+   `<small>${esc(k==="lwk"?"LAST WEEK":"THIS WEEK SO FAR")}</small><h1 class="wbig">Your week,<br><em>wrapped.</em></h1><p>${esc(range)}</p>`,
+   `<small>YOU STUDIED</small><h1 class="wnum">${hrs(D.tot)}<span>h</span></h1><p>${D.n} session${D.n===1?"":"s"}${D.long?`, longest ${fmtDur(D.long)}`:""}</p>${ch==null?"":`<p class="wch ${ch>=0?"up":"dn"}">${ch>=0?"▲":"▼"} ${Math.abs(ch)}% vs the week before</p>`}`,
+   `<small>YOUR BEST DAY</small><h1 class="wbig">${D.best?esc(parseD(D.best).toLocaleDateString(undefined,{weekday:"long"})):"Still to come"}</h1><p>${D.best?fmtDur(D.bestMs)+" of study":"Start a timer and this fills in"}</p><div class="wbars">${D.per.map((ms,i)=>`<div><i style="--h:${Math.round(ms/mx*100)}%"${D.days[i]===D.best?' class="top"':""}></i><span>${esc(parseD(D.days[i]).toLocaleDateString(undefined,{weekday:"narrow"}))}</span></div>`).join("")}</div>`,
+   `<small>TOP SUBJECT</small><h1 class="wbig">${D.subs[0]?esc(D.subs[0].s.name):"–"}</h1><div class="wsubs">${D.subs.slice(0,5).map(x=>`<div><span>${esc(x.s.name)}</span><b style="--w:${Math.round(x.ms/D.subs[0].ms*100)}%;--c:${esc(/^#[0-9a-f]{6}$/i.test(x.s.color)?x.s.color:"#8fb0ff")}"></b><em>${fmtDur(x.ms)}</em></div>`).join("")||"<p>No study logged this week.</p>"}</div>`,
+   `<small>BODY</small><div class="wgrid"><div><b>${D.sleep?D.sleep.toFixed(1)+"h":"–"}</b><span>avg sleep</span></div><div><b>${D.gym}</b><span>gym days</span></div><div><b>${D.water}</b><span>water goal days</span></div><div><b>${D.todos}</b><span>to-dos done</span></div></div>`,
+   ...bs.map(({id,D:B})=>`<small>YOU VS ${esc(firstName(id).toUpperCase())}</small><div class="wvs"><div><b>${hrs(D.tot)}h</b><span>${esc(firstName(me))}</span></div><i>vs</i><div><b>${hrs(B.tot)}h</b><span>${esc(firstName(id))}</span></div></div><p>${D.tot===B.tot?"Dead even.":(D.tot>B.tot?esc(firstName(me)):esc(firstName(id)))+" studied more"}${D.tg>=6e4?`, and you studied together for ${fmtDur(overlapMs(S,buddies[id],dayBegin(w.a),dayBegin(addDays(w.b,1))))}`:""}.</p>`),
+   `<small>THE WEEK IN ONE CARD</small><canvas id="wrapCv" width="1080" height="1350" aria-label="Summary card"></canvas><div class="row" style="justify-content:center;gap:8px"><button class="go" data-act="wrapSave">Save image</button><button data-act="wrapClose">Done</button></div>`];
+  document.getElementById("wrap")?.remove();const el=document.createElement("div");el.id="wrap";el.className="wrap";el.setAttribute("role","dialog");el.setAttribute("aria-label","Week wrapped");
+  el.innerHTML=`<div class="wprog">${slides.map(()=>"<i><b></b></i>").join("")}</div><button class="wx" data-act="wrapClose" aria-label="Close">✕</button>${slides.map((h,i)=>`<section class="wslide" data-i="${i}">${h}</section>`).join("")}<button class="wnav l" aria-label="Back"></button><button class="wnav r" aria-label="Next"></button>`;
+  document.body.appendChild(el);document.body.style.overflow="hidden";let i=0,T=null;const n=slides.length;
+  const go=j=>{i=Math.max(0,Math.min(n-1,j));el.querySelectorAll(".wslide").forEach((s,k)=>s.classList.toggle("on",k===i));el.querySelectorAll(".wprog i").forEach((p,k)=>p.className=k<i?"done":k===i?"now":"");clearTimeout(T);if(i<n-1&&!reduce)T=setTimeout(()=>go(i+1),5200);if(i===n-1)wrapDraw(D,bs,range)};
+  el.querySelector(".wnav.l").onclick=()=>go(i-1);el.querySelector(".wnav.r").onclick=()=>go(i+1);
+  el.addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(i+1);if(e.key==="ArrowLeft")go(i-1);if(e.key==="Escape")wrapClose()});el.tabIndex=-1;el.focus();wrapOpen.go=go;go(0)}
+function wrapClose(){const el=document.getElementById("wrap");if(el)el.remove();document.body.style.overflow="";render()}
+function wrapDraw(D,bs,range){const cv=document.getElementById("wrapCv");if(!cv)return;const c=cv.getContext("2d"),cs=getComputedStyle(document.documentElement),v=k=>cs.getPropertyValue(k).trim()||"#8fb0ff",W=1080,H=1350;
+  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,"#0b1430");g.addColorStop(1,"#2a1240");c.fillStyle=g;c.fillRect(0,0,W,H);
+  const glow=(x,y,r,col)=>{const q=c.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col);q.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=q;c.fillRect(0,0,W,H)};const al=(h,o)=>{const m=/^#?([0-9a-f]{6})$/i.exec(h);if(!m)return "rgba(140,170,255,"+o+")";const n=parseInt(m[1],16);return `rgba(${n>>16},${n>>8&255},${n&255},${o})`};glow(900,180,520,al(v("--blue"),.35));glow(120,1200,560,al(v("--red"),.28));
+  c.fillStyle="#fff";c.textBaseline="alphabetic";const F=(s,w)=>c.font=`${w||700} ${s}px Manrope, Inter, system-ui, sans-serif`;
+  F(34,700);c.globalAlpha=.7;c.fillText("DUO TRACKER · WEEK WRAPPED",80,120);c.fillText(range,80,170);c.globalAlpha=1;
+  F(220,800);c.fillText((D.tot/36e5).toFixed(1)+"h",72,420);F(44,600);c.globalAlpha=.8;c.fillText("studied in "+D.n+" session"+(D.n===1?"":"s"),82,490);c.globalAlpha=1;
+  const mx=Math.max(1,...D.per),bw=96;D.per.forEach((ms,i)=>{const h=Math.max(8,ms/mx*260),x=82+i*(bw+30);c.fillStyle=D.days[i]===D.best?v("--sun1"):"rgba(255,255,255,.28)";c.beginPath();(c.roundRect||c.rect).call(c,x,820-h,bw,h,18);c.fill();c.fillStyle="rgba(255,255,255,.7)";F(30,600);c.fillText(parseD(D.days[i]).toLocaleDateString(undefined,{weekday:"short"}),x+18,870)});
+  const tiles=[["Top subject",D.subs[0]?D.subs[0].s.name:"–"],["Best day",D.best?parseD(D.best).toLocaleDateString(undefined,{weekday:"long"}):"–"],["Avg sleep",D.sleep?D.sleep.toFixed(1)+"h":"–"],["Gym days",String(D.gym)],["To-dos done",String(D.todos)],[bs[0]?"vs "+firstName(bs[0].id):"Water days",bs[0]?(bs[0].D.tot/36e5).toFixed(1)+"h":String(D.water)]];
+  tiles.forEach(([k,val],i)=>{const x=80+(i%3)*315,y=950+Math.floor(i/3)*170;c.fillStyle="rgba(255,255,255,.08)";c.beginPath();(c.roundRect||c.rect).call(c,x,y,295,150,24);c.fill();c.fillStyle="rgba(255,255,255,.65)";F(28,600);c.fillText(k,x+26,y+50);c.fillStyle="#fff";F(46,800);let t=String(val);while(c.measureText(t).width>250&&t.length>2)t=t.slice(0,-2)+"…";c.fillText(t,x+26,y+112)})}
+function wrapSave(){const cv=document.getElementById("wrapCv");if(!cv)return;const a=document.createElement("a");a.download="week-wrapped-"+wrapWeek("lwk").a+".png";a.href=cv.toDataURL("image/png");a.click();toast("Saved the image")}

@@ -1,0 +1,38 @@
+/* ---------- Living worlds (second Showpiece set) ---------- */
+/* Thunderstorm: rolling clouds, two layers of slanted rain, a lightning flash and bolt every few seconds */
+.fx-storm{background:linear-gradient(180deg,#141d28,#0a0f15 60%)!important}
+.fx-storm .k1{width:80vmax;height:30vmax;left:-20vmax;top:-12vmax;background:radial-gradient(closest-side,#2c3a4acc,transparent);filter:blur(40px);--dx:14vw;--dy:2vh;animation:fxdrift 30s ease-in-out infinite alternate}
+.fx-storm .k2{width:70vmax;height:28vmax;right:-20vmax;top:-8vmax;background:radial-gradient(closest-side,#25313ecc,transparent);filter:blur(40px);--dx:-12vw;--dy:3vh;animation:fxdrift 36s ease-in-out -10s infinite alternate}
+.fx-storm .k3{width:60vmax;height:22vmax;left:25%;top:5vh;background:radial-gradient(closest-side,#1c2733aa,transparent);filter:blur(40px);--dx:8vw;--dy:2vh;animation:fxdrift 26s ease-in-out -5s infinite alternate}
+.fx-storm .rain{left:-20%;width:140%;top:-100%;height:200%;transform:rotate(12deg);will-change:transform}
+.fx-storm .r1{background:repeating-linear-gradient(90deg,transparent 0 37px,rgba(180,215,250,.34) 37px 38px,transparent 38px 71px);-webkit-mask:repeating-linear-gradient(180deg,#000 0 60px,transparent 60px 130px);mask:repeating-linear-gradient(180deg,#000 0 60px,transparent 60px 130px);animation:fxrain .55s linear infinite}
+.fx-storm .r2{background:repeating-linear-gradient(90deg,transparent 0 23px,rgba(180,215,250,.2) 23px 24px,transparent 24px 53px);-webkit-mask:repeating-linear-gradient(180deg,#000 0 30px,transparent 30px 90px);mask:repeating-linear-gradient(180deg,#000 0 30px,transparent 30px 90px);animation:fxrain2 .8s linear infinite}
+@keyframes fxrain{from{transform:rotate(12deg) translateY(0)}to{transform:rotate(12deg) translateY(130px)}}
+@keyframes fxrain2{from{transform:rotate(12deg) translateY(0)}to{transform:rotate(12deg) translateY(90px)}}
+.fx-storm .flash{inset:0;background:radial-gradient(80% 60% at 65% 0,#dbeaff,#8ecbff33 60%,transparent);opacity:0;animation:fxflash 9s linear infinite}
+@keyframes fxflash{0%,86%,100%{opacity:0}87%{opacity:.75}88%{opacity:.1}89.5%{opacity:.55}92%{opacity:0}}
+.fx-storm .bolt{left:64%;top:0;width:90px;height:46vh;background:linear-gradient(#fff,#cfe6ff);clip-path:polygon(50% 0,58% 0,46% 38%,62% 38%,34% 100%,44% 52%,30% 52%);filter:drop-shadow(0 0 12px #8ecbff);opacity:0;animation:fxflash 9s linear infinite}
+/* Code rain: columns of glyphs falling, bright at the head */
+.fx-code{background:radial-gradient(90% 70% at 50% 0,#06200d,#020703 70%)!important}
+.fx-code .col{top:0;writing-mode:vertical-rl;text-orientation:upright;font-family:ui-monospace,Consolas,monospace;line-height:1.1;letter-spacing:2px;color:#39ff7a;text-shadow:0 0 8px #39ff7a99;-webkit-mask:linear-gradient(180deg,transparent,#000 75%,#fff);mask:linear-gradient(180deg,transparent,#000 75%,#fff);animation:fxcol var(--d) linear infinite;will-change:transform;white-space:nowrap;user-select:none}
+@keyframes fxcol{from{transform:translateY(-100%)}to{transform:translateY(110vh)}}
+html[data-fx=code] .card{background:color-mix(in srgb,var(--panel) 76%,transparent);border-color:#1d4a28;box-shadow:inset 0 1px 0 #39ff7a22,0 0 30px -18px #39ff7a}
+html[data-fx=code] .hero h1,html[data-fx=code] h2{font-family:ui-monospace,Consolas,monospace;letter-spacing:-.02em}
+/* Fireflies: dusk meadow, soft hills, little lights wandering and blinking */
+.fx-fireflies{background:linear-gradient(180deg,#0b1a2a 0%,#0a1f16 45%,#040d08 100%)!important}
+.fx-fireflies .glow{left:-10%;right:-10%;top:-20vh;height:60vh;background:radial-gradient(60% 60% at 70% 30%,#2a4a6a55,transparent)}
+.fx-fireflies .hills{left:-10%;right:-10%;border-radius:50% 50% 0 0}
+.fx-fireflies .h1{bottom:-30vh;height:60vh;background:#071810;transform:translateX(-12%)}
+.fx-fireflies .h2{bottom:-38vh;height:60vh;background:#04100a;transform:translateX(18%)}
+.fx-fireflies .ff{width:var(--s);height:var(--s);border-radius:50%;background:#f4ffb0;box-shadow:0 0 6px 2px #d9ff5c,0 0 18px 6px #d9ff5c55;animation:fxwander var(--d) ease-in-out infinite alternate,fxblink var(--b) ease-in-out infinite alternate;will-change:transform,opacity}
+@keyframes fxwander{0%{transform:translate(0,0)}33%{transform:translate(var(--x),calc(var(--y)*-.5))}66%{transform:translate(calc(var(--x)*-.4),var(--y))}100%{transform:translate(calc(var(--x)*.6),calc(var(--y)*.3))}}
+@keyframes fxblink{0%,30%{opacity:.08}70%,100%{opacity:1}}
+/* First snow: three depths of snow drifting down, cold moonlight, frosted edges */
+.fx-frost{background:linear-gradient(180deg,#0d2440 0%,#071423 70%)!important}
+.fx-frost .moonlit{left:-10%;right:-10%;top:-30vh;height:70vh;background:radial-gradient(40% 50% at 25% 40%,#9be7ff22,transparent)}
+.fx-frost .snow{left:0;top:0;width:2400px;height:2400px;animation:fxsnow var(--d) linear infinite;will-change:transform}
+.fx-frost .snow>i{position:absolute;left:0;top:0;border-radius:50%;background:transparent}
+.fx-frost .z1>i{filter:blur(.6px)}.fx-frost .z3>i{filter:drop-shadow(0 0 3px #fff)}
+@keyframes fxsnow{from{transform:translate(0,-1200px)}to{transform:translate(-80px,0)}}
+.fx-frost .rime{inset:0;background:radial-gradient(120% 90% at 50% 50%,transparent 60%,#cfeaff22 85%,#e0f2ff44)}
+html[data-fx=frost] .card{box-shadow:inset 0 1px 0 #ffffff26,0 18px 40px -28px #9be7ff}

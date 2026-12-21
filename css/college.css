@@ -1,0 +1,28 @@
+/* college */
+details.school{border-top:1px solid var(--line);padding:8px 0}
+.cgrid{overflow-x:auto;margin:0 -4px;-webkit-overflow-scrolling:touch}
+.cgrid table{border-collapse:separate;border-spacing:0;min-width:100%}
+.cgrid th,.cgrid td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line);vertical-align:middle}
+.cgrid thead th{vertical-align:bottom;font-weight:600}
+.cgrid .cg-step{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1;min-width:110px;max-width:190px;font-weight:600;font-size:14px}
+@media(max-width:600px){.cgrid .cg-step{min-width:96px;font-size:13px}.cg-all{padding:6px 8px;font-size:12px}}
+.cgrid thead .tag{display:block;margin:4px auto 0;font-size:11px;width:max-content}
+.cg-sch{min-height:auto;padding:6px 8px;font-size:13px;max-width:110px;white-space:normal;line-height:1.2;border:2px solid transparent}
+.cg-sch.on{border-color:var(--red);background:var(--hi)}
+.chk.sm{width:36px;height:36px;font-size:17px;border-radius:10px}
+.cg-add{width:36px;height:36px;min-height:auto;padding:0;border:2px dashed var(--line);background:transparent;color:var(--mute);border-radius:10px;opacity:.55}
+.cg-all{min-height:auto;padding:6px 10px;font-size:13px;white-space:nowrap}
+.cg-all.on{color:var(--mute)}
+.cg-bar{background:var(--hi);border-radius:12px;padding:8px 10px;margin-bottom:10px}
+details.school>summary{display:flex;align-items:center;gap:10px;list-style:none}
+details.school>summary::-webkit-details-marker{display:none}
+.card li textarea{font:14px/1.4 inherit;font-family:inherit;min-height:0;margin-top:6px}
+.tag.ct-Reach,.tag.ct-Target,.tag.ct-Safety{background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line);font-weight:600}
+/* College outcome colours: grey = not applied yet, blue = waiting on them, amber = in limbo, green = in, gold = your pick, red = no */
+.tag.st-Curious,.tag.st-Researching{background:var(--line);color:var(--mute)}.tag.st-Applying{background:transparent;box-shadow:inset 0 0 0 1.5px var(--blue);color:var(--blue)}
+.tag.st-Submitted{background:var(--blue);color:var(--on)}.tag.st-Deferred{background:color-mix(in srgb,var(--warn) 30%,transparent);color:var(--warn);box-shadow:inset 0 0 0 1.5px var(--warn)}
+.tag.st-Waitlisted{background:var(--warn);color:#1b1300}.tag.st-Accepted{background:var(--ok);color:#06210f}.tag.st-Committed{background:linear-gradient(90deg,var(--sun1),var(--sun2));color:#2a1a00}.tag.st-Committed::before{content:"★ "}
+.tag.st-Rejected{background:color-mix(in srgb,var(--late) 22%,transparent);color:var(--late)}
+details.school.st-Accepted,details.school.st-Committed{border-left:4px solid var(--ok)}details.school.st-Waitlisted,details.school.st-Deferred{border-left:4px solid var(--warn)}details.school.st-Rejected{border-left:4px solid var(--late)}details.school.st-Submitted{border-left:4px solid var(--blue)}
+.stlegend{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 12px}.stlegend .tag{font-size:11px}
+.relrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 10px;font-size:14px}.relrow select,.relrow input{min-height:38px}

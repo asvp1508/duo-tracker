@@ -1,5 +1,5 @@
 // Duo Tracker service worker: pop-up alerts on phones, plus a small cache so the app opens faster and works offline.
-// - The page itself (index.html): network first, cached copy only when offline, so updates always show up right away.
+// - The page itself (index.html) and its code (js/, css/): network first, cached copy only when offline, so updates always show up right away.
 // - Pictures, icons and the Firebase scripts: served from the cache straight away and refreshed in the background.
 // - Nothing from Firestore, Google sign-in or any other site is cached.
 const C = "duo-v1";
@@ -19,9 +19,10 @@ self.addEventListener("fetch", e => {
   const r = e.request, u = r.url;
   if (r.method !== "GET") return;
   const same = new URL(u).origin === self.location.origin;
-  if (same && (r.mode === "navigate" || /\/(index\.html)?(\?.*)?$/.test(new URL(u).pathname))) {
+  const path = new URL(u).pathname, code = same && /\/(js|css)\/.+\.(js|css)$/.test(path);
+  if (code || (same && (r.mode === "navigate" || /\/(index\.html)?(\?.*)?$/.test(path)))) {
     e.respondWith(fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(C).then(c => c.put(r, cp)); } return res; })
-      .catch(() => caches.match(r).then(m => m || caches.match("./"))));
+      .catch(() => caches.match(r).then(m => m || (code ? Response.error() : caches.match("./")))));
     return;
   }
   if (STATIC.test(u)) {

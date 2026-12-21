@@ -1,0 +1,52 @@
+/* ---------- Showpiece collection (html.fx + html[data-fx=...]): a moving background in #fx behind the app; cards and the menu turn slightly see-through. Only transform/opacity animate, so it stays smooth. ---------- */
+#fx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict;background:var(--bg)}
+#fx>*{position:absolute;display:block}
+#fx .sky{left:50%;top:50%;width:2400px;height:2400px;margin:-1200px 0 0 -1200px;animation:fxspin 420s linear infinite}
+#fx .stars{position:absolute;left:0;top:0;border-radius:50%;background:transparent}
+#fx .stars.s1{animation:fxtw 5s ease-in-out infinite alternate}
+#fx .stars.s2{animation:fxtw 7s ease-in-out -3s infinite alternate}
+#fx .blob{border-radius:50%;filter:blur(60px);will-change:transform}
+html.fx .card{background:linear-gradient(180deg,color-mix(in srgb,var(--red) 5%,transparent),transparent 160px),color-mix(in srgb,var(--panel) 88%,transparent);border-color:color-mix(in srgb,var(--red) 16%,var(--line));box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 7%,transparent),0 18px 40px -28px color-mix(in srgb,var(--red) 70%,transparent)}
+html.fx .side{background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+html.fx .hero{background:radial-gradient(ellipse 70% 80% at 72% 50%,color-mix(in srgb,var(--g1) 20%,transparent),transparent 70%),color-mix(in srgb,var(--bg) 66%,transparent)}
+html.fx .hero h1 em{background-size:200% 100%;animation:gsheen 8s linear infinite}
+html.fx .bar>i,html.fx .gpin .gbar i{box-shadow:0 0 12px -2px color-mix(in srgb,var(--red) 80%,transparent)}
+html.fx button.go{box-shadow:0 6px 22px -8px color-mix(in srgb,var(--red) 90%,transparent)}
+html.fx body,html.fx.gold body{background:var(--bg)}
+@keyframes fxspin{to{transform:rotate(360deg)}}
+@keyframes fxtw{from{opacity:.35}to{opacity:1}}
+@keyframes fxdrift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(var(--dx,8vw),var(--dy,-6vh)) scale(1.15)}100%{transform:translate(calc(var(--dx,8vw)*-.6),calc(var(--dy,-6vh)*-.8)) scale(.92)}}
+/* Nebula: deep space, slow star wheel, three glowing gas clouds, a comet now and then */
+.fx-nebula .b1{width:70vmax;height:55vmax;left:-15vmax;top:-10vmax;background:radial-gradient(closest-side,#7b3fe4bb,#7b3fe400);--dx:10vw;--dy:8vh;animation:fxdrift 38s ease-in-out infinite alternate}
+.fx-nebula .b2{width:60vmax;height:60vmax;right:-18vmax;bottom:-20vmax;background:radial-gradient(closest-side,#ff6ad599,#ff6ad500);--dx:-9vw;--dy:-7vh;animation:fxdrift 46s ease-in-out -12s infinite alternate}
+.fx-nebula .b3{width:40vmax;height:30vmax;left:40%;top:30%;background:radial-gradient(closest-side,#3fb8ff55,#3fb8ff00);--dx:-6vw;--dy:9vh;animation:fxdrift 30s ease-in-out -6s infinite alternate}
+.fx-nebula .comet{top:12%;left:-20%;width:220px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff);transform:rotate(18deg);opacity:0;animation:fxcomet 14s ease-in 4s infinite}
+@keyframes fxcomet{0%{transform:translate(0,0) rotate(18deg);opacity:0}2%{opacity:1}9%{transform:translate(85vw,28vw) rotate(18deg);opacity:0}100%{opacity:0;transform:translate(85vw,28vw) rotate(18deg)}}
+/* Neon sunset: retro sky, striped sun on the horizon, an endless glowing grid floor */
+.fx-synth .sky2{inset:0;background:linear-gradient(180deg,#0d0221 0%,#1d0640 38%,#4a0d5e 56%,#ff3cac55 62%,#0d0221 62.2%)}
+.fx-synth .sky{opacity:.7}
+.fx-synth .sun{left:58%;top:62%;width:min(40vw,380px);aspect-ratio:1;transform:translate(-50%,-78%);border-radius:50%;background:linear-gradient(180deg,#ffe66d 0%,#ff9a3c 42%,#ff3cac 80%);-webkit-mask:linear-gradient(180deg,#000 0 46%,transparent 46% 50%,#000 50% 58%,transparent 58% 63%,#000 63% 70%,transparent 70% 76%,#000 76% 83%,transparent 83% 90%,#000 90%);mask:linear-gradient(180deg,#000 0 46%,transparent 46% 50%,#000 50% 58%,transparent 58% 63%,#000 63% 70%,transparent 70% 76%,#000 76% 83%,transparent 83% 90%,#000 90%);filter:drop-shadow(0 0 40px #ff3cac);animation:fxpulse 6s ease-in-out infinite alternate}
+@keyframes fxpulse{from{filter:drop-shadow(0 0 26px #ff3cac)}to{filter:drop-shadow(0 0 60px #ff6ad5)}}
+.fx-synth .floor{left:0;right:0;top:62%;bottom:0;perspective:260px;perspective-origin:50% 0;overflow:hidden}
+.fx-synth .plane{position:absolute;left:-60%;right:-60%;top:0;height:300%;transform-origin:50% 0;transform:rotateX(74deg);background-image:linear-gradient(#2de2e6 4px,transparent 4px),linear-gradient(90deg,#ff3cac 2px,transparent 2px);background-size:56px 56px;animation:fxfloor 1.3s linear infinite;-webkit-mask:linear-gradient(180deg,transparent,#000 12%);mask:linear-gradient(180deg,transparent,#000 12%)}
+@keyframes fxfloor{from{transform:rotateX(74deg) translateY(0)}to{transform:rotateX(74deg) translateY(56px)}}
+.fx-synth .haze{left:0;right:0;top:56%;height:12%;background:linear-gradient(180deg,transparent,#ff3cac44 50%,transparent)}
+/* Borealis: curtains of green and violet light rippling over a starry night */
+.fx-borealis .rib{left:-25vw;width:150vw;height:30vh;border-radius:50%;filter:blur(28px);mix-blend-mode:screen;will-change:transform}
+.fx-borealis .r1{top:6vh;background:linear-gradient(90deg,transparent 5%,#4dffb0dd 30%,#2bffc9ff 50%,#4dffb0bb 70%,transparent 95%);animation:fxrib 18s ease-in-out infinite alternate}
+.fx-borealis .r2{top:20vh;background:linear-gradient(90deg,transparent 10%,#a68bffcc 35%,#4dffb099 60%,transparent 90%);animation:fxrib 24s ease-in-out -8s infinite alternate-reverse}
+.fx-borealis .r3{top:-6vh;height:28vh;background:linear-gradient(90deg,transparent 20%,#4dffb055 45%,#ff7ad055 70%,transparent 90%);animation:fxrib 30s ease-in-out -4s infinite alternate}
+@keyframes fxrib{0%{transform:translateX(-6vw) skewY(-6deg) scaleY(.8);opacity:.55}50%{transform:translateX(5vw) skewY(5deg) scaleY(1.25);opacity:1}100%{transform:translateX(-2vw) skewY(-3deg) scaleY(.95);opacity:.7}}
+.fx-borealis .ground{left:0;right:0;bottom:0;height:22vh;background:linear-gradient(180deg,transparent,#010509)}
+/* Cyberpunk: neon city grid, magenta and cyan glow, a scan beam and CRT lines */
+.fx-cyber .grid{inset:-60px;background-image:linear-gradient(#00f0ff14 1px,transparent 1px),linear-gradient(90deg,#ff2a6d14 1px,transparent 1px);background-size:60px 60px;animation:fxgrid 12s linear infinite}
+@keyframes fxgrid{to{transform:translate(60px,60px)}}
+.fx-cyber .c1{width:55vmax;height:45vmax;left:-12vmax;top:-12vmax;background:radial-gradient(closest-side,#ff2a6d77,transparent);--dx:6vw;--dy:5vh;animation:fxdrift 20s ease-in-out infinite alternate}
+.fx-cyber .c2{width:55vmax;height:45vmax;right:-14vmax;bottom:-14vmax;background:radial-gradient(closest-side,#00f0ff66,transparent);--dx:-7vw;--dy:-4vh;animation:fxdrift 24s ease-in-out -7s infinite alternate}
+.fx-cyber .sweep{left:0;right:0;top:0;height:120px;background:linear-gradient(180deg,transparent,#fcee0a14 70%,#fcee0a40 98%,transparent);animation:fxsweep 7s cubic-bezier(.5,0,.5,1) infinite}
+@keyframes fxsweep{from{transform:translateY(-140px)}to{transform:translateY(110vh)}}
+.fx-cyber .scan{inset:0;background:repeating-linear-gradient(180deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);opacity:.5}
+html[data-fx=cyber] .card{border-radius:4px 18px 4px 18px;border-color:color-mix(in srgb,var(--blue) 26%,var(--line));box-shadow:inset 3px 0 0 var(--red),0 0 24px -14px var(--blue)}
+html[data-fx=cyber] .hero h1{animation:fxglitch 6s steps(1) infinite}
+html[data-fx=cyber] button.go{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));box-shadow:none}
+@keyframes fxglitch{0%,93%,100%{text-shadow:none;transform:none}94%{text-shadow:-3px 0 #ff2a6d,3px 0 #00f0ff;transform:translateX(2px)}96%{text-shadow:3px 0 #ff2a6d,-3px 0 #00f0ff;transform:translateX(-2px) skewX(-4deg)}98%{text-shadow:-2px 0 #00f0ff;transform:none}}
