@@ -33,6 +33,7 @@ const DUO_FILES=[
 "themes/infinity-render",
 "calendar/google-calendar",
 "today/living-hero",
+"today/hero-krishna",
 "grades/grade-math",
 "grades/needed-card",
 "grades/grades-tab",

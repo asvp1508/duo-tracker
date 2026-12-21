@@ -10,11 +10,11 @@ function startBloom(cv,opt){
   const riseF=typeof opt.rise==="function"?opt.rise:null;let artBox=null,artOn=false;const artImgs=[],artOp=[];
   const KART=kartSet(),KN=KART.length-2,KUP=Math.max(...KART.slice(0,KN+1).map(k=>k.by/k.u));// KN = index of the finished stage; KUP = most lotus units any stage reaches above the base
   if(cv._raf)cancelAnimationFrame(cv._raf);if(cv._kart)cv._kart.remove();
-  if(riseF){artBox=cv._kart=document.createElement("div");artBox.className="kart"+(opt.artClass?" "+opt.artClass:"");artBox.setAttribute("aria-hidden","true");cv.after(artBox)}
+  if(riseF){artBox=cv._kart=document.createElement("div");artBox.className="kart";artBox.setAttribute("aria-hidden","true");cv.after(artBox)}
   // only the stage on screen and the next one are fetched; later ones load as the session gets there
   const artImg=i=>{if(artImgs[i])return artImgs[i];const k=KART[i],im=new Image();im.decoding="async";if(k.mt)im.style.setProperty("--mt",k.mt);im.alt="";im.draggable=false;im.style.opacity=0;artOp[i]=0;
     im.onload=()=>{if(reduce&&cv.isConnected)draw(0)};
-    if(opt.artClass&&document.documentElement.style.colorScheme==="light")unscreen(k.src,u=>{im.src=u});else im.src=k.src;
+    im.src=k.src;
     artBox.appendChild(im);artImgs[i]=im;if(artGeo)artPlace(im,i);return im};
   // every picture is sized and placed the moment it's made, not only when the layout changes. Stages created later in the
   // session (or all at once after coming back from another tab) used to sit at their natural size in the top-left corner.
@@ -59,13 +59,13 @@ function startBloom(cv,opt){
   // Each stage holds for most of its share of the session, then crossfades into the next over the last 40% of it.
   const ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
   function art(cx,cy,R,t){const r=Math.max(0,Math.min(1,riseF()));let i,b;
-    if(opt.fullOnly){i=KN+1;b=0}else if(r>=1){i=KN;b=0}else{const p=r*KN;i=Math.min(KN-1,Math.floor(p));b=ss((p-i-.6)/.4)}
+    if(r>=1){i=KN;b=0}else{const p=r*KN;i=Math.min(KN-1,Math.floor(p));b=ss((p-i-.6)/.4)}
     // a hidden tab or a backgrounded phone can report a zero-size box: keep the last good layout instead of shrinking to nothing
     if(W<2||H<2)return !!artGeo;
     // the 7-stage pictures are whole scenes with the moon high above the lotus: shrink them if the moon would leave the top
     const L=R*2.3*(W<700?1.2:1),bx=cx,by=cy+R*.1,s=Math.min(L/770,(by-H*.03)/KUP),key=Math.round(bx)+","+Math.round(by)+","+s.toFixed(4);
     if(key!==artKey){artKey=key;artGeo={s,bx,by};artImgs.forEach((im,j)=>{if(im)artPlace(im,j)})}
-    const A=artImg(i);if(!opt.fullOnly&&i<KN)artImg(i+1);if(!ready(A))return false;
+    const A=artImg(i);if(i<KN)artImg(i+1);if(!ready(A))return false;
     const B=b>0&&i<KN?artImg(i+1):null;if(B&&!ready(B))b=0;
     // the crossfade only touches opacity, which the browser composites without redrawing the pictures
     artImgs.forEach((im,j)=>{if(!im)return;const o=j===i?1-b:(B&&j===i+1)?b:0;if(Math.abs(o-artOp[j])>.004||(o===0)!==(artOp[j]===0)){artOp[j]=o;im.style.opacity=o.toFixed(3)}});
@@ -78,7 +78,3 @@ function startBloom(cv,opt){
   function loop(t){if(!cv.isConnected){ro.disconnect();io.disconnect();if(artBox)artBox.remove();return}const id=requestAnimationFrame(loop);if(opt.keep)cv._raf=id;else bloomRAF=id;if(!visible||document.hidden)return;if((weak||opt.keep||riseF)&&t-last<32)return;last=t;draw(t)}
   if(reduce)draw(0);else{const id=requestAnimationFrame(loop);if(opt.keep)cv._raf=id;else bloomRAF=id}
 }
-
-// Today's hero Krishna: fully risen, lotus open, no stars or drifting petals (the constellation is the sky there)
-function startHeroK(){const cv=document.getElementById("heroK");if(!cv||matchMedia("(max-width:700px)").matches)return;
-  startBloom(cv,{keep:true,stars:false,drift:false,cx:.64,cy:.74,size:.3,hmax:.44,stem:.3,pal:{core:"#fff1f6",mid:"#cdb6ff",tip:"#8fb0ff"},open:()=>.72,rise:()=>1,fullOnly:true,artClass:"hero-k"})}
