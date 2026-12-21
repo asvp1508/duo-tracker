@@ -30,8 +30,8 @@ function startHero(){
   const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting});io.observe(box);
   const alpha=(hex,a)=>{const h=hex.replace("#","");if(h.length!==6)return hex;return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a})`};
   function draw(t){
-    const narrow=W<700,cx=narrow?W/2:W*.68,cy=narrow?H*.68:H/2,R=Math.min(narrow?W*.42:W*.3,H*.42),ca=Math.cos(heroAng),sa=Math.sin(heroAng),ct=Math.cos(tilt),st=Math.sin(tilt);
-    const P=q=>{const x=q.x*ca-q.z*sa,z0=q.x*sa+q.z*ca,y=q.y*ct-z0*st,z=q.y*st+z0*ct,s=3/(3+z);return {X:cx+x*R*s,Y:cy-y*R*s,z,s}};
+    const narrow=W<700,cx=narrow?W/2:W*.68,cy=narrow?H*.68:H/2,wide=box._fig&&W>=900?1.75:1,R=Math.min(narrow?W*.42:W*.3,H*.42),ca=Math.cos(heroAng),sa=Math.sin(heroAng),ct=Math.cos(tilt),st=Math.sin(tilt);
+    const P=q=>{const x=q.x*ca-q.z*sa,z0=q.x*sa+q.z*ca,y=q.y*ct-z0*st,z=q.y*st+z0*ct,s=3/(3+z);return {X:cx+x*R*wide*s,Y:cy-y*R*s,z,s}};
     ctx.clearRect(0,0,W,H);
     const g=ctx.createRadialGradient(cx,cy,R*.1,cx,cy,R*1.25);g.addColorStop(0,alpha(C.sun,.10));g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
     ctx.fillStyle=C.ink;for(const d of dust){const p=P(d);ctx.globalAlpha=.08+.22*(1-p.z)/2;ctx.fillRect(p.X,p.Y,1.3*p.s,1.3*p.s)}
@@ -49,7 +49,9 @@ function startHero(){
     if(!visible||document.hidden)return;if(weak&&t-last<32)return;last=t;
     if(!drag)heroAng+=vel;draw(t);
   }
-  const near=(x,y)=>{let best=null,bd=16*16;for(const q of proj){const d=(q.X-x)**2+(q.Y-y)**2;if(d<bd&&q.z<.4){bd=d;best=q}}return best};
+  // dots behind Krishna can't be seen, so they don't answer the mouse either
+  const hid=(x,y)=>{const f=box._fig;return !!f&&((x-f.x)/f.rx)**2+((y-f.y)/f.ry)**2<.6};
+  const near=(x,y)=>{if(hid(x,y))return null;let best=null,bd=16*16;for(const q of proj){const d=(q.X-x)**2+(q.Y-y)**2;if(d<bd&&q.z<.4){bd=d;best=q}}return best};
   cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,a:heroAng,t:tilt};cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing"});
   cv.addEventListener("pointerup",()=>{drag=null;cv.style.cursor=""});
   cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
