@@ -1,0 +1,11 @@
+/* PDF report: the card on each tab and the sheet that makes the file */
+.rpcard{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.rpcard .grow{flex:1 1 220px}.rpcard h2{margin:0}.rpcard p{margin:2px 0 0}
+#rpSheet h3{margin:0 0 6px}#rpSheet .row input[type=date]{width:100%}
+#rpSheet .rprange button.on{background:var(--blue);color:var(--on);border-color:var(--blue)}
+.rpsecs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0 12px;margin:4px 0}
+.rpsecs label,.rpskip{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.rpsecs input,.rpskip input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--blue)}
+.rpskip{border-top:1px solid var(--line);padding-top:4px}
+#rpInfo{margin:4px 0 10px}#rpOut>button{width:100%}#rpOut .row>*{flex:1}.rpok{margin:0 0 8px}
+.rpdl{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}
+.rpdl.go{background:var(--blue);color:var(--on);border-color:var(--blue)}
