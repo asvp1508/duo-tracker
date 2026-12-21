@@ -20,13 +20,16 @@ function glStart(fx,L){const def=GLS[fx],cv=document.createElement("canvas");L.a
   cv.addEventListener("webglcontextrestored",()=>{clearTimeout(GLX.retry);again()});
   GLX.resize=()=>{if(GLX.cv!==cv)return;size();if(!GLX.raf)glDraw(G,now())};
   if(still)return;
-  const frame=ts=>{GLX.raf=requestAnimationFrame(frame);if(document.hidden||document.getElementById("focus")){GLX.last=0;return}
+  const frame=ts=>{GLX.raf=requestAnimationFrame(frame);if(document.hidden||document.getElementById("focus")){GLX.last=GLX.prev=0;return}
+    /* how often the page itself gets a frame (not just this picture): if buttons and scrolling are below ~40 a second, extra sharpness goes first */
+    const gap=GLX.prev?ts-GLX.prev:0;GLX.prev=ts;if(gap&&gap<100)GLX.page=(GLX.page||17)*.97+gap*.03;
     if(GLX.last&&ts-GLX.last<31)return;const dt=GLX.last?ts-GLX.last:33;GLX.last=ts;
     /* Slow-frame guard, only while the window is focused and frames come in steadily (a busy page or a throttled background window
        says nothing about the GPU). Sustained slow frames draw fewer pixels, never below half size; fast frames climb back and keep sharpening, up to about 900k pixels on a laptop (starting there would bog down a weak chip). */
     if(document.hasFocus()&&dt<250){GLX.avg=GLX.avg*.95+dt*.05;
       if(GLX.avg>65){GLX.fast=0;if(++GLX.slow>90&&GLX.scale>.5){GLX.slow=0;GLX.avg=40;GLX.scale=Math.max(.5,GLX.scale*.8);size()}}
-      else if(GLX.avg<42){GLX.slow=0;if(++GLX.fast>90&&GLX.scale<GLX.max){GLX.fast=0;GLX.scale=Math.min(GLX.max,GLX.scale*1.2);size()}}}
+      else if(GLX.page>24&&GLX.scale>1){GLX.fast=0;if(++GLX.slow>45){GLX.slow=0;GLX.page=17;GLX.scale=Math.max(1,GLX.scale/1.2);size()}}
+      else if(GLX.avg<42&&!(GLX.page>20)){GLX.slow=0;if(++GLX.fast>90&&GLX.scale<GLX.max){GLX.fast=0;GLX.scale=Math.min(GLX.max,GLX.scale*1.2);size()}}}
     glDraw(G,now())};
   GLX.raf=requestAnimationFrame(frame)}
 addEventListener("resize",()=>{clearTimeout(glStart.rt);glStart.rt=setTimeout(()=>GLX.resize&&GLX.resize(),150)});

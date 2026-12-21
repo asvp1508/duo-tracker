@@ -1,17 +1,10 @@
 /* living hero (Today) */
 .hero{position:relative;overflow:hidden;padding:0;min-height:clamp(340px,46vw,440px);background:radial-gradient(ellipse 70% 80% at 72% 50%,color-mix(in srgb,var(--g1) 22%,transparent),transparent 70%),var(--bg);border-color:var(--line)}
-/* Today's Krishna, in two layers (js/today/hero-krishna.js). .hk-scene is the sky, trees and water around him: its black lets the
-   theme through and its light takes the theme's accent colour. .hk-fig is him, the moon and the lotus: solid and in their own
-   colours. The dots orbit between the two, so they pass behind him. --fx/--fy/--frx/--fry (the ellipse around him) come from the script. */
-.hk-scene,.hk-fig{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .8s ease}
-.hk-scene.on,.hk-fig.on{opacity:1}
-.hk-scene img,.hk-fig img{position:absolute;max-width:none;user-select:none}
-.hk-scene{mix-blend-mode:screen;isolation:isolate;background:#000;-webkit-mask-image:linear-gradient(90deg,transparent 22%,#000 58%);mask-image:linear-gradient(90deg,transparent 22%,#000 58%)}
-.hk-scene img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent)}
-.hk-scene::after{content:"";position:absolute;inset:0;mix-blend-mode:color;background:radial-gradient(ellipse calc(var(--frx)*1.4) calc(var(--fry)*1.4) at var(--fx) var(--fy),transparent 50%,var(--red) 100%)}
-.hk-fig{-webkit-mask-image:radial-gradient(ellipse var(--frx) var(--fry) at var(--fx) var(--fy),#000 56%,transparent 100%);mask-image:radial-gradient(ellipse var(--frx) var(--fry) at var(--fx) var(--fy),#000 56%,transparent 100%)}
-@media(max-width:700px){.hk-scene,.hk-fig{display:none}}
-@media(prefers-reduced-motion:reduce){.hk-scene,.hk-fig{transition:none}}
+/* Today's Krishna: two still pictures painted once by js/today/hero-krishna.js, the scene behind the dots and him in front of them. */
+.hero canvas.hk-scene,.hero canvas.hk-fig{pointer-events:none;opacity:0;transition:opacity .8s ease}
+.hero canvas.hk-scene.on,.hero canvas.hk-fig.on{opacity:1}
+@media(max-width:700px){.hero canvas.hk-scene,.hero canvas.hk-fig{display:none}}
+@media(prefers-reduced-motion:reduce){.hero canvas.hk-scene,.hero canvas.hk-fig{transition:none}}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 .hero .over{position:relative;z-index:1;padding:clamp(20px,3vw,34px);max-width:min(560px,58%);pointer-events:none}
 .hero .over *{pointer-events:auto}
@@ -19,7 +12,7 @@
 .hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1;letter-spacing:-.035em;margin:0 0 10px;text-wrap:balance}
 .hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.hero .chip{background:color-mix(in srgb,var(--panel) 78%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 12px;backdrop-filter:blur(6px)}
+.hero .chip{background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .hero .chip b{display:block;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
 .hero .chip span{font-size:12px;color:var(--mute);font-weight:700}
 .hero .legend{position:absolute;right:16px;bottom:12px;z-index:1;display:flex;gap:12px;font-size:12px;color:var(--mute);font-weight:700;flex-wrap:wrap;justify-content:flex-end;pointer-events:none}

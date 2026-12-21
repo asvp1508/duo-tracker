@@ -17,8 +17,9 @@ export default async function run() {
     check(await page.evaluate(() => [...document.querySelectorAll("#fx .col")].every(c => c.textContent.length >= 14)), "Code rain columns are filled with glyphs");
     for (const k of KEYS.split(",").slice(1)) {
       await page.click(`.lwtiles [data-id="${k}"]`); await page.waitForTimeout(120);
-      const r = await page.evaluate(() => ({ svgs: document.querySelectorAll("#fx .mand svg").length, shapes: document.querySelectorAll("#fx .mand svg *").length, gold: document.documentElement.classList.contains("gold") }));
+      const r = await page.evaluate(() => ({ svgs: document.querySelectorAll("#fx .mand svg:not(.halo)").length, shapes: document.querySelectorAll("#fx .mand svg *").length, blur: [...document.querySelectorAll("#fx, #fx *, .side, .chip")].some(e => { const c = getComputedStyle(e); return c.filter !== "none" || (c.backdropFilter || "none") !== "none"; }), gold: document.documentElement.classList.contains("gold") }));
       check(r.svgs === 2 && r.shapes > 30 && r.gold, k + " draws its two mandala layers (" + r.shapes + " shapes) and gets metal buttons");
+      check(!r.blur, k + " has no blur to redo on every frame");
     }
     check(await page.$$eval(".lwtiles [data-act=theme]", b => b.filter(x => x.dataset.id !== "code").every(x => /svg\+xml/.test(x.style.background))), "Every mandala tile shows its real drawing");
     check(!errors.length, "No page errors (" + errors.join(" | ") + ")");
