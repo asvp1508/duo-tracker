@@ -11,7 +11,7 @@ async function coGo(){if(CO_.busy||!CO_.key)return;CO_.busy=true;coRender();
 function coSendText(t){t=String(t||"").trim();if(!t||CO_.busy)return;CO_.msgs=CO_.msgs.filter(m=>m.r!=="e");CO_.msgs.push({id:uid(),r:"u",t:t.slice(0,4000),at:Date.now()});ui.coDraft="";coSave();coGo()}
 Object.assign(FORMS,{
   coSend:f=>coSendText(f.t),
-  coKey:async f=>{const k=String(f.k||"").trim();if(!/^[A-Za-z0-9_\-]{20,}$/.test(k)){CO_.err="That doesn't look like an API key. It should start with AIza.";return render()}
+  coKey:async f=>{const k=String(f.k||"").replace(/\s+/g,"").replace(/^["'`]+|["'`]+$/g,"");if(k.length<10||/[^\x21-\x7e]/.test(k)){CO_.err="That doesn't look like a whole key. Copy it again from AI Studio and paste all of it.";return render()}
     CO_.err="";toast("Checking your key…");try{const L=await coCheckKey(k);CO_.key=k;CO_.models=L;CO_.model=L[0];CO_.kAt=Date.now();coStore();coPushKey();toast("Coach connected ✨")}catch(e){CO_.err=typeof e==="string"?e:"Couldn't check the key. Try again."}render()}});
 Object.assign(ACT,{
   coChip:id=>{const[g,j]=String(id).split("|"),grp=CO_CHIPS.find(x=>x[0]===g),c=grp&&grp[1][+j];if(!c)return;

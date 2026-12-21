@@ -24,7 +24,7 @@ export default async function () {
     });
     await goTab(page, "coach"); await page.waitForTimeout(200);
     check(await page.$('form[data-form="coKey"]'), "Coach tab shows the key setup first");
-    await page.fill('form[data-form="coKey"] input', "AIzaFAKEKEYFAKEKEYFAKEKEY123"); await page.click('form[data-form="coKey"] button'); await page.waitForTimeout(400);
+    await page.fill('form[data-form="coKey"] input', "AQ.Ab8RN6Kfake-new_style.key"); await page.click('form[data-form="coKey"] button'); await page.waitForTimeout(400);
     check(await page.$('form[data-form="coSend"]'), "after the key checks out, the chat opens");
     await page.click('[data-act="coChip"]:has-text("Plan my week")'); await page.waitForTimeout(500);
     const t1 = await page.textContent("#coLog");
