@@ -24,7 +24,7 @@ function todoArchive(list){const keep=addDays(today(),-21),arch=list.map(t=>{con
 const kcalOn=(X,d)=>X.food.filter(f=>f.date===d).reduce((a,f)=>a+ +f.kcal,0);
 const calDays=(X,d)=>winDays(win(X,d)).filter(k=>{const v=kcalOn(X,k);return v>0&&Math.abs(v-X.foodGoal.kcal)<=X.foodGoal.kcal*.1}).length;
 const waterDays=(X,d)=>winDays(win(X,d)).filter(k=>(X.water[k]||0)>=X.waterGoal).length;
-function streak(sk,X,end){let n=0,d=end||today(X);const F=(X||S).frozen||{},fz=k=>Array.isArray(F[k])&&F[k].includes(sk.id);if(!end&&!sk.days[d])d=addDays(d,-1);while(sk.days[d]||fz(d)){if(sk.days[d])n++;d=addDays(d,-1)}return n}
+function streak(sk,X,end){let n=0,d=end||today(X);const F=(X||S).frozen||{},fz=k=>Array.isArray(F[k])&&F[k].includes(sk.id)||!!brOn(X||S,k);if(!end&&!sk.days[d])d=addDays(d,-1);while(sk.days[d]||fz(d)){if(sk.days[d])n++;d=addDays(d,-1)}return n}
 function best(sk){const ks=Object.keys(sk.days).sort();let b=0,c=0,prev=null;for(const k of ks){c=prev&&addDays(prev,1)===k?c+1:1;b=Math.max(b,c);prev=k}return b}
 /* p="lwk": the streak as it stood at the end of last week (Sunday) */
 const topStreak=(X,p)=>Math.max(0,...X.skills.map(sk=>streak(sk,X,p==="lwk"?win(X,p).b:"")));

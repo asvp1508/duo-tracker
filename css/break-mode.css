@@ -1,0 +1,6 @@
+/* Vacation and school break mode (js/today/break-mode.js) */
+.brcard{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-color:#5eead4}
+.bre{font-size:30px;line-height:1}
+.brduo .bre{font-size:22px}
+.brsoon,.brduo{gap:10px;border-color:#5eead4}
+.brset .list small{display:block}
