@@ -15,11 +15,11 @@ export default async function run() {
     check(seq.every((k, i) => i === 0 || k !== seq[i - 1]), "Next theme now always changes it, never the same twice in a row");
     check(new Set(seq).size >= 7, "Moves around the pool (" + new Set(seq).size + " different in 15)");
     await page.click('.shufb[data-id="living"]'); await page.waitForTimeout(150);
-    check(await rowOf(await cur()) === "living", "Living worlds pool only picks Living worlds themes");
+    check(await rowOf(await cur()) === "living", "Mandalas pool only picks Mandala collection themes");
     await page.reload(); await unlock(page); await page.waitForSelector("#tabs [data-tab]"); await goTab(page, "settings");
     check(await page.$eval('.shufb[data-id="living"]', b => b.getAttribute("aria-pressed")) === "true", "Setting is remembered after reload");
-    await page.click('.lwtiles [data-id="storm"]'); await page.waitForTimeout(150);
-    check(await cur() === "storm" && await page.$eval('.shufb[data-id=""]', b => b.getAttribute("aria-pressed")) === "true", "Tapping a theme turns Surprise me off and keeps that theme");
+    await page.click('.lwtiles [data-id="yantra"]'); await page.waitForTimeout(150);
+    check(await cur() === "yantra" && await page.$eval('.shufb[data-id=""]', b => b.getAttribute("aria-pressed")) === "true", "Tapping a theme turns Surprise me off and keeps that theme");
     check(!errors.length, "No page errors (" + errors.join(" | ") + ")");
   } finally { await done(); }
 }

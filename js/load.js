@@ -24,6 +24,8 @@ const DUO_FILES=[
 "themes/theme-list",
 "themes/odyssey-theme-list",
 "themes/colours-and-fx-layer",
+"themes/mandala-art",
+"themes/mandala-theme-list",
 "themes/infinity-shader-common",
 "themes/infinity-shaders",
 "themes/odyssey-shaders-worlds",

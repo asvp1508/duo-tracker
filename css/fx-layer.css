@@ -16,4 +16,3 @@ html.fx body,html.fx.gold body{background:var(--bg)}
 @keyframes fxspin{to{transform:rotate(360deg)}}
 @keyframes fxtw{from{opacity:.35}to{opacity:1}}
 @keyframes fxdrift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(var(--dx,8vw),var(--dy,-6vh)) scale(1.15)}100%{transform:translate(calc(var(--dx,8vw)*-.6),calc(var(--dy,-6vh)*-.8)) scale(.92)}}
-@keyframes fxglow{from{box-shadow:0 0 50px 14px #ffd6e644,0 0 160px 50px #ff8fbe1c}to{box-shadow:0 0 80px 26px #ffd6e666,0 0 220px 80px #ff8fbe2a}}
