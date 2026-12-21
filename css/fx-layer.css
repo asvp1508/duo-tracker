@@ -7,7 +7,8 @@
 #fx .stars.s2{animation:fxtw 7s ease-in-out -3s infinite alternate}
 #fx .blob{border-radius:50%;filter:blur(60px);will-change:transform}
 html.fx .card{background:linear-gradient(180deg,color-mix(in srgb,var(--red) 5%,transparent),transparent 160px),color-mix(in srgb,var(--panel) 88%,transparent);border-color:color-mix(in srgb,var(--red) 16%,var(--line));box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 7%,transparent),0 18px 40px -28px color-mix(in srgb,var(--red) 70%,transparent)}
-html.fx .side{background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+/* no backdrop blur here: over a moving background it is redone on every frame */
+html.fx .side{background:color-mix(in srgb,var(--bg) 86%,transparent)}
 html.fx .hero{background:radial-gradient(ellipse 70% 80% at 72% 50%,color-mix(in srgb,var(--g1) 20%,transparent),transparent 70%),color-mix(in srgb,var(--bg) 66%,transparent)}
 html.fx .hero h1 em{background-size:200% 100%;animation:gsheen 8s linear infinite}
 html.fx .bar>i,html.fx .gpin .gbar i{box-shadow:0 0 12px -2px color-mix(in srgb,var(--red) 80%,transparent)}

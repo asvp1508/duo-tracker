@@ -29,6 +29,8 @@ function startHero(){
   const ro=new ResizeObserver(()=>{size();if(reduce)draw(0)});ro.observe(box);size();
   const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting});io.observe(box);
   const alpha=(hex,a)=>{const h=hex.replace("#","");if(h.length!==6)return hex;return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a})`};
+  // one soft glow per colour, painted once and stamped for every dot
+  const G={},glow=c=>{if(G[c])return G[c];const e=G[c]=document.createElement("canvas");e.width=e.height=64;const x=e.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,alpha(c,.55));g.addColorStop(1,alpha(c,0));x.fillStyle=g;x.fillRect(0,0,64,64);return e};
   function draw(t){
     const narrow=W<700,cx=narrow?W/2:W*.68,cy=narrow?H*.68:H/2,wide=box._fig&&W>=900?1.75:1,R=Math.min(narrow?W*.42:W*.3,H*.42),ca=Math.cos(heroAng),sa=Math.sin(heroAng),ct=Math.cos(tilt),st=Math.sin(tilt);
     const P=q=>{const x=q.x*ca-q.z*sa,z0=q.x*sa+q.z*ca,y=q.y*ct-z0*st,z=q.y*st+z0*ct,s=3/(3+z);return {X:cx+x*R*wide*s,Y:cy-y*R*s,z,s}};
@@ -37,17 +39,17 @@ function startHero(){
     ctx.fillStyle=C.ink;for(const d of dust){const p=P(d);ctx.globalAlpha=.08+.22*(1-p.z)/2;ctx.fillRect(p.X,p.Y,1.3*p.s,1.3*p.s)}
     proj=pts.map(p=>({...P(p),p}));
     ctx.lineWidth=1;for(const [i,j] of links){const a=proj[i],b=proj[j];ctx.globalAlpha=.10+.18*(2-a.z-b.z)/4;ctx.strokeStyle=a.p.c;ctx.beginPath();ctx.moveTo(a.X,a.Y);ctx.lineTo(b.X,b.Y);ctx.stroke()}
-    const order=proj.map((_,i)=>i).sort((i,j)=>proj[j].z-proj[i].z);
+    const order=proj.map((_,i)=>i).filter(i=>!hid(proj[i].X,proj[i].Y)).sort((i,j)=>proj[j].z-proj[i].z);
     for(const i of order){const q=proj[i],front=(1-q.z)/2,pulse=q.p.today&&!reduce?1+.35*Math.sin(t/300+i):1,r=(1.6+q.p.w*2.2)*q.s*pulse;
-      ctx.globalAlpha=.25+.75*front;const gr=ctx.createRadialGradient(q.X,q.Y,0,q.X,q.Y,r*3.2);gr.addColorStop(0,alpha(q.p.c,.55));gr.addColorStop(1,alpha(q.p.c,0));ctx.fillStyle=gr;ctx.beginPath();ctx.arc(q.X,q.Y,r*3.2,0,7);ctx.fill();
+      ctx.globalAlpha=.25+.75*front;ctx.drawImage(glow(q.p.c),q.X-r*3.2,q.Y-r*3.2,r*6.4,r*6.4);
       ctx.fillStyle=q.p.c;ctx.beginPath();ctx.arc(q.X,q.Y,r,0,7);ctx.fill();if(q.p.today){ctx.fillStyle="#fff";ctx.globalAlpha=.8*front;ctx.beginPath();ctx.arc(q.X,q.Y,r*.4,0,7);ctx.fill()}}
     ctx.globalAlpha=1;
   }
   function loop(t){
     if(!cv.isConnected){ro.disconnect();io.disconnect();return}
     heroRAF=requestAnimationFrame(loop);
-    if(!visible||document.hidden)return;if(weak&&t-last<32)return;last=t;
-    if(!drag)heroAng+=vel;draw(t);
+    if(!visible||document.hidden)return;if(!drag&&t-last<31)return;
+    if(!drag)heroAng+=vel*Math.min(4,(t-last)/16.7);last=t;draw(t);
   }
   // dots behind Krishna can't be seen, so they don't answer the mouse either
   const hid=(x,y)=>{const f=box._fig;return !!f&&((x-f.x)/f.rx)**2+((y-f.y)/f.ry)**2<.6};

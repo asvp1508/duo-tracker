@@ -37,4 +37,4 @@ function metatronSvg(inner){const d=inner?110:150,pts=[[500,500]];for(const k of
   return MA.svg(g+(inner?"":MA.c(2*d+d/2+12)+MA.dots(2*d+d/2+40,24,6)))}
 const SACRED={mandala:()=>[mandalaSvg(12,0),mandalaSvg(18,1)],yantra:()=>[yantraSvg(),lotusSvg(1)],flower:()=>[flowerSvg(),flowerSvg(1)],
   lotus:()=>[lotusSvg(),lotusSvg(1)],chakra:()=>[chakraSvg(),lotusSvg(1)],feather:()=>[peacockSvg(),peacockSvg(1)],metatron:()=>[metatronSvg(),metatronSvg(1)]};
-const sacredLayer=k=>{const [a,b]=SACRED[k]();return `<b class="mglow"></b><b class="mand m1">${a}</b><b class="mand m2">${b}</b>`};
+const sacredLayer=k=>{const [a,b]=SACRED[k]();return `<b class="mglow"></b><b class="mand m1">${a.replace("<svg ",'<svg class="halo" ')}${a}</b><b class="mand m2">${b}</b>`};

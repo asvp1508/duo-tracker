@@ -9,8 +9,10 @@
 .fx-metatron{--c1:#e4ebf8;--c2:#8fd0ff;background:radial-gradient(70% 70% at 50% 45%,#16203a,#04060c 70%)!important}
 #fx .mglow{left:50%;top:50%;width:80vmin;height:80vmin;margin:-40vmin 0 0 -40vmin;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c1) 22%,transparent),transparent);animation:fxtw 6s ease-in-out infinite alternate}
 #fx .mand{left:50%;top:50%;color:var(--c1);will-change:transform}
-#fx .mand svg{width:100%;height:100%;display:block}
-#fx .m1{width:130vmin;height:130vmin;margin:-65vmin 0 0 -65vmin;opacity:.22;animation:fxspin 180s linear infinite;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c1) 55%,transparent))}
+#fx .mand svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* the glow is a wide faint copy of the lines: a blur filter on something that turns is redone on every frame and slowed the whole app */
+#fx .mand .halo{opacity:.16}#fx .mand .halo *{stroke-width:11px;stroke-linejoin:round}
+#fx .m1{width:130vmin;height:130vmin;margin:-65vmin 0 0 -65vmin;opacity:.22;animation:fxspin 180s linear infinite}
 #fx .m2{width:62vmin;height:62vmin;margin:-31vmin 0 0 -31vmin;opacity:.28;color:var(--c2);animation:fxspin 120s linear infinite reverse}
 .fx-yantra .m1,.fx-metatron .m1,.fx-flower .m1{opacity:.26}
 .fx-chakra .m1{animation-duration:90s}

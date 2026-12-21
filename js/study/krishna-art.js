@@ -1,7 +1,7 @@
 let bloomRAF=0;
 /* Krishna-in-the-lotus art. Each set is a list of stages, then the Today picture last. Pictures are his own art cut panel
    by panel at their own resolution (no resizing, no colour or contrast change), shown as real <img> layers so the browser draws
-   them at full device sharpness and crossfades them on the GPU. Each entry: size, the lotus base point (bx,by) in its own
+   them at full device sharpness and crossfades them on the GPU. fig (Today only) is the ellipse around him. Each entry: size, the lotus base point (bx,by) in its own
    pixels, and u = its pixels per "lotus unit" (the finished open lotus is 770 units wide), so the stages line up.
    Sets: "a" = Arjun's 7-stage sheet (Dec 20), "d" = Durham's 7-stage sheet (Dec 20), "old" = the first 5-stage art.
    In the 7-stage sets u comes from the moon's size, so the moon stays put while the lotus grows under it. Arjun's last
@@ -24,7 +24,7 @@ const KSETS={old:[{src:"img/k-stage1.webp",mt:"22%",w:536,h:361,bx:273,by:290,u:
     {src:"img/ka5.webp",w:554,h:276,bx:291,by:240,u:0.3399},
     {src:"img/ka6.webp",w:556,h:276,bx:290,by:240,u:0.3399},
     {src:"img/ka7.webp",w:1672,h:365,bx:848,by:348,u:0.5419},
-    {src:"img/ka7.webp",w:1672,h:365,bx:848,by:348,u:0.5419,fig:[850,195,345,245]}]};
+    {src:"img/ka-hero.webp",w:4096,h:2731,fig:[2120,1440,1960,1500]}]};
 // whose art: Arjun sees his sheet, Durham (both her accounts) sees hers, anyone else keeps the original art
 const KWHO={"pathiarjun15@gmail.com":"a","belldurham7@gmail.com":"d","dhiya11dhanya@gmail.com":"d"};
 const kartSet=()=>KSETS[KWHO[String(authUser?.email||"").toLowerCase()]||"old"];

@@ -18,7 +18,8 @@ const daysUntil=(s,X)=>Math.round((parseD(s)-parseD(today(X)))/864e5);
 const uid=()=>Math.random().toString(36).slice(2,10);
 const fmtDur=ms=>{const m=Math.round(ms/6e4);return m<60?m+"m":Math.floor(m/60)+"h "+pad(m%60)+"m"};
 const fmtClock=ms=>{const s=Math.max(0,Math.floor(ms/1e3));return Math.floor(s/3600)+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60)};
-const niceDate=s=>parseD(s).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+/* remembered per date: formatting is slow and a render asks for the same few dates hundreds of times */
+const NICE={},niceDate=s=>NICE[s]||(NICE[s]=parseD(s).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}));
 const whenTxt=n=>n===0?"today":n===1?"tomorrow":n<0?(-n)+"d ago":"in "+n+" days";
 const inLast=(date,days,X)=>{const n=daysUntil(date,X);return n<=0&&n>-days};
 /* Weeks run Sunday to Saturday on the app's day clock (a day starts at 3 AM), so a week starts 3 AM Sunday and
