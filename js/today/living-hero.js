@@ -49,7 +49,7 @@ function startHero(){
   function loop(t){
     if(!cv.isConnected){ro.disconnect();io.disconnect();return}
     heroRAF=requestAnimationFrame(loop);
-    if(!visible||document.hidden)return;if(!drag&&(uiBusy()||t-last<31))return;
+    if(!visible||document.hidden)return;if(!drag&&t-last<(uiBusy()?62:31))return;
     if(!drag)heroAng+=vel*Math.min(4,(t-last)/16.7);last=t;draw(t);
   }
   // dots behind Krishna can't be seen, so they don't answer the mouse either

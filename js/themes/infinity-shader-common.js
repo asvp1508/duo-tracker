@@ -1,7 +1,7 @@
 /* ---------- Infinity collection: real-time shader backgrounds (WebGL fragment shaders) ----------
-   One canvas inside #fx. It is drawn at a reduced resolution and stretched (the art is soft, so it looks the same) and capped at 30 fps.
-   Paused while the tab is hidden or the study focus screen is open. If frames come in slow it lowers the resolution step by step and,
-   as a last resort, freezes on a still frame. No WebGL: the CSS gradient in GLS[k].bg. Reduced motion: one still frame. */
+   One canvas inside #fx, drawn at a reduced resolution and stretched. shader-pace.js decides how often and how sharp.
+   Paused while the tab is hidden or the study focus screen is open, never while scrolling. No WebGL: the CSS gradient in GLS[k].bg.
+   Reduced motion: one still frame. */
 const GLH=`#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
