@@ -22,7 +22,7 @@ else{float z=CAM/max(-d.y,1e-4),px=z*z/CAM/F;vec2 w=vec2(d.x*z,z+Z),n=wave(w,min
 vec2 r=vec2(d.x+n.x*.045,max(.0015,-d.y*.92+abs(n.y)*.05*(.35+far)+n.y*.045));vec4 h=hill(r,1.2);vec3 s=h.rgb;if(h.a<.998)s+=sky(r,false)*(1.-h.a);
 float cs=-d.y/sqrt(1.+dot(d,d)),fr=.03+.97*pow(1.-cs,4.);c=mix(vec3(.004,.011,.024),s*vec3(.80,.90,1.),clamp(fr,0.,1.));
 /* the moon's path: glitter where a ripple happens to face it */
-float mx=abs(d.x+n.x*.30-MO.x*(1.+.15*n.y)),gl=smoothstep(.10,.0,mx)*smoothstep(.10,.62,n.y+.35*n.x+.18);c+=vec3(.80,.88,1.)*gl*(.10+.55*smoothstep(-.55,0.,d.y))*.8;
+float mx=abs(d.x+n.x*.30-MO.x*(1.+.15*n.y)),gl=smoothstep(.10,.0,mx)*smoothstep(.10,.62,n.y+.35*n.x+.18)*exp(-pow((d.x-MO.x)*5.,2.));c+=vec3(.80,.88,1.)*gl*(.10+.55*smoothstep(-.55,0.,d.y))*.8;
 c=mix(c,MIST*1.05,.80*smoothstep(26.,240.,z));}
 /* mist lying on the far water, drifting */
 float m=exp(-pow(abs(d.y-.003)*26.,1.15));if(m>.002)m*=.55+.6*fb(vec2(d.x*7.+T*.012,d.y*34.-T*.006));c=mix(c,MIST*1.25,max(min(.85,m*.78),.96*exp(-pow(d.y*F/(F*.0045),2.))));
