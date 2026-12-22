@@ -35,7 +35,7 @@ async function liveCheck(away){
   }finally{LIVE.busy=false}
 }
 function liveSafe(){
-  if(saveT||document.getElementById("focus"))return false;
+  if(saveT||document.getElementById("focus")||tgTyping())return false; /* a chat draft looks "unchanged" after a redraw, so ask typing-guard too */
   return ![...document.querySelectorAll("input,textarea")].some(el=>!/^(checkbox|radio|range|button|submit|hidden|color|file)$/.test(el.type)&&el.value&&el.value!==el.defaultValue);
 }
 async function liveStuck(){
