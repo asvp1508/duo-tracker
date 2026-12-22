@@ -32,6 +32,7 @@ function startHero(){
   // one soft glow per colour, painted once and stamped for every dot
   const G={},glow=c=>{if(G[c])return G[c];const e=G[c]=document.createElement("canvas");e.width=e.height=64;const x=e.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,alpha(c,.55));g.addColorStop(1,alpha(c,0));x.fillStyle=g;x.fillRect(0,0,64,64);return e};
   function draw(t){
+    if(W<2||H<2)return;
     const narrow=W<700,cx=narrow?W/2:W*.68,cy=narrow?H*.68:H/2,wide=box._fig&&W>=900?1.75:1,R=Math.min(narrow?W*.42:W*.3,H*.42),ca=Math.cos(heroAng),sa=Math.sin(heroAng),ct=Math.cos(tilt),st=Math.sin(tilt);
     const P=q=>{const x=q.x*ca-q.z*sa,z0=q.x*sa+q.z*ca,y=q.y*ct-z0*st,z=q.y*st+z0*ct,s=3/(3+z);return {X:cx+x*R*wide*s,Y:cy-y*R*s,z,s}};
     ctx.clearRect(0,0,W,H);

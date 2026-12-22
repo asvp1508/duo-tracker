@@ -12,7 +12,7 @@ function startPond(){cancelAnimationFrame(pondRAF);const cv=document.getElementB
   const stars=[...Array(70)].map(()=>({x:R(),y:R()*.36,s:R()*1.3+.3,p:R()*6.28}));
   const flies=[...Array(weak?8:16)].map(()=>({x:R(),y:.35+R()*.45,p:R()*6.28,q:R()*6.28}));
   const pads=[...Array(7)].map((_,i)=>({x:.04+R()*.92,y:.74+R()*.22,s:.5+R()*.6,r:R()*6.28}));
-  const size=()=>{W=box.clientWidth;H=box.clientHeight;cv.width=W*dpr;cv.height=H*dpr};const ro=new ResizeObserver(size);ro.observe(box);size();
+  const size=()=>{W=box.clientWidth;H=box.clientHeight;cv.width=W*dpr;cv.height=H*dpr};const ro=new ResizeObserver(()=>{size();if(reduce)draw(1)});ro.observe(box);size();
   const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting});io.observe(box);
   let GA=1;function lotus(cx,cy,s,o,d,col,side,t,tilt){ctx.save();ctx.translate(cx,cy);ctx.rotate(tilt+d*.55*side+(reduce?0:Math.sin(t*.9+side)*.025));
     const deep=vxMix(col,"#2a1630",.25+d*.35),tipc=vxMix(vxMix(col,"#ffffff",.6),"#6b6070",d*.5);
@@ -30,7 +30,8 @@ function startPond(){cancelAnimationFrame(pondRAF);const cv=document.getElementB
       ctx.strokeStyle=vxMix("#3f7a52","#4a4a40",P.droop*.6);ctx.lineWidth=Math.max(2,s*.045);ctx.beginPath();ctx.moveTo(bx,y0+2);ctx.quadraticCurveTo(bx+sway*.3,y0-s*.4,tx,ty);ctx.stroke();
       lotus(tx,ty,s2,o,P.droop,col,side,t,tilt*1.2);
       if(!refl){ctx.globalAlpha=.85;ctx.fillStyle=vxVar("--ink")||"#eee";ctx.font="700 12px Manrope,sans-serif";ctx.textAlign="center";ctx.shadowColor="rgba(0,0,0,.8)";ctx.shadowBlur=6;ctx.fillText(side<0?"You":firstName(id),bx,y0+20);ctx.shadowBlur=0;ctx.globalAlpha=1}})}
-  function draw(t){ctx.setTransform(dpr,0,0,dpr,0,0);const G=geo(),y0=G.y0;
+  function draw(t){if(W<2||H<2)return; /* hidden (another phone section is open): drawing at size 0 crashed the page */
+    ctx.setTransform(dpr,0,0,dpr,0,0);const G=geo(),y0=G.y0;
     const sky=ctx.createLinearGradient(0,0,0,y0);sky.addColorStop(0,"#060a1e");sky.addColorStop(1,"#1a1c44");ctx.fillStyle=sky;ctx.fillRect(0,0,W,y0);
     for(const s of stars){ctx.globalAlpha=.35+.45*(reduce?.6:.5+.5*Math.sin(t*1.7+s.p));ctx.fillStyle="#fff";ctx.fillRect(s.x*W,s.y*H,s.s,s.s)}ctx.globalAlpha=1;
     const mx=W*(G.nar?.86:.93),my=G.nar?G.top+(y0-G.top)*.22:H*.16,mr=Math.min(W,H)*.06,mg=ctx.createRadialGradient(mx,my,mr*.6,mx,my,mr*5);mg.addColorStop(0,"rgba(255,240,215,.35)");mg.addColorStop(1,"rgba(255,240,215,0)");ctx.fillStyle=mg;ctx.fillRect(0,0,W,y0);
