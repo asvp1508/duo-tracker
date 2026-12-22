@@ -38,6 +38,6 @@ julia:{bg:"radial-gradient(circle at 50% 50%,#0a0418 0 8%,#ffcf6a 10%,#ff4fa8 16
 vec3 ju(vec2 z,vec2 k){float n=0.,m=0.,tr=9.,tl=9.,dz=1.;for(int i=0;i<90;i++){dz=2.*sqrt(m+1e-9)*dz;if(i==0)dz=1.;z=vec2(z.x*z.x-z.y*z.y,2.*z.x*z.y)+k;m=dot(z,z);tr=min(tr,abs(sqrt(m)-.55));tl=min(tl,abs(z.x*.8+z.y*.6));if(m>400.)break;n+=1.;}
 if(n>89.)return vec3(.05,.015,.09)+vec3(1.,.62,.3)*exp(-tr*9.)*.5+vec3(.4,.15,.8)*exp(-tl*14.)*.35;float s=n-log2(log2(m))+3.,ds=sqrt(m)*log(m)/max(dz,1e-6),v=1.-exp(-s*.085);
 float u=1.-exp(-s*.034)+.07*sin(s*.55-T*.12);vec3 c=mix(vec3(.02,.012,.07),vec3(.2,.06,.62),smoothstep(.08,.36,u));c=mix(c,vec3(.88,.1,.46),smoothstep(.34,.6,u));c=mix(c,vec3(1.,.56,.18),smoothstep(.58,.8,u));c=mix(c,vec3(1.,.93,.75),smoothstep(.8,.98,u));
-return c*.8+vec3(1.,.8,.55)*exp(-ds*160.)*.28*v+vec3(.55,.35,1.)*exp(-tl*7.)*.13+vec3(1.,.5,.35)*exp(-tr*8.)*.1;}
+return c*.5+vec3(1.,.8,.55)*exp(-ds*160.)*.28*v+vec3(.55,.35,1.)*exp(-tl*7.)*.13+vec3(1.,.5,.35)*exp(-tr*8.)*.1;}
 vec3 scene(vec2 p,vec2 q){float a=T*.018+2.5;vec2 k=(.765+.02*sin(T*.021))*vec2(cos(a),sin(a));mat2 o=rot(T*.012);vec2 e=vec2(.25,.12)/min(R.x,R.y);p*=1.35;return tone((ju(o*(p+e),k)+ju(o*(p-e),k))*.5+vec3(.012,.006,.03));}`}
 });
