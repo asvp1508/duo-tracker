@@ -13,8 +13,9 @@ function glLink({gl,pr,f}){if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){consol
 function glDraw(G,t){const gl=G.gl,c=gl.canvas;gl.viewport(0,0,c.width,c.height);gl.uniform2f(G.uR,c.width,c.height);gl.uniform1f(G.uT,t);gl.drawArrays(gl.TRIANGLES,0,3)}
 function glStart(fx,L){const def=GLS[fx],cv=document.createElement("canvas");L.appendChild(cv);const M=glMake(cv,def.f);let G=null;if(!M){cv.remove();L.style.background=def.bg;return}
   const coarse=matchMedia("(pointer:coarse)").matches,still=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  Object.assign(GLX,{gl:M.gl,cv,fx,scale:1,budget:coarse?150000:380000,...glPaceStart(coarse)});
-  const size=()=>{const w=innerWidth,h=innerHeight,s=Math.min(1,Math.sqrt(GLX.budget/(w*h))*GLX.scale);cv.width=Math.max(32,Math.round(w*s));cv.height=Math.max(32,Math.round(h*s))};
+  Object.assign(GLX,{gl:M.gl,cv,fx,...glPaceStart(coarse),time:M.gl.getExtension("EXT_disjoint_timer_query")});
+  /* As many pixels as the graphics chip has time for (GLX.px), never more than the screen really has. */
+  const size=()=>{const w=innerWidth,h=innerHeight,d=Math.min(2,devicePixelRatio||1);GLX.cap=w*h*d*d;const s=Math.sqrt(Math.min(GLX.px,GLX.cap)/(w*h));cv.width=Math.max(32,Math.round(w*s));cv.height=Math.max(32,Math.round(h*s))};
   /* The scene's own clock: it moves on only when a frame is drawn, so after a pause the picture carries on instead of jumping ahead. */
   let clock=40+(performance.now()/1000)%2000;const now=()=>clock;
   /* The browser can take the GPU context away (driver reset, sleep, too many 3D canvases). Show the gradient meanwhile and start again,
@@ -24,7 +25,7 @@ function glStart(fx,L){const def=GLS[fx],cv=document.createElement("canvas");L.a
   cv.addEventListener("webglcontextrestored",()=>{clearTimeout(GLX.retry);again()});
   GLX.resize=()=>{if(GLX.cv!==cv||!G)return;size();if(!GLX.raf)glDraw(G,now())};
   const frame=ts=>{GLX.raf=requestAnimationFrame(frame);if(document.hidden||document.getElementById("focus")){GLX.last=GLX.prev=0;return}
-    const dt=glPace(ts,size);if(!dt)return;clock+=dt/1000;glDraw(G,now())};
+    const dt=glPace(ts,size);if(!dt)return;clock+=dt/1000;glTimed(G,now(),size)};
   /* the theme's gradient stays up until the picture is ready, then it fades in */
   glReady(M,g=>{if(GLX.cv!==cv)return;if(!g){glStop();L.style.background=def.bg;return}G=g;size();glDraw(G,now());cv.classList.add("on");if(!still)GLX.raf=requestAnimationFrame(frame)})}
 addEventListener("resize",()=>{clearTimeout(glStart.rt);glStart.rt=setTimeout(()=>GLX.resize&&GLX.resize(),150)});

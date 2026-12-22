@@ -1,5 +1,5 @@
 /* ---------- Infinity collection: real-time shader backgrounds (WebGL fragment shaders) ----------
-   One canvas inside #fx, drawn at a reduced resolution and stretched. shader-pace.js decides how often and how sharp.
+   One canvas inside #fx, drawn at the sharpest size the graphics chip can keep up with (shader-pace.js, shader-timer.js).
    Paused while the tab is hidden or the study focus screen is open, never while scrolling. No WebGL: the CSS gradient in GLS[k].bg.
    Reduced motion: one still frame. */
 const GLH=`#ifdef GL_FRAGMENT_PRECISION_HIGH

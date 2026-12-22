@@ -3,7 +3,7 @@
 Object.assign(GLS,{
 aurora:{bg:"radial-gradient(80% 40% at 50% 20%,#2bff9a44,transparent),radial-gradient(60% 30% at 70% 10%,#a34bff33,transparent),linear-gradient(#01060a,#031014 58%,#000 59%,#020a0d)",f:`
 /* Curtains hanging in 3D: each ray is stepped up through 26 sheets of the same folded band, green low down, violet at the top. */
-float rid(vec2 p){float t=T*.035;p+=.55*vec2(vn(p*1.1+t),vn(p*1.1+vec2(4.7,-t)));float a=1.-abs(vn(p*1.7+vec2(t*1.5,0.))*2.-1.),b=1.-abs(vn(p*4.3+vec2(3.,t*3.))*2.-1.);return pow(a,9.)*(.4+1.1*b*b);}
+float rid(vec2 p){float t=T*.035;p+=.22*vec2(sin(p.y*2.3+t*2.)+sin(p.y*.9-p.x*.6+t),sin(p.x*2.1-t*2.)+sin(p.x*1.2+p.y*.8));float a=1.-abs(vn(p*1.7+vec2(t*1.5,0.))*2.-1.),b=1.-abs(vn(p*4.3+vec2(3.,t*3.))*2.-1.);return pow(a,9.)*(.4+1.1*b*b);}
 vec3 sky(vec3 d,float dz){vec3 c=mix(vec3(.012,.05,.06),vec3(.002,.006,.02),smoothstep(0.,.5,d.y))+stars(d.xy/(d.z+.2)*1.1)*smoothstep(.02,.2,d.y),av=vec3(0.),su=vec3(0.);
 for(int i=0;i<26;i++){float k=float(i)+dz,h=(.9+pow(k,1.35)*.014)/(d.y+.13);vec2 x=d.xz*h*vec2(.42,.62)+vec2(1.3,T*.012);float r=rid(x)*exp(-k*.085)*smoothstep(0.,3.5,k);
 vec3 col=mix(vec3(.08,1.,.48),vec3(.16,.75,.8),smoothstep(5.,13.,k));col=mix(col,vec3(.72,.22,.95),smoothstep(10.,22.,k));av=mix(av,col*r,.5);su+=av;}
