@@ -13,9 +13,10 @@ function glLink({gl,pr,f}){if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){consol
 function glDraw(G,t){const gl=G.gl,c=gl.canvas;gl.viewport(0,0,c.width,c.height);gl.uniform2f(G.uR,c.width,c.height);gl.uniform1f(G.uT,t);gl.drawArrays(gl.TRIANGLES,0,3)}
 function glStart(fx,L){const def=GLS[fx],cv=document.createElement("canvas");L.appendChild(cv);const M=glMake(cv,def.f);let G=null;if(!M){cv.remove();L.style.background=def.bg;return}
   const coarse=matchMedia("(pointer:coarse)").matches,still=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  Object.assign(GLX,{gl:M.gl,cv,fx,scale:1,budget:coarse?150000:380000,max:1.25,last:0,avg:33,slow:0,fast:0});
+  Object.assign(GLX,{gl:M.gl,cv,fx,scale:1,budget:coarse?150000:380000,...glPaceStart(coarse)});
   const size=()=>{const w=innerWidth,h=innerHeight,s=Math.min(1,Math.sqrt(GLX.budget/(w*h))*GLX.scale);cv.width=Math.max(32,Math.round(w*s));cv.height=Math.max(32,Math.round(h*s))};
-  const now=()=>40+(performance.now()/1000)%2000;
+  /* The scene's own clock: it moves on only when a frame is drawn, so after a pause the picture carries on instead of jumping ahead. */
+  let clock=40+(performance.now()/1000)%2000;const now=()=>clock;
   /* The browser can take the GPU context away (driver reset, sleep, too many 3D canvases). Show the gradient meanwhile and start again,
      either when the browser hands it back or after a few seconds. */
   const again=()=>{if(GLX.cv!==cv)return;const el=document.getElementById("fx");glStop();if(el&&document.documentElement.dataset.fx===fx)glStart(fx,el)};
@@ -23,16 +24,7 @@ function glStart(fx,L){const def=GLS[fx],cv=document.createElement("canvas");L.a
   cv.addEventListener("webglcontextrestored",()=>{clearTimeout(GLX.retry);again()});
   GLX.resize=()=>{if(GLX.cv!==cv||!G)return;size();if(!GLX.raf)glDraw(G,now())};
   const frame=ts=>{GLX.raf=requestAnimationFrame(frame);if(document.hidden||document.getElementById("focus")){GLX.last=GLX.prev=0;return}
-    /* how often the page itself gets a frame (not just this picture): if buttons and scrolling are below ~40 a second, extra sharpness goes first */
-    const gap=GLX.prev?ts-GLX.prev:0;GLX.prev=ts;if(gap&&gap<100)GLX.page=(GLX.page||17)*.97+gap*.03;
-    if(uiBusy()||GLX.last&&ts-GLX.last<31)return;const dt=GLX.last?ts-GLX.last:33;GLX.last=ts;
-    /* Slow-frame guard, only while the window is focused and frames come in steadily (a busy page or a throttled background window
-       says nothing about the GPU). Sustained slow frames draw fewer pixels, never below half size; fast frames climb back and keep sharpening, up to about 600k pixels on a laptop (more made scrolling stutter). */
-    if(document.hasFocus()&&dt<250){GLX.avg=GLX.avg*.95+dt*.05;
-      if(GLX.avg>65){GLX.fast=0;if(++GLX.slow>90&&GLX.scale>.5){GLX.slow=0;GLX.avg=40;GLX.scale=Math.max(.5,GLX.scale*.8);size()}}
-      else if(GLX.page>24&&GLX.scale>1){GLX.fast=0;if(++GLX.slow>45){GLX.slow=0;GLX.page=17;GLX.scale=Math.max(1,GLX.scale/1.2);size()}}
-      else if(GLX.avg<42&&!(GLX.page>20)){GLX.slow=0;if(++GLX.fast>90&&GLX.scale<GLX.max){GLX.fast=0;GLX.scale=Math.min(GLX.max,GLX.scale*1.2);size()}}}
-    glDraw(G,now())};
+    const dt=glPace(ts,size);if(!dt)return;clock+=dt/1000;glDraw(G,now())};
   /* the theme's gradient stays up until the picture is ready, then it fades in */
   glReady(M,g=>{if(GLX.cv!==cv)return;if(!g){glStop();L.style.background=def.bg;return}G=g;size();glDraw(G,now());cv.classList.add("on");if(!still)GLX.raf=requestAnimationFrame(frame)})}
 addEventListener("resize",()=>{clearTimeout(glStart.rt);glStart.rt=setTimeout(()=>GLX.resize&&GLX.resize(),150)});

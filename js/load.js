@@ -31,6 +31,8 @@ const DUO_FILES=[
 "themes/infinity-shaders",
 "themes/odyssey-shaders-worlds",
 "themes/odyssey-shaders-space",
+"themes/wormhole-shader",
+"themes/shader-pace",
 "themes/infinity-render",
 "calendar/google-calendar",
 "today/living-hero",
