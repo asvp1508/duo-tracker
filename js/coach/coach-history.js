@@ -18,8 +18,8 @@ function coHistory(refl,days){
   const mo={};S.time.forEach(e=>{if(e.end){const m=dayOf(e.start).slice(0,7),k=e.cat==="Study"?sn(e.subjectId)||"Study (no subject)":e.cat;(mo[m]=mo[m]||{})[k]=Math.round(((mo[m]||{})[k]||0)+(e.end-e.start)/6e4)}});H.minutesByMonth=mo;
   H.studyNotes=S.time.filter(e=>e.note).slice(-150).map(e=>dayOf(e.start)+" "+sn(e.subjectId)+": "+e.note);
   H.sessionsRecent=S.time.filter(e=>e.end&&dayOf(e.start)>=since(days)).map(e=>[dayOf(e.start),new Date(e.start).toTimeString().slice(0,5),Math.round((e.end-e.start)/6e4)+"m",e.cat,sn(e.subjectId)].filter(Boolean).join(" "));
-  H.calendar=S.events.slice().sort((a,b)=>a.date<b.date?-1:1).slice(-300).map(e=>[e.date,e.time,e.title,e.type,e.w,sn(e.subjectId),e.done?"done":""].filter(Boolean).join(" | "));
-  H.todos=S.todos.filter(x=>!x.done||(x.doneOn||"")>=since(Math.max(days,120))).map(x=>[x.done?"done "+x.doneOn:"OPEN",x.text,x.due?"due "+x.due:"",sn(x.subjectId),x.pri?"important":""].filter(Boolean).join(" | "));
+  H.calendar=S.events.slice().sort((a,b)=>a.date<b.date?-1:1).slice(-300).map(e=>[e.id,e.date,e.time,e.title,e.type,e.w,sn(e.subjectId),e.done?"done":""].filter(Boolean).join(" | "));
+  H.todos=S.todos.filter(x=>!x.done||(x.doneOn||"")>=since(Math.max(days,120))).map(x=>[x.id,x.done?"done "+x.doneOn:"OPEN",x.text,x.due?"due "+x.due:"",sn(x.subjectId),x.pri?"important":""].filter(Boolean).join(" | "));
   H.foodRecent=S.food.filter(f=>f.date>=since(Math.min(days,30))).map(f=>f.date+" "+f.name+" "+f.kcal+"kcal "+(f.p||0)+"p");
   const ex={};S.sets.forEach(x=>{const e=ex[x.ex]=ex[x.ex]||{best:0,n:0,last:""};e.n++;e.best=Math.max(e.best,+x.w||0);e.last=x.date+" "+x.w+"x"+x.r});H.liftsAllTime=ex;
   H.setsRecent=S.sets.filter(x=>x.date>=since(days)).map(x=>x.date+" "+x.ex+" "+x.w+"x"+x.r);

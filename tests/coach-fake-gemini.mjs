@@ -12,7 +12,7 @@ export async function fakeGemini(page, day) {
       if (st.mode === "think" && b.generationConfig.thinkingConfig) return r.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: { message: "Thinking level is not supported for this model." } }) });
       if (st.mode === "429") return r.fulfill({ status: 429, contentType: "application/json", body: "{}" });
       const last = b.contents[b.contents.length - 1].parts[0].text;
-      const txt = /Log this/.test(last) ? "Got it, logging that.\n```actions\n[{\"type\":\"water\",\"cups\":2},{\"type\":\"todo\",\"text\":\"Review chem notes\",\"due\":\"" + day(1) + "\",\"subject\":\"chemistry\"},{\"type\":\"bogus\"}]\n```"
+      const txt = st.reply ? st.reply(last) : /Log this/.test(last) ? "Got it, logging that.\n```actions\n[{\"type\":\"water\",\"cups\":2},{\"type\":\"todo\",\"text\":\"Review chem notes\",\"due\":\"" + day(1) + "\",\"subject\":\"chemistry\"},{\"type\":\"bogus\"}]\n```"
         : "**Plan:**\n- Chem first, 45 min\n- Then rest";
       const half = Math.ceil(txt.length / 2), chunk = t => "data: " + JSON.stringify({ candidates: [{ content: { parts: [{ text: t }] } }] }) + "\r\n\r\n";
       r.fulfill({ contentType: "text/event-stream", body: chunk(txt.slice(0, half)) + chunk(txt.slice(half)) });

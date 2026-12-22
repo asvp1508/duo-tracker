@@ -24,12 +24,11 @@ export default async function () {
     check(!/SECRET-BUDDY-TODO/.test(sys), "context does NOT include my duo's own items");
     check(/"duo":\[\{"name"/.test(sys), "context has duo's shared totals only");
     await page.fill("#coIn", "Log this: 2 cups water and add review chem notes tomorrow"); await page.press("#coIn", "Enter"); await page.waitForTimeout(500);
-    check(/Add these\?/.test(await page.textContent("#coLog")) && !/```/.test(await page.textContent("#coLog")), "actions show as a card, raw block hidden");
+    check(/✓ Done/.test(await page.textContent("#coLog")) && !/```/.test(await page.textContent("#coLog")), "actions run and show as Done, raw block hidden");
     check((await page.$$('.coacts li')).length === 2, "unknown action types are dropped");
-    await page.click('[data-act="coAdd"]'); await page.waitForTimeout(300);
     const st = await page.evaluate(() => { const X = (keepLocal(), JSON.parse(localStorage.getItem("duoTracker.v1.uMe"))); return { w: Object.values(X.water || {})[0], t: X.todos.find(x => x.text === "Review chem notes") }; });
-    check(st.w === 2 && st.t && st.t.subjectId === "s1", "Add puts water + to-do (matched subject) into my data");
-    check(/✓ Added/.test(await page.textContent("#coLog")), "card shows Added after");
+    check(st.w === 2 && st.t && st.t.subjectId === "s1", "water + to-do (matched subject) go straight into my data");
+    check(!(await page.$('[data-act="coAdd"]')), "no Send button for your own stuff");
     fake.mode = "think"; await page.fill("#coIn", "plan please"); await page.press("#coIn", "Enter"); await page.waitForTimeout(500);
     const tt = await page.textContent("#coLog"); check(/plan please\s*Plan:\s*Chem first/.test(tt) && !/couldn.t use/.test(tt), "a model that refuses the thinking setting is retried without it");
     fake.mode = "429"; await page.fill("#coIn", "hi"); await page.press("#coIn", "Enter"); await page.waitForTimeout(500);
