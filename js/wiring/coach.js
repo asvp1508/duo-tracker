@@ -5,7 +5,7 @@ function coScroll(){const L=document.getElementById("coLog");if(L)L.scrollTop=L.
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="coIn")ui.coDraft=e.target.value});
 document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="coIn"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();const f=e.target.form;if(f)f.requestSubmit()}});
 async function coGo(){if(CO_.busy||!CO_.key)return;CO_.busy=true;CO_.live="";coRender();
-  try{const raw=await coAsk(t=>{CO_.live=t;const el=document.getElementById("coLive");if(el){el.innerHTML=coMd(coSplit(t).t);coScroll()}}),p=coSplit(raw);CO_.msgs.push({id:uid(),r:"m",t:p.t||"Done.",acts:p.acts||undefined,at:Date.now()})}
+  try{const raw=await coAsk(t=>{CO_.live=t;const el=document.getElementById("coLive");if(el){el.innerHTML=coMd(coSplit(t).t);coScroll()}}),p=coSplit(raw),m={id:uid(),r:"m",t:p.t||"Done.",acts:p.acts||undefined,at:Date.now()};CO_.msgs.push(m);CO_.busy=false;coApply(m)}
   catch(e){CO_.msgs.push({id:uid(),r:"e",t:typeof e==="string"?e:"Something went wrong. Try again.",at:Date.now()})}
   CO_.busy=false;CO_.live="";coSave();if(tab==="coach")coRender();else toast("Your coach replied")}
 function coSendText(t){t=String(t||"").trim();if(!t||CO_.busy)return;CO_.msgs=CO_.msgs.filter(m=>m.r!=="e");CO_.msgs.push({id:uid(),r:"u",t:t.slice(0,4000),at:Date.now()});ui.coDraft="";coSave();coGo()}
@@ -19,8 +19,7 @@ Object.assign(ACT,{
   coRetry:()=>{CO_.msgs=CO_.msgs.filter(m=>m.r!=="e");if(CO_.msgs.length&&CO_.msgs[CO_.msgs.length-1].r==="u")coGo();else coRender()},
   coNew:()=>{if(CO_.busy||!CO_.msgs.length||!confirm("Clear this coach chat? Your logs stay as they are."))return;CO_.msgs=[];coSave();coRender()},
   coKeyOff:()=>{if(!confirm("Remove your Gemini key? The coach stops until you paste one again."))return;CO_.key="";CO_.model="";CO_.models=[];CO_.kAt=Date.now();coStore();coPushKey();render()},
-  coAdd:i=>{const m=CO_.msgs[+i];if(!m||m.done||!m.acts)return;let n=0;m.done=true;coSave();change(()=>{m.acts.forEach(a=>{try{if(CO_DO[a.type](a,true))n++}catch(e){}})});coScroll();
-    toast(n?"Added "+n+(n>1?" things":" thing")+". Undo if that's wrong.":"Nothing to add",!!n)},
+  coAdd:i=>coSendAsk(i),
   coRefl:v=>{CO_.refl=v==="1";CO_.kAt=Date.now();coStore();coPushKey();toast(CO_.refl?"Your coach can read your reflections now":"Your coach won't read your reflections");coRender()},
   coSkip:i=>{const m=CO_.msgs[+i];if(!m)return;m.skip=true;coSave();coRender()}});
 /* reload on account switch; scroll to newest after any render of the tab */
