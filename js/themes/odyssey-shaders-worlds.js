@@ -19,7 +19,7 @@ vec3 sk(vec3 d,vec3 L){float s=max(dot(d,L),0.);vec3 c=mix(vec3(1.,.4,.24),vec3(
 c+=vec3(1.,.42,.16)*pow(s,10.)*.4+vec3(1.,.72,.42)*pow(s,160.)*.7+vec3(1.,.93,.78)*smoothstep(.9988,.9992,s)*2.5;return c;}
 vec3 scene(vec2 p,vec2 q){vec3 L=normalize(vec3(.32,.1,1.)),d=normalize(vec3(p.x,p.y-.05,1.15));vec3 c=sk(d,L)+stars(d.xy/d.z)*smoothstep(.3,.6,d.y)*.6;
 if(d.y>0.){float v=fbm(d.xz/(d.y+.1)*vec2(.5,1.6)+vec2(T*.006,2.));c=mix(c,vec3(1.,.58,.46),smoothstep(.5,.85,v)*.4*smoothstep(.03,.2,d.y)*smoothstep(.55,.25,d.y));}
-if(d.y<.05){vec3 ro=vec3(0.,2.55,0.);float s=1.,g=0.,hit=0.;for(int i=0;i<52;i++){vec3 x=ro+d*s;g=x.y-H(x.xz,2.5);if(g<.004*s){hit=1.;break;}s+=g*.6+.004*s;if(s>42.)break;}
+if(d.y<.05){vec3 ro=vec3(0.,2.55,0.);float s=max(1.,.75/max(-d.y,.02)),g=0.,hit=1.;for(int i=0;i<38;i++){vec3 x=ro+d*s;g=x.y-H(x.xz,2.5);if(g<.004*s)break;s+=g*.6+.004*s;if(s>42.){hit=0.;break;}}
 if(hit>.5){s+=g*.6;vec3 x=ro+d*s;float e=.09+.014*s,h=H(x.xz,2.5);vec2 gr=vec2(H(x.xz+vec2(e,0.),2.5)-h,H(x.xz+vec2(0.,e),2.5)-h)/e*.75;float tx=fbm(x.xz*2.6+gr*.5)-.5;vec3 n=normalize(vec3(-gr.x,.8,-gr.y));
 float lt=clamp(dot(n,normalize(vec3(.32,.4,1.)))*.75+.3+tx*.45,0.,1.),up=smoothstep(.45,1.25,h),rim=pow(max(dot(d,L),0.),6.);vec3 k=mix(vec3(.1,.075,.24),vec3(1.15,.56,.38),lt*lt*(.35+.65*up));
 k+=vec3(1.,.62,.34)*rim*up*(1.-lt*.5)*.6+vec3(.14,.09,.2)*up;c=mix(sk(normalize(vec3(d.x,.015,d.z)),L)*.92,k,exp(-s*s*.0016));}else c=mix(sk(normalize(vec3(d.x,.015,d.z)),L)*.92,c,smoothstep(-.01,.05,d.y));}
