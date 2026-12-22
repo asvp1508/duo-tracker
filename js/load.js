@@ -202,6 +202,7 @@ const DUO_FILES=[
 "visuals/duo-pond",
 "visuals/living-sky",
 "visuals/motion",
+"app/lag-log",
 "sync/sign-in"];
 (async()=>{
   let src;
