@@ -11,6 +11,7 @@
       "**/.*",
       "**/node_modules/**",
       "tests/**",
+      "art/**",
       ".github/**",
       "push-sender.gs",
       "push-sender-api.gs"

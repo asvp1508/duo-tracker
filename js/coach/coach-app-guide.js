@@ -17,6 +17,7 @@ BODY
 - Gym: log sets (exercise, weight, reps, body part) and workouts (cardio, yoga, meditation, stretch, sports), This week, Strength progress.
 - Sleep: log a night (bed, wake, quality 1–5, morning-of date; can log for your duo), sleep dial, This week, Recent nights, sleep goal.
 TOGETHER
+- Wonders (under You): Krishna's flute, Lantern river, Galaxy.
 - Duo: head to head scores, study this week, send nudges/care notes/bets, daily duo question, their day, bucket list, time capsule, Time to talk / free today. Tap their name to see their stuff (never their Reflect).
 - Chat: messages with your duo, replies, photos, voice notes, edit/unsend, clear chat, voice calls, micro goal study lock.
 - Dharma: one of 18 Gita traits each week (Monday weeks), daily check-in, "call your shot" scoring, chariot game, Sunday debrief, boss, the four pillars.
