@@ -5,6 +5,7 @@
    happen while only half the app is loaded. */
 const DUO_FILES=[
 "core/setup",
+"core/ui-busy",
 "core/save-sync",
 "reflect/reflect",
 "lock/passcode",

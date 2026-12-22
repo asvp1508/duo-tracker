@@ -25,7 +25,7 @@ export default async function () {
     await page.screenshot({ path: "/tmp/b1-today.png", fullPage: true });
     const xp = await page.evaluate(() => document.querySelector(".q-lv .num")?.textContent);
     await page.click('[data-act="betYes"]'); await page.waitForTimeout(300);
-    const ans = await page.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /^duoTracker\.v1\.[^.]+$/.test(k)))).betAns);
+    const ans = await page.evaluate(() => (keepLocal(), JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /^duoTracker\.v1\.[^.]+$/.test(k))))).betAns);
     check(ans && ans.bt1 === 1, "Accepting a bet is saved in my own data");
     await goTab(page, "duo"); await page.waitForTimeout(300);
     const dt = await page.textContent("#main");

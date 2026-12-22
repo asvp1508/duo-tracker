@@ -27,7 +27,7 @@ export default async function () {
     check(/Add these\?/.test(await page.textContent("#coLog")) && !/```/.test(await page.textContent("#coLog")), "actions show as a card, raw block hidden");
     check((await page.$$('.coacts li')).length === 2, "unknown action types are dropped");
     await page.click('[data-act="coAdd"]'); await page.waitForTimeout(300);
-    const st = await page.evaluate(() => { const X = JSON.parse(localStorage.getItem("duoTracker.v1.uMe")); return { w: Object.values(X.water || {})[0], t: X.todos.find(x => x.text === "Review chem notes") }; });
+    const st = await page.evaluate(() => { const X = (keepLocal(), JSON.parse(localStorage.getItem("duoTracker.v1.uMe"))); return { w: Object.values(X.water || {})[0], t: X.todos.find(x => x.text === "Review chem notes") }; });
     check(st.w === 2 && st.t && st.t.subjectId === "s1", "Add puts water + to-do (matched subject) into my data");
     check(/✓ Added/.test(await page.textContent("#coLog")), "card shows Added after");
     fake.mode = "think"; await page.fill("#coIn", "plan please"); await page.press("#coIn", "Enter"); await page.waitForTimeout(500);

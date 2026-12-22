@@ -31,7 +31,7 @@ export default async function () {
     await page.click("#chatLog .pic"); await page.waitForSelector("#picView img");
     check(/look at this/.test(await page.textContent("#picView")), "Tapping opens it full screen with the caption");
     await page.keyboard.press("Escape"); check(!(await page.$("#picView")), "Escape closes it");
-    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /^duoTracker\.v1\.[^.]+$/.test(k)))));
+    const saved = await page.evaluate(() => (keepLocal(), JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /^duoTracker\.v1\.[^.]+$/.test(k))))));
     check(!JSON.stringify(saved).includes("base64"), "Photo data isn't put into my main save");
     await page.screenshot({ path: "/tmp/ph-laptop.png" });
     check(errors.length === 0, "no script errors" + errors.join("\n"));

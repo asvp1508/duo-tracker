@@ -1,7 +1,7 @@
 /* Keyboard shortcuts, sleep dial, display settings and help */
 import { openApp, goTab, check } from "./harness.mjs";
 const H = 36e5;
-const state = page => page.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /^duoTracker\.v1\.[^.]+$/.test(k)))));
+const state = page => page.evaluate(() => (keepLocal(), JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /^duoTracker\.v1\.[^.]+$/.test(k))))));
 
 export default async function () {
   let fails = 0;

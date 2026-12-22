@@ -33,5 +33,5 @@ function startSky(){cancelAnimationFrame(skyRAF);const hero=document.getElementB
     if(wk.rain&&!reduce){ctx.strokeStyle=vxA(ink,.3);ctx.lineWidth=1;ctx.beginPath();for(const d of drops){d.y+=.022*d.v;if(d.y>1){d.y=0;d.x=R()}const x=d.x*W-d.y*H*.12,y=d.y*H;ctx.moveTo(x,y);ctx.lineTo(x-3,y+12)}ctx.stroke()}
     if(wk.snow&&!reduce){ctx.fillStyle=vxA(ink,.75);for(const d of drops){d.y+=.0035*d.v;d.p+=.02;if(d.y>1){d.y=0;d.x=R()}ctx.beginPath();ctx.arc(d.x*W+Math.sin(d.p)*8,d.y*H,1+d.v*1.2,0,7);ctx.fill()}}
     if(wk.storm&&!reduce){if(t>nextBolt){flash=1;nextBolt=t+7+R()*9}if(flash>0){ctx.fillStyle=vxA(ink,flash*.16);ctx.fillRect(0,0,W,H);flash-=.05}}}
-  const loop=now=>{if(!cv.isConnected){ro.disconnect();io.disconnect();return}if(vis&&!document.hidden&&now-lastF>(weak?48:drops.length||shoot||flash>0?32:80)){lastF=now;draw(now/1000)}skyRAF=requestAnimationFrame(loop)};
+  const loop=now=>{if(!cv.isConnected){ro.disconnect();io.disconnect();return}if(vis&&!document.hidden&&!uiBusy()&&now-lastF>(weak?48:drops.length||shoot||flash>0?32:80)){lastF=now;draw(now/1000)}skyRAF=requestAnimationFrame(loop)};
   if(reduce){draw(1);return}skyRAF=requestAnimationFrame(loop)}

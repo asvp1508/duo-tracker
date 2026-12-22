@@ -10,10 +10,10 @@ html.fx .card{background:linear-gradient(180deg,color-mix(in srgb,var(--red) 5%,
 /* no backdrop blur here: over a moving background it is redone on every frame */
 html.fx .side{background:color-mix(in srgb,var(--bg) 86%,transparent)}
 html.fx .hero{background:radial-gradient(ellipse 70% 80% at 72% 50%,color-mix(in srgb,var(--g1) 20%,transparent),transparent 70%),color-mix(in srgb,var(--bg) 66%,transparent)}
-html.fx .hero h1 em{background-size:200% 100%;animation:gsheen 8s linear infinite}
+html.fx .hero h1 em{background-size:200% 100%;animation:gsheen 8s linear 2}
 html.fx .bar>i,html.fx .gpin .gbar i{box-shadow:0 0 12px -2px color-mix(in srgb,var(--red) 80%,transparent)}
 html.fx button.go{box-shadow:0 6px 22px -8px color-mix(in srgb,var(--red) 90%,transparent)}
-html.fx body,html.fx.gold body{background:var(--bg)}
+html.fx body{background:var(--bg)}
 @keyframes fxspin{to{transform:rotate(360deg)}}
 @keyframes fxtw{from{opacity:.35}to{opacity:1}}
 @keyframes fxdrift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(var(--dx,8vw),var(--dy,-6vh)) scale(1.15)}100%{transform:translate(calc(var(--dx,8vw)*-.6),calc(var(--dy,-6vh)*-.8)) scale(.92)}}
