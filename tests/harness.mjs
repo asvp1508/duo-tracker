@@ -1,10 +1,13 @@
-/* Shared test setup: serves the repo, swaps Firebase for tests/firebase-stub.js, signs in a seeded user
+/* Shared test setup (server.mjs serves the repo, seed.mjs builds the data): swaps Firebase for the fake in firebase-stub*.js, signs in a seeded user
    and unlocks the app. Usage: const {app, page, errors, done} = await openApp({mine, theirs}); */
-import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
+import { serve } from "./server.mjs";
+import { ME, seedDocs } from "./seed.mjs";
+export { serve } from "./server.mjs";
+export { ME, BUD, seedDocs } from "./seed.mjs";
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -12,47 +15,7 @@ try { pw = require("playwright"); } catch { pw = require("@playwright/test"); }
 const { chromium } = pw;
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const stub = fs.readFileSync(path.join(root, "tests/firebase-stub.js"), "utf8");
-const types = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".webp": "image/webp", ".json": "application/json", ".webmanifest": "application/json", ".ico": "image/x-icon", ".svg": "image/svg+xml" };
-
-export const ME = { uid: "uMe", email: "me@example.com", name: "Arjun Test" };
-export const BUD = { uid: "uBud", email: "bud@example.com", name: "Dhiya Test" };
-
-export function serve() {
-  const srv = http.createServer((req, res) => {
-    let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
-    if (p.endsWith("/")) p += "index.html";
-    const f = path.join(root, p);
-    if (!f.startsWith(root) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream" });
-    fs.createReadStream(f).pipe(res);
-  });
-  return new Promise(r => srv.listen(0, "127.0.0.1", () => r(srv)));
-}
-
-/* Same split as the app's partsOf(): food, sets, time and sleep live in monthly docs, the rest in "core". */
-const LOGS = ["food", "sets", "time", "sleep"];
-const ym = ms => { const d = new Date(ms); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
-function partsFor(uid, X, now) {
-  const core = { updated: now, ...X }, out = {};
-  for (const k of LOGS) {
-    for (const e of X[k] || []) { const id = k + "-" + (k === "time" ? ym(e.start) : String(e.date).slice(0, 7)); (out[id] = out[id] || []).push(e); }
-    delete core[k];
-  }
-  const docs = { [`people/${uid}/parts/core`]: { json: JSON.stringify(core) } };
-  for (const id in out) docs[`people/${uid}/parts/${id}`] = { json: JSON.stringify(out[id]) };
-  return docs;
-}
-export function seedDocs({ mine = {}, theirs = {}, extra = {} } = {}) {
-  const now = Date.now();
-  return {
-    [`people/${ME.uid}`]: { name: ME.name, email: ME.email, updated: now },
-    ...partsFor(ME.uid, mine, now),
-    [`people/${BUD.uid}`]: { name: BUD.name, email: BUD.email, updated: now },
-    ...partsFor(BUD.uid, theirs, now),
-    ...extra,
-  };
-}
+const stub = ["firebase-stub-keep.js", "firebase-stub-store.js", "firebase-stub.js"].map(f => fs.readFileSync(path.join(root, "tests", f), "utf8")).join("\n");
 
 export async function openApp({ mine, theirs, extra, viewport = { width: 1280, height: 860 }, as = ME, browser: given, now, noUnlock } = {}) {
   const srv = await serve();
@@ -85,6 +48,7 @@ export async function openApp({ mine, theirs, extra, viewport = { width: 1280, h
 
 /* First run asks for a passcode; set one so the app opens. */
 export async function unlock(page, code = "1234") {
+  await page.waitForFunction(() => window.duoLoaded === true, null, { timeout: 15000 }); /* js/load.js has run every file */
   await page.waitForSelector("#rlGate input, #main .card", { timeout: 15000 });
   const gate = await page.$("#rlGate");
   if (!gate) return;

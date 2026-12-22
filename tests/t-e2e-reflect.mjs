@@ -1,5 +1,5 @@
 /* Reflect end-to-end encryption: old plaintext entries get sealed, new ones never go out readable, another device
-   opens them with the passcode, a Google reset leaves account-only entries sealed until the old passcode is typed. */
+   opens them with the passcode, a passcode change keeps the same key, the coach still reads them. Reset: t-e2e-reflect-reset. */
 import { openApp, goTab, check, ME } from "./harness.mjs";
 const day = d => { const x = new Date(Date.now() - d * 864e5); return x.toISOString().slice(0, 10); };
 const P = `people/${ME.uid}/private/`;
@@ -45,31 +45,13 @@ export default async function () {
     const st2 = await dump(B.page);
     check(st2[P + "key"].cur.kid === kid0 && st2[P + "key"].cur.w !== w0, "passcode change re-wraps the same key");
     check(B.errors.length === 0, "no script errors on device 2 " + B.errors.join("\n"));
-    await B.done();
+    const B2 = B;
 
-    /* device 3: no cache, opened by hand (passcode is 9999 now), then reset with Google */
-    const D = await openAppAt(st2);
-    await D.page.waitForSelector('#rlGate [data-form="rlUnlock"]');
-    D.page.on("dialog", d => d.accept());
-    await D.page.click('[data-act="rlForgot"]'); await D.page.waitForSelector('#rlGate [data-form="rlSet"]');
-    for (const i of await D.page.$$('#rlGate input[type=password]')) await i.fill("5555");
-    await D.page.click('#rlGate form button'); await D.page.waitForSelector("#rlGate", { state: "detached" }); await D.page.waitForTimeout(2500);
-    const st3 = await dump(D.page);
-    check(st3[P + "key"].cur.kid !== kid0 && st3[P + "key"].old.some(w => w.kid === kid0), "reset makes a new key and keeps the old wrap");
-    await goTab(D.page, "reflect"); await D.page.waitForTimeout(500);
-    let td = await D.page.textContent("#main");
-    check(/3 older reflections are sealed/.test(td) && !td.includes("old went " + d1), "account-only entries stay sealed after a reset");
-    await D.page.fill('[data-form="rkOld"] input', "0000"); await D.page.click('[data-form="rkOld"] button'); await D.page.waitForTimeout(300);
-    check((await D.page.textContent("#main")).includes("sealed"), "a wrong old passcode opens nothing");
-    await D.page.fill('[data-form="rkOld"] input', "9999"); await D.page.click('[data-form="rkOld"] button'); await D.page.waitForTimeout(2500);
-    td = await D.page.textContent("#main");
-    check(td.includes("old went " + d1) && !/older reflection/.test(td), "the old passcode opens them again");
-    const st4 = await dump(D.page), nk = st4[P + "key"].cur.kid;
-    check(Object.entries(st4).filter(([k]) => /\/r-/.test(k)).every(([, v]) => v.k === nk), "and they're re-sealed under the new key");
-    check(D.errors.length === 0, "no script errors on device 4 " + D.errors.join("\n"));
-    await D.done();
+    /* the coach (if switched on) still reads your own unlocked reflections */
+    const h = await B2.page.evaluate(() => JSON.stringify(coHistory(true, 60).reflections || []));
+    check(h.includes("old went " + d1) && h.includes("brand new secret"), "the coach's opt-in reading still gets your decrypted reflections");
+    check(B2.errors.length === 0, "no script errors after the coach check " + B2.errors.join("\n"));
+    await B2.done();
   } catch (e) { fails++; console.log("  " + e.message); }
   return fails;
 }
-/* open with the stored docs but don't auto-unlock */
-async function openAppAt(docs) { return openApp({ mine: {}, extra: docs, noUnlock: true }); }

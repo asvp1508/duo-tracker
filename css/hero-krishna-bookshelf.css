@@ -1,0 +1,47 @@
+/* living hero (Today) */
+.hero{position:relative;overflow:hidden;padding:0;min-height:clamp(340px,46vw,440px);background:radial-gradient(ellipse 70% 80% at 72% 50%,color-mix(in srgb,var(--g1) 22%,transparent),transparent 70%),var(--bg);border-color:var(--line)}
+/* Today's Krishna: two still pictures painted once by js/today/hero-krishna.js, the scene behind the dots and him in front of them. */
+.hero canvas.hk-scene,.hero canvas.hk-fig{pointer-events:none;opacity:0;transition:opacity .8s ease}
+.hero canvas.hk-scene.on,.hero canvas.hk-fig.on{opacity:1}
+@media(max-width:700px){.hero canvas.hk-scene,.hero canvas.hk-fig{display:none}}
+@media(prefers-reduced-motion:reduce){.hero canvas.hk-scene,.hero canvas.hk-fig{transition:none}}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.hero .over{position:relative;z-index:1;padding:clamp(20px,3vw,34px);max-width:min(560px,58%);pointer-events:none}
+.hero .over *{pointer-events:auto}
+.hero .over .mute{text-shadow:0 0 4px var(--bg),0 1px 10px var(--bg)}.hero .over .num{color:var(--ink)}
+.hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1;letter-spacing:-.035em;margin:0 0 10px;text-wrap:balance}
+.hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.hero .chip{background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.hero .chip b{display:block;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
+.hero .chip span{font-size:12px;color:var(--mute);font-weight:700}
+.hero .legend{position:absolute;right:16px;bottom:12px;z-index:1;display:flex;gap:12px;font-size:12px;color:var(--mute);font-weight:700;flex-wrap:wrap;justify-content:flex-end;pointer-events:none}
+.hero .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.hero .tip{position:absolute;z-index:2;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap;transform:translate(-50%,-130%);display:none}
+@media(max-width:700px){.hero .legend .desc{display:none}.hero .over{max-width:100%}.hero{min-height:460px}.hero .over{padding-bottom:170px}}
+/* bookshelf (Study) */
+.shelfcard{position:relative;overflow:hidden;padding:0;background:radial-gradient(ellipse 60% 70% at 18% 8%,color-mix(in srgb,var(--sun1) 22%,transparent),transparent 70%),linear-gradient(180deg,var(--bg),var(--panel));}
+.shelfcard .stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.shelfhead{position:relative;display:flex;gap:16px;align-items:flex-start;padding:18px 18px 0;min-height:132px}
+.lamp{flex:none;width:54px;height:84px;position:relative}
+.lamp::before{content:"";position:absolute;left:8px;top:0;width:38px;height:26px;border-radius:20px 20px 4px 4px;background:var(--sun2)}
+.lamp::after{content:"";position:absolute;left:25px;top:26px;width:4px;height:52px;background:color-mix(in srgb,var(--ink) 50%,transparent);border-radius:2px}
+.lamp i{position:absolute;left:-30px;top:20px;width:114px;height:120px;background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--sun1) 45%,transparent),transparent 70%);pointer-events:none}
+.plate{flex:1;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:112px}
+.plate .k{font-size:12px;font-weight:800;color:var(--mute);letter-spacing:.02em}
+.plate h2{font-size:24px;margin:2px 0 4px}
+.shelf{position:relative;display:flex;align-items:flex-end;gap:6px;padding:28px 22px 0;overflow-x:auto;scrollbar-width:none;min-height:300px;scroll-snap-type:x proximity}
+.spine{flex:none;scroll-snap-align:center;position:relative;width:54px;border-radius:5px 5px 2px 2px;border:0;padding:10px 0 12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;color:#fff;background:var(--c);background-image:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.12) 35%,rgba(0,0,0,.05) 60%,rgba(0,0,0,.3));box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 6px 10px rgba(0,0,0,.35);transition:transform .25s ease,box-shadow .25s;min-height:0;font-weight:800}
+.spine b{font-size:13px;opacity:.9}
+.spine span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;line-height:1.15;letter-spacing:.02em;white-space:normal;overflow-wrap:break-word;text-align:center;overflow:hidden;max-height:calc(100% - 92px);max-width:calc(100% - 8px);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.spine::before,.spine::after{content:"";position:absolute;left:6px;right:6px;height:3px;background:rgba(255,255,255,.35);border-radius:2px}
+.spine::before{top:30px}.spine::after{bottom:34px}
+.spine:hover,.spine:focus-visible,.spine.sel{transform:translateY(-22px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 18px 22px rgba(0,0,0,.45)}
+.spine.run{box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 0 0 3px var(--red),0 0 22px var(--red)}
+.spine.add::before,.spine.add::after{display:none}
+.decor{position:absolute;right:28px;bottom:32px;width:230px;height:200px;pointer-events:none}
+@media(max-width:700px){.decor{display:none}}
+.spine.add{--c:transparent;background-image:none;border:2px dashed var(--line);color:var(--mute);box-shadow:none;justify-content:center}
+.plank{position:relative;height:22px;margin:0 10px;border-radius:4px;background:linear-gradient(180deg,#9a6b43,#6b4527 60%,#4a2f1a);box-shadow:0 10px 18px rgba(0,0,0,.45)}
+.plank+.lip{height:10px;margin:0 22px 16px;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent);border-radius:0 0 8px 8px}
+@media(prefers-reduced-motion:reduce){.spine{transition:none}.pdot.on{animation:none}}

@@ -1,0 +1,7 @@
+const dqOf=d=>DQ[(dayNum(d)*7+3)%DQ.length];
+function dqCard(where){if(peek||!buddyIds().length)return "";const t=today(),q=dqOf(t),mine=(S.dq||{})[t];
+  const theirs=buddyIds().map(id=>({id,a:(buddies[id].dq||{})[t]}));
+  return `<section class="card wide dqcard"><div class="row"><span class="q-k">TODAY'S DUO QUESTION</span><span class="grow"></span>${theirs.map(x=>`<span class="dqdot${x.a?" on":""}" title="${esc(firstName(x.id))} ${x.a?"answered":"hasn't answered yet"}">${initial(x.id)}</span>`).join("")}<span class="dqdot${mine?" on":""}">${initial(me)}</span></div>
+   <h2 class="dqq">${esc(q)}</h2>
+   ${mine?`<div class="dqa me"><b>You</b><p>${esc(mine)}</p>${ui.dqEdit?"":`<button class="linkb" data-act="dqEdit">Edit</button>`}</div>${theirs.map(x=>x.a?`<div class="dqa reveal"><b>${esc(firstName(x.id))}</b><p>${esc(x.a)}</p></div>`:`<div class="dqa wait"><b>${esc(firstName(x.id))}</b><p class="mute">Hasn't answered yet. Their answer shows here once they do.</p></div>`).join("")}`:""}
+   ${!mine||ui.dqEdit?`<form data-form="dq" class="row" autocomplete="off" style="gap:8px;margin-top:8px"><input name="a" class="grow" maxlength="400" placeholder="${theirs.some(x=>x.a)?esc(firstName(theirs.find(x=>x.a).id))+" answered. Yours unlocks theirs":"Your answer"}" value="${esc(mine||"")}" aria-label="Your answer"><button class="go">${mine?"Save":"Answer"}</button></form>`:""}</section>`}

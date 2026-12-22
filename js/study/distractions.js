@@ -1,0 +1,12 @@
+/* ---------- distractions ----------
+   S.distr = [{at, k}] (last 400). One tap from the focus screen or the Today button. */
+const DKINDS=[["phone","📱 Phone"],["yt","▶️ YouTube"],["social","💬 Social media"],["games","🎮 Games"],["people","🗣️ People"],["food","🍪 Snacks"],["mind","☁️ Daydreaming"],["tired","😴 Tired"],["other","❓ Other"]];
+function distrSheet(){document.getElementById("distrSheet")?.remove();const el=document.createElement("div");el.className="sheet";el.id="distrSheet";
+  el.innerHTML=`<form><h2>What got you?</h2><p class="mute" style="margin:0 0 8px">One tap. No judging, just counting, so you can see your real time-wasters.</p><div class="dchips">${DKINDS.map(([k,l])=>`<button type="button" data-dk="${k}">${l}</button>`).join("")}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" data-x>Cancel</button></div></form>`;
+  document.querySelector("#focus")?document.getElementById("focus").appendChild(el):document.body.appendChild(el);
+  el.addEventListener("click",e=>{const b=e.target.closest("[data-dk]");if(b){S.distr=[...(S.distr||[]),{at:Date.now(),k:b.dataset.dk}].slice(-400);save();el.remove();toast("Counted. Back to it 💪");if(!document.getElementById("focus"))render();return}if(e.target===el||e.target.closest("[data-x]"))el.remove()})}
+function distrCard(){const w=win(S,ui.stRange&&ui.stRange>7?ui.stRange:7),D=(S.distr||[]).filter(d=>inWin(dayOf(d.at),w)),by={};D.forEach(d=>by[d.k]=(by[d.k]||0)+1);
+  const L=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=L.length?L[0][1]:1,ses=S.time.filter(e=>e.cat==="Study"&&inWin(dayOf(e.start),w)),lv=ses.reduce((a,e)=>a+(e.lv||0),0),aw=ses.reduce((a,e)=>a+(e.aw||0),0);
+  return `<section class="card"><h2>Time-wasters</h2><p class="mute" style="margin-top:-6px">Last ${winDays(w).length} days. Tap "Got distracted" on the focus screen to count one.</p>
+   ${L.length?L.map(([k,n])=>`<div style="margin:8px 0"><div class="row"><span class="grow">${esc((DKINDS.find(x=>x[0]===k)||[,k])[1])}</span><b class="num">${n}</b></div><div class="bar"><i style="width:${n/mx*100}%;background:var(--late)"></i></div></div>`).join(""):`<p class="mute">Nothing counted yet.</p>`}
+   <p style="margin:10px 0 0">📵 Left the app <b>${lv}</b> time${lv===1?"":"s"} mid-session${lv?`, <b>${fmtDur(aw)}</b> away in total`:""}.</p>${L.length?`<p class="mute" style="margin:4px 0 0">Biggest one: <b>${esc((DKINDS.find(x=>x[0]===L[0][0])||[,L[0][0]])[1])}</b>.</p>`:""}</section>`}

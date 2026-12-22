@@ -1,0 +1,9 @@
+function backupCard(){
+  const ld=lsGet(".lastDownload",0),sn=lsGet(".snaps",{}),cp=lsGet(".copies",[]);
+  return `<p style="margin-top:0">Your data is saved in Firebase under your Google account, so it's there on any device you sign in on. As a free extra safety net, download a backup file now and then.</p>
+  <p class="mute">Last backup file: ${ld?niceDate(dk(new Date(ld)))+" ("+whenTxt(-daysUntil(dk(new Date(ld)))).replace("in ","")+")":"never"}</p>
+  <div class="row"><button class="go" data-act="download">Download backup file</button><label class="row" style="cursor:pointer"><span class="tag" style="padding:10px 14px;font-size:15px">Restore from file</span><input type="file" accept=".json,application/json" id="restoreFile" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
+  <h3>Daily snapshots on this device</h3><p class="mute" style="margin-top:0">Taken automatically, the last 7 days.</p><ul class="list">${Object.keys(sn).sort().reverse().map(k=>`<li><span class="grow">${niceDate(k)}</span><button data-act="restoreSnap" data-id="${k}">Restore</button></li>`).join("")||`<li class="mute">The first one is taken the next time you change something.</li>`}</ul>
+  ${cp.length?`<h3>Saved copies</h3><ul class="list">${cp.map((c,i)=>`<li><span class="grow">${esc(c.why)}<br><span class="mute">${new Date(c.at).toLocaleString()}</span></span><button data-act="restoreCopy" data-id="${i}">Restore</button></li>`).join("")}</ul>`:""}
+  <details style="margin-top:10px"><summary>Copy or paste as text</summary><button data-act="copy" style="margin-top:8px">Copy backup text</button><form autocomplete="off" data-form="import" style="margin-top:10px"><textarea autocomplete="off" spellcheck="false" name="json" placeholder="Paste a backup here" aria-label="Backup"></textarea><button>Restore</button></form></details>`;
+}

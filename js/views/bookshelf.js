@@ -1,0 +1,21 @@
+function shelfPlate(id){
+  const r=recs(),i=r.findIndex(x=>x.s.id===id),x=r[i];
+  if(!x)return `<span class="k">YOUR SHELF</span><h2>Add your first subject</h2><p class="mute" style="margin:0">Each subject becomes a book. The one to study first sits at number 1.</p>`;
+  const run=S.timer&&S.timer.cat==="Study"&&S.timer.subjectId===id,sessions=S.time.filter(e=>e.cat==="Study"&&e.subjectId===id).length;
+  return `<span class="k">No. ${i+1}${i===0&&x.score>0?" · STUDY THIS FIRST":""}</span><h2>${esc(x.s.name)}</h2><p class="mute" style="margin:0 0 10px">${esc(x.why)} · ${x.hrs.toFixed(1)}h in the last 7 days · ${x.tot.toFixed(1)}h all time · ${sessions} session${sessions===1?"":"s"}</p>${run?`<button class="red" data-act="stop" data-live="study">Stop ${fmtClock(elapsed())}</button>`:`<button class="go" data-act="startStudy" data-id="${esc(id)}">Start ${esc(x.s.name)} timer</button>`} <button data-act="openBook" data-id="${esc(id)}">Open book</button> <button data-act="editSubj" data-id="${esc(id)}">Edit</button>`;
+}
+let STARS="";{let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;for(let i=0;i<46;i++)STARS+=`<circle cx="${(rnd()*100).toFixed(1)}%" cy="${(rnd()*55).toFixed(1)}%" r="${(rnd()*1.2+.3).toFixed(2)}" opacity="${(rnd()*.6+.25).toFixed(2)}"/>`}
+function shelf(){
+  const r=recs();if(!S.subjects.some(s=>s.id===ui.shelfSel))ui.shelfSel=r[0]?.s.id||"";
+  const hrs=r.map(x=>x.hrs),mx=Math.max(1,...hrs);
+  let H=0;return `<section class="card wide shelfcard"><svg class="stars" aria-hidden="true" style="fill:var(--ink)">${STARS}</svg>
+  <div class="shelfhead"><div class="lamp" aria-hidden="true"><i></i></div><div class="plate" id="plate" aria-live="polite">${shelfPlate(ui.shelfSel)}</div></div>
+  <div class="shelf" id="shelf" role="list" aria-label="Your subjects">${r.map((x,i)=>{const run=S.timer&&S.timer.cat==="Study"&&S.timer.subjectId===x.s.id;const c=/^#[0-9a-f]{6}$/i.test(x.s.color)?x.s.color:"#2251d6";return `<button class="spine${x.s.id===ui.shelfSel?" sel":""}${run?" run":""}" role="listitem" data-act="spine" data-id="${esc(x.s.id)}" style="--c:${c};height:${H=200+Math.round(x.hrs/mx*60)+(i%3)*8}px;width:${[54,74,94][Math.min(2,Math.ceil(x.s.name.length*8.2/(H-96))-1)]||94}px" aria-label="${i+1}. ${esc(x.s.name)}, ${x.tot.toFixed(1)} hours all time"><b>${i+1}</b><span style="font-size:${Math.max(9,Math.min(13,Math.floor((H-96)/(Math.max(...x.s.name.split(/\s+/).map(w=>w.length))*.74))))}px">${esc(x.s.name)}</span><b style="font-size:10px" title="${x.tot.toFixed(1)} hours all time">${x.tot.toFixed(1)}h</b></button>`}).join("")}<button class="spine add" data-act="focusAdd" style="height:200px" aria-label="Add a subject">+</button></div>
+  <svg class="decor" viewBox="0 0 230 200" aria-hidden="true"><rect x="40" y="6" width="120" height="96" rx="4" style="fill:var(--hi);stroke:#8a5d37" stroke-width="7"/><g style="fill:var(--sun1)"><circle cx="70" cy="34" r="2"/><circle cx="96" cy="50" r="2.4"/><circle cx="124" cy="30" r="1.8"/><circle cx="134" cy="70" r="2.2"/><circle cx="80" cy="76" r="1.6"/></g><path d="M70 34L96 50L124 30M96 50L134 70M96 50L80 76" style="stroke:var(--sun1)" stroke-width="1" opacity=".6" fill="none"/><path d="M178 200v-36h34v36z" fill="#7a4a2c"/><path d="M174 164h42l-4 8h-34z" fill="#9a6b43"/><path d="M195 164c-2-22-14-30-22-34 10 0 18 8 22 18 2-16 10-26 20-30-6 8-10 20-10 34" style="fill:var(--ok)" opacity=".85"/></svg>
+  <div class="plank"></div><div class="lip"></div></section>`;
+}
+const todoSubj=t=>t.subjectId||(evOf(S,t.ev)||{}).subjectId||"";
+/* to-do forms: changing the subject re-filters the assignment list (and drops a pick from another subject); picking an assignment first fills in its subject */
+document.addEventListener("change",e=>{const el=e.target,f=el.closest&&el.closest('form[data-form="todo"],form[data-form="todoEdit"]');if(!f)return;const ss=f.querySelector('select[name="subjectId"]'),es=f.querySelector('select[name="ev"]');if(!ss||!es)return;
+  if(el===ss){const cur=evOf(S,es.value),keep=cur&&(!ss.value||cur.subjectId===ss.value);es.innerHTML=evOpts(keep?cur.id:"",ss.value);if(cur&&!keep)toast("Cleared the assignment, it's for "+((subj(cur.subjectId)||{}).name||"another subject"))}
+  else if(el===es&&!ss.value){const ev=evOf(S,es.value);if(ev&&subj(ev.subjectId)){ss.value=ev.subjectId;es.innerHTML=evOpts(ev.id,ev.subjectId)}}});

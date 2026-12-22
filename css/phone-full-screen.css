@@ -1,0 +1,33 @@
+/* Phone: Chat and Coach fill the screen above the keyboard (js/phone/full-screen-tabs.js sets --vvh, --vvt, .ph-full, .ph-kb) */
+@media(max-width:700px){
+ html.ph-full,html.ph-full body{overflow:hidden;overscroll-behavior:none}
+ .ph-full .app{position:fixed;top:var(--vvt,0);left:0;right:0;height:var(--vvh,100dvh);min-height:0;display:flex;flex-direction:column-reverse;z-index:0}
+ .ph-full .app>.side:not(.open){position:static;flex:none}
+ .ph-full .app>div{flex:1;min-height:0;display:flex;flex-direction:column}
+ .ph-full .app .top{width:100%}.ph-full .app .top,.ph-full #goalPins{flex:none}.ph-full .ph-kb .top,.ph-full .ph-kb #goalPins{display:none}
+ .ph-full main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:6px;padding:6px 0 0;transform:none}
+ .ph-full .nbig{display:none}
+ .ph-full .card.chat,.ph-full .card.coach{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;border-width:1px 0 0;border-radius:0;padding:8px 10px;overflow-y:auto}
+ .ph-full main>.card:not(.chat,.coach){flex:none;border-radius:0;padding:8px 12px;margin:0;max-height:45%;overflow-y:auto}
+ .ph-full .ph-kb main>.card:not(.chat,.coach){display:none}
+ .ph-full .chat:has(.chatlog),.ph-full .coach:has(.colog){overflow:hidden}
+ .ph-full .chat .chatlog,.ph-full .chat:has(.rbar) .chatlog,.ph-full .coach .colog{flex:1;height:auto;min-height:0;max-height:none;margin:0}
+ .ph-full .chat>:not(.chatlog),.ph-full .coach>:not(.colog){flex:none}
+ .chathead{flex-wrap:nowrap}.chathead .av{width:36px;height:36px}.chathead button{min-height:38px}
+ .ph-full .lockban{font-size:13px;max-height:76px;overflow-y:auto}
+ /* message box: photo, text, then one button. Mic while it's empty, Send (and Important) once there's something to send. */
+ .chatbar{gap:6px;align-items:flex-end}
+ .chatbar textarea{border-radius:22px;padding:10px 14px;max-height:112px}
+ .chatbar .picbtn,.chatbar .vnbtn:not(.rec){width:44px;min-width:44px;padding:0;border-radius:50%}
+ .chatbar .impbtn span{border-radius:22px}
+ .chatbar .go{width:44px;height:44px;padding:0;border-radius:50%;font-size:0;flex:none}
+ .chatbar .go::before{content:"";display:block;width:20px;height:20px;margin:auto;background:currentColor;clip-path:polygon(4% 4%,100% 50%,4% 96%,18% 56%,62% 50%,18% 44%)}
+ .chat:not(:has(.picbar)) .chatbar:has(textarea:placeholder-shown) :is(.go,.impbtn){display:none}
+ .chatbar:has(textarea:not(:placeholder-shown)) .vnbtn:not(.rec),.chat:has(.picbar) .vnbtn:not(.rec){display:none}
+ .chatbar:has(.rec) :is(textarea,.picbtn){display:none}.chatbar .rec{flex:1;justify-content:center}
+ /* coach: suggestions are one line you swipe, not a wall under the box */
+ .coform textarea{min-height:44px;max-height:112px;resize:none;border-radius:16px;padding:10px 12px;font-size:16px}
+ .ph-full .cochips{display:flex;gap:6px;margin:0;overflow-x:auto;scrollbar-width:none}.ph-full .cochips>div{flex-wrap:nowrap;flex:none}.ph-full .cochips small{display:none}
+ .ph-full .cochips .tag{min-height:36px;padding:0 12px;border-radius:99px;flex:none}
+ .ph-full .ph-kb .cochips{display:none}
+}

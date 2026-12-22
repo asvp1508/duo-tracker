@@ -1,0 +1,32 @@
+/* motion layer */
+@media(prefers-reduced-motion:no-preference){
+ @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+ @keyframes growX{from{transform:scaleX(0)}}
+ @keyframes growY{from{transform:scaleY(0)}}
+ @keyframes arc{from{stroke-dasharray:0 999}}
+ @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+ @keyframes knob{from{left:3px}}
+ @keyframes toastIn{from{opacity:0;transform:translate(-50%,16px)}}
+ @keyframes spineIn{from{opacity:0;transform:translateY(40px)}}
+ @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+ main.enter>*,main.enter .dash>.stack>*,main.enter .tiles>*{animation:rise .22s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*12ms)}
+ main.enter .bar>i{transform-origin:left;animation:growX .4s cubic-bezier(.2,.8,.2,1) both .05s}
+ main.enter .duel .bar.me>i{transform-origin:right}
+ main.enter .cols b{transform-origin:bottom;animation:growY .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.05s + var(--i,0)*15ms)}
+ main.enter .dial .arc{animation:arc .6s cubic-bezier(.2,.8,.2,1) both .05s}
+ main.enter .spine{animation:spineIn .3s cubic-bezier(.2,.9,.2,1.1) both;animation-delay:calc(var(--i,0)*15ms)}
+ .card,.tile{transition:transform .2s ease,box-shadow .2s ease,border-color .2s}
+ .side button{transition:background-color .1s,color .1s}
+ .pop{animation:pop .35s ease}
+ .sw.on.pop i::after{animation:knob .25s ease}
+ .pill{box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 25%,transparent)}
+ #toast[style*="flex"]{animation:toastIn .25s ease}
+ .burst{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:20;animation:fly .9s cubic-bezier(.1,.7,.3,1) forwards}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .tile:hover,.shorts button:hover,.mem:hover .av{transform:translateY(-3px)}
+ .tile:hover{border-color:color-mix(in srgb,var(--red) 45%,var(--line));box-shadow:0 10px 24px rgba(0,0,0,.25)}
+ .shorts button:hover{border-color:var(--red)}
+ .mem .av{transition:transform .2s}
+}
+@media(prefers-reduced-motion:reduce){.sw i,.sw i::after{transition:none}}

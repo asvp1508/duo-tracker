@@ -1,0 +1,42 @@
+function bdOpen(){if(document.getElementById("bday")||!bdLive())return;bdCSS();if(bdOn())try{localStorage.setItem(bdSeenKey(),"1")}catch(e){}
+  const her=bdShowHer(),el=document.createElement("div");el.className="bday";el.id="bday";el.setAttribute("role","dialog");el.setAttribute("aria-label",her?"Happy birthday":"It's "+BD.name+"'s birthday");
+  const b=bdBud(),nm=her?esc(BD.name):esc(b?firstName(b):BD.name);
+  el.innerHTML=`<canvas aria-hidden="true"></canvas><div class="bdtop"><span>December 11${bdOn()?"":" · rehearsal, only you can see this"}</span><button class="bdx" data-bd="close" aria-label="Close">✕</button></div>
+  ${her?`<div class="bdprompt" id="bdPrompt">Tap the diya<small>a little light for ${nm}</small></div>`:""}
+  <div class="bdeye" id="bdEye" style="top:calc(27% - min(20vw,16vh,180px)*.5 - 34px)">${her?"Happy birthday":"Today is the birthday of"}</div>
+  <div class="bdmsg" id="bdMsg" style="top:calc(27% + min(20vw,16vh,180px)*.6)"></div>`;
+  document.body.appendChild(el);document.body.style.overflow="hidden";
+  const fill=()=>{const m=el.querySelector("#bdMsg");if(!m)return;const note=bdNote();
+    m.innerHTML=her?`${note?(()=>{const q=bdSign(note),L=q.body.split("\n");return `<div class="bdnote">${L.map((l,i)=>`<span class="bdl" style="--d:${.25+i*.45}s">${esc(l)}</span>`).join("")}<i style="--d:${.6+L.length*.45}s">${esc(q.sign)}</i></div>`})():`<p class="bdline">Wishing you the brightest year yet.<br>— ${esc(bdFrom())} &amp; your Duo app</p>`}<div class="bdbtns"><button class="go" data-bd="close">Open my day</button></div>`
+      :`<p class="bdline">It's her day. Go make it a good one.<br><small class="pres" data-pres="${esc(b||"")}" style="font-weight:600;opacity:.75"></small></p>${note||BD.box?`<p class="bdline" style="font-size:14px;opacity:.75">Your note is waiting for her behind the lamp.</p>`:""}<div class="bdbtns">${chatOff()?"":`<button class="go" data-bd="text">Text her</button>`}${note||BD.box?"":`<button data-bd="note">Leave her a note</button>`}<button data-bd="close">Open my day</button></div>`;presPaint()};
+  const hk={lit:()=>{const p=el.querySelector("#bdPrompt");if(p){p.style.animation="none";p.style.transition="opacity .8s ease,filter .8s ease";requestAnimationFrame(()=>{p.style.opacity=0;p.style.filter="blur(8px)"})}},reveal:()=>{fill();setTimeout(()=>{el.querySelector("#bdEye")?.classList.add("in");el.querySelector("#bdMsg")?.classList.add("in")},reduce?0:350)}};
+  let go=false;const start=img=>{if(go||!el.isConnected)return;go=true;el._sc=bdScene(el.querySelector("canvas"),her,{...hk,img});const p=el.querySelector("#bdPrompt");if(p)p.style.visibility=""};
+  const im=new Image();im.decoding="async";im.onload=()=>start(im);im.onerror=()=>start(null);im.src=BD.art;setTimeout(()=>start(null),6000);{const p=el.querySelector("#bdPrompt");if(p)p.style.visibility="hidden"}el.addEventListener("click",e=>{const a=e.target.closest("[data-bd]");if(!a)return;const k=a.dataset.bd;if(k==="close")bdClose();else if(k==="text"){bdClose();tab="chat";history.replaceState(null,"","#chat");render()}else if(k==="note"){bdClose();bdEdit()}});
+  el._key=e=>{if(e.key==="Escape")bdClose();else if((e.key==="Enter"||e.key===" ")&&her&&e.target===document.body&&el._sc){e.preventDefault();el._sc.light()}};addEventListener("keydown",el._key);
+}
+function bdClose(){const el=document.getElementById("bday");if(!el)return;el._sc&&el._sc.stop();removeEventListener("keydown",el._key);el.remove();document.body.style.overflow="";bdAmbient()}
+function bdEdit(){if(bdHer||!me||document.getElementById("bdEdit"))return;bdCSS();const el=document.createElement("div");el.className="bdedit";el.id="bdEdit";
+  el.innerHTML=`<form autocomplete="off"><h2 style="margin:0">A note for ${esc(BD.name)}</h2><p class="mute" style="margin:0">Stays hidden until December 11. That day it shows inside her birthday surprise, signed from you. Only this page can see it.</p><textarea name="t" maxlength="1500" placeholder="Happy birthday...">${esc(S.bdayNote&&S.bdayNote.text||"")}</textarea><div class="row"><button class="go" type="submit">Save note</button><button type="button" data-bd="x">Close</button></div></form>`;
+  document.body.appendChild(el);const f=el.querySelector("form");f.t.focus();
+  el.addEventListener("click",e=>{if(e.target===el||e.target.closest('[data-bd="x"]')){el.remove();if(location.hash==="#bday-note")history.replaceState(null,"","#"+tab)}});
+  f.addEventListener("submit",e=>{e.preventDefault();const t=f.t.value.trim();el.remove();if(location.hash==="#bday-note")history.replaceState(null,"","#"+tab);change(()=>{S.bdayNote=t?{text:t,at:Date.now()}:null});toast(t?"Saved. She'll see it on December 11.":"Note removed")})}
+function bdHash(){if(!me||bdHer!==false||loading)return;if(location.hash==="#bday-note")bdEdit();else if(location.hash==="#bday-preview"){bdPrev=true;tab="today";history.replaceState(null,"","#today");peek=null;render();bdOpen()}}
+addEventListener("hashchange",bdHash);
+
+/* the rest of the day: a slow fall of gold and paper behind everything */
+function bdAmbient(){if(reduce||!bdLive()||document.getElementById("bday")||document.getElementById("focus")){bdAmbStop();return}if(document.getElementById("bdAmb"))return;
+  const cv=document.createElement("canvas");cv.id="bdAmb";cv.setAttribute("aria-hidden","true");document.body.appendChild(cv);const ctx=cv.getContext("2d");if(!ctx)return;
+  const weak=(navigator.hardwareConcurrency||4)<=2||matchMedia("(max-width:700px)").matches,R=Math.random,PAL=["#ffd36b","#ffb347","#ff7a59","#ff9ec4","#fff1d6"];
+  let W=0,H=0;const dpr=Math.min(1.5,devicePixelRatio||1),size=()=>{W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};size();addEventListener("resize",size);
+  const ps=[...Array(weak?14:26)].map(()=>({x:R()*innerWidth,y:R()*innerHeight,v:.25+R()*.45,fl:R()*6.3,vf:.03+R()*.05,rot:R()*6.3,w:4+R()*4,h:6+R()*6,c:PAL[(R()*PAL.length)|0],gold:true}));let last=0;
+  function loop(now){if(!cv.isConnected)return;bdAmbRAF=requestAnimationFrame(loop);if(document.hidden||now-last<33)return;last=now;ctx.clearRect(0,0,W,H);
+    for(const p of ps){p.y-=p.v*.5;p.fl+=p.vf*.6;p.x+=Math.sin(p.fl)*.25;if(p.y<-10){p.y=H+10;p.x=R()*W}
+      if(p.gold){const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,6);g.addColorStop(0,`rgba(255,214,150,${.32+.2*Math.sin(p.fl*2)})`);g.addColorStop(1,"rgba(255,214,150,0)");ctx.globalAlpha=1;ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,6,0,7);ctx.fill();ctx.fillStyle="#ffe6b8";ctx.globalAlpha=.55+.25*Math.sin(p.fl*2);ctx.beginPath();ctx.arc(p.x,p.y,1.1,0,7);ctx.fill()}
+      else{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(1,Math.cos(p.fl));ctx.globalAlpha=.32;ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore()}}ctx.globalAlpha=1}
+  bdAmbRAF=requestAnimationFrame(loop)}
+function bdAmbStop(){cancelAnimationFrame(bdAmbRAF);document.getElementById("bdAmb")?.remove()}
+
+function bdCard(){if(!bdLive()||peek)return "";bdCSS();const note=bdNote(),b=bdBud();
+  const rh=bdOn()?"":`<div class="card row" style="border-style:dashed"><span class="grow"><b>Rehearsal.</b> This is what ${esc(BD.name)} sees on December 11. Only on your account, on this device, until you end it or reload. Nothing is saved or sent.</span><button class="go" data-act="bdEnd">End rehearsal</button></div>`;
+  if(bdShowHer())return rh+`<section class="card bdcard row" style="align-items:flex-start;gap:14px"><span class="bdlamp" aria-hidden="true">🪔</span><div class="grow"><h2>Happy birthday, ${esc(BD.name)}</h2>${note?`<p class="bdq">${esc(bdSign(note).body)}</p><p class="mute" style="margin:4px 0 0">${esc(bdSign(note).sign)}</p>`:`<p class="mute" style="margin:2px 0 0">Your whole day is lit up. Take it easy on yourself today.</p>`}</div><button data-act="bdReplay">Light it again</button></section>`;
+  return `<section class="card bdcard row" style="align-items:flex-start;gap:14px"><span class="bdlamp" aria-hidden="true">🎂</span><div class="grow"><h2>It's ${esc(b?firstName(b):BD.name)}'s birthday</h2><p class="mute" style="margin:2px 0 0">Go make her day.${note||BD.box?" Your note is waiting for her.":""}${b?` <span class="pres" data-pres="${esc(b)}"></span>`:""}</p></div><div class="row" style="gap:8px">${chatOff()?"":`<button class="go" data-tab="chat">Text her</button>`}${note||BD.box?"":`<button data-act="bdNote">Leave a note</button>`}<button data-act="bdReplay">Replay</button></div></section>`}

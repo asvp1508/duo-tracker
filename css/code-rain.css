@@ -1,0 +1,7 @@
+/* ---------- Code rain theme: columns of glyphs falling, bright at the head ---------- */
+.fx-code{background:radial-gradient(90% 70% at 50% 0,#06200d,#020703 70%)!important}
+.fx-code .col{top:0;writing-mode:vertical-rl;text-orientation:upright;font-family:ui-monospace,Consolas,monospace;line-height:1.1;letter-spacing:2px;color:#39ff7a;text-shadow:0 0 8px #39ff7a99;-webkit-mask:linear-gradient(180deg,transparent,#000 75%,#fff);mask:linear-gradient(180deg,transparent,#000 75%,#fff);animation:fxcol var(--d) linear infinite;will-change:transform;white-space:nowrap;user-select:none}
+@keyframes fxcol{from{transform:translateY(-100%)}to{transform:translateY(110vh)}}
+html[data-fx=code] .card{background:color-mix(in srgb,var(--panel) 76%,transparent);border-color:#1d4a28;box-shadow:inset 0 1px 0 #39ff7a22,0 0 30px -18px #39ff7a}
+html[data-fx=code] .hero h1,html[data-fx=code] h2{font-family:ui-monospace,Consolas,monospace;letter-spacing:-.02em}
+@media(prefers-reduced-motion:reduce){#fx .col{display:none}}
