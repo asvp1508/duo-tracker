@@ -178,6 +178,8 @@ const DUO_FILES=[
 "wiring/display-sleepdial-tour",
 "coach/coach-store",
 "coach/coach-context",
+"coach/coach-history",
+"coach/coach-app-guide",
 "coach/coach-prompt",
 "coach/coach-gemini",
 "coach/coach-stream",

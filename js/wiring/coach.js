@@ -21,6 +21,7 @@ Object.assign(ACT,{
   coKeyOff:()=>{if(!confirm("Remove your Gemini key? The coach stops until you paste one again."))return;CO_.key="";CO_.model="";CO_.models=[];CO_.kAt=Date.now();coStore();coPushKey();render()},
   coAdd:i=>{const m=CO_.msgs[+i];if(!m||m.done||!m.acts)return;let n=0;m.done=true;coSave();change(()=>{m.acts.forEach(a=>{try{if(CO_DO[a.type](a,true))n++}catch(e){}})});coScroll();
     toast(n?"Added "+n+(n>1?" things":" thing")+". Undo if that's wrong.":"Nothing to add",!!n)},
+  coRefl:v=>{CO_.refl=v==="1";CO_.kAt=Date.now();coStore();coPushKey();toast(CO_.refl?"Your coach can read your reflections now":"Your coach won't read your reflections");coRender()},
   coSkip:i=>{const m=CO_.msgs[+i];if(!m)return;m.skip=true;coSave();coRender()}});
 /* reload on account switch; scroll to newest after any render of the tab */
 {const _r=render;render=function(){if(me&&CO_.u&&CO_.u!==me)CO_.u="";_r.apply(this,arguments);if(tab==="coach")coScroll()}}

@@ -24,4 +24,5 @@ function coContext(){
   try{const tr=kqTrOn(t);if(tr)C.dharmaTraitThisWeek={name:tr.n,todo:tr.do,question:tr.ask}}catch(e){}
   try{const c=S.college;if(c&&(c.year||(c.schools||[]).length))C.college={year:c.year,schools:(c.schools||[]).slice(0,25).map(s=>({name:s.name,status:s.status,plan:s.plan})),essays:(c.essays||[]).slice(0,20).map(e=>({title:e.title||e.prompt||"",status:e.status||""}))}}catch(e){}
   try{C.duo=buddyIds().map(coBuddy).filter(Boolean)}catch(e){}
+  try{C.history=coHistoryFit(CO_.refl===true)}catch(e){}
   return C}
