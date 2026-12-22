@@ -7,9 +7,9 @@ float rid(vec2 p){float t=T*.035;p+=.22*vec2(sin(p.y*2.3+t*2.)+sin(p.y*.9-p.x*.6
 vec3 sky(vec3 d,float dz){vec3 c=mix(vec3(.012,.05,.06),vec3(.002,.006,.02),smoothstep(0.,.5,d.y))+stars(d.xy/(d.z+.2)*1.1)*smoothstep(.02,.2,d.y),av=vec3(0.),su=vec3(0.);
 for(int i=0;i<22;i++){float k=(float(i)+dz)*1.18,h=(.9+pow(k,1.35)*.014)/(d.y+.2);vec2 x=d.xz*h*vec2(.42,.62)+vec2(1.3,T*.012);float r=rid(x)*exp(-k*.085)*smoothstep(0.,3.5,k);
 vec3 col=mix(vec3(.08,1.,.48),vec3(.16,.75,.8),smoothstep(5.,13.,k));col=mix(col,vec3(.72,.22,.95),smoothstep(10.,22.,k));av=mix(av,col*r,.55);su+=av;}
-return c+su*.38*smoothstep(-.02,.16,d.y);}
+return c+su*.38*smoothstep(.0,.3,d.y);}
 float hill(float x){return .035+.085*fbm(vec2(x*1.7+3.,1.))+.012*vn(vec2(x*16.,2.));}
-vec3 scene(vec2 p,vec2 q){float hy=p.y+.24,dz=h21(gl_FragCoord.xy)*.6;if(hy>0.){float m=hill(p.x);vec3 c=sky(normalize(vec3(p.x,hy,.95)),dz);return tone(mix(c,vec3(.002,.007,.01)+vec3(.0,.02,.015)*smoothstep(m,0.,hy),smoothstep(.003,-.003,hy-m)));}
+vec3 scene(vec2 p,vec2 q){float hy=p.y+.24,dz=h21(gl_FragCoord.xy);if(hy>0.){float m=hill(p.x);vec3 c=sky(normalize(vec3(p.x,hy,.95)),dz);return tone(mix(c,vec3(.002,.007,.01)+vec3(.0,.02,.015)*smoothstep(m,0.,hy),smoothstep(.003,-.003,hy-m)));}
 float y=-hy,ds=1./(y+.03),rp=(vn(vec2(p.x*ds*2.2,ds*5.-T*.5))-.5)+(vn(vec2(p.x*ds*5.,ds*13.+T*.4))-.5)*.5;vec2 m=vec2(p.x+rp*.02,y*1.02+rp*.05*smoothstep(0.,.25,y)+.002);
 vec3 c=m.y<hill(m.x)?vec3(.002,.009,.012):sky(normalize(vec3(m.x,m.y,.95)),dz)*.62;return tone(c*(.85+.3*rp)+vec3(.0,.012,.016)*smoothstep(.02,.0,y));}`},
 cloudsea:{bg:"radial-gradient(40% 18% at 62% 46%,#fff2d6,#ffb27a88 30%,transparent),linear-gradient(#0c0c26,#4a2c62 35%,#ff9a62 47%,#c4708a 52%,#3b2a52 80%,#140f24)",f:`
