@@ -202,6 +202,10 @@ const DUO_FILES=[
 "visuals/duo-pond",
 "visuals/living-sky",
 "visuals/motion",
+"phone/section-list",
+"phone/sections",
+"phone/full-screen-tabs",
+"phone/steady-scroll",
 "sync/sign-in"];
 (async()=>{
   let src;

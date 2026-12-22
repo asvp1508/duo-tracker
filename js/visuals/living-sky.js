@@ -14,7 +14,7 @@ function startSky(){cancelAnimationFrame(skyRAF);const hero=document.getElementB
   const stars=[...Array(weak?90:170)].map(()=>({x:R(),y:Math.pow(R(),1.4)*.85,s:R()<.08?1.6:.4+R()*.8,p:R()*6.28}));
   const clouds=[...Array(wk.cl===3?9:wk.cl===2?5:wk.cl===1?2:0)].map((_,i)=>({x:R(),y:.05+R()*.4,s:.6+R()*.8,v:.004+R()*.006,puffs:[...Array(6)].map(()=>[(R()-.5)*1.6,(R()-.5)*.5,.35+R()*.45])}));
   const drops=[...Array(wk.rain?(weak?70:140):wk.snow?(weak?50:100):0)].map(()=>({x:R(),y:R(),v:.6+R()*.6,p:R()*6.28}));
-  const size=()=>{W=hero.clientWidth;H=hero.clientHeight;cv.width=W*dpr;cv.height=H*dpr;stamp=0};const ro=new ResizeObserver(size);ro.observe(hero);size();
+  const size=()=>{W=hero.clientWidth;H=hero.clientHeight;cv.width=W*dpr;cv.height=H*dpr;stamp=0};const ro=new ResizeObserver(()=>{size();if(reduce)draw(1)});ro.observe(hero);size();
   const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting});io.observe(hero);
   function bake(){const d=new Date(window.__SKYAT||Date.now());sun=vxSun(d,at&&at.la,at&&at.lo);base=document.createElement("canvas");base.width=Math.ceil(W*dpr);base.height=Math.ceil(H*dpr);const b=base.getContext("2d");b.scale(dpr,dpr);
     const e=sun.el,dim=wk.cl===3?.45:wk.cl===2?.2:0;stamp=Date.now();if(hero._fig)return;
@@ -25,7 +25,7 @@ function startSky(){cancelAnimationFrame(skyRAF);const hero=document.getElementB
         b.save();b.fillStyle=vxMix(sunC,"#ffffff",.5);b.globalAlpha=1-dim*.7;b.beginPath();b.arc(mx,my,r,0,7);b.fill();const ill=sun.ph<.5?1-sun.ph*2:(sun.ph-.5)*2;b.globalCompositeOperation="source-atop";b.fillStyle="rgba(10,14,40,.92)";b.beginPath();b.ellipse(mx+(sun.ph<.5?-1:1)*r*(1-ill)*1.05,my,r,r,0,0,7);b.fill();b.restore()}}}
   function cloud(c,t,night){const x=((c.x+(reduce?0:t*c.v*.02))%1.3-.15)*W,y=c.y*H,s=c.s*Math.min(W,H)*.22,a=night?.3:.24;
     for(const [px,py,r] of c.puffs){const g=ctx.createRadialGradient(x+px*s,y+py*s,0,x+px*s,y+py*s,r*s);g.addColorStop(0,vxA(puff,a));g.addColorStop(1,vxA(puff,0));ctx.fillStyle=g;ctx.fillRect(x+px*s-r*s,y+py*s-r*s,r*s*2,r*s*2)}}
-  function draw(t){if(!base||Date.now()-stamp>6e4)bake();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(base,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);const e=sun.el,night=e<-4,starA=Math.max(0,Math.min(1,(-e-4)/10))*(1-(wk.cl>=2?.75:0));
+  function draw(t){if(W<2||H<2)return;if(!base||Date.now()-stamp>6e4)bake();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(base,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);const e=sun.el,night=e<-4,starA=Math.max(0,Math.min(1,(-e-4)/10))*(1-(wk.cl>=2?.75:0));
     if(starA>0){ctx.fillStyle=ink;for(const s of stars){ctx.globalAlpha=starA*(reduce?.7:.45+.55*Math.abs(Math.sin(t*.9+s.p)));ctx.fillRect(s.x*W,s.y*H,s.s,s.s)}
       if(!reduce&&!weak&&starA>.6){if(!shoot&&R()<.0025)shoot={x:R()*W*.8+W*.2,y:R()*H*.35,k:0};if(shoot){shoot.k+=.025;const x=shoot.x-shoot.k*W*.3,y=shoot.y+shoot.k*H*.18,g=ctx.createLinearGradient(x,y,x+60,y-36);g.addColorStop(0,"rgba(255,255,255,"+(1-shoot.k)+")");g.addColorStop(1,"rgba(255,255,255,0)");ctx.globalAlpha=1;ctx.strokeStyle=g;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+60,y-36);ctx.stroke();if(shoot.k>=1)shoot=null}}}
     ctx.globalAlpha=1;for(const c of clouds)cloud(c,t,night);

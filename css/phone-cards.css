@@ -1,0 +1,32 @@
+/* Phone cards: shorter rows and pictures, so each section fits in about a screen */
+@media(max-width:700px){
+ .card{padding:13px 13px}
+ /* PDF report: one line */
+ .card.rpcard{display:flex;flex-wrap:nowrap;align-items:center;padding:8px 13px}.rpcard button{width:auto;flex:none}.rpcard p{display:none}.rpcard h2{margin:0;font-size:15px}
+ /* rows: tap the name to edit, so the Edit button isn't needed */
+ .list li{padding:8px 0;gap:8px}
+ .list li>button[data-act="todoEdit"],.list li>button[data-act="evEdit"],.list li>button.x[data-act="editSubj"],.list li>button.x[data-act="delSubj"]{display:none}
+ .chk{width:36px;height:36px;min-height:36px}
+ .list li>button.x{min-width:36px;padding:0}
+ .list li>.wsel{max-width:78px}
+ .card .list li:has(> .num){flex-wrap:nowrap!important}
+ .card .list li:has(> .num)>.grow{flex:1 1 0}
+ .card .list li:has(> .num)>button.go,.card .list li:has(> .num)>button.red{margin-left:0}
+ .card .list li .mute{font-size:13px;line-height:1.35}
+ /* Today */
+ body.quest .q-hero .over{padding-bottom:44px}
+ .q-side .q-row{min-height:42px;font-size:14.5px}
+ .wrapban{gap:10px}.wrapban .mute{display:none}
+ /* Study: methods are one row you swipe */
+ .smeth .mchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -13px;padding:0 13px}.smeth .mchips button{flex:none}
+ .smeth .row{width:100%}.smeth .row>.mchips{flex:1 1 calc(100% + 26px);max-width:calc(100% + 26px)}
+ .mdesc{margin-top:8px}.mdesc .mring{display:none}.mdesc p{font-size:13px;color:var(--mute)}
+ /* To-do and calendar forms */
+ form[data-form="todo"]>input[name=text]{flex:1 1 100%}form[data-form="todo"]>input[type=date],form[data-form="todo"]>select{flex:1 1 40%}form[data-form="todo"]>.go{margin-left:auto}
+ .cal button{min-height:42px}
+ /* Duo and themes */
+ .pond{min-height:330px}
+ .fchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.fchips button{flex:none}
+ [data-phg]:has(h3.fxh) .tiles{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -13px;padding:0 13px 6px;gap:10px}
+ [data-phg]:has(h3.fxh) .tiles .tile{flex:0 0 150px;scroll-snap-align:center}
+}
