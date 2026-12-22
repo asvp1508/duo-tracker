@@ -14,7 +14,7 @@ function typingSend(on){if(!db||!me)return;if(on&&(chatOff()||!buddyIds().length
   if(on){if(Date.now()-typSent<TYP_EVERY)return;typSent=Date.now();db.doc("people/"+me).set({typing:{at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).catch(()=>{})}
   else if(typSent){typSent=0;db.doc("people/"+me).set({typing:firebase.firestore.FieldValue.delete()},{merge:true}).catch(()=>{})}}
 const typingNow=id=>!chatOff()&&!!TYP[id]&&Date.now()+skew-TYP[id]<TYP_FRESH;
-function typingPaint(){const el=document.getElementById("chatTyping");if(el){const who=buddyIds().filter(typingNow);el.innerHTML=who.length?`<span class="tdots" aria-hidden="true"><i></i><i></i><i></i></span>${esc(who.map(firstName).join(" & "))} ${who.length>1?"are":"is"} typing…`:"";el.classList.toggle("on",!!who.length)}
+function typingPaint(){const el=document.getElementById("chatTyping");if(el){const who=buddyIds().filter(typingNow);el.innerHTML=who.length?`<span class="tdots" aria-hidden="true"><i></i><i></i><i></i></span>${esc(who.map(firstName).join(" & "))} ${who.length>1?"are":"is"} sending love…`:"";el.classList.toggle("on",!!who.length)}
   clearTimeout(typT);const next=Math.min(...Object.values(TYP).map(at=>at-skew+TYP_FRESH-Date.now()).filter(v=>v>0));if(isFinite(next))typT=setTimeout(()=>{presPaint()},next+50)}
 function presTake(doc){
   const d=doc.data({serverTimestamps:"estimate"})||{};
@@ -39,7 +39,7 @@ function presInfo(id){
   return {on:0,txt:"Last seen "+txt};
 }
 function presPaint(){
-  document.querySelectorAll("[data-pres]").forEach(el=>{const id=el.dataset.pres,ty=typingNow(id),p=presInfo(id);el.textContent=ty?"typing…":p?p.txt:"";el.classList.toggle("on",ty||!!(p&&p.on));el.classList.toggle("refl",!ty&&!!(p&&p.refl))});typingPaint();
+  document.querySelectorAll("[data-pres]").forEach(el=>{const id=el.dataset.pres,ty=typingNow(id),p=presInfo(id);el.textContent=ty?"sending love…":p?p.txt:"";el.classList.toggle("on",ty||!!(p&&p.on));el.classList.toggle("refl",!ty&&!!(p&&p.refl))});typingPaint();
   document.querySelectorAll("[data-pdot]").forEach(el=>{const p=presInfo(el.dataset.pdot);el.className="pdot"+(p?p.on?" on":" off":"")+(p&&p.refl?" refl":"");el.title=p?p.txt:""});
   document.querySelectorAll("[data-refl]").forEach(el=>{const who=buddyIds().filter(id=>{const p=presInfo(id);return p&&p.refl});el.hidden=!who.length;el.textContent=who.length?"🪷 "+who.map(firstName).join(" & ")+(who.length>1?" are":" is")+" reflecting right now":""});
 }

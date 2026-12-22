@@ -22,6 +22,12 @@ export default async function run() {
     await bud({ on: false, tab: "@", ago: 6e5 }); await page.waitForTimeout(100);
     check(/^Last seen 10 min ago/.test(await info()), "Away write with ago still gives the right Last seen (" + await info() + ")");
 
+    // writing a message reads "sending love…" in the chat, the header and nowhere says "typing"
+    await goTab(page, "chat");
+    await page.evaluate(() => firebase.firestore().doc("people/uBud").set({ typing: { at: { toMillis: () => Date.now() } } }, { merge: true })); await page.waitForTimeout(150);
+    const love = await page.evaluate(() => { presPaint(); return { chat: document.getElementById("chatTyping").textContent, pres: [...document.querySelectorAll("[data-pres]")].map(e => e.textContent) }; });
+    check(/ is sending love…$/.test(love.chat) && love.pres.length > 0 && love.pres.every(t => t === "sending love…"), "While they write, it says sending love… (" + love.chat + " | " + love.pres.join(", ") + ")");
+
     // still mouse: Chrome-style pointer events at the same spot must not count as use
     await page.mouse.move(300, 300); await page.waitForTimeout(50);
     await skip(5 * 6e4);
