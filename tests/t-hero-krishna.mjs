@@ -1,9 +1,12 @@
 /* Krishna on Today: him in front and in his own colours, the scene around him in the theme, the dots behind him, no sky colour over him. */
 import { openApp, goTab, check } from "./harness.mjs";
+import { useArt } from "./krishna-people.mjs";
 export default async function run() {
-  for (const [email, src] of [["pathiarjun15@gmail.com", "ka-hero"], ["belldurham7@gmail.com", "kd7"], ["x@example.com", "k-hero"]]) {
+  for (const [email, src] of [["a@example.com", "ka-hero"], ["d@example.com", "kd7"], ["x@example.com", "k-hero"]]) {
     const { page, errors, done } = await openApp({ as: { uid: "uMe", email, name: "T" } });
     try {
+      await useArt(page); await page.evaluate(() => render());
+      await page.waitForFunction(s => HK.src.includes(s), src);
       await page.waitForSelector(".hk-fig.on"); await page.evaluate(() => { HK.fig.dataset.kept = 1; render(); }); await page.waitForTimeout(600);
       const r = await page.evaluate(() => {
         const h = document.getElementById("hero"), kids = [...h.children], at = s => kids.findIndex(e => e.matches(s)), im = h.querySelector(".hk-fig");

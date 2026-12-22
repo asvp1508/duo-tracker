@@ -26,5 +26,7 @@ const KSETS={old:[{src:"img/k-stage1.webp",mt:"22%",w:536,h:361,bx:273,by:290,u:
     {src:"img/ka7.webp",w:1672,h:365,bx:848,by:348,u:0.5419},
     {src:"img/ka-hero.webp",w:4096,h:2731,fig:[2120,1440,1960,1500]}]};
 // whose art: Arjun sees his sheet, Durham (both her accounts) sees hers, anyone else keeps the original art
-const KWHO={"pathiarjun15@gmail.com":"a","belldurham7@gmail.com":"d","dhiya11dhanya@gmail.com":"d"};
-const kartSet=()=>KSETS[KWHO[String(authUser?.email||"").toLowerCase()]||"old"];
+// (keys are kwHash of the sign-in address, so no real address sits in code anyone can open)
+const kwHash=t=>{let x=2166136261;for(const c of t)x=Math.imul(x^c.charCodeAt(0),16777619)>>>0;return x.toString(16)};
+const KWHO={"4730e43c":"a","baba3f3d":"d","b4a3330c":"d"};
+const kartSet=()=>KSETS[KWHO[kwHash(String(authUser?.email||"").toLowerCase())]||"old"];
