@@ -206,6 +206,8 @@ const DUO_FILES=[
 "phone/sections",
 "phone/full-screen-tabs",
 "phone/steady-scroll",
+"app/drafts",
+"app/typing-guard",
 "sync/sign-in"];
 (async()=>{
   let src;
