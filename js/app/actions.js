@@ -9,7 +9,7 @@ const ACT={
     document.querySelectorAll(".rlabc").forEach(b=>b.textContent=on?"Use number pad":"Has letters? Use the ABC keyboard");
     const f=ins.find(i=>!i.value)||ins[0];if(f&&!f.disabled){f.blur();setTimeout(()=>f.focus(),30)}},
   rlLockNow:()=>{rlLock()},
-  rlForgot:async()=>{if(!confirm("Reset your passcode? You'll sign in with Google again to prove it's you, then pick a new one. Your data stays as it is."))return;
+  rlForgot:async()=>{if(!confirm("Reset your passcode? You'll sign in with Google again to prove it's you, then pick a new one. Your tracker data stays as it is.\n\nReflections are encrypted with your passcode. The ones saved on this device are kept and re-sealed with the new passcode. Any that are only in your account stay sealed and open again only if you remember the old passcode. Nobody can recover them otherwise."))return;
     const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:"select_account",login_hint:authUser?.email||""});
     try{const r=await firebase.auth().currentUser.reauthenticateWithPopup(pv);if(!r||!r.user||r.user.uid!==me)throw{code:"wrong"};rlFresh=true;rlOpen=false;rlErr="";render()}
     catch(e){toast(e&&e.code==="wrong"||/mismatch/i.test(e&&e.code||"")?"That's a different Google account. Use the one you're signed in with.":/popup-closed|cancelled/i.test(e&&e.code||"")?"Reset cancelled":"Couldn't confirm with Google. Try again.")}},

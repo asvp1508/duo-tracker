@@ -3,11 +3,11 @@
    which the Firestore rules let only the owner read or write. Local cache: KEY+".refl". */
 const MOODS=[["1","😞","Rough"],["2","😕","Meh"],["3","😐","Okay"],["4","🙂","Good"],["5","😄","Great"]];
 let RF={e:{},dirty:{}},rfState="",rfT=null,rfDay="",rfBusy=false;
-function rfLoad(){RF=lsGet(".refl",null)||{};RF.e=RF.e||{};RF.dirty=RF.dirty||{};rfDay=today();rfState=""}
+function rfLoad(){RF=lsGet(".refl",null)||{};RF.e=RF.e||{};RF.dirty=RF.dirty||{};rfDay=today();rfState="";rfMig={};RK={};rkCur="";rkDoc=null;rkKnown=false;rkCode="";rkStale=false;rfDocs={};rfLost={};clearTimeout(rkGo)}
 const rfStore=()=>lsSet(".refl",RF);
 const rfCol=()=>db.collection("people/"+me+"/private");
 const rfHas=x=>!!(x&&!x.del&&(x.mood||String(x.went||"").trim()||String(x.change||"").trim()||String(x.text||"").trim()));
-function rfMsg(){const n=Object.keys(RF.dirty).length;if(n&&rfStuck().length&&rfState!=="rules")return "Not in your account yet, only on this device. Trying again…";return rfState==="rules"?"Saved on this device only. Private syncing needs a one-time Firebase rules update.":rfState==="off"?"Saved on this device. It syncs when you're back online.":n?"Saving…":"Saved privately"}
+function rfMsg(){const n=Object.keys(RF.dirty).length;if(n&&rfStuck().length&&rfState!=="rules")return "Not in your account yet, only on this device. Trying again…";if(n&&!rkCur&&Object.keys(RF.dirty).some(d=>rfHas(RF.e[d])))return rkStale?"Saved on this device. It goes to your account once your earlier passcode opens your key (see above).":"Saved on this device. It goes to your account, encrypted, once you're online.";return rfState==="rules"?"Saved on this device only. Private syncing needs a one-time Firebase rules update.":rfState==="off"?"Saved on this device. It syncs when you're back online.":n?"Saving…":"Saved privately"}
 function rfMark(){const el=document.getElementById("rfMark");if(el)el.textContent=rfMsg()}
 function rfEdit(d,f,v){const x=RF.e[d]=RF.e[d]&&!RF.e[d].del?RF.e[d]:{date:d};x[f]=v;x.updated=Date.now();RF.dirty[d]=1;rfStore();rfMark();clearTimeout(rfT);rfT=setTimeout(rfFlush,1200)}
 /* A write that never gets an answer (phone froze, connection died quietly) used to keep rfBusy on for good, so every
@@ -17,7 +17,8 @@ async function rfFlush(){
   if(!db||!me)return;if(rfBusy){clearTimeout(rfT);rfT=setTimeout(rfFlush,800);return}rfBusy=true;const uid0=me,R=RF;
   try{
     for(const d of Object.keys(R.dirty)){if(me!==uid0)break;const x=R.e[d],u=x&&x.updated,ref=db.collection("people/"+uid0+"/private").doc("r-"+d);
-      await liveWait(rfHas(x)?ref.set({date:d,mood:x.mood||"",went:x.went||"",change:x.change||"",text:x.text||"",updated:u}):ref.delete(),2e4);
+      if(rfHas(x)&&!(rkCur&&RK[rkCur]))continue;/* never sent unsealed: waits on this device until the key is open */
+      await liveWait(rfHas(x)?ref.set(await rfSeal(x,d)):ref.delete(),2e4);
       if(R.e[d]===x&&(!x||x.updated===u)){delete R.dirty[d];if(!rfHas(x))delete R.e[d]}
     }
     if(R===RF)rfState="";
@@ -27,7 +28,7 @@ async function rfFlush(){
 setInterval(()=>{if(db&&me&&!rfBusy&&Object.keys(RF.dirty).length)rfFlush()},6e4);
 /* entries this device still hasn't got into your account, a few minutes after you wrote them */
 let rfStuckN=0;
-function rfStuck(){const n=Date.now(),l=Object.keys(RF.dirty).filter(d=>rfHas(RF.e[d])&&n-(RF.e[d].updated||0)>18e4).sort();rfStuckN=l.length;return l}
+function rfStuck(){const n=Date.now(),l=Object.keys(RF.dirty).filter(d=>rfHas(RF.e[d])&&rfMig[d]!==RF.e[d].updated&&n-(RF.e[d].updated||0)>18e4).sort();rfStuckN=l.length;return l}
 function rfStuckCard(){
   if(peek)return "";const l=rfStuck();if(!l.length)return "";
   return `<div class="card wide rfwarn" role="alert"><b>🪷 Your reflection${l.length>1?"s":""} for ${esc(l.map(niceDate).join(", "))} ${l.length>1?"haven't":"hasn't"} reached your account yet</b><p class="mute" style="margin:4px 0 10px">${rfState==="rules"?"Your account was refused permission to save it.":"This device couldn't get it through."} It's safe on this device, so don't clear the browser or sign out here. Keep the app open while online and tap Try again.</p><button class="go" data-act="rfRetry">Try again</button></div>`;
@@ -61,9 +62,10 @@ function rfListen(){
     if(ps.metadata&&ps.metadata.hasPendingWrites)return;
     const seen={};let ch=false;
     const lk=ps.docs.find(doc=>doc.id==="lock"),hadL=rlHas(),knew=rlKnown,wasO=rlOpen;rlTake(lk?lk.data():null,!!(ps.metadata&&ps.metadata.fromCache));if((rlHas()!==hadL||rlKnown!==knew||wasO!==rlOpen)&&!rlOpen)setTimeout(render,0);
-    ps.docs.forEach(doc=>{const c=doc.data()||{},d=c.date;if(!d)return;seen[d]=1;if(RF.dirty[d])return;const l=RF.e[d];if(!l||(c.updated||0)>(l.updated||0)){RF.e[d]={date:d,mood:c.mood||"",went:c.went||"",change:c.change||"",text:c.text||"",updated:c.updated||0};ch=true}});
+    const kd=ps.docs.find(doc=>doc.id==="key");rkTake(kd?kd.data():null,!!(ps.metadata&&ps.metadata.fromCache));
+    const docs={};ps.docs.forEach(doc=>{const c=doc.data()||{},d=c.date;if(!d||!/^\d{4}-\d\d-\d\d$/.test(d))return;seen[d]=1;docs[d]=c});rfDocs=docs;
     for(const d in RF.e)if(!seen[d]&&!RF.dirty[d]&&!(ps.metadata&&ps.metadata.fromCache)){delete RF.e[d];ch=true}
-    const was=rfState;rfState="";if(ch)rfStore();
+    const was=rfState;rfState="";if(ch)rfStore();rfRun();
     if(Object.keys(RF.dirty).length)rfFlush();
     if(tab==="reflect"&&(ch||was)){const ae=document.activeElement;if(ae&&ae.dataset&&ae.dataset.rf&&ae.tagName==="TEXTAREA")rfMark();else if(!(ae&&ae.closest&&ae.closest(".rlform")))render()}
   },e=>{rfState=e&&e.code==="permission-denied"?"rules":"off";if(rfState==="rules"&&!rlKnown){rlKnown=true;render()}if(tab==="reflect")rfMark();liveErr(e)});

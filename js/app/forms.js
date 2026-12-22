@@ -1,13 +1,13 @@
 const FORMS={
   rlUnlock:async f=>{if(!rlHas()||Date.now()<rlUntil)return;const ok=await rlHash(String(f.code||""),RL.salt,RL.it)===RL.hash;
-    if(ok){rlOpen=true;rlTries=0;rlErr="";lastAct=Date.now();render();presWrite();return}
+    if(ok){rlOpen=true;rlTries=0;rlErr="";lastAct=Date.now();render();presWrite();rkOpen(String(f.code||""));return}
     rlTries++;rlErr="That's not it.";if(rlTries>=5){rlUntil=Date.now()+Math.min(300,30*2**(rlTries-5))*1e3;setTimeout(()=>{if(!rlOpen)render()},rlUntil-Date.now()+50)}render();const i=document.querySelector('.rlform input');if(i)i.focus()},
   rlSet:async f=>{const a=String(f.a||""),b=String(f.b||"");if(rlHas()&&!rlFresh)return;if(a.length<4){rlErr="Use at least 4 characters.";return render()}if(a!==b){rlErr="Those two don't match.";return render()}
-    await rlSave(a);rlFresh=false;rlOpen=true;rlTries=0;rlErr="";lastAct=Date.now();render();presWrite();toast("Passcode saved")},
+    const reset=rlFresh&&rlHas();await rlSave(a);rlFresh=false;rlOpen=true;rlTries=0;rlErr="";lastAct=Date.now();render();presWrite();toast("Passcode saved");rkOpen(a,reset)},
   rlChange:async f=>{const a=String(f.a||""),b=String(f.b||"");if(!rlHas())return;if(Date.now()<rlUntil){rlErr="Too many tries. Wait a bit.";return render()}
     if(await rlHash(String(f.cur||""),RL.salt,RL.it)!==RL.hash){rlTries++;if(rlTries>=5)rlUntil=Date.now()+Math.min(300,30*2**(rlTries-5))*1e3;rlErr="Current passcode is wrong.";return render()}
     if(a.length<4){rlErr="Use at least 4 characters.";return render()}if(a!==b){rlErr="The new ones don't match.";return render()}
-    await rlSave(a);rlTries=0;rlErr="";ui.rlChg=false;render();toast("Passcode changed")},
+    await rlSave(a);rlTries=0;rlErr="";ui.rlChg=false;render();toast("Passcode changed");rkRewrap(a)},
   care:f=>{const b=f.to,t=String(f.text||"").trim().slice(0,600),g=!!f.gentle;if(!buddies[b]||(!t&&!g))return toast("Write something first");
     change(()=>{S.care=[...(S.care||[]).filter(c=>Date.now()-c.at<2*864e5),{id:uid(),to:b,text:t,gentle:g,at:Date.now()}].slice(-10)},"Left for "+firstName(b)+". It's on their Today now")},
   chat:f=>{if(ui.chatEdit){if(chatEditSave(f.x||"")){const el=document.getElementById("chatIn");if(el){el.value="";chatGrow(el)}const r=document.getElementById("chatRe");if(r)r.innerHTML=""}return}let u=!!f.u;if(ui.pic&&ui.pic.busy)return toast("One sec, still getting the photo ready");const pic=ui.pic&&ui.pic.d?ui.pic:null;if(u){const bl=buddyIds().map(id=>[id,mgLock(buddies[id],id)]).filter(x=>x[1]);if(bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)){toast("You've used all "+IMP_MAX+" Important tags for this study session. Sent as a normal message.");u=false}}
