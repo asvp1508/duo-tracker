@@ -1,10 +1,7 @@
 /* Wormhole (Odyssey "tunnel"): you fly down a twisting tube of light towards the far mouth, which shows another galaxy bent by gravity.
    The walls are drawn on (angle, log of distance), so detail keeps its shape from the centre to the corners instead of smearing into jagged
-   bolts, and the noise repeats exactly once around the circle, so there is no seam. pn = that wrapping noise, pf = four layers of it. */
+   bolts, and the noise repeats exactly once around the circle, so there is no seam. */
 GLS.tunnel={bg:"radial-gradient(circle,#dff6ff 0 1%,#1a2a66 3% 7%,#8fe6ff 8.5%,#2a5cd8 13%,#3a1f8a 28%,#1a0b40 52%,#060212 85%)",f:`
-float pn(vec2 p,float n){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mod(i.x,n),b=mod(i.x+1.,n);
-return mix(mix(h21(vec2(a,i.y)),h21(vec2(b,i.y)),f.x),mix(h21(vec2(a,i.y+1.)),h21(vec2(b,i.y+1.)),f.x),f.y);}
-float pf(vec2 p,float n){float s=0.,a=.53;for(int i=0;i<4;i++){s+=a*pn(p,n);p=p*2.+vec2(0.,7.3);n*=2.;a*=.5;}return s;}
 float dash(float a,float l,float n,float sp,float k){vec2 g=vec2(a*n,l*n*.045+T*sp);g.y+=h21(vec2(mod(floor(g.x),n),k))*9.;
 vec2 id=vec2(mod(floor(g.x),n),floor(g.y)+k*31.),f=fract(g);float h=h21(id+4.);
 float x=abs(f.x-.3-.4*h21(id)),y=smoothstep(0.,.12,f.y)*pow(max(1.-f.y,0.),3.);
