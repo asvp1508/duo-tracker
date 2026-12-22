@@ -14,7 +14,7 @@ vec4 tint(vec4 c){float lum=dot(c.rgb,vec3(.4,.5,.1));if(k.z>.5&&k.z<1.5)c.rgb*=
 void main(){float fl=k.y*(.93+.07*sin(T*(5.+3.*k.x)+k.x*50.)*sin(T*2.3+k.x*20.)),lamp=step(1.5,k.z),fog=exp(-zz*.011),v=k.w;vec3 g=k.z<.5?vec3(1.,.50,.16):k.z<1.5?vec3(1.,.36,.36):vec3(1.,.56,.18);
 if(M>.5){vec4 c=tint(pic(l));c.rgb*=(1.02+.12*fl)*fog;c.rgb+=MIST*c.a*(1.-fog)*.7;c*=v;vec2 q=l-vec2(0.,.40-.24*lamp);float r=dot(q,q),e=smoothstep(1.7,.4,length(q));
 c.rgb+=g*(exp(-r*3.2)*.20+exp(-r*.9)*.055)*fl*e*v*(.55+.45*fog)*mix(1.,.8,lamp);o=c;return;}
-float dy=gl_FragCoord.y-(R.y-H);if(dy>=0.)discard;float z=CAM*F/-dy;vec2 w=vec2((gl_FragCoord.x-.5*R.x)/F*z,z+Z),n=wave(w,min(z*z/CAM/F,z/F*6.));float dep=max(0.,-l.y);
+float dy=gl_FragCoord.y-(R.y-H);float ed=smoothstep(1.25,.85,abs(l.x))*smoothstep(1.9,1.3,-l.y)*smoothstep(.75,.45,l.y);if(dy>=0.||ed<=.003)discard;float z=CAM*F/-dy;vec2 w=vec2((gl_FragCoord.x-.5*R.x)/F*z,z+Z),n=wave(w,min(z*z/CAM/F,z/F*6.));float dep=max(0.,-l.y);
 vec2 q=vec2(l.x+n.x*(.08+.40*dep),dep+n.y*(.05+.55*dep));float on=step(l.y,0.);vec4 c=tint(pic(q))*on;float fade=exp(-dep*1.15);vec3 s=c.rgb*fade*.62;
 float x=l.x+n.x*.75,sp=smoothstep(-.12,.42,n.y+.10);s+=g*(exp(-x*x*(16.-6.*dep))*(.10+.62*sp)*exp(-dep*1.35)*on+exp(-(l.x*l.x*3.4+l.y*l.y*4.2))*(.07+.22*sp))*fl*mix(1.,.55,lamp);
-s*=smoothstep(1.25,.85,abs(l.x))*smoothstep(1.9,1.3,dep)*smoothstep(.75,.45,l.y)*fog*v;o=vec4(s,c.a*fade*.55*v*on);}`;
+s*=ed*fog*v;o=vec4(s,c.a*fade*.55*v*on);}`;
