@@ -23,7 +23,6 @@ function render(){
   if(fk){const el=m.querySelector(`[data-item="${fk[0]}"] [data-f="${fk[1]}"]`);if(el)el.focus()}
   presPaint();presSoon();chatBadge();bellPaint();notifPanel();if(tab==="chat"&&!pk)chatOpened();
   if(tab==="today"&&!pk){try{startHero()}catch(e){}try{startHeroK()}catch(e){}}
-  if(tab==="settings"&&!pk)try{glThumbs()}catch(e){}
   if(popAt){const el=m.querySelector(`[data-act="${popAt.act}"][data-id="${CSS.escape(popAt.id||"")}"]`);if(el){el.classList.add("pop")}popAt=null}
   clearTimeout(render.bd);render.bd=setTimeout(()=>{try{bdCheck();bdHash()}catch(e){}},0);
 }

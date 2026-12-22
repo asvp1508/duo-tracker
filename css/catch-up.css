@@ -33,7 +33,7 @@
 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none;background:var(--grad)}
 .av.b{background:linear-gradient(135deg,var(--blue),var(--g1))}
 .av{position:relative}.pdot{position:absolute;right:-1px;bottom:-1px;width:28%;height:28%;min-width:10px;min-height:10px;border-radius:50%;border:2px solid var(--panel);background:var(--mute);display:none}
-.pdot.on,.pdot.off{display:block}.pdot.on{background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pres 2s infinite}
+.pdot.on,.pdot.off{display:block}.pdot.on{background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pres 2s 3}
 @keyframes pres{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
 .typing{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute);min-height:0;height:0;overflow:hidden;transition:height .2s}.typing.on{height:22px}
 .tdots{display:inline-flex;gap:3px;padding:6px 9px;border-radius:12px;background:var(--panel2)}.tdots i{width:6px;height:6px;border-radius:50%;background:var(--mute);animation:tdot 1.2s infinite}.tdots i:nth-child(2){animation-delay:.15s}.tdots i:nth-child(3){animation-delay:.3s}

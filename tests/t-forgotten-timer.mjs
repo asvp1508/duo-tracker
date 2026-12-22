@@ -14,7 +14,7 @@ export default async function () {
     check(/running for/.test(await page.textContent("#tmChk")), "A 5h timer nobody touched for 4h asks before counting it");
     await page.screenshot({ path: "/tmp/b1-timer.png" });
     await page.click('#tmChk [data-tm="cut"]'); await page.waitForTimeout(300);
-    const st = await page.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /^duoTracker\.v1\.[^.]+$/.test(k)))));
+    const st = await page.evaluate(() => (keepLocal(), JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /^duoTracker\.v1\.[^.]+$/.test(k))))));
     const e = st.time[st.time.length - 1];
     check(!st.timer && e && Math.abs((e.end - e.start) - 1 * 36e5) < 6e4, "Stop-at-last-seen logs just the 1h before you left");
     check(errors.length === 0, "no script errors" + errors.join("\n"));

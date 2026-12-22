@@ -21,7 +21,7 @@ body.quest .q-av b{width:42px;height:42px;border-radius:50%;background:linear-gr
 body.quest .q-av.b b{background:linear-gradient(140deg,var(--blue),var(--g1))}
 body.quest .q-av em{position:absolute;right:-8px;bottom:-4px;font-style:normal;font-size:10px;font-weight:800;background:var(--warn);color:#2a1a00;border-radius:8px;padding:1px 6px;border:2px solid var(--bg)}
 body.quest .q-bar{height:10px;border-radius:5px;background:var(--track);overflow:hidden;margin:6px 0 4px}
-body.quest .q-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--g1),var(--blue),var(--red),var(--blue),var(--g1));background-size:200% 100%;animation:qshim 2.6s linear infinite,qgrow 1.3s cubic-bezier(.2,.8,.2,1) both}
+body.quest .q-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--g1),var(--blue),var(--red),var(--blue),var(--g1));background-size:200% 100%;animation:qshim 2.6s linear 2,qgrow 1.3s cubic-bezier(.2,.8,.2,1) both}
 body.quest .q-bar.g i{background:var(--warn);animation:qgrow 1.3s cubic-bezier(.2,.8,.2,1) both}
 body.quest .q-bar.hp i{background:linear-gradient(90deg,var(--late),color-mix(in srgb,var(--late) 60%,#fff));animation:qgrow 1.3s cubic-bezier(.2,.8,.2,1) both}
 body.quest .q-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:18px;align-items:start}
@@ -40,8 +40,8 @@ body.quest .q-b{width:84px;display:flex;flex-direction:column;align-items:center
 body.quest .q-b span{width:56px;height:62px;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);background:var(--track);display:flex;align-items:center;justify-content:center;color:var(--mute);position:relative;overflow:hidden}
 body.quest .q-b.got{opacity:1}
 body.quest .q-b.got span{background:linear-gradient(150deg,var(--bc),color-mix(in srgb,var(--bc) 45%,#000));color:#fff}
-body.quest .q-b.got span::after{content:"";position:absolute;top:-20px;left:-40px;width:16px;height:110px;background:rgba(255,255,255,.35);transform:rotate(25deg);animation:qglint 3.6s ease-in-out infinite}
-@keyframes qglint{0%,70%{left:-40px}100%{left:80px}}
+body.quest .q-b.got span::after{content:"";position:absolute;top:-20px;left:-40px;width:16px;height:110px;background:rgba(255,255,255,.35);transform:rotate(25deg);animation:qglint 3.6s ease-in-out infinite;will-change:transform}
+@keyframes qglint{0%,70%{transform:rotate(25deg)}100%{transform:translateX(120px) rotate(25deg)}}
 body.quest .q-b svg{width:24px;height:24px}
 body.quest .q-b small{font-size:11px;font-weight:700;color:var(--mute);line-height:1.2}
 body.quest .q-side h2{font-size:17px}
