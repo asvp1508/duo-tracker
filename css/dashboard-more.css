@@ -72,6 +72,7 @@
 #vcall.inc .vcav{animation:vcpulse 1.4s ease-out infinite}
 @keyframes vcpulse{0%{box-shadow:0 0 0 0 rgba(31,138,76,.55)}100%{box-shadow:0 0 0 26px rgba(31,138,76,0)}}
 #vcall b{font-size:22px}#vcall .vcbtns{display:flex;gap:28px;margin-top:18px}
+#vcall .vcdiag{display:block;font-size:11px;opacity:.7;margin-top:4px;max-width:250px;word-break:break-word}
 #vcall .vcbtns button{width:64px;height:64px;border-radius:50%;border:0;font-size:24px;display:grid;place-items:center;position:relative;cursor:pointer;color:#fff;margin-bottom:20px}
 #vcall .vcbtns small{position:absolute;top:70px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--ink);white-space:nowrap;font-weight:600}
 #vcall .vcyes{background:#1f8a4c}#vcall .vcno{background:#d23c3c}#vcall .vcmute{background:var(--line);color:var(--ink)}#vcall .vcmute.on{background:var(--ink);color:var(--bg)}

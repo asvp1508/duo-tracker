@@ -48,7 +48,9 @@ const FORMS={
   goal:f=>change(()=>S.goals.push({id:uid(),title:f.title.trim(),cur:+f.cur||0,target:+f.target,unit:f.unit.trim(),due:f.due})),
   calls:f=>{const ph=cleanPhone(f.phone),mt=String(f.meet||"").trim().replace(/^(https?:\/\/)?(meet\.google\.com\/)?/i,"https://meet.google.com/").replace(/[?#].*$/,"").toLowerCase();
     if(f.meet&&f.meet.trim()&&!MEET_RE.test(mt)){toast("That doesn't look like a Meet link. It should look like meet.google.com/abc-defg-hij");return}
-    change(()=>{S.phone=ph.length>=7?ph:"";S.meet=f.meet&&f.meet.trim()?mt:""},"Saved")},
+    const ta=String(f.turnApp||"").trim().toLowerCase().replace(/^https?:\/\//,"").replace(/\.metered\.live.*$/,""),tk=String(f.turnKey||"").trim();
+    if((ta||tk)&&!(TURN_APP_RE.test(ta)&&TURN_KEY_RE.test(tk))){toast("That relay app name or key doesn't look right. Copy both from metered.ca → TURN Server.");return}
+    change(()=>{S.phone=ph.length>=7?ph:"";S.meet=f.meet&&f.meet.trim()?mt:"";S.turn=ta?{app:ta,key:tk}:null},"Saved")},
   settings:f=>change(()=>{S.unit=f.unit;S.studyGoal=Math.max(10,+f.sg||120);S.nick=f.nick.trim().slice(0,30)},"Saved"),
   import:f=>{try{restoreFrom(JSON.parse(f.json),"the pasted backup")}catch(e){toast("That doesn't look like a backup")}}
 };
