@@ -91,6 +91,7 @@ const DUO_FILES=[
 "chat/photos",
 "chat/chat-view",
 "calls/call-buttons",
+"calls/call-relay",
 "calls/voice-calls",
 "duo/day-view",
 "duo/peek",
