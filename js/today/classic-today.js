@@ -20,7 +20,7 @@ const classicToday=()=>{
    <div class="over"><span class="mute" style="font-weight:700">${parseD(today()).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</span><h1>${greet},<br><em>${esc(bdLive()&&bdShowHer()?BD.name:firstName(me))}.</em></h1><p style="margin:0;font-weight:600;max-width:40ch">${esc(sub)} ${S.skills.filter(s=>s.days[t]).length} of ${S.skills.length} skills done today.</p>
    <div class="chips"><div class="chip"><b>${fmtDur(studied)}</b><span>studied today</span></div><div class="chip"><b>🔥 ${topStreak(S)}</b><span>best streak</span></div><div class="chip"><b>${gymDays(S,"wk")}</b><span>gym days this week</span></div><div class="chip"><b>${heroCount(S)}</b><span>wins in 4 weeks</span></div></div></div>
    <div class="legend"><span><i style="background:var(--red)"></i>You</span>${buddyIds().map(b=>`<span><i style="background:var(--blue)"></i>${esc(firstName(b))}</span>`).join("")}<span class="desc">Each dot is a study session, workout, night of sleep, skill day or meal day from the last 4 weeks. Drag to spin.</span></div></section>
-  ${lowToday()}${ckCard()}${kqToday()}${talkCard("today")}${remindHTML(due,todoDue)}
+  ${j5Card()}${lowToday()}${ckCard()}${kqToday()}${talkCard("today")}${remindHTML(due,todoDue)}
   <div class="dash"><div class="stack">
 
    ${empty?`<section class="card"><h2>Set up in two minutes</h2><p style="margin:0">Add subjects in <a href="#study">Study</a>, tests and due dates in <a href="#calendar">Calendar</a>, and a daily skill or two in <a href="#skills">Skills</a>.</p></section>`:""}

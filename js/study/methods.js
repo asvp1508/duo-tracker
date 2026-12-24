@@ -8,5 +8,7 @@ const METHODS=[
  {id:"deep",n:"Deep work",focus:90,brk:20,d:"One long 90 minute block for hard problem sets and test prep."},
  {id:"sprint",n:"Sprint",focus:15,brk:3,d:"15 minutes. For when starting is the hard part."},
  {id:"custom",n:"Custom",focus:0,brk:0,d:"Your own focus and break lengths."}];
-function methodOf(id){const m=METHODS.find(x=>x.id===id)||METHODS[0];if(m.id!=="custom")return m;const c=S.customM||{};return {...m,focus:Math.max(5,Math.min(180,+c.f||30)),brk:Math.max(0,Math.min(60,+c.b||5))}}
+/* what a "just 5 minutes" start runs on (js/study/five-minutes.js); not a chip you can pick */
+const M_FIVE={id:"five",n:"Just 5",focus:5,brk:0};
+function methodOf(id){if(id==="five")return M_FIVE;const m=METHODS.find(x=>x.id===id)||METHODS[0];if(m.id!=="custom")return m;const c=S.customM||{};return {...m,focus:Math.max(5,Math.min(180,+c.f||30)),brk:Math.max(0,Math.min(60,+c.b||5))}}
 const focusMs=t=>methodOf(t&&t.method).focus*6e4;

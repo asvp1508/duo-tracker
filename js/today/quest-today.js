@@ -29,6 +29,7 @@ function questToday(){
     <h2>${esc(top.s.name)} · ${goal} min</h2><p class="mute">${esc(top.why)}</p>
     <div class="row" style="gap:12px"><div class="q-bar g grow"><i style="width:${Math.min(100,onTop/goal*100)}%"></i></div><b class="num">${onTop} / ${goal}m</b></div>
     ${running?`<button class="q-go" data-act="stop">Stop quest</button>`:`<button class="q-go" data-act="startStudy" data-id="${esc(top.s.id)}">${onTop?"Continue quest":"Start quest"}</button>`}</section>`:`<section class="card q-main"><span class="q-k">MAIN QUEST</span><h2>Pick a subject</h2><p class="mute">Add subjects in Study and the app picks your main quest.</p><button class="q-go" data-tab="study">Open Study</button></section>`}
+   ${j5Card()}
    ${boss?`<section class="card q-boss"><div class="row"><span class="q-k" style="color:var(--late)">BOSS · ${esc(whenTxt(daysUntil(boss.ev.date)).toUpperCase())}</span><span class="grow"></span><span class="mute">ready ${boss.ready}%</span></div>
     <h2>${esc(boss.ev.title)}</h2><div class="q-bar hp"><i style="width:${100-boss.ready}%"></i></div>
     <p class="mute" style="margin:6px 0 0">${boss.sub?`Every minute of ${esc(boss.sub.name)} hits it. ${boss.need===180?boss.mins+"m in the last 7 days, 3h knocks it out.":fmtDur(boss.mins*6e4)+" of your "+fmtDur(boss.need*6e4)+" prep goal done."}`:"Link this test to a subject in Calendar so study counts against it."}</p></section>`:""}
