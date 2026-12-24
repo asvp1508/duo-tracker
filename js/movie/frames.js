@@ -1,6 +1,6 @@
 /* ---------- one second a day: what each frame of the movie looks like ---------- */
 /* the movie is tall or wide, whichever most of the clips are */
-function frSize(days){const tall=days.filter(d=>SC.m[d].h>=SC.m[d].w).length*2>=days.length;return tall?{W:720,H:1280}:{W:1280,H:720}}
+function frSize(days){const tall=days.filter(d=>SEC.m[d].h>=SEC.m[d].w).length*2>=days.length;return tall?{W:720,H:1280}:{W:1280,H:720}}
 const frFont=(g,px,w=800)=>{g.font=w+" "+px+"px Manrope,system-ui,sans-serif"};
 const frSmall=document.createElement("canvas");
 function frPut(g,src,w,h,W,H,fill){const k=(fill?Math.max:Math.min)(W/w,H/h),dw=w*k,dh=h*k;g.drawImage(src,(W-dw)/2,(H-dh)/2,dw,dh)}

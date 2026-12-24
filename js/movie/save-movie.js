@@ -2,7 +2,7 @@
    Saving plays the movie once from the start and records the canvas and its sound, so it takes as long as the movie. */
 const mvTime=ms=>{const s=Math.max(0,Math.round(ms/1e3));return Math.floor(s/60)+":"+pad(s%60)};
 function movieOpen(pre,save){
-  const days=scDays(pre);if(!days.length)return toast("Film a second first");
+  const days=secDays(pre);if(!days.length)return toast("Film a second first");
   const month=pre.length>4,title=month?parseD(pre+"-01").toLocaleDateString(undefined,{month:"long"}):pre;
   let hidden=false,P=null,R=null,lock=null;
   const el=mvOpen("play",title+" movie",`<div class="mv-stage"><canvas data-mv="pause" role="img" aria-label="Your movie"></canvas></div><div class="mv-bar"><div class="mv-line"><i></i></div><p class="mv-msg" role="status"></p><div class="mv-ctl"></div></div>`,{
@@ -13,7 +13,7 @@ function movieOpen(pre,save){
     cv=el.querySelector("canvas"),line=el.querySelector(".mv-line i"),q=el.querySelector(".mv-ctl");
   const b=(k,l,c="")=>`<button type="button" data-mv="${k}"${c?` class="${c}"`:""}>${l}</button>`;
   const ctl=()=>{q.innerHTML=P.over?(R&&R.html)||b("again","Watch again")+(window.MediaRecorder&&cv.captureStream?b("save","Save video","mv-go"):""):(save?"":b("pause",P.paused?"Play":"Pause"))+b("mute",P.muted?"Sound on":"Sound off")+(save?"":b("save","Save video"))};
-  const done=async()=>{const lost=P.missed?` ${scPl(P.missed)} couldn't be loaded, so check your connection.`:"";if(R)await R.end(title,month?pre:title).catch(()=>{R=null;mvSay("The video didn't save. Try again.")});if(MV.el!==el)return;
+  const done=async()=>{const lost=P.missed?` ${secPl(P.missed)} couldn't be loaded, so check your connection.`:"";if(R)await R.end(title,month?pre:title).catch(()=>{R=null;mvSay("The video didn't save. Try again.")});if(MV.el!==el)return;
     P.card();ctl();mvSay(R?`Your movie is ready, ${(R.file.size/1e6).toFixed(R.file.size<1e7?1:0)} MB.${lost}`:mvQ(".mv-msg").textContent||lost);const go=q.querySelector(".mv-go");if(go)go.focus({preventScroll:true});if(R&&!R.share)q.querySelector("a").click()};
   P=plStart(cv,days,{title,rec:on=>{if(R)R.hold(on)},onDone:done,onGap:on=>mvSay(on?"Getting the next clip…":save?SAVING:""),onTime:(t,i)=>{line.style.transform=`scaleX(${Math.min(1,t/P.total)})`;if(save){const l=mvTime(P.total-t);if(R&&R.left!==l&&!P.paused){R.left=l;mvSay(SAVING+" "+l+" left.")}}}});
   const SAVING="Saving. Keep this open.";

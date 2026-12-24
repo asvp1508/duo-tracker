@@ -28,6 +28,6 @@ setInterval(()=>{if(CT&&CT.view==="cam"&&rlOpen&&!ctCam&&!document.hidden&&!CT.c
 {const was=liveSafe;liveSafe=()=>!CT&&was()}
 {const _r=render;let who="";render=function(){if(me!==who){who=me;ctClose()}_r.apply(this,arguments)}}
 Object.assign(ACT,{copytext:()=>ctOpen()});
-/* sccard: on a phone it shares a section with the page scanner */
-const ctCard=()=>`<section class="card wide rpcard sccard"><div class="grow"><h2>Copy text off anything</h2><p class="mute">Point at a book, slide or whiteboard and paste the words anywhere.</p></div><button class="go" data-act="copytext">Point and copy</button></section>`;
+/* scncard: on a phone it shares a section with the page scanner */
+const ctCard=()=>`<section class="card wide rpcard scncard"><div class="grow"><h2>Copy text off anything</h2><p class="mute">Point at a book, slide or whiteboard and paste the words anywhere.</p></div><button class="go" data-act="copytext">Point and copy</button></section>`;
 for(const k of ["todo","study"]){const v=V[k];V[k]=()=>{const h=v();return peek?h:h+ctCard()}}

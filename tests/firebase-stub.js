@@ -11,7 +11,6 @@
   fsFn.FieldValue = { serverTimestamp: () => STAMP, delete: () => DEL, arrayUnion: (...a) => ({ __union: a }) };
   fsFn.FieldPath = { documentId: () => "__id" };
   fsFn.Blob = { fromUint8Array: a => window.__stubKeep.bytes(Array.from(a)) };
-  fsFn.FieldPath = { documentId: () => "__id" };
   fsFn.Timestamp = { now: () => ts(Date.now()), fromMillis: ts };
   const auth = { currentUser: user, onAuthStateChanged: cb => { setTimeout(() => cb(user), 10); return () => {}; }, signOut: async () => {}, signInWithPopup: async () => ({ user }), signInWithRedirect: async () => {} };
   if (user) user.reauthenticateWithPopup = async () => ({ user, credential: { accessToken: "test" } });

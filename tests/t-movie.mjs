@@ -21,20 +21,20 @@ export default async function () {
     fails += await group("movie " + name, { now: at(24, 13), viewport }, async page => {
       await goTab(page, "today"); check(/Film today's second/.test(await main(page)), "Today asks for the second"); await shot(page, name + "-today");
       await goTab(page, "movie"); await shot(page, name + "-empty");
-      await page.click('[data-act="scFilm"]'); await film(page, name); await shot(page, name + "-review");
+      await page.click('[data-act="secFilm"]'); await film(page, name); await shot(page, name + "-review");
       await page.click('[data-mv="again"]'); await film(page); check(!(await cloud(page, "z-c-" + D(24))), "Nothing is saved until it's kept");
-      await page.click('[data-mv="keep"]'); await page.waitForSelector(".sct.has"); await page.waitForFunction(() => SC.m["2026-12-24"].up);
+      await page.click('[data-mv="keep"]'); await page.waitForSelector(".sect.has"); await page.waitForFunction(() => SEC.m["2026-12-24"].up);
       const c = await cloud(page, "z-c-" + D(24)), i = (await cloud(page, "z-i-2026-12"))[D(24)];
       check(c.b > 1000 && c.b === i.n && c.b < 950e3 && i.th.length < 12e3, `Saved to the account: ${c.b} byte clip, ${i.th.length} byte picture`);
-      check(await page.evaluate(() => document.getElementById("mv") === null && !SC.stream && busyTill === 0), "The camera screen is gone");
+      check(await page.evaluate(() => document.getElementById("mv") === null && !SEC.stream && busyTill === 0), "The camera screen is gone");
       const seen = await page.evaluate(() => new Promise(k => { const L = []; const off = rfCol().onSnapshot(p => { p.docs.forEach(d => L.push(d.id)); off(); k(L); }); }));
       check(!seen.some(x => x.startsWith("z-")), "Listening to the private folder skips the clips");
       const file = { name: "v.webm", mimeType: "video/webm", buffer: Buffer.from(await video(page), "base64") };
       const [pick] = await Promise.all([page.waitForEvent("filechooser"), page.click(`[data-id="${D(22)}"]`)]); await pick.setFiles(file);
       await page.waitForSelector(".mv-pick .mv-go:not([disabled])"); await page.evaluate(() => { const r = document.querySelector("#mv input"); r.value = 1.3; r.dispatchEvent(new Event("input")); });
       await shot(page, name + "-pick"); await page.click(".mv-pick .mv-go"); await page.waitForSelector(".mv-rev", { timeout: 9000 }); await page.click('[data-mv="keep"]');
-      await page.waitForFunction(() => scDays().length === 2 && SC.m["2026-12-22"].up);
-      const px = await page.evaluate(async () => { const m = new Image(); m.src = SC.m["2026-12-22"].th; await m.decode(); const c = document.createElement("canvas"), g = c.getContext("2d"); g.drawImage(m, 0, 0); return [...g.getImageData(20, 20, 1, 1).data]; });
+      await page.waitForFunction(() => secDays().length === 2 && SEC.m["2026-12-22"].up);
+      const px = await page.evaluate(async () => { const m = new Image(); m.src = SEC.m["2026-12-22"].th; await m.decode(); const c = document.createElement("canvas"), g = c.getContext("2d"); g.drawImage(m, 0, 0); return [...g.getImageData(20, 20, 1, 1).data]; });
       check(px[1] > 180 && px[0] < 90, "The second I picked is the one that got cut: " + px); await shot(page, name + "-wall");
       check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Fits the screen");
       check(!/Film today's second/.test(await main(page)), "Today's button goes away once it's filmed");

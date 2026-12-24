@@ -1,9 +1,9 @@
 /* ---------- page scanner: shadows out, paper white, ink dark ----------
    The page is cut into small tiles. In each one the lightest dots are paper, so together the tiles show how the light
    (and any shadow) falls over the page. Dividing by that leaves plain white paper with the writing on it. */
-const SC_LOOKS=[["clean","Clean"],["bw","Black & white"],["photo","Photo"]];
+const SCN_LOOKS=[["clean","Clean"],["bw","Black & white"],["photo","Photo"]];
 /* the light over the page, as a small grid of [r,g,b] */
-function scLight(im){const {data:D,width:W,height:H}=im,T=Math.max(8,Math.round(Math.max(W,H)/96)),gw=Math.ceil(W/T),gh=Math.ceil(H/T),E=8,bw=gw+E*2,bh=gh+E*2,cl=(v,n)=>v<0?0:v>=n?n-1:v;let G=new Float32Array(gw*gh*3);const h=new Uint16Array(256);
+function scnLight(im){const {data:D,width:W,height:H}=im,T=Math.max(8,Math.round(Math.max(W,H)/96)),gw=Math.ceil(W/T),gh=Math.ceil(H/T),E=8,bw=gw+E*2,bh=gh+E*2,cl=(v,n)=>v<0?0:v>=n?n-1:v;let G=new Float32Array(gw*gh*3);const h=new Uint16Array(256);
   for(let ty=0;ty<gh;ty++)for(let tx=0;tx<gw;tx++){h.fill(0);let n=0;const x0=tx*T,y0=ty*T,x1=Math.min(W,x0+T),y1=Math.min(H,y0+T),lum=i=>(D[i]*77+D[i+1]*150+D[i+2]*29)>>8;
     for(let y=y0;y<y1;y+=2)for(let x=x0;x<x1;x+=2){h[lum((y*W+x)*4)]++;n++}
     let c=n*.3,v=255;while(v>0&&(c-=h[v])>0)v--;let r=0,g=0,b=0,k=0;
@@ -21,7 +21,7 @@ function scLight(im){const {data:D,width:W,height:H}=im,T=Math.max(8,Math.round(
   for(let c=0;c<3;c++){const S=[];for(let i=c;i<G.length;i+=3)S.push(G[i]);S.sort((a,b)=>a-b);const lo=Math.max(8,S[S.length*.9|0]*.45);for(let i=c;i<G.length;i+=3)if(G[i]<lo)G[i]=lo}
   return {G,gw,gh,T}}
 /* changes the page in place */
-function scClean(im,look){if(look==="photo")return im;const {data:D,width:W,height:H}=im,{G,gw,gh,T}=scLight(im),bw=look==="bw",L=new Uint8ClampedArray(1025);
+function scnClean(im,look){if(look==="photo")return im;const {data:D,width:W,height:H}=im,{G,gw,gh,T}=scnLight(im),bw=look==="bw",L=new Uint8ClampedArray(1025);
   for(let i=0;i<=1024;i++){const v=i/1024*1.25;if(bw){const t=Math.min(1,Math.max(0,(v-.6)/.27));L[i]=255*t*t*(3-2*t)}else L[i]=255*Math.pow(Math.min(1,Math.max(0,(v-.1)/.8)),1.35)}
   const row=new Float32Array(gw*3),lim=v=>v>1024?1024:v|0;
   for(let y=0;y<H;y++){const gy=Math.min(gh-1,Math.max(0,(y+.5)/T-.5)),a=gy|0,b=Math.min(gh-1,a+1),f=gy-a;for(let i=0;i<gw*3;i++)row[i]=G[a*gw*3+i]*(1-f)+G[b*gw*3+i]*f;

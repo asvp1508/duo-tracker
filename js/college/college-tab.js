@@ -5,7 +5,7 @@ function collegeView(){const c=CO();
     return `<section class="card wide"><h2>College · ${yrName(c.year)} year</h2><p class="mute" style="margin-top:-6px">The long game. Small steps now make senior year way easier.</p>
      <div class="pair"><div><b>Up next</b><ul class="list">${next.map(x=>`<li><button class="chk" data-act="colTl" data-id="${x.k}" aria-label="Done"></button><span class="grow">${esc(x.t)}</span></li>`).join("")||`<li class="mute">You've done everything for this year. Nice.</li>`}</ul></div>
      <div><b>So far</b><p class="mute" style="margin:6px 0">${c.acts.filter(a=>a.kind!=="award").length} activities · ${c.acts.filter(a=>a.kind==="award").length} awards · ${c.schools.length} schools on your list · ${c.plan.length} courses planned</p>${(()=>{const t=c.tests.filter(t=>t.date&&!t.score&&daysUntil(t.date)>=0).sort((a,b)=>a.date<b.date?-1:1)[0];return t?`<p style="margin:0">Next test: <b>${esc(t.test)}</b> ${whenTxt(daysUntil(t.date))}</p>`:""})()}</div></div></section>
-     ${actsCard(c,"Activities & awards")}${schoolsCard(c,false)}${testsCard(c,true)}${planCard(c)}${timelineCard(c)}`}
+     ${actsCard(c,"Activities & awards")}${schoolsCard(c,false)}${testsCard(c,true)}${coursePlanCard(c)}${timelineCard(c)}`}
   const due=collegeDue(),sub=c.schools.filter(s=>["Submitted","Accepted","Waitlisted","Deferred","Rejected","Committed"].includes(s.status)).length,apply=c.schools.filter(s=>s.status!=="Curious").length;
   const ed=c.essays.filter(e=>e.status==="Done").length,rs=c.recs.filter(r=>r.status==="Submitted").length;
   return `<section class="card wide"><h2>What's due next</h2>

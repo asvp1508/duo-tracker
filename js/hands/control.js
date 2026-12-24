@@ -2,7 +2,7 @@
 let HG=null;
 function hgSay(t,keep){const el=document.getElementById("hgSay");if(!el)return;el.textContent=t;clearTimeout(hgSay.t);if(!keep)hgSay.t=setTimeout(()=>{if(HG)el.textContent=HG.seen?"Hands on":"Show me your hand"},1800)}
 /* one camera feature at a time: opening this closes the others, and it stops when one of their screens opens */
-const hgOther=()=>!!document.querySelector("#spot,#airDraw");
+const hgOther=()=>!!document.querySelector("#spot,#airDraw,#scan,#copytext,#bcCam,#mv .mv-shut");
 async function hgStart(){
   if(HG||!me||hgOther())return;if(typeof nodStop==="function")nodStop();if(typeof airCamStop==="function")airCamStop();
   const ui1=document.createElement("div");ui1.id="hgUI";ui1.innerHTML=`<canvas aria-hidden="true"></canvas><div class="hgbar" role="status"><i></i><span id="hgSay">Starting the camera…</span><button data-act="hgOff" aria-label="Turn hand control off">Turn off</button></div>`;document.body.appendChild(ui1);

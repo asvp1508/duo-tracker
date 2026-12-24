@@ -10,10 +10,10 @@ export const pic = (page, n) => process.env.SHOTS ? page.screenshot({ path: `${p
 
 /* plays a round cut to its last `keep` ms, tapping each sun `wait` ms after it comes out */
 export const play = (page, keep, wait, touch) => page.evaluate(([keep, wait, touch]) => new Promise(ok => {
-  bcG.t0 -= 30e3 - keep; let seen = 0;
+  brcG.t0 -= 30e3 - keep; let seen = 0;
   const f = () => {
-    if (!bcG || bcG.st !== "play") return ok();
-    if (bcG.lit && bcG.lit !== seen) { seen = bcG.lit; setTimeout(() => bcG && bcG.el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerType: touch ? "touch" : "mouse" })), wait); }
+    if (!brcG || brcG.st !== "play") return ok();
+    if (brcG.lit && brcG.lit !== seen) { seen = brcG.lit; setTimeout(() => brcG && brcG.el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerType: touch ? "touch" : "mouse" })), wait); }
     requestAnimationFrame(f);
   }; f();
 }), [keep, wait, touch]);

@@ -14,8 +14,8 @@ function plStart(cv,days,{title,rec,onTime,onDone,onGap}){
   const free=c=>{if(!c)return;c.v.pause();URL.revokeObjectURL(c.v.src);c.v.removeAttribute("src");if(c.src)try{c.src.stop()}catch(e){}};
   /* loads clip n; a clip that can't be had or opened comes back without a picture and is skipped */
   async function load(n){const d=days[n],c={d,v:null,a:null,src:null};if(!d)return null;
-    const buf=await scGet(d);if(!buf||P.dead)return {...c,bad:true};
-    const v=c.v=mkVideo(new Blob([buf],{type:SC.m[d].mt}));
+    const buf=await secGet(d);if(!buf||P.dead)return {...c,bad:true};
+    const v=c.v=mkVideo(new Blob([buf],{type:SEC.m[d].mt}));
     try{if(v.readyState<2)await mkWait(v,"loadeddata",6e3)}catch(e){free(c);return {...c,v:null,bad:true}}
     if(P.dead){free(c);return c}
     if(ac)try{c.a=await ac.decodeAudioData(buf.slice(0))}catch(e){}
@@ -32,13 +32,13 @@ function plStart(cv,days,{title,rec,onTime,onDone,onGap}){
   const wait=on=>{if(on===gap)return;gap=on;if(onGap)onGap(on);if(rec)rec(on)};
   function frame(now){if(P.dead)return;raf=requestAnimationFrame(frame);const dt=last?Math.min(100,now-last):0;last=now;if(P.paused)return;
     if(!wait.on)t+=dt;
-    if(i<0){const f=slot[0]&&slot[0].c;if(t<PL_TITLE)frTitle(g,f&&f.v,W,H,title,scPl(days.length),t/PL_TITLE);else if(wait.on=!next())wait(true);else{wait(false);t-=PL_TITLE;t=Math.min(t,100)}}
+    if(i<0){const f=slot[0]&&slot[0].c;if(t<PL_TITLE)frTitle(g,f&&f.v,W,H,title,secPl(days.length),t/PL_TITLE);else if(wait.on=!next())wait(true);else{wait(false);t-=PL_TITLE;t=Math.min(t,100)}}
     else if(i<days.length&&t>=PL_CLIP){if(wait.on=!next())wait(true);else{wait(false);t=Math.min(t-PL_CLIP,100)}}
     if(i>=0&&cur)frClip(g,cur.v,W,H,cur.d);
     if(i>=days.length){frFade(g,W,H,t/PL_END);if(t>=PL_END){cancelAnimationFrame(raf);P.over=true;onDone(P);return}}
     if(onTime)onTime(i<0?t:PL_TITLE+Math.min(i,days.length)*PL_CLIP+t,i)}
   P.pause=on=>{if(P.paused===on||P.over)return;P.paused=on;last=0;if(rec)rec(on);if(ac)(on?ac.suspend():ac.resume()).catch(()=>{});if(cur)on?cur.v.pause():cur.v.play().catch(()=>{})};
-  P.card=()=>frTitle(g,cur&&cur.v,W,H,title,scPl(days.length),1);
+  P.card=()=>frTitle(g,cur&&cur.v,W,H,title,secPl(days.length),1);
   P.mute=on=>{P.muted=on;if(vol)vol.gain.value=on?0:1};
   P.stop=()=>{if(P.dead)return;P.dead=true;cancelAnimationFrame(raf);free(cur);slot.forEach(s=>s.c&&s.c.v&&free(s.c));if(ac)ac.close().catch(()=>{})};
   ready(0);ready(1);raf=requestAnimationFrame(frame);return P}

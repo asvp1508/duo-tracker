@@ -41,6 +41,6 @@ async function mkFromVideo(video,at,bps=2e6){
   }finally{cancelAnimationFrame(raf);video.pause();video.muted=was;st.getTracks().forEach(t=>t.stop())}}
 
 /* some browsers ignore the size asked for. A clip too big for your account is squeezed again, smaller. */
-async function mkFit(c,bps=2e6){if(c.blob.size<=SC_MAX)return c;if(bps<5e5)throw new Error("big");
+async function mkFit(c,bps=2e6){if(c.blob.size<=SEC_MAX)return c;if(bps<5e5)throw new Error("big");
   const v=mkVideo(c.blob);try{await mkWait(v,"loadeddata",8e3);return {...await mkFromVideo(v,0,bps/2.5),th:c.th}}finally{URL.revokeObjectURL(v.src)}}
 function mkVideo(blob){const v=document.createElement("video");v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.src=URL.createObjectURL(blob);v.load();return v}
