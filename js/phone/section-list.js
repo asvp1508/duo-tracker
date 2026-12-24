@@ -12,7 +12,7 @@ const PH_SECTIONS={
   sleep:[["Log"],["This week",/This week|Sleep debt/],["All nights",/Recent nights|rpcard/]],
   duo:[["Us"],["Scores",/Head to head|Study this week|betcard|betdone/],["Send",/dqcard|care-send|a nudge/],["Their day",/'s day/],["Together",/bucket list|capsule|cap-|free today|Time to talk/]],
   dharma:[["Today"],["The trait",/kqtr|kqboss/],["18 traits",/kqpathc|kqpil/],["Week",/kqdeb|kqmine|kqduo|rpcard/]],
-  reflect:[["Write"],["Past",/Last two weeks|Past entries|rpcard/]],
+  reflect:[["Write"],["One line",/ylcard/],["Past",/Last two weeks|Past entries|rpcard/]],
   stats:[["Overview"],["Charts",/stcard|Where your tracked/],["Habits",/Skill streaks|Goals|Time-wasters|burncard|Burnout/]],
   college:[["Schools"],["Checklist",/Checklist|due next|aid dates/],["Essays",/Essays|Recommendation/]],
   settings:[["Theme",/ Theme|Seasons/],["Look",/card wide Look|Home page|Display|Study focus/],["You"],["Alerts",/Sounds and alerts|Notifications|card Chat|Micro goals|card Calls/],["Data",/Backups|Moving to|New Google|Old accounts|Recently deleted|Storage|Export|Report a problem|rpcard/]]};
