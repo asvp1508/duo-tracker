@@ -445,6 +445,9 @@ const DUO_FILES=[
 "desk/desk-stay-on",
 "desk/desk-screen",
 "wiring/desk",
+"guide/new-list",
+"guide/new-guide",
+"wiring/new-guide",
 "sync/sign-in"];
 (async()=>{
   let src;
