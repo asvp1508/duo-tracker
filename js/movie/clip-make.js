@@ -10,8 +10,9 @@ const mkWait=(el,ev,ms)=>new Promise((ok,no)=>{const end=f=>x=>{clearTimeout(t);
 function mkRecord(stream,bps,onStart){return new Promise((ok,no)=>{
   const mt=mkType(),rec=new MediaRecorder(stream,{...(mt?{mimeType:mt}:{}),videoBitsPerSecond:bps,audioBitsPerSecond:64e3}),parts=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};rec.onerror=()=>no(new Error("record"));
+  const late=setTimeout(()=>{no(new Error("record"));try{rec.stop()}catch(e){}},8e3); /* a recorder that never gets going must not hang the camera */
   rec.onstart=()=>{if(onStart)onStart();setTimeout(()=>{if(rec.state!=="inactive")rec.stop()},MK_MS)};
-  rec.onstop=()=>{const b=new Blob(parts,{type:(rec.mimeType||mt||"video/mp4").split(";")[0]});b.size?ok(b):no(new Error("empty"))};
+  rec.onstop=()=>{clearTimeout(late);const b=new Blob(parts,{type:(rec.mimeType||mt||"video/mp4").split(";")[0]});b.size?ok(b):no(new Error("empty"))};
   rec.start()})}
 
 /* the wall's little picture, 160 px on its long side */

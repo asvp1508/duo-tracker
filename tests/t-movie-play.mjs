@@ -12,7 +12,7 @@ const colour = page => page.evaluate(() => { const c = document.querySelector("#
 
 export default async function () {
   return group("movie playing", { now: at(24, 13), viewport: { width: 390, height: 844 } }, async page => {
-    await goTab(page, "movie"); await clips(page); await page.waitForFunction(() => scDays().length === 3 && scDays().every(d => SC.m[d].up), null, { timeout: 15000 });
+    await goTab(page, "movie"); await clips(page); await page.waitForFunction(() => scDays().length === 3 && !SC.busy && scDays().every(d => SC.m[d].up), null, { timeout: 15000 });
     /* a new phone: nothing on it, everything comes from the account */
     await page.evaluate(async () => { (await scDb()).close(); await new Promise(k => { indexedDB.deleteDatabase("duoSeconds").onsuccess = k; }); });
     await page.reload(); await unlock(page); await goTab(page, "movie"); await page.waitForFunction(() => scDays().length === 3); check(true, "A new phone finds all three days");
@@ -23,7 +23,8 @@ export default async function () {
     check(/r.*g.*b/.test(seen.join("")), "Plays the days in order: " + seen.join("")); await shot(page, "play-end");
     const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 30000 }), page.click('[data-mv="save"]')]);
     check(/^one-second-a-day-2026\.(mp4|webm)$/.test(dl.suggestedFilename()), "Saves a file: " + dl.suggestedFilename()); if (process.env.SHOTS) await dl.saveAs(process.env.SHOTS + "/" + dl.suggestedFilename());
-    const long = await page.evaluate(async () => { const v = document.createElement("video"); v.src = document.querySelector("#mv a").href; await new Promise(k => { v.onloadeddata = k; }); if (!isFinite(v.duration)) { v.currentTime = 1e7; await new Promise(k => { v.onseeked = k; }); } return isFinite(v.duration) ? v.duration : v.currentTime; });
+    /* plays the saved file to its end (browser-made WebM doesn't say how long it is) */
+    const long = await page.evaluate(() => new Promise((k, no) => { const v = document.createElement("video"); v.muted = true; v.playbackRate = 2; v.onended = () => k(v.currentTime); v.onerror = () => no(new Error("saved file: " + v.error.message)); setTimeout(() => no(new Error("saved file never ended, at " + v.currentTime)), 15000); v.src = document.querySelector("#mv a").href; v.play(); }));
     check(long > 4.6 && long < 6.5, "with the title and all three days in it: " + long.toFixed(1) + "s");
     check(/Your movie is ready/.test(await page.textContent(".mv-msg")), "and says it's ready"); await shot(page, "play-saved");
     await page.click('[data-mv="close"]'); await page.click(`[data-id="${D(22)}"]`); await page.waitForSelector(".mv-view"); await page.waitForTimeout(400); await shot(page, "play-day");

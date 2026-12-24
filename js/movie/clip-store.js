@@ -17,7 +17,7 @@ const scKey=(d,u=me)=>u+"/"+d;
 /* ---- this device ---- */
 const scDb=()=>SC.db||(SC.db=new Promise((ok,no)=>{const r=indexedDB.open("duoSeconds",1);
   r.onupgradeneeded=()=>{r.result.createObjectStore("meta");r.result.createObjectStore("clips")};
-  r.onsuccess=()=>{r.result.onclose=()=>{SC.db=null};ok(r.result)};r.onerror=()=>no(r.error)}).catch(e=>{SC.db=null;throw e}));
+  r.onsuccess=()=>{r.result.onclose=()=>{SC.db=null};r.result.onversionchange=()=>{r.result.close();SC.db=null};ok(r.result)};r.onerror=()=>no(r.error)}).catch(e=>{SC.db=null;throw e}));
 const scTx1=async(store,mode,fn)=>{const d=await scDb();return new Promise((ok,no)=>{const x=d.transaction(store,mode),q=fn(x.objectStore(store));
   x.oncomplete=()=>ok(q&&q.result);x.onerror=x.onabort=()=>no(x.error||new Error("idb"))})};
 /* phones sometimes drop the database connection in the background, so one fresh try */
