@@ -1,0 +1,16 @@
+/* Screen time swap, on Goals and Today (Dec 24) */
+.sccard{display:grid;gap:14px}.sccard h2,.sccard p,.sctoday p{margin:0}.sccard .big+p{margin-top:-10px}
+.sccard form,.sctoday form{display:grid;gap:10px}.sccard .row,.sctoday .row{gap:8px}
+.sccard form label,.sctoday form label{display:grid;gap:4px;font-size:13px}.sccard form label input,.sccard select,.sctoday form label input{width:100%;min-width:0}
+.schm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:360px}
+.scset{margin-top:4px}.scnew{display:none;gap:10px}.scset:has(option[value=new]:checked) .scnew{display:grid}
+.scgoal{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px}
+.scweek{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.scweek button{display:grid;gap:4px;justify-items:center;padding:6px 2px;font-size:13px;min-width:0}.scweek button.on{outline:2px solid var(--blue);outline-offset:-1px}
+.scweek small{color:var(--mute);font-size:11px;white-space:nowrap}
+.scbar{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;height:84px}
+.scbar::after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--lim)*100%);border-top:2px dashed var(--mute);opacity:.6}
+.scbar i{width:min(26px,60%);border-radius:6px 6px 2px 2px;background:var(--ok)}.scbar i.over{background:var(--late)}
+.sclog{padding-top:14px;border-top:1px solid var(--line)}.scwarn{font-weight:700;color:var(--late)}
+.scapps{display:grid;gap:2px}.sccard .scapps label{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px}
+.sccard .scapps input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--red)}
