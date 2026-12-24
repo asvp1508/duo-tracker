@@ -26,7 +26,7 @@ async function pvFlush(){
 }
 /* same collection as the reflections, so Firestore shares one connection and nothing is read twice */
 function pvListen(){
-  return db.collection("people/"+me+"/private").onSnapshot(ps=>{
+  return rfCol().onSnapshot(ps=>{
     const seen={};let ch=false;
     ps.docs.forEach(d=>{if(!d.id.startsWith("pv-"))return;const id=d.id.slice(3),c=d.data()||{};seen[id]=1;
       if(PV.dirty[id]||(PV.e[id]&&(+c.updated||0)<=(PV.e[id].updated||0)))return;
