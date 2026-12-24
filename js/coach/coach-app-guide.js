@@ -23,5 +23,5 @@ TOGETHER
 YOU
 - Goals (number goals with progress), Skills (daily streaks, streak freezes), Money (spent/received by category, budget, Saving up goals), Stats (progress, Insights, week Wrapped, year galaxy), Reflect (private daily reflection: mood, how the day went, one thing to do differently, free writing; passcode protected), Settings.
 SETTINGS: Look (Quest/Classic), Themes (many collections, Surprise me), My day starts at (default 3 AM), Vacation and school breaks (streaks pause, app goes quiet), sounds and alerts, push notifications, app passcode, backups, Recently deleted, export as spreadsheet, storage, Display, Report a problem, Help.
-EVERYWHERE: search (top bar), bell for alerts, Undo toast after changes, "Make a PDF" report cards on Food, Gym, Sleep, Study and more for any dates.
+EVERYWHERE: search (top bar; answers log questions too), bell for alerts, Undo toast after changes, "Make a PDF" report cards on Food, Gym, Sleep, Study and more for any dates.
 XP/points: study, skills, to-dos and together time earn XP with daily caps. Weekly scores reset 3 AM Sunday.`;
