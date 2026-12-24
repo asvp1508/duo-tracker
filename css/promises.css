@@ -1,0 +1,14 @@
+/* Promises: the ask bar, the Today card and the To-do card */
+.prbar{display:grid;gap:8px;margin-bottom:8px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:14px;font-size:14px}
+.prbar .row{gap:8px;flex-wrap:nowrap}.prbar input{min-width:0;width:100%;font-size:16px}.prbar .go{white-space:nowrap}
+.prbar .prx{min-height:32px;width:32px;padding:0;border-radius:50%}
+.prcard h2,.prtoday h2{margin:0}.prcard>.row:first-child{margin-bottom:10px;gap:6px 10px;flex-wrap:wrap}.prcard>p{margin:12px 0 0}
+.prtoday{border-color:var(--ok)}.prtoday.late{border-color:var(--late)}
+.prrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0}.prrow+.prrow{border-top:1px solid var(--line)}.prtoday .prrow:last-child{padding-bottom:0}
+.prrow>.grow{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}.prrow small{display:block;margin-top:2px;font-size:13px}.prrow small.late{color:var(--late);font-weight:700}
+.prbtns{display:flex;flex-wrap:wrap;gap:8px}
+.prmark{font-weight:800;color:var(--late)}.prmark.ok{color:var(--ok)}
+.prcard details,.proff{margin-top:12px}.proff{gap:10px;cursor:pointer}.proff input{width:20px;height:20px;min-height:0;accent-color:var(--red)}
+.chat:has(.prbar) .chatlog{height:clamp(200px,calc(100dvh - 480px),580px)}
+@media(max-width:700px){.prrow .prbtns{order:3;width:100%}.prrow .prbtns button{flex:1;padding:0 8px}.prnew input[name=text]{flex-basis:100%}.prnew input[type=date]{flex:1}
+ .chat:has(.prbar) .chatlog{height:calc(100dvh - 430px)}.ph-full .chat:has(.prbar) .chatlog{height:auto}}

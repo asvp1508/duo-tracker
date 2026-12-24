@@ -6,6 +6,7 @@ const PHONE=matchMedia("(max-width:700px)");
 const PH_SECTIONS={
   today:[["Today"],["Coming up",/q-boss|\bremind\b|cdcard/],["Duo",/^card Party|dqcard|betcard|betdone|brduo|free today|Time to talk/],["More",/q-badges|gita|Bhagavad|wrapban|last backup|Shortcuts|This week/i]],
   study:[["Study"],["Bookshelf",/shelfcard/],["History",/by subject|Recent sessions|rpcard/]],
+  todo:[["To-dos"],["Promises",/prcard/]],
   calendar:[["Calendar"],["Upcoming",/All upcoming|cdcard/],["Test prep",/Test prep|plancard/],["Sync",/Canvas|Google Calendar|rpcard/]],
   food:[["Log"],["Week",/Last 7 days|rpcard/],["Reminders",/Check-ins/]],
   gym:[["Log"],["Progress",/This week|Strength progress|rpcard/]],
