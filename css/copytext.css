@@ -1,0 +1,30 @@
+/* Copy text off anything: a full-screen sheet with the camera, then your photo with its words lit up and ready to copy */
+#copytext{position:fixed;inset:0;z-index:75;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body.copying{overflow:hidden}#copytext [hidden]{display:none!important}
+.cttop{display:flex;align-items:center;gap:10px;padding:10px 14px}.cttop h2{margin:0}
+/* camera */
+.ctcam{position:relative;flex:1;overflow:hidden;background:#05080c;margin-top:calc(-1*env(safe-area-inset-top))}
+.ctcam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ctcam .cttop{position:relative;z-index:2;padding-top:calc(10px + env(safe-area-inset-top))}.ctcam button:not(.go):not(.ctsnap){background:rgba(8,14,20,.72);color:#fff;border-color:rgba(255,255,255,.25)}
+.cthint{position:absolute;left:50%;bottom:132px;transform:translateX(-50%);margin:0;padding:8px 16px;border-radius:99px;background:rgba(8,14,20,.72);color:#fff;font-weight:700;white-space:nowrap}
+.ctshoot{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:22px 18px 24px}.ctshoot>:first-child{justify-self:start}
+.ctsnap{width:78px;height:78px;padding:0;border:5px solid rgba(255,255,255,.45);border-radius:50%;background:#fff;background-clip:padding-box;box-shadow:0 0 0 2px rgba(8,14,20,.55)}.ctsnap:active{transform:scale(.94)}.ctsnap:disabled{opacity:.35}
+.ctno{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;color:#fff}.ctno p{max-width:34ch;margin:0}.ctno~.ctshoot{display:none}
+/* photo and words */
+.ctsplit{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:18px;padding:4px 18px 18px}
+.ctstage{min-height:0;display:grid;place-items:center;container-type:size}
+.ctphoto{position:relative;overflow:hidden;border-radius:10px;width:min(100cqw,calc(100cqh*var(--ar)));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ctphoto[data-st=ok]{touch-action:none;cursor:text}
+#ctPic canvas{display:block;width:100%;height:100%}.ctphoto svg{position:absolute;inset:0;width:100%;height:100%}
+#ctLines path{fill:rgba(89,182,255,.16);transition:fill .25s,opacity .25s}#ctLines .on{fill:rgba(255,214,79,.3)}#ctLines .off{opacity:0}
+.picked #ctLines .on{fill:rgba(255,214,79,.12)}#ctPicked path{fill:rgba(38,132,255,.42)}
+.ctsweep{position:absolute;left:0;right:0;top:0;height:30%;opacity:0;background:linear-gradient(transparent,rgba(140,210,255,.4));border-bottom:2px solid rgba(220,242,255,.9);pointer-events:none}
+[data-st=look] .ctsweep{opacity:1;animation:ctsweep 1.5s ease-in-out infinite alternate}@keyframes ctsweep{from{transform:translateY(-100%)}to{transform:translateY(333%)}}
+.ctpanel{min-height:0;display:flex;flex-direction:column;gap:10px}.ctpanel p{margin:0}
+.ctwait{margin:auto;width:100%;max-width:340px;display:grid;gap:12px;text-align:center}.ctwait .row{justify-content:center}
+.ctbar{height:6px;border-radius:9px;overflow:hidden;background:var(--line)}.ctbar i{display:block;height:100%;background:var(--blue);transform:scaleX(0);transform-origin:0 0;transition:transform .2s}
+.cthead{display:flex;align-items:center;gap:10px;min-height:44px}
+#ctText{flex:1;font-family:inherit;width:100%;min-height:0;resize:none;font-size:16px;line-height:1.5;padding:12px;tab-size:12}
+.ctbtns{display:flex;gap:10px}.ctbtns .go{flex:1}
+@media(max-width:700px){.ctsplit{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.35fr) minmax(0,1fr);gap:8px;padding:0 12px 12px}.cttop h2{font-size:18px}}
+@media(prefers-reduced-motion:reduce){[data-st=look] .ctsweep{animation:none;opacity:0}#ctLines path{transition:none}}
