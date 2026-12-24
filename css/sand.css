@@ -1,0 +1,38 @@
+/* ---------- Day in sand (Dec 24): the full-screen hourglass and its card on the Time tab ---------- */
+html.hg-on,html.hg-on body{overflow:hidden}
+html.hg-on .app,html.hg-on #fx{visibility:hidden}
+.hg{position:fixed;inset:0;z-index:60;background:#080605;color:#f6ead6}
+.hg>canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s ease;cursor:pointer}
+.hg.on>canvas{opacity:1}
+.hg button{min-height:44px;border-radius:99px;padding:0 18px;background:rgba(20,15,11,.78);border:1px solid rgba(255,222,170,.24);color:#fbeed8;font:inherit;font-weight:700;font-size:14px}
+.hg button:hover{border-color:rgba(255,222,170,.55)}
+.hg button:focus-visible,.hg input:focus-visible{outline:2px solid #e6b566;outline-offset:2px}
+.hg .hg-x{position:absolute;z-index:3;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));width:44px;padding:0;font-size:17px}
+.hg-side{position:absolute;left:clamp(24px,5vw,84px);top:50%;transform:translateY(-54%);width:min(330px,30vw);pointer-events:none}
+.hg-side p{margin:0;color:#cdbb9f;font-size:15px;line-height:1.5}
+.hg h2{margin:4px 0 4px;font-size:clamp(34px,4.2vw,58px);line-height:1.04;letter-spacing:-.04em;color:#fff4e0;font-variant-numeric:tabular-nums}
+.hg-side ul{list-style:none;margin:26px 0 0;padding:0;font-size:15px}
+.hg-side li{display:flex;align-items:center;padding:6px 0;color:#e9dac0}
+.hg-side li span{flex:1}
+.hg-side .hg-off{opacity:.35}
+.hg-side li b{padding-left:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hg-dot{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%;margin-right:10px;box-shadow:0 0 0 1px rgba(255,240,215,.28)}
+.hg-side .hg-tip{min-height:46px;margin-top:20px;color:#fff1d8}
+.hg-bar{position:absolute;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;width:min(560px,calc(100vw - 32px))}
+.hg-bar input{flex:1;min-width:0;height:44px;accent-color:#d9a24c;background:none}
+.hg-flat .hg-side{width:min(420px,80vw)}
+#main .hg-card{padding:0;overflow:hidden}
+.hg-card button{display:flex;align-items:center;gap:18px;width:100%;padding:0;border:0;border-radius:inherit;background:#100c09;color:#f6ead6;text-align:left}
+.hg-card img{width:38%;max-width:300px;height:150px;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,#000 60%,transparent);mask-image:linear-gradient(90deg,#000 60%,transparent)}
+.hg-card span{padding:14px 18px 14px 0}
+.hg-card b{display:block;font-size:19px;letter-spacing:-.02em}
+.hg-card small{font-size:14px;line-height:1.45;color:#cdbb9f}
+@media(max-width:819px){
+  .hg-side{left:22px;right:22px;top:auto;bottom:calc(76px + env(safe-area-inset-bottom));transform:none;width:auto}
+  .hg h2{font-size:36px;margin:0}
+  .hg-side ul{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;margin-top:10px;font-size:13.5px}
+  .hg-side li{padding:3px 0}
+  .hg-dot{margin-right:8px;width:11px;height:11px}
+  .hg-side .hg-tip{min-height:24px;margin-top:8px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.hg>canvas{transition:none}}
