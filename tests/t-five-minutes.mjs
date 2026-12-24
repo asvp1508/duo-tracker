@@ -33,7 +33,7 @@ export default async function () {
   });
 
   fails += await group("stopping", { ...base, viewport: { width: 390, height: 844 } }, async page => {
-    await goTab(page, "today"); await shot(page, "today-phone");
+    await goTab(page, "study"); await shot(page, "study-phone");
     await go(page); await page.waitForTimeout(300); await shot(page, "focus-phone");
     await back(page, 5.1); await page.waitForSelector('#focusJ5 [data-act="j5Stop"]'); await shot(page, "up-phone");
     await page.click('[data-act="focusExit"]'); await page.waitForTimeout(1100);
