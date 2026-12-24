@@ -15,9 +15,9 @@ function impFor(lk){if(!lk)return [];const a=[];for(const id of buddyIds()){cons
 const impUsed=(id,l)=>l?((CHAT[me]||{m:[]}).m.filter(x=>x.u&&!x.s&&+x.t>l.at).length):0;
 function impPop(){
   const old=document.getElementById("impPop"),lk=myLock(),seen=new Set(impSeen()),x=impFor(lk).filter(m=>!seen.has(m.id)).pop();
-  if(!x||!focusOn){if(old)old.remove();return}
+  if(!x||!(focusOn||deskOn)){if(old)old.remove();return}
   if(old&&old.dataset.id===x.id)return;if(old)old.remove();
-  const f=document.getElementById("focus");if(!f)return;const el=document.createElement("div");el.className="imppop";el.id="impPop";el.dataset.id=x.id;el.setAttribute("role","alert");
+  const f=document.querySelector("#focus,#desk");if(!f)return;const el=document.createElement("div");el.className="imppop";el.id="impPop";el.dataset.id=x.id;el.setAttribute("role","alert");
   el.innerHTML=`<div class="imph">❗ Important from ${esc(firstName(x.from))}<small>${chatTime(x.t)}</small></div><div class="impx">${chatText(msgTxt(x))}</div><div class="row"><span class="grow mute" style="font-size:12.5px">The rest of chat stays locked</span><button class="go" data-act="impOk" data-id="${esc(x.id)}">Got it</button></div>`;
   f.appendChild(el);ping("imp");try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}
 const MG_MAX=120*6e4,MG_CAP_TXT="or till this focus block runs out (2 hours at most)";

@@ -1,0 +1,50 @@
+/* Desk mode: a propped-up phone as a clock (js/desk). Dark on purpose, whatever the theme, since it stays on for hours. */
+#desk{position:fixed;inset:0;z-index:52;color:#f4f5f7;overflow:hidden;background:radial-gradient(circle at 28% 50%,color-mix(in srgb,var(--dkface) 42%,#000),#000 78%);
+  padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));animation:fin .5s ease}
+body.desk{overflow:hidden}body.desk #fx{display:none}body.desk #toast,body.desk .burst{z-index:70}
+/* messages sit over the clock, never over the timer buttons */
+body.desk #toast{left:22vw;max-width:40vw}
+.dkwrap{height:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(20px,4vw,80px);max-width:1500px;margin:auto;transition:transform 3s ease}
+/* the clock */
+.dkdial{position:relative;aspect-ratio:1;width:min(100dvh - 40px,41vw)}
+.dkdial>*{position:absolute;inset:0;width:100%;height:100%}
+.dkring{transform:rotate(-90deg)}.dkring circle{fill:none;stroke:rgba(255,255,255,.07);stroke-width:9}
+.dkring .f{stroke:var(--dkacc);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 1s linear,opacity .6s}
+.dkh{will-change:transform;pointer-events:none}
+/* the words */
+.dkinfo{container-type:inline-size;min-width:0;display:grid;gap:4px}
+.dktime{font-size:min(30cqw,27dvh);line-height:.95;font-weight:400;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dktime i{font-style:normal;font-size:.2em;letter-spacing:0;margin-left:.35em;color:rgba(255,255,255,.6);font-weight:600}
+.dkdate{color:rgba(255,255,255,.66);font-size:clamp(14px,1.9vw,24px)}
+.dknext,.dktimer{border-top:1px solid rgba(255,255,255,.13);padding-top:clamp(8px,1.8dvh,20px);margin-top:clamp(6px,1.6dvh,18px)}
+.dkinfo small{display:block;font-size:clamp(12px,1.2vw,16px);color:rgba(255,255,255,.6)}
+.dkrow{display:flex;align-items:center;gap:10px}.dkt{font-size:clamp(17px,2.2vw,30px);font-weight:600;line-height:1.25;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.dkm{font-size:clamp(13px,1.4vw,18px);color:rgba(255,255,255,.66)}.dkm .late{color:var(--late)}.dkm .soon{color:var(--warn)}
+.dktimer{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}.dktimer .grow{flex:1 0 auto}.dktimer b{font-size:clamp(22px,3vw,42px);font-weight:600;line-height:1.1}.dktimer.off b{opacity:.5}
+.dkb{display:flex;gap:8px}
+/* the buttons */
+#desk button{font-family:inherit;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.24);border-radius:99px;min-height:44px;padding:0 16px;font-size:15px;font-weight:600;box-shadow:none}
+@container (max-width:240px){#desk .dkb button{padding:0 12px;font-size:14px}}
+#desk .dkb .go,#desk .imppop .go{background:var(--dkacc);color:var(--on);border-color:transparent}
+#desk .dkck{position:relative;width:30px;min-height:30px;padding:0;border:2px solid rgba(255,255,255,.55);flex:none}#desk .dkck::after{content:"";position:absolute;inset:-9px}
+#desk .dkglass{border:0;border-radius:18px;padding:4px;display:grid;justify-items:center;gap:6px;font-weight:400;color:rgba(255,255,255,.7)}
+.dkglass svg{height:min(46dvh,340px);width:auto;display:block}.dkglass b{color:#fff;font-size:1.25em}
+.dkgw{transition:transform 1.4s cubic-bezier(.3,.9,.3,1)}
+.dktop{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));display:flex;align-items:center;gap:2px}
+#desk .dktop button{border:0;width:44px;padding:0;display:grid;place-items:center;color:rgba(255,255,255,.6)}.dktop svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.dkmsg{font-size:14px;margin-right:6px}
+.dkhint{position:absolute;left:14px;top:12px;margin:0;max-width:min(38vw,340px);padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.82);font-size:13px;line-height:1.35;pointer-events:none}.dkhint:empty{display:none}
+/* late at night it dims until you touch it */
+.dkdim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s}#desk.night .dkdim{opacity:.58}
+.fdesk{display:flex}.fdesk svg{width:22px;height:22px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+/* a running timer needs the room in a phone's header; its Focus screen has the button then */
+@media(max-width:480px){.top:has(.pill) #deskBtn{display:none}}
+.deskrow svg{width:30px;height:30px;flex:none;fill:none;stroke:var(--red);stroke-width:1.7;stroke-linecap:round}
+@media(orientation:portrait){
+  body.desk #toast{left:50%;bottom:auto;top:62px;max-width:80vw}.dkhint{max-width:calc(100% - 130px)}
+  #desk{background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--dkface) 42%,#000),#000 72%)}
+  .dkwrap{grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:clamp(14px,3dvh,40px) 16px}
+  .dkdial{grid-column:1/-1;justify-self:center;width:min(100%,43dvh)}
+  .dktime{font-size:min(30cqw,11dvh)}.dkt{font-size:clamp(17px,4.6vw,30px)}.dktimer b{font-size:clamp(24px,7vw,44px)}
+  .dkglass svg{height:min(24dvh,300px)}}
+@media(prefers-reduced-motion:reduce){#desk,.dkwrap,.dkgw,.dkring .f{animation:none;transition:none}}
