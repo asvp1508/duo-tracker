@@ -8,7 +8,7 @@ const PH_SECTIONS={
   study:[["Study"],["Bookshelf",/shelfcard/],["History",/by subject|Recent sessions|rpcard/]],
   calendar:[["Calendar"],["Upcoming",/All upcoming|cdcard/],["Test prep",/Test prep|plancard/],["Sync",/Canvas|Google Calendar|rpcard/]],
   food:[["Log"],["Week",/Last 7 days|rpcard/],["Reminders",/Check-ins/]],
-  gym:[["Log"],["Progress",/This week|Strength progress|rpcard/]],
+  gym:[["Log"],["Recovery",/rccard/],["Progress",/This week|Strength progress|rpcard/]],
   sleep:[["Log"],["This week",/This week|Sleep debt/],["All nights",/Recent nights|rpcard/]],
   duo:[["Us"],["Scores",/Head to head|Study this week|betcard|betdone/],["Send",/dqcard|care-send|a nudge/],["Their day",/'s day/],["Together",/bucket list|capsule|cap-|free today|Time to talk/]],
   dharma:[["Today"],["The trait",/kqtr|kqboss/],["18 traits",/kqpathc|kqpil/],["Week",/kqdeb|kqmine|kqduo|rpcard/]],

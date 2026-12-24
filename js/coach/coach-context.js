@@ -15,7 +15,7 @@ function coContext(){
       perDayLast7:winDays(w7).map(d=>[d,Math.round(coMin(S,{a:d,b:d}))])},
     sleep:{goalH:S.sleepGoal||8,last14:S.sleep.filter(e=>inWin(e.date,win(S,14))).sort((a,b)=>a.date<b.date?-1:1).map(e=>({morningOf:e.date,bed:e.bed,wake:e.wake,h:+sleepHrs(e).toFixed(1),quality1to5:e.q}))},
     food:{goal:S.foodGoal,last7:winDays(w7).map(d=>{const F=S.food.filter(f=>f.date===d);return {d,kcal:Math.round(F.reduce((a,f)=>a+(+f.kcal||0),0)),protein:Math.round(F.reduce((a,f)=>a+(+f.p||0),0)),water:(S.water||{})[d]||0}}),todayItems:S.food.filter(f=>f.date===t).map(f=>f.name+" "+f.kcal+"kcal"),waterGoalCups:S.waterGoal||8},
-    gym:{unit:S.unit,setsLast21:S.sets.filter(x=>inWin(x.date,win(S,21))).slice(-40).map(x=>[x.date,x.ex,x.w,x.r,x.part||""].join(" | ")),otherWorkoutsLast21:movesOf(S).filter(m=>inWin(m.date,win(S,21))).map(m=>[m.date,m.kind,m.type,m.min+"min",m.dist?m.dist+"mi":""].join(" "))},
+    gym:{unit:S.unit,muscleRecovery:rcCoach(),setsLast21:S.sets.filter(x=>inWin(x.date,win(S,21))).slice(-40).map(x=>[x.date,x.ex,x.w,x.r,x.part||""].join(" | ")),otherWorkoutsLast21:movesOf(S).filter(m=>inWin(m.date,win(S,21))).map(m=>[m.date,m.kind,m.type,m.min+"min",m.dist?m.dist+"mi":""].join(" "))},
     skills:S.skills.map(k=>({id:k.id,name:k.name,streak:streak(k),doneToday:!!k.days[t]})),
     goals:S.goals.map(g=>({id:g.id,title:g.title,cur:g.cur,target:g.target,unit:g.unit,due:g.due||undefined})),
     flashcardsDue:cardsDue().length};
