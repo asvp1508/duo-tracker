@@ -18,7 +18,7 @@ export default async function () {
     check(same, "Asking never changes your data");
   });
   fails += await group("ask on screen", { now, viewport: { width: 390, height: 844 }, mine, theirs: {} }, async page => {
-    await goTab(page, "today"); check(await page.isVisible(".askrow .askopen"), "Today has the Ask Duo row"); await shot(page, "ask-today-phone");
+    await goTab(page, "today"); await page.click(".phtabs button:has-text(\"More\")"); check(await page.isVisible(".askrow .askopen"), "Today has the Ask Duo row, under More on a phone"); await shot(page, "ask-today-phone");
     await page.click(".askrow [data-ask]"); check(await page.isVisible("#askOut .askbig"), "Tapping an example answers it");
     await page.fill("#srchIn", "how much did I study in the last 14 days?"); await page.waitForFunction(() => /last 14 days/.test(document.querySelector("#askOut").textContent));
     check(await page.locator(".askbars i").count() === 14, "A stretch of days gets a bar each"); await shot(page, "ask-phone");
