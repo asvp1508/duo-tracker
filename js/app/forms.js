@@ -9,7 +9,7 @@ const FORMS={
     if(a.length<4){rlErr="Use at least 4 characters.";return render()}if(a!==b){rlErr="The new ones don't match.";return render()}
     await rlSave(a);rlTries=0;rlErr="";ui.rlChg=false;render();toast("Passcode changed")},
   care:f=>{const b=f.to,t=String(f.text||"").trim().slice(0,600),g=!!f.gentle;if(!buddies[b]||(!t&&!g))return toast("Write something first");
-    change(()=>{S.care=[...(S.care||[]).filter(c=>Date.now()-c.at<2*864e5),{id:uid(),to:b,text:t,gentle:g,at:Date.now()}].slice(-10)},"Left for "+firstName(b)+". It's on their Today now")},
+    change(()=>{careAdd(b,t,g)},"Left for "+firstName(b)+". It's on their Today now")},
   chat:f=>{if(ui.chatEdit){if(chatEditSave(f.x||"")){const el=document.getElementById("chatIn");if(el){el.value="";chatGrow(el)}const r=document.getElementById("chatRe");if(r)r.innerHTML=""}return}let u=!!f.u;if(ui.pic&&ui.pic.busy)return toast("One sec, still getting the photo ready");const pic=ui.pic&&ui.pic.d?ui.pic:null;if(u){const bl=buddyIds().map(id=>[id,mgLock(buddies[id],id)]).filter(x=>x[1]);if(bl.length&&bl.every(([id,l])=>impUsed(id,l)>=IMP_MAX)){toast("You've used all "+IMP_MAX+" Important tags for this study session. Sent as a normal message.");u=false}}
     if(chatSend(f.x||"",{u,r:ui.reply,pic})){ui.pic=null;const ci=document.getElementById("chatImp");if(ci)ci.checked=false;if(u&&tab==="chat")setTimeout(render,0);typingSend(false);ui.chatDraft="";ui.reply=null;chatRePaint();const el=document.getElementById("chatIn");if(el){el.value="";chatGrow(el);el.focus()}}},
   editSubj:f=>{ui.editSubj="";change(()=>{const x=find("subjects",f.id);if(x){x.name=f.label.trim().slice(0,60)||x.name;x.color=f.color}},"Subject updated")},
