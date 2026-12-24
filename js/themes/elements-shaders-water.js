@@ -20,7 +20,7 @@ glacier:{bg:"radial-gradient(ellipse 16% 18% at 52% 48%,#f2fdff,#9fe6ff88 50%,tr
 /* Walking through a cave of blue ice. The walls are scooped into smooth hollows, and light soaks through where the ice is thin. */
 vec2 C(float z){return vec2(.55*sin(z*.21)+.25*sin(z*.47),.22*sin(z*.31+1.));}
 float sc(vec3 x){return abs(n3(x*vec3(1.15,1.35,.8))*2.-1.)*.62+abs(n3(x*vec3(2.5,2.9,1.7)+7.)*2.-1.)*.27;}
-float M(vec3 x){vec2 a=x.xy-C(x.z);return 1.62-length(a*vec2(.92,1.12))-.62*(1.-sc(x))+.12;}
+float M(vec3 x){vec2 a=x.xy-C(x.z);float b=1.62-length(a*vec2(.92,1.12));return b>.85?b-.3:b-.62*(1.-sc(x))+.12;}
 vec3 ice(vec3 x,vec3 n,vec3 d,float far){float t=sc(x),v=f3(x*vec3(2.6,2.6,1.1)+3.),thin=smoothstep(.35,.9,n3(x*.55+20.)),ln=pow(1.-abs(n3(x*vec3(3.,7.,1.2)+v*2.)*2.-1.),9.);float ex=exp(-(far-0.)*.17),fw=max(dot(n,normalize(vec3(.1,.35,1.))),0.);
 vec3 c=mix(vec3(.004,.045,.15),vec3(.05,.42,.68),t*.75+.25*v)*(.35+1.3*ex)+vec3(.35,.85,1.)*pow(t,2.2)*(thin*.55*(.4+.6*max(-n.y,0.))+ex*.6)+vec3(.55,.9,1.)*ln*.13*(.4+ex);
 c+=vec3(.6,.93,1.)*fw*ex*1.05;vec3 r=reflect(d,n);float g=max(dot(r,normalize(vec3(.05,.12,1.))),0.);return c+vec3(.9,.98,1.)*(pow(g,40.)*1.1+pow(g,6.)*.22)*(.3+ex)+vec3(.3,.75,1.)*pow(1.-max(dot(n,-d),0.),4.)*.3;}

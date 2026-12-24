@@ -5,8 +5,8 @@ himalaya:{bg:"linear-gradient(155deg,transparent 52%,#ffb48a 52.5%,#8a5a78 60%,t
 float H(vec2 x,float o){float z=x.y;x=x*.235+vec2(4.3,1.7);x+=.34*vec2(vn(x*1.9+5.),vn(x*1.9+11.));float s=0.,a=.62,w=1.;for(int i=0;i<8;i++){if(float(i)>o)break;float n=1.-abs(vn(x)*2.-1.);n*=n;s+=a*n*w;w=clamp(n*1.25,0.,1.);x=mat2(1.6,1.2,-1.2,1.6)*x+2.7;a*=.47;}return s*(1.2+2.3*smoothstep(3.,14.,z));}
 vec3 sky(vec3 d,vec3 L){float s=max(dot(d,L),0.);vec3 c=mix(vec3(1.,.6,.42),vec3(.62,.36,.56),smoothstep(0.,.16,d.y));c=mix(c,vec3(.13,.17,.42),smoothstep(.1,.36,d.y));c=mix(c,vec3(.022,.035,.12),smoothstep(.3,.8,d.y));
 float v=fbm(d.xz/(d.y+.15)*vec2(.7,2.6)+vec2(T*.008,0.));return c*.85+vec3(1.,.55,.3)*pow(s,6.)*.35+vec3(1.,.6,.5)*smoothstep(.52,.85,v)*smoothstep(.06,.2,d.y)*smoothstep(.6,.25,d.y)*.35;}
-vec3 scene(vec2 p,vec2 q){vec3 L=normalize(vec3(-.85,.3,.12)),d=normalize(vec3(p.x,p.y-.1*E.y,1.35)),ro=vec3(T*.03,2.35,0.);vec3 c=sky(d,L)+stars(d.xy/d.z)*smoothstep(.22,.5,d.y);float s=1.2,h=0.,hit=0.;
-for(int i=0;i<104;i++){vec3 x=ro+d*s;h=x.y-H(x.xz,4.);if(h<.0025*s){hit=1.;break;}if(s>27.||x.y>4.4&&d.y>0.)break;s+=h*.29+.0025*s;}
+vec3 scene(vec2 p,vec2 q){vec3 L=normalize(vec3(-.85,.3,.12)),d=normalize(vec3(p.x,p.y-.1*E.y,1.35)),ro=vec3(T*.03,2.35,0.);vec3 c=sky(d,L)+stars(d.xy/d.z)*smoothstep(.22,.5,d.y);if(d.y>.3)return tone(c*.9);float s=1.2,h=0.,hit=0.;
+for(int i=0;i<104;i++){vec3 x=ro+d*s;h=x.y-H(x.xz,3.);if(h<.0025*s){hit=1.;break;}if(s>27.||x.y>4.4&&d.y>0.)break;s+=h*.29+.0025*s;}
 if(hit>.5){vec3 x=ro+d*s;for(int i=0;i<4;i++){s+=(x.y-H(x.xz,5.))*.6;x=ro+d*s;}float e=.003*s+.004,h0=H(x.xz,7.);vec2 g=vec2(H(x.xz+vec2(e,0.),7.)-h0,H(x.xz+vec2(0.,e),7.)-h0)/e;vec3 n=normalize(vec3(-g.x,1.,-g.y));
 float st=n.y+.22*(fbm(x.xz*5.)-.5),sn=smoothstep(.42,.62,st)*smoothstep(.5,1.3,h0),df=max(dot(n,L),0.),am=.5+.5*n.y;
 /* a cheap shadow: is there higher ground a little way toward the sun? */

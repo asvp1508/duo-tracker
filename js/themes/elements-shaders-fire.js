@@ -15,12 +15,13 @@ for(int i=0;i<3;i++){float k=float(i);vec2 g=p*(5.+k*4.)+vec2(sin(T*.4+p.y*4.+k)
 gilded:{bg:"radial-gradient(circle at 50% 46%,#fff0c0,#e0a03c88 9%,transparent 34%),repeating-linear-gradient(90deg,#8f5f1666 0 12px,transparent 12px 90px),linear-gradient(#1c1005,#0a0602)",f:`
 /* A pillared hall of polished gold, walked down very slowly. The floor is a mirror: a ray that meets it bounces once and carries on. */
 float bay(float z){return mod(z,2.4)-1.2;}
-float M(vec3 p){float ax=abs(p.x),y=p.y,z=bay(p.z),zm=bay(p.z+1.2);vec2 c=vec2(ax-1.25,z);float r=length(c),a=atan(c.y,c.x),sh=smoothstep(-.62,-.5,y)*smoothstep(.42,.3,y);
+float M(vec3 p){float ax=abs(p.x),y=p.y,z=bay(p.z),zm=bay(p.z+1.2);vec2 c=vec2(ax-1.25,z);float r=length(c),d=r-.34;/* the carving is worked out only close to it */
+if(d<.08){float a=atan(c.y,c.x),sh=smoothstep(-.62,-.5,y)*smoothstep(.42,.3,y);
 float pr=.115+.012*sh*cos(a*14.)+.085*smoothstep(-.72,-.9,y)+.05*exp(-pow((y+.62)*13.,2.))+.03*exp(-pow((y+.47)*26.,2.))+.035*exp(-pow((y-.33)*24.,2.))+.13*smoothstep(.36,.62,y)*(1.+.12*cos(a*8.))+.02*exp(-pow((y+.05)*30.,2.));
-float d=max(r-pr,y-.66)*.62;d=min(d,max(max(abs(c.x),abs(c.y))-.24,abs(y-.68)-.045));d=min(d,max(max(abs(c.x),abs(c.y))-.235,y+.9));
-vec2 o=vec2(abs(zm)+.32,y-.72);float an=atan(o.y,o.x),op=length(o)-1.27+.055*abs(sin(an*9.));float rim=.022*smoothstep(.13,.09,abs(op-.1))+.03*smoothstep(.06,.03,op);d=min(d,max(max(max(abs(ax-1.25)-.1-rim,-op),.7-y),y-2.04)*.8);
-float rb=.07*smoothstep(.17,.12,abs(z))+.03*smoothstep(.06,.03,abs(zm)),th=atan(p.x,y-2.),co=.03*smoothstep(.1,.35,abs(sin(th*8.)))*smoothstep(.1,.3,abs(sin(p.z*7.854)));co*=smoothstep(2.15,2.35,y);d=min(d,max(1.2-rb+co-length(vec2(p.x,y-2.)),1.95-y)*.85);
-if(ax>1.25){d=min(d,2.08-y);vec2 w=vec2(zm,y-.35);float lw=length(w),wa=atan(w.y,w.x);float rl=.03*smoothstep(.62,.58,lw)*(.5+.5*cos(lw*42.))*(.6+.4*cos(wa*12.))+.035*smoothstep(.05,.02,abs(lw-.68));d=min(d,(2.55-ax-rl)*.8);}return d;}
+d=max(r-pr,y-.66)*.62;d=min(d,max(max(abs(c.x),abs(c.y))-.24,abs(y-.68)-.045));d=min(d,max(max(abs(c.x),abs(c.y))-.235,y+.9));}
+if(y>.4){vec2 o=vec2(abs(zm)+.32,y-.72);float an=atan(o.y,o.x),op=length(o)-1.27+.055*abs(sin(an*9.));float rim=.022*smoothstep(.13,.09,abs(op-.1))+.03*smoothstep(.06,.03,op);d=min(d,max(max(max(abs(ax-1.25)-.1-rim,-op),.7-y),y-2.04)*.8);}else d=min(d,.72-y);
+if(y>1.6){float rb=.07*smoothstep(.17,.12,abs(z))+.03*smoothstep(.06,.03,abs(zm)),th=atan(p.x,y-2.),co=.03*smoothstep(.1,.35,abs(sin(th*8.)))*smoothstep(.1,.3,abs(sin(p.z*7.854)));co*=smoothstep(2.15,2.35,y);d=min(d,max(1.2-rb+co-length(vec2(p.x,y-2.)),1.95-y)*.85);}else d=min(d,2.-y);
+if(ax>1.25)d=min(d,2.08-y);if(ax<2.3)d=min(d,2.48-ax);else{vec2 w=vec2(zm,y-.35);float lw=length(w),wa=atan(w.y,w.x);float rl=.03*smoothstep(.62,.58,lw)*(.5+.5*cos(lw*42.))*(.6+.4*cos(wa*12.))+.035*smoothstep(.05,.02,abs(lw-.68));d=min(d,(2.55-ax-rl)*.8);}return d;}
 vec3 lp(float i){return vec3(0.,1.12,i*2.4+1.2);}
 vec3 scene(vec2 p,vec2 q){float z=T*.05,wt=0.,s=.05,hit=0.,F=1.;vec3 ro=vec3(.16*sin(T*.05),-.12+.05*sin(T*.07),z),d=normalize(vec3(p.x+.05*sin(T*.041),p.y+.1,.95)),o=ro,gl=vec3(0.),d0=d;
 for(int i=0;i<92;i++){vec3 x=o+d*s;float m=M(x);if(wt<.5&&d.y<0.){float f=(-1.-x.y)/d.y;if(f<m){vec3 y=x+d*max(f,0.);vec2 g=abs(fract(y.xz*vec2(1.25,.8333)+vec2(.5,0.))-.5);float jo=smoothstep(.008,.0,min(g.x*.8,g.y*1.2));F=(.3+.6*pow(1.+d.y,3.))*(1.-.6*jo);o=y;d=normalize(vec3(d.x,-d.y,d.z)+vec3(vn(y.xz*9.)-.5,0.,vn(y.zx*9.)-.5)*.012);s=.01;wt=1.;continue;}}

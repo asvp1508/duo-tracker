@@ -22,12 +22,13 @@ vec3 at(float k){float i=floor(T/3.4+k*.37);return vec3((h21(vec2(i,k+3.))-.5)*6
 float el(vec3 x,vec3 c,vec3 r){return (length((x-c)/r)-1.)*min(r.x,min(r.y,r.z));}
 float sm(float a,float b){float h=max(.5-abs(a-b),0.)*2.;return min(a,b)-h*h*.125;}
 float D(vec3 x,float o){float d=el(x,vec3(0.,1.85,9.6),vec3(9.,.75,2.4));d=sm(d,el(x,vec3(-.6,3.,9.4),vec3(2.1,1.9,1.8)));d=sm(d,el(x,vec3(1.7,2.5,8.9),vec3(1.3,1.2,1.2)));d=sm(d,el(x,vec3(-3.4,2.3,9.2),vec3(1.5,1.1,1.3)));d=sm(d,el(x,vec3(4.6,2.5,10.),vec3(1.7,1.35,1.4)));d=sm(d,el(x,vec3(.3,4.75,9.9),vec3(4.8,.5,2.4)));
+if(d>1.)return d-.72;/* far off: skip the billows */
 float low=smoothstep(1.15,1.9,x.y);vec3 y=x*vec3(1.,1.1,1.)+vec3(T*.012,-T*.02,0.);float n=abs(n3(y*1.05)*2.-1.)*.6+abs(n3(y*2.2+4.)*2.-1.)*.27;if(o>.5)n+=abs(n3(y*4.9+9.)*2.-1.)*.15+abs(n3(y*10.7+2.)*2.-1.)*.075+n3(y*21.)*.03;else n+=.11;return max(d-(n-.36)*(.2+.72*low),1.12+.16*n-x.y);}
 float bolt(vec2 p,float x0,float s){float y=p.y,w=(vn(vec2(y*7.,s))-.5)*.2+(vn(vec2(y*21.,s+3.))-.5)*.07+(vn(vec2(y*63.,s+7.))-.5)*.022;return abs(p.x-x0-w);}
 vec3 scene(vec2 p,vec2 q){float hy=p.y+E.y*.62;vec3 rd=normalize(vec3(p.x,hy,1.25));float F1=fl(1.),F2=fl(2.),F3=fl(5.);vec3 A=at(1.),B=at(2.);
 vec3 c=mix(vec3(.2,.14,.23),vec3(.018,.024,.06),smoothstep(-.02,.5,hy))+stars(p*1.2)*smoothstep(.4,.8,hy)*.7+vec3(.1,.12,.25)*(F1+F2)*exp(-hy*2.5)*.35;c+=vec3(.2,.22,.36)*smoothstep(.5,.85,fbm(vec2(p.x*1.3+T*.004,hy*4.)))*.22;
-if(hy>0.){float s=6./rd.z,al=1.;vec3 sum=vec3(0.),fA=vec3(.7,.75,1.),L=normalize(vec3(-.6,.62,-.5));for(int i=0;i<58;i++){vec3 x=rd*s;if(x.z>12.8||al<.03)break;float d=D(x,0.);if(d>.16){s+=d*.6;continue;}
-d=D(x,1.);float a=smoothstep(.1,-.3,d),st=.075+.05*(1.-al);if(a>.004){a=1.-exp(-a*st*34.);float sh=clamp((D(x+L*.3,1.)-d)*1.75+.42,0.,1.),h=smoothstep(1.,4.6,x.y);vec3 u=x-A,v=x-B;float ib=F1/(.3+dot(u,u)*.62)+F2/(.3+dot(v,v)*.62);
+if(hy>0.){float s=6./rd.z,al=1.;vec3 sum=vec3(0.),fA=vec3(.7,.75,1.),L=normalize(vec3(-.6,.62,-.5));for(int i=0;i<58;i++){vec3 x=rd*s;if(x.z>12.8||al<.03)break;float d=D(x,1.);if(d>.13){s+=d*.62;continue;}
+float a=smoothstep(.1,-.3,d),st=.085+.05*(1.-al);if(a>.004){a=1.-exp(-a*st*34.);float sh=clamp((D(x+L*.3,0.)-d)*1.75+.42,0.,1.),h=smoothstep(1.,4.6,x.y);vec3 u=x-A,v=x-B;float ib=F1/(.3+dot(u,u)*.62)+F2/(.3+dot(v,v)*.62);
 vec3 k=vec3(.42,.47,.74)*sh*sh*(.13+.95*h)+vec3(.022,.026,.065)+vec3(.36,.17,.2)*exp(-(x.y-1.)*1.7)*.42*(1.2-sh)+fA*ib*(.3+1.25*sh)*1.35;k=mix(k,c,smoothstep(8.5,13.5,x.z)*.55);sum+=k*a*al;al*=1.-a;}
 s+=st*(i<1?h21(gl_FragCoord.xy):1.);}c=c*al+sum;
 float base=.155,x0=(h21(vec2(floor(T/3.4+5.*.37),21.))-.5)*E.x*1.1,s0=floor(T/3.4+5.*.37);
