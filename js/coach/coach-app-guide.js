@@ -13,7 +13,7 @@ SCHOOL
 - College: senior applications view (schools, checklist across schools, essays, recs, financial aid dates, What's due next) or planning view for grades 9–11 (course plan, year by year).
 - Time: what you're doing right now (category timer), where your tracked time went, manual time.
 BODY
-- Food: add food (kcal, protein, carbs, fat), quick-add, meal combos, repeat yesterday, water, targets, Last 7 days, check-in reminders.
+- Food: add food (typed or by screenshot), quick-add, meal combos, repeat yesterday, water, targets, Last 7 days, check-in reminders.
 - Gym: log sets (exercise, weight, reps, body part) and workouts (cardio, yoga, meditation, stretch, sports), This week, Strength progress.
 - Sleep: log a night (bed, wake, quality 1–5, morning-of date; can log for your duo), sleep dial, Recent nights, goal, debt, consistency.
 TOGETHER
