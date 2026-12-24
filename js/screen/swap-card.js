@@ -14,7 +14,7 @@ function scWeek(s,sel){const D=scDays(),mx=Math.max(s.limit*1.5,...D.map(d=>s.lo
   return `<div class="scweek" style="--lim:${s.limit/mx}">${D.map(d=>{const e=s.log[d],over=e&&e.m>e.l,t=niceDate(d)+": "+(e?scDur(e.m)+(over?", over":", under"):"not logged");
     return `<button type="button" data-act="scDay" data-id="${d}" class="${d===sel?"on":""}" aria-pressed="${d===sel}" aria-label="${esc(t)}" title="${esc(t)}"><span class="scbar">${e?`<i class="${over?"over":""}" style="height:${Math.max(3,e.m/mx*100)}%"></i>`:""}</span><span>${parseD(d).toLocaleDateString(undefined,{weekday:"short"})}</span><small>${e?scDur(e.m):"–"}</small></button>`}).join("")}</div>`}
 function scShot(d){const x=SC_&&SC_.d===d?SC_:null,no=`<button type="button" data-act="scCancel">Cancel</button>`,pick=(t,c)=>`<button type="button" class="${c||""}" data-act="scPick">${t}</button>`;
-  if(!x)return pick("📷 Fill in from a screenshot","scpick");
+  if(!x)return pick("📷 Fill in from a screenshot","scpick")+`<p class="mute">Works with iPhone Screen Time and Android Digital Wellbeing. The picture goes to Google's AI to be read with your Coach key. Duo doesn't save it.</p>`;
   if(x.st==="busy")return `<div class="row" role="status"><b class="grow">Reading your picture…</b>${no}</div>`;
   if(x.st==="nokey")return `<p>Reading pictures uses the same free Google key as your Coach. Connect it once in the Coach tab, or just type the time.</p><div class="row"><button type="button" data-tab="coach">Open Coach</button>${no}</div>`;
   if(x.st==="err")return `<p role="alert">${esc(x.err)}</p><div class="row">${x.pics?`<button type="button" data-act="scRetry">Try again</button>`:""}${pick("Pick another")}${no}</div>`;

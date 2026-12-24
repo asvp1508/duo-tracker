@@ -15,6 +15,7 @@ export default async function () {
   for (const [name, viewport] of sizes)
     fails += await group("swap screenshot " + name, { now: at(24, 13), mine, theirs: {}, viewport }, async p => {
       await goTab(p, "goals");
+      check(/iPhone Screen Time and Android[^.]*\. The picture goes to Google/.test(await p.textContent(".sclog")), "Says which phones work and that Google reads the picture");
       const fake = await fakeGemini(p, () => D(24)); fake.reply = () => JSON.stringify(page2);
       await click(p, `[data-act="scDay"][data-id="${D(21)}"]`); await pick(p); await p.waitForSelector('.sclog [data-tab="coach"]', { timeout: 9000 });
       check(fake.bodies.length === 0, "Without a key nothing is sent");

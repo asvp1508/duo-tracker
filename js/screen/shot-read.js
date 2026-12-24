@@ -1,7 +1,7 @@
 /* ---------- screen time swap: reading a screenshot (Dec 24) ----------
    A Digital Wellbeing (Android) or Screen Time (iPhone) screenshot goes to Gemini with your own Coach key and comes back as a
    list of apps with minutes. You tick which apps count as scrolling; those ticks are remembered on this device only (.scApps),
-   so app names never sync to your duo. The picture is never saved.
+   so app names never sync to your duo. The picture does go to Google; Duo itself never saves it.
    SC_ = null | {st:"busy"|"ok"|"err"|"nokey", d: day it's for, apps:[{n,m,on}], total, range, err, pics} */
 let SC_=null;
 const SC_SYS=`You read screenshots of a phone's screen time page (Android Digital Wellbeing, iPhone Screen Time, or an app's own time page).
