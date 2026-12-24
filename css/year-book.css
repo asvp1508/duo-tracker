@@ -1,0 +1,45 @@
+/* The year in one line: the book itself. Sizes inside the cover are in em, so the same cover works small on a card and
+   full size in the open book (1em = one 42nd of the cover's width). */
+.yb-cover{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;height:100%;border-radius:1px 5px 5px 1px;background:linear-gradient(90deg,rgba(0,0,0,.42) 0,rgba(255,255,255,.1) 2.4%,rgba(0,0,0,.3) 5%,transparent 8.5%),linear-gradient(125deg,rgba(255,255,255,.13),transparent 42%,rgba(0,0,0,.28)),var(--yb-linen),#1b2c50;box-shadow:inset -1px -1px 1px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.13)}
+.yb-frame{position:absolute;inset:2.6em 2.6em 2.6em 5em;border:.16em solid #c9a35a;outline:.08em solid #c9a35a;outline-offset:-.8em;opacity:.85}
+.yb-foil{color:#d9b56a;background:linear-gradient(115deg,#a87c35 5%,#f3dda0 32%,#c3994d 50%,#f7e7b6 68%,#a37731 95%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-family:"EB Garamond",Georgia,serif;margin-left:2.4em;line-height:1;font-weight:400}
+.yb-year{font-size:11em;margin:1.7em 0 0 .22em;font-variant-numeric:lining-nums;letter-spacing:.01em}
+.yb-name{font-size:2.7em;font-style:italic;margin:.55em 0 0 .9em}
+
+#yearbook{position:fixed;inset:0;z-index:62;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;background:radial-gradient(90% 80% at 50% 32%,#4a3627,#241811 58%,#120b07);color:#f1e6d2;animation:gxIn .4s ease both}
+#yearbook.one{padding-top:calc(58px + env(safe-area-inset-top))}
+.yb-stage{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.yb-book{position:absolute;left:50%;top:50%;width:calc(var(--w)*2);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)*-1);transform:scale(var(--s));perspective:3600px;transition:transform 1s cubic-bezier(.45,.05,.3,1);cursor:pointer}
+.yb-book.shut{transform:scale(var(--s)) translateX(-25%)}
+.one .yb-book,.one .yb-book.shut{width:var(--w);margin-left:calc(var(--w)/-2);transform:scale(var(--s));transition:none}
+.yb-book .yb-cover{font-size:10px}
+.yb-half,.yb-leaf{position:absolute;top:0;width:var(--w);height:100%}
+.yb-half.r,.yb-leaf{right:0}.yb-half.l{left:0}
+/* the cover boards and the stack of pages showing past the edge */
+.yb-half::before{content:"";position:absolute;inset:-7px -13px -7px 0;border-radius:0 6px 6px 0;background:var(--yb-linen),#1b2c50;box-shadow:0 26px 50px rgba(0,0,0,.5)}
+.yb-half::after{content:"";position:absolute;top:1px;bottom:1px;left:100%;width:var(--n);background:repeating-linear-gradient(90deg,#efe5cf 0 1px,#bfae8c 1px 2px)}
+.yb-half.l::before{inset:-7px 0 -7px -13px;border-radius:6px 0 0 6px}.yb-half.l::after{left:auto;right:100%}
+.yb-half:has(>.yb-cover)::before{inset:4px 3px 0 0;background:#0d1424}.yb-half:has(>.yb-cover)::after{display:none}
+.yb-half>*{position:relative}
+.yb-leaf{transform-style:preserve-3d;transform-origin:left center;z-index:3}
+.yb-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.yb-face.back{transform:rotateY(180deg)}
+
+.yb-pg{position:relative;width:100%;height:100%;padding:42px 40px;overflow:hidden;color:#2b2118;font:400 17px/1.34 "EB Garamond",Georgia,serif;background:linear-gradient(90deg,rgba(70,45,15,.3),rgba(70,45,15,.07) 5%,transparent 15%),var(--yb-paper),#f5ecd9}
+.yb-half.l .yb-pg,.yb-face.back .yb-pg{background:linear-gradient(270deg,rgba(70,45,15,.3),rgba(70,45,15,.07) 5%,transparent 15%),var(--yb-paper),#f5ecd9}
+.yb-pg.yb-lining{background:linear-gradient(90deg,rgba(0,0,0,.3),transparent 12%),var(--yb-paper),#9c7f55}
+.yb-measure{position:absolute;left:-9999px;top:0;height:auto;visibility:hidden}
+.yb-mo{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:20px}
+.yb-mo h3{font-size:34px;font-weight:400;line-height:1.1;margin:0}.yb-mo small,.yb-pg footer{font-size:14px;font-style:italic;color:#85735c}
+.yb-l{display:grid;grid-template-columns:44px minmax(0,1fr) 11px;gap:0 12px;margin:0;padding:0 0 13px}
+.yb-d{display:flex;flex-direction:column;align-items:flex-end;line-height:1}.yb-d b{font-weight:400;font-size:23px}.yb-d small{font-size:12px;font-style:italic;color:#85735c;margin-top:2px}
+.yb-t{overflow-wrap:anywhere;padding-top:2px}
+.yb-moon{width:11px;height:11px;margin-top:7px}.yb-moon circle{fill:#4a3c2c}.yb-moon path{fill:#fff8e6}
+.yb-pg footer{position:absolute;left:0;right:0;bottom:16px;text-align:center}
+.yb-title{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:40px}
+.yb-title h3{font-size:58px;font-weight:400;line-height:1;margin:0;font-variant-numeric:lining-nums}.yb-title p{font-size:22px;margin:14px 0 0}.yb-title small{font-size:15px;font-style:italic;color:#85735c;margin-top:26px;max-width:230px}
+
+.yb-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px 14px calc(16px + env(safe-area-inset-bottom))}
+.yb-bar button,.yb-bar select,.yb-bar .rpdl,.yb-x{background:rgba(20,12,7,.55);border:1px solid rgba(241,230,210,.24);color:#f1e6d2}
+.yb-bar>button{min-width:48px;font-size:20px}.yb-bar button:disabled{opacity:.35}.yb-bar select{width:auto;max-width:180px}.yb-bar option{color:#111;background:#fff}
+.yb-pdf{display:flex;align-items:center;gap:10px}.yb-pdf .rpok{margin:0}.yb-pdf .mute{color:#cbbb9f}
+.yb-x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;width:44px;padding:0;border-radius:50%}
