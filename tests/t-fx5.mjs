@@ -1,8 +1,8 @@
-/* Studio collection (three one-subject shader themes) and the four live Gold themes. Each compiles and draws, its tile gets a real
+/* Studio collection (three one-subject shader themes) and the two live Gold themes. Each compiles and draws, its tile gets a real
    frame as its picture, and the Surprise me "Studio" pool picks only from them. */
 import { openApp, goTab, check } from "./harness.mjs";
 const KEYS = "marble,relief,pond";
-const GOLD = ["liquid", "goldpool", "dial", "srigold"];
+const GOLD = ["liquid", "srigold"];
 export default async function run() {
   const { page, errors, done } = await openApp({ mine: { theme: "ocean" } });
   try {
