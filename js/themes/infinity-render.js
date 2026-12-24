@@ -24,7 +24,7 @@ function glStart(fx,L){const def=GLS[fx],cv=document.createElement("canvas");L.a
   cv.addEventListener("webglcontextlost",e=>{e.preventDefault();if(GLX.cv!==cv)return;cancelAnimationFrame(GLX.raf);GLX.raf=0;L.style.background=def.bg;cv.classList.remove("on");clearTimeout(GLX.retry);GLX.retry=setTimeout(again,3000)});
   cv.addEventListener("webglcontextrestored",()=>{clearTimeout(GLX.retry);again()});
   GLX.resize=()=>{if(GLX.cv!==cv||!G)return;size();if(!GLX.raf)glDraw(G,now())};
-  const frame=ts=>{GLX.raf=requestAnimationFrame(frame);if(document.hidden||document.querySelector("#focus,#trailer,#desk,#m3")){GLX.last=GLX.prev=0;return}
+  const frame=ts=>{GLX.raf=requestAnimationFrame(frame);if(document.hidden||document.querySelector("#focus,#trailer,#desk,#m3,#sand")){GLX.last=GLX.prev=0;return}
     const dt=glPace(ts,size);if(!dt)return;clock+=dt/1000;glTimed(G,now(),size)};
   /* the theme's gradient stays up until the picture is ready, then it fades in */
   glReady(M,g=>{if(GLX.cv!==cv)return;if(!g){glStop();L.style.background=def.bg;return}G=g;size();glDraw(G,now());cv.classList.add("on");if(!still)GLX.raf=requestAnimationFrame(frame)})}
