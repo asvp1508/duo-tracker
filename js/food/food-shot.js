@@ -3,7 +3,7 @@
    cancel. Nothing is logged until you tap Add; each food becomes a normal entry (cbLog in combos.js), so Undo works too. */
 const fpSum=L=>L.reduce((a,r)=>a+(+r.kcal||0),0);
 const fpAddTxt=(n,k)=>`Add ${n} food${n===1?"":"s"} · ${k} kcal`;
-function fpSection(){if(peek)return "";const x=ui.fp,btn=(t,c)=>`<button type="button" class="${c||""}" data-act="fpPick">${t}</button>`;
+function fpSection(){if(peek||ui.bc)return "";const x=ui.fp,btn=(t,c)=>`<button type="button" class="${c||""}" data-act="fpPick">${t}</button>`;
   if(!x)return `<div class="fpbox">${btn("📷 Fill in from a screenshot","fpgo")}<p class="mute">Screenshot Google's calorie answer and pick it here${matchMedia("(pointer:fine)").matches?", or paste it with Ctrl+V":""}. A photo of the food works too. Google's AI reads it with your Coach key.</p></div>`;
   const th=x.u?`<img src="${x.u}" alt="Your picture">`:"",no=`<button type="button" data-act="fpCancel">Cancel</button>`;
   if(x.st==="busy")return `<div class="fpbox"><div class="fphead" role="status">${th}<b class="grow">Reading your picture…</b>${no}</div></div>`;
