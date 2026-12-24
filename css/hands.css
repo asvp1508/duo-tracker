@@ -1,0 +1,14 @@
+/* Control Duo: hand gestures (Dec 24) */
+#hgUI{position:fixed;inset:0;z-index:9990;pointer-events:none}
+#hgUI canvas{position:absolute;inset:0;width:100%;height:100%}
+.hgbar{position:absolute;left:16px;bottom:16px;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:999px;background:#07131f;color:#dff6ff;border:1px solid #2b6f92;font-size:14px;pointer-events:auto}
+.hgbar i{width:8px;height:8px;border-radius:50%;background:#6fd6ff}
+.hgbar button{min-height:36px;padding:4px 14px;border-radius:999px;background:#12304a;color:#dff6ff;border:0}
+.hgfloat{position:fixed!important;z-index:9980;margin:0!important;overflow:hidden!important;pointer-events:none;box-shadow:0 0 0 2px #6fd6ff,0 24px 60px rgba(0,0,0,.5)!important;will-change:transform;animation:none!important;transition:none!important}
+.hgfloat.home{transition:transform .22s ease-out!important}
+.hggone{opacity:.25}
+.hgmoves{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:4px 0 14px}
+.hgmoves div{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-content:start}.hgmoves span{grid-row:1/3;font-size:24px}.hgmoves small{font-size:13px}
+.hgcard .row{gap:12px;align-items:center}.hgnote{font-size:13px;margin-bottom:0}
+@media(max-width:760px){.hgkey{display:none}.hgbar{bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.hgfloat.home{transition:none!important}}

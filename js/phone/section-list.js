@@ -15,4 +15,4 @@ const PH_SECTIONS={
   reflect:[["Write"],["Past",/Last two weeks|Past entries|rpcard/]],
   stats:[["Overview"],["Charts",/stcard|Where your tracked/],["Habits",/Skill streaks|Goals|Time-wasters|burncard|Burnout/]],
   college:[["Schools"],["Checklist",/Checklist|due next|aid dates/],["Essays",/Essays|Recommendation/]],
-  settings:[["Theme",/ Theme|Seasons/],["Look",/card wide Look|Home page|Display|Study focus/],["You"],["Alerts",/Sounds and alerts|Notifications|card Chat|Micro goals|card Calls/],["Data",/Backups|Moving to|New Google|Old accounts|Recently deleted|Storage|Export|Report a problem|rpcard/]]};
+  settings:[["Theme",/ Theme|Seasons/],["Look",/hgcard|card wide Look|Home page|Display|Study focus/],["You"],["Alerts",/Sounds and alerts|Notifications|card Chat|Micro goals|card Calls/],["Data",/Backups|Moving to|New Google|Old accounts|Recently deleted|Storage|Export|Report a problem|rpcard/]]};

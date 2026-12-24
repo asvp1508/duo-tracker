@@ -51,6 +51,7 @@ function galaxyOpen(){
       const n=names[gi];if(n){n.style.transform=`translate(${Math.round(c[0])}px,${Math.round(Math.min(H-(tall?160:120),my+12))}px) translateX(-50%)`;n.style.opacity=Math.min(1,intro)}});
     if(!reduce)raf=requestAnimationFrame(frame)}
   const kick=()=>{if(reduce){cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}};
+  el.hgSpin={turn:(dx,dy)=>{yaw+=dx*.006;pitch=Math.max(.15,Math.min(1.5,pitch+dy*.004));kick()},zoom:k=>{zoom=Math.max(.5,Math.min(3.2,zoom*k));kick()}}; /* hand control */
   cv.addEventListener("pointerdown",e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,moved:0,d:0}});
   cv.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;const pr=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
     if(ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(drag.d)zoom=Math.max(.5,Math.min(3.2,zoom*d/drag.d));drag.d=d;drag.moved=99;kick();return}
