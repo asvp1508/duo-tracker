@@ -323,6 +323,12 @@ const DUO_FILES=[
 "phone/steady-scroll",
 "app/drafts",
 "app/typing-guard",
+"desk/desk-dial",
+"desk/desk-glass",
+"desk/desk-info",
+"desk/desk-stay-on",
+"desk/desk-screen",
+"wiring/desk",
 "sync/sign-in"];
 (async()=>{
   let src;
