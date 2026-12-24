@@ -1,6 +1,6 @@
 /* ---------- wiring ---------- */
 /* Today: things to act on go above the hero, the rest below the main grid so the top stays short */
-const topToday=()=>canvasHealth()+briefCard()+wrapBanner()+betsToday()+tgCard()+frzCard();
+const topToday=()=>canvasHealth()+briefCard()+wrapBanner()+trBanner()+betsToday()+tgCard()+frzCard();
 let lowToday=()=>cdCard()+dqCard("today")+burnToday()+(lookQuest()?"":planCard("today"));
 {const _st=V.stats;V.stats=()=>{const h=_st();return peek?h:h+burnCard()}}
 {const _cal=V.calendar;V.calendar=()=>{const h=_cal();return peek?h:cdCard("calendar")+h}}

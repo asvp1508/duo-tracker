@@ -1,0 +1,21 @@
+/* Your monthly trailer: the full-screen player (js/trailer/). The film itself is drawn on the canvas. */
+.tr-on,.tr-on body{overflow:hidden}
+#trailer{position:fixed;inset:0;z-index:80;background:#000;color:#fff6e4;outline:0;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:max(8px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom))}
+.tr-stage{display:grid;place-items:center;min-height:0;overflow:hidden}
+.tr-stage canvas{display:block;cursor:pointer}
+.tr-x{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;z-index:2;width:44px;padding:0;border:0;border-radius:50%;background:rgba(20,13,6,.72);color:inherit}
+.tr-bar{width:min(760px,100%);margin:0 auto;padding:8px 14px 0}
+.tr-bar input[type=range]{display:block;width:100%;min-height:24px;height:24px;margin:0;padding:0;border:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+.tr-bar input::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,#f0c069 var(--p,0%),#3a2c1a var(--p,0%))}
+.tr-bar input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#ffe7b5}
+.tr-bar input::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,#f0c069 var(--p,0%),#3a2c1a var(--p,0%))}
+.tr-bar input::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#ffe7b5}
+.tr-bar input:disabled{pointer-events:none}
+.tr-ctl{display:flex;align-items:center;gap:8px}
+.tr-ctl button{border-color:#4a3820;background:#1b130a;color:inherit;white-space:nowrap}
+.tr-ctl button.go{border-color:transparent;background:#f0c069;color:#241503}
+.tr-ctl button:disabled{opacity:.45}
+.tr-ctl svg{width:22px;height:22px;display:block}
+.tr-msg{flex:1;min-width:0;font-size:14px;line-height:1.25;text-align:right;color:#e9d6b0}
+#trailer :focus-visible{outline:2px solid #ffe7b5;outline-offset:2px}
+@media (max-width:600px){.tr-ctl{flex-wrap:wrap}.tr-msg{order:-1;flex:0 0 100%;min-height:18px;text-align:center}.tr-ctl [data-tr=save]{margin-left:auto}}
