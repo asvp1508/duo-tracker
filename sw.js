@@ -2,7 +2,7 @@
 // - The page itself (index.html) and its code (js/, css/): network first, cached copy only when offline, so updates always show up right away.
 // - Pictures, icons and the Firebase scripts: served from the cache straight away and refreshed in the background.
 // - Nothing from Firestore, Google sign-in or any other site is cached.
-const C = "duo-v1";
+const C = "duo-v1", KEEP = [C, "duo-vision"]; // duo-vision: the camera tracking files js/vision/vision-files.js downloads
 // Push when the app is closed: Firebase Cloud Messaging shows the notification sent by push-sender.gs.
 try {
   importScripts("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js", "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js");
@@ -12,7 +12,7 @@ try {
 const STATIC = /\/(img|icons)\/|\/favicon\.ico$|\/manifest\.webmanifest$|^https:\/\/www\.gstatic\.com\/firebasejs\/|^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k !== C) await caches.delete(k);
+  for (const k of await caches.keys()) if (!KEEP.includes(k)) await caches.delete(k);
   await self.clients.claim();
 })()));
 self.addEventListener("fetch", e => {
