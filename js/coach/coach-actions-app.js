@@ -21,4 +21,4 @@ Object.assign(CO_DO,{
   open:(a,go)=>{const k=CO_TABN()[String(a.tab||"").trim().toLowerCase()];if(!k)return null;if(go)coPost.push(()=>{tab=k;history.replaceState(null,"","#"+k);render();scrollTo(0,0)});return "Open "+Object.fromEntries(TABS)[k]},
   chat:(a,go)=>{const t=String(a.text||"").trim().slice(0,1000),b=coWho(a.to);if(!t||!b||chatOff())return null;if(go&&!chatSend(t,a.important?{u:1}:undefined))throw 0;return (a.important?"❗ ":"")+"Text "+firstName(b)+": "+t},
   nudge:(a,go)=>{const t=String(a.text||"").trim().slice(0,80),b=coWho(a.to);if(!t||!b)return null;if(go){S.nudges=[...S.nudges,{to:b,text:t,at:Date.now()}].slice(-20);save()}return "Nudge "+firstName(b)+": "+t},
-  note:(a,go)=>{const t=String(a.text||"").trim().slice(0,400),b=coWho(a.to);if(!t||!b)return null;if(go){S.care=[...(S.care||[]).filter(c=>Date.now()-c.at<2*864e5),{id:uid(),to:b,text:t,gentle:!!a.gentle,at:Date.now()}].slice(-10);save()}return "Note on "+firstName(b)+"'s Today: "+t}});
+  note:(a,go)=>{const t=String(a.text||"").trim().slice(0,400),b=coWho(a.to);if(!t||!b)return null;if(go){careAdd(b,t,!!a.gentle);save()}return "Note on "+firstName(b)+"'s Today: "+t}});

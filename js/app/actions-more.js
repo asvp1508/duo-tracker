@@ -58,7 +58,7 @@ Object.assign(ACT,{
   seen:()=>change(()=>S.seenNudge=Date.now()),
   cuSleep:d=>{ui.sleepPre=d;peek=null;tab="sleep";history.replaceState(null,"","#sleep");render();scrollTo(0,0);const f=document.getElementById("sleepForm");if(f)f.querySelector("[name=bed]").focus()},
   cuWater:d=>{ui.foodDay=d;peek=null;tab="food";history.replaceState(null,"","#food");render();scrollTo(0,0)},
-  careHide:at=>{lsSet(".careHide",+at);render()},
+  careGone:id=>change(()=>{S.careGone=[...(S.careGone||[]).filter(x=>x!==id),id].slice(-200)},"Note removed"),
   careDel:id=>change(()=>{S.care=(S.care||[]).filter(c=>c.id!==id)},"Taken back"),
   careOff:b=>change(()=>{S.care=(S.care||[]).map(c=>c.to===b?{...c,gentle:false}:c)},"Gentle day off for "+firstName(b)),
   remHide:sig=>{lsSet(".remHide",{d:today(),sig});render()},
