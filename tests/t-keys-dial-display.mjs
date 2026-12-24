@@ -28,7 +28,7 @@ export default async function () {
     check(await page.evaluate(() => document.body.classList.contains("zoomed") && getComputedStyle(document.documentElement).getPropertyValue("--zoom").trim() === "1.2"), "Text size slider zooms the app");
     await page.click('[data-act="hcToggle"]'); check(await page.evaluate(() => document.body.classList.contains("hc")), "High contrast turns on");
     await page.click('[data-act="newsGo"]'); check(/What's new/.test(await page.textContent("#newsSheet")), "What's new opens from Settings");
-    await page.click('#newsSheet [data-tour]'); await page.waitForSelector("#tourov .tbox");
+    await page.click('#newsSheet [data-x]'); await page.click('[data-act="tourGo"]'); await page.waitForSelector("#tourov .tbox");
     await page.screenshot({ path: "/tmp/b6-tour.png" });
     for (let i = 0; i < 8 && await page.$("#tourov"); i++) await page.click('#tourov .go');
     check(!(await page.$("#tourov")), "The tour steps through to the end");
