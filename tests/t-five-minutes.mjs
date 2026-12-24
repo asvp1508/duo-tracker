@@ -16,8 +16,11 @@ export default async function () {
     check(/one bad sentence/.test(await txt(page, ".j5card")), "Picks the most pressing thing and a tiny step for it");
     await page.click('[data-act="j5Other"]');
     check(/Unit 4 test/.test(await txt(page, ".j5card")), "Something else moves to the next one");
-    await go(page); await page.waitForTimeout(1200); await shot(page, "focus");
-    check(/^4:5\d$/.test(await txt(page, "#focusTime")), "One tap starts a 5 minute countdown");
+    await go(page);
+    /* the clock redraws once a second, so wait for it to move instead of reading it at a fixed moment */
+    const ran = await page.waitForFunction(() => /^4:5\d$/.test(document.querySelector("#focusTime").textContent), null, { timeout: 5000 }).then(() => true, () => false);
+    await shot(page, "focus");
+    check(ran, "One tap starts a 5 minute countdown");
     const one = await txt(page, ".j5now"); await page.click('[data-act="j5Next"]');
     check(one !== await txt(page, ".j5now"), "Another step swaps the step");
     check(await page.evaluate(() => S.sess.ev === "e1" && S.timer.subjectId === "s1"), "The time counts for that test");
