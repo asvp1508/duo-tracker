@@ -33,5 +33,5 @@ vec3 ev=mix(vec3(.1,.04,.015),vec3(.72,.44,.2),up*up)+vec3(1.,.72,.4)*pow(max(r.
 /* hanging lamps, and the same lamps again in the floor */
 for(int i=0;i<8;i++){vec3 L=lp(floor(z/2.4)+float(i)),u=L-o;float t=dot(u,d);if(t<0.||t>s+.1)continue;vec3 w=u-d*t;float dd=dot(w,w),fk=.9+.1*sin(T*(3.+float(i))+float(i)*9.);gl+=vec3(1.,.74,.36)*fk*(.0012/(dd+.0009)*.8+.018/(dd+.06)*.55)*smoothstep(.1,.8,L.z-z)*exp(-(L.z-z)*.04);
 }
-c+=gl;return tone(c*mix(1.,F,wt)*.92);}`}
+c+=gl;return tone(c*mix(1.,F,wt)*.6);}`}
 });
