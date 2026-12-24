@@ -24,6 +24,7 @@ const DUO_FILES=[
 "duo/names",
 "themes/theme-list",
 "themes/odyssey-theme-list",
+"themes/gold-theme-list",
 "themes/simple-theme-list",
 "themes/colours-and-fx-layer",
 "themes/mandala-art",

@@ -1,7 +1,7 @@
 /* The Showpiece collection and most of Living worlds were removed (Dec 21). Its row is gone, and anyone still on one of its themes, or on its Surprise me
    pool, carries on with the closest live-rendered theme instead of a broken background. */
 import { openApp, goTab, check } from "./harness.mjs";
-const OLD = { nebula: "nursery", synth: "lattice", chrome: "mercury", hanami: "cloudsea", storm: "nursery", lanterns: "lotus", eclipse: "horizon", diya: "lotus", gilded: "mandala" };
+const OLD = { nebula: "nursery", synth: "lattice", chrome: "mercury", hanami: "cloudsea", storm: "nursery", lanterns: "lotus", eclipse: "horizon", diya: "lotus", gilded: "mandala", goldpool: "liquid", dial: "srigold" };
 export default async function run() {
   for (const [old, now] of Object.entries(OLD)) {
     const { page, errors, done } = await openApp({ mine: { theme: old } });
