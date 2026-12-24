@@ -10,7 +10,9 @@ function customTheme(c){c=c||{};const bg=hx(c.bg)?c.bg:"#0b1220",acc=hx(c.acc)?c
 const SWATCH=["#061626","#0f0f14","#1b1030","#0b1d13","#2a1018","#f4f1ea","#fdf2f8","#eef4ff","#2dd4bf","#38bdf8","#60a5fa","#a78bfa","#f472b6","#fb7185","#f97316","#facc15","#4ade80","#e8b545","#ffffff","#94a3b8"];
 const themeOf=(k,cust)=>/^s-\d+$/.test(k||"")?seasonTheme(k):k==="custom"?customTheme(cust||(typeof S!=="undefined"&&S&&S.customTheme)||lsGetRaw("duoTracker.themeCustom")):THEMES[k]||THEMES[THEME_MOVED[k]]||THEMES.ocean;
 /* The Showpiece collection and most of Living worlds were removed on Dec 21; anyone still on one of its themes gets the closest live-rendered one instead. */
-const THEME_MOVED={nebula:"nursery",synth:"lattice",borealis:"aurora",cyber:"lattice",holo:"julia",chrome:"mercury",lava:"solar",abyss:"reef",hanami:"cloudsea",storm:"nursery",fireflies:"aurora",frost:"aurora",dunes:"cloudsea",lamp:"mercury",lanterns:"lotus"};
+const THEME_MOVED={nebula:"nursery",synth:"lattice",borealis:"aurora",cyber:"lattice",holo:"julia",chrome:"mercury",lava:"solar",abyss:"reef",hanami:"cloudsea",storm:"nursery",fireflies:"aurora",frost:"aurora",dunes:"cloudsea",lamp:"mercury",lanterns:"lotus",
+  /* the Elements collection, live for a few minutes on Dec 23 */
+  eclipse:"horizon",thunder:"cloudsea",himalaya:"cloudsea",stardune:"cloudsea",grove:"aurora",diya:"lotus",jelly:"reef",glacier:"geode",magma:"solar",gilded:"mandala"};
 function lsGetRaw(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
 /* Moving backgrounds: one fixed layer behind everything (z-index -1). Rebuilt only when the effect changes, since applyTheme runs on every render.
    Code rain's random columns use a fixed seed so a re-render never reshuffles them. */
