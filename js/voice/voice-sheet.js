@@ -21,9 +21,10 @@ function voSet(o){Object.assign(VO,{heard:"",did:null,say:"",ask:null,sent:false
   /* a finished log clears itself away; anything that needs you stays */
   if(o.st==="done"&&VO.did&&!VO.ask&&!VO.stay)voSet.t=setTimeout(()=>{const i=document.getElementById("voIn");if(!(i&&i.value))voClose()},5e3)}
 function voClose(){clearTimeout(voSet.t);if(VO&&VO.mic)VO.mic.cancel();VO=null;const el=document.getElementById("voice");if(el)el.remove()}
-function voOpen(plan){if(VO||!me||!rlOpen||peek)return;VO={past:[],plan:!!plan,ex:plan?DP_EX:voEx()[Math.floor(Math.random()*5)]};coLoad();
+function voOpen(plan){if(VO||JV||!me||!rlOpen||peek)return;VO={past:[],plan:!!plan,ex:plan?DP_EX:voEx()[Math.floor(Math.random()*5)]};coLoad();
   const el=document.createElement("div");el.id="voice";el.setAttribute("role","dialog");el.setAttribute("aria-label","Talk to Duo");
   el.innerHTML=`<div class="vobox"><button type="button" class="vox" data-act="voClose" aria-label="Close">✕</button><div class="vobody" aria-live="polite"></div>
    <form class="row" data-form="voType" autocomplete="off"><input id="voIn" name="t" class="grow" maxlength="500" placeholder="Or type it" aria-label="Type it instead" enterkeyhint="send"><button>Go</button></form>
+   <button type="button" data-act="jvOpen">Have a real conversation</button>
    <label class="voauto"><input type="checkbox" id="voAuto"${lsGet(".voAuto",0)?" checked":""}> Start listening when I open Duo</label></div>`;
   document.body.appendChild(el);voHear()}

@@ -1,0 +1,15 @@
+/* Talk with Duo: the full-screen conversation (Dec 24) */
+#jarvis{position:fixed;inset:0;z-index:64;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(28px,env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);text-align:center;animation:fadeIn .2s}
+.jvorb{flex:none;width:300px;height:300px;margin-top:auto;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--red)}
+.jvorb canvas{display:block;width:100%;height:100%}
+.jvorb:focus-visible{outline:2px solid var(--red);outline-offset:-12px}
+.jvhint{margin:0;font-size:14px}
+.jvtext{display:grid;gap:12px;justify-items:center;align-content:start;width:min(620px,100%);min-height:170px;margin-bottom:auto;overflow-wrap:anywhere}.jvtext p{margin:0}
+.jvsay{font-size:23px;font-weight:700;line-height:1.4;text-wrap:pretty}
+.jvheard{color:var(--mute)}
+.jvyn{justify-content:center;gap:10px}.jvyn button{min-width:96px}
+#jarvis form.row{width:min(460px,100%);flex-wrap:nowrap}#jarvis form input{min-width:0}
+.jvset{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;font-size:14px;color:var(--mute)}
+.jvset label{display:flex;gap:8px;align-items:center}.jvset select{max-width:200px}.jvset input{width:20px;height:20px;min-height:0;accent-color:var(--red)}
+.jvcard{flex-wrap:nowrap}
+@media(max-width:700px),(max-height:760px){.jvorb{width:220px;height:220px}.jvsay{font-size:20px}}
