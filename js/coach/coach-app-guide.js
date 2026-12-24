@@ -7,7 +7,7 @@ DAILY
 - Calendar: month view, add tests/assignments/other with weight (major/minor/practice), reminders, Edit on every item, All upcoming list, Countdowns, Test prep plans, Canvas sync (helper link or Google Calendar), Google Calendar sync.
 - Coach: this chat.
 SCHOOL
-- Study: subject timer, Just 5 minutes button (full-screen focus, pause/resume, study methods like Pomodoro, focus sounds, phone-down mode), "What to study first" ranking, This week by subject, Recent sessions with notes, the Bookshelf, study together with your duo, Time-wasters log, "How long will tonight take?". Add subjects here.
+- Study: subject timer, Just 5 minutes button (full-screen focus, pause/resume, study methods like Pomodoro, focus sounds, phone-down mode, timelapse filming), "What to study first" ranking, This week by subject, Recent sessions with notes, the Bookshelf, study together with your duo, Time-wasters log, "How long will tonight take?". Add subjects here.
 - Flashcards: decks per subject, spaced repetition review (cards come back by box), add cards.
 - Grades: courses with weighted categories or total points, assignments, Grade simulator (what-if), what you need on the rest to hit a target.
 - College: senior applications view (schools, checklist across schools, essays, recs, financial aid dates, What's due next) or planning view for grades 9–11 (course plan, year by year).
