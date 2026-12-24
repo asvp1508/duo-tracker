@@ -9,16 +9,16 @@ const picRef=(who,id)=>db.collection("people/"+who+"/parts").doc("ph-"+id);
 function picGot(id,d){const old=PIC[id];if(d&&old&&old.st==="ok")return;PIC[id]=d&&typeof d.d==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(d.d)?{st:"ok",u:URL.createObjectURL(dataBlob(d.d))}:{st:"gone"};picFill(id)}
 const msgTxt=x=>x?(x.x||(x.v?"🎤 Voice note":x.i?"📷 Photo":"")):"";
 function dataBlob(d){const [h,b]=d.split(","),bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:(h.match(/data:([^;]+)/)||[])[1]||"image/jpeg"})}
-async function picShrink(file){
+async function picShrink(file,maxSide=PIC_SIDE,maxLen=PIC_MAX){
   if(!file||(file.type&&!/^image\//.test(file.type)))throw new Error("type");
   let src;try{src=await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){src=await new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("decode"))};im.src=u})}
   const W=src.naturalWidth||src.width,H=src.naturalHeight||src.height;if(!W||!H)throw new Error("decode");
-  let side=PIC_SIDE,q=.82,d="",w=0,h=0;
+  let side=maxSide,q=.82,d="",w=0,h=0;
   for(let k=0;k<12;k++){const sc=Math.min(1,side/Math.max(W,H));w=Math.max(1,Math.round(W*sc));h=Math.max(1,Math.round(H*sc));
     const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,h);g.imageSmoothingQuality="high";g.drawImage(src,0,0,w,h);
-    d=c.toDataURL("image/jpeg",q);if(d.length<=PIC_MAX)break;if(q>.62)q-=.1;else side=Math.round(side*.8)}
+    d=c.toDataURL("image/jpeg",q);if(d.length<=maxLen)break;if(q>.62)q-=.1;else side=Math.round(side*.8)}
   try{src.close&&src.close()}catch(e){}
-  if(d.length>PIC_MAX)throw new Error("big");
+  if(d.length>maxLen)throw new Error("big");
   return {d,w,h};
 }
 async function picPick(file){
