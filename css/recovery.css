@@ -1,0 +1,16 @@
+/* Muscle recovery colours on the Gym tab (Dec 24) */
+.rcdot{--c:var(--ok);display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px;flex:none}
+.rcdot.yellow{--c:var(--warn)}.rcdot.red{--c:var(--late)}
+.rcsr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gparts button{position:relative}
+.rcbox{display:grid;gap:18px}.rcfigs{display:flex;justify-content:center;gap:18px}
+.rcfigs figure{margin:0;text-align:center}.rcfigs svg{display:block;height:270px;width:auto}.rcfigs figcaption{font-size:13px;color:var(--mute)}
+.rcb{fill:var(--track)}.rcm{--c:var(--ok);fill:color-mix(in srgb,var(--c) 62%,var(--panel))}
+.rcm.yellow{--c:var(--warn);fill:color-mix(in srgb,var(--c) 85%,var(--panel))}.rcm.red{--c:var(--late);fill:var(--c)}
+.rclist{display:grid;gap:14px;align-content:start}.rcg h3{margin:0 0 4px;display:flex;align-items:center;flex-wrap:wrap}.rcg h3 small{font-weight:400;margin-left:8px}
+.rcg p{margin:0}.rcg ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.rcg li{display:flex;flex-wrap:wrap;column-gap:10px}.rcg li b{min-width:92px}
+.rclist details p{margin:6px 0 0}
+.rchint.yellow{--c:var(--warn)}.rchint.red{--c:var(--late)}
+.rchint{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 10%,transparent)}.rchint p{margin:0}.rchint p+p{margin-top:4px}
+@media(max-width:700px){.rcg ul{gap:8px}.rcg li{display:block}.rcg li .mute{display:block}}
+@media(min-width:760px){.rcbox{grid-template-columns:auto 1fr;gap:36px;align-items:center}.rccard .rcfigs{padding:0 12px}}

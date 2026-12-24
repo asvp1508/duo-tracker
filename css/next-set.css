@@ -1,0 +1,4 @@
+/* Next set suggestion in the Gym log form (Dec 24) */
+#nextSet:empty{display:none}
+.nsbox{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--panel2)}
+.nsbox small,.nsbox b{display:block}.nsbox b{font-size:22px;line-height:1.25}.nsbox p{margin:2px 0 0;font-size:14px}.nsbox button{flex:none}

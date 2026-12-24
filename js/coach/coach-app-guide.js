@@ -14,7 +14,7 @@ SCHOOL
 - Time: what you're doing right now (category timer), where your tracked time went, manual time.
 BODY
 - Food: add food (typed or by screenshot), quick-add, meal combos, repeat yesterday, water, targets, Last 7 days, check-in reminders.
-- Gym: log sets (exercise, weight, reps, body part) and workouts (cardio, yoga, meditation, stretch, sports), This week, Strength progress.
+- Gym: muscle recovery colors, log sets (exercise, weight, reps) and workouts (cardio, yoga, meditation, stretch, sports), This week, Strength progress.
 - Sleep: log a night (bed, wake, quality 1–5, morning-of date; can log for your duo), sleep dial, Recent nights, goal, debt, consistency.
 TOGETHER
 - Duo: head to head scores, study this week, send nudges, (morning) notes, bets, lock-in streak, daily duo question, their day, bucket list, time capsule, Time to talk / free today. Tap their name to see their stuff (never their Reflect).
