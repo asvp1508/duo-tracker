@@ -12,7 +12,7 @@ try {
 const STATIC = /\/(img|icons)\/|\/favicon\.ico$|\/manifest\.webmanifest$|^https:\/\/www\.gstatic\.com\/firebasejs\/|^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k !== C) await caches.delete(k);
+  for (const k of await caches.keys()) if (k !== C && k !== "duo-cutout") await caches.delete(k); // duo-cutout: the Closet's cut-out tool
   await self.clients.claim();
 })()));
 self.addEventListener("fetch", e => {
