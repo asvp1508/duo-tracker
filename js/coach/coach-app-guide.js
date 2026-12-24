@@ -3,7 +3,7 @@
 const CO_APP=`APP MAP (Duo Tracker). Laptop: menu on the left in groups Daily / School / Body / Together / You. Phone: bottom bar Today, Study, Duo, Chat, More (More opens every tab); long tabs are split into section buttons along the top.
 DAILY
 - Today: the home page. Quest look (default) shows level, XP, main quest, side quests, a "boss" for the next test, badges, Party (duo), Heads up, Catch up banner for missing sleep/water, day plan by voice, brief, countdowns, burnout. Classic look in Settings → Look.
-- To-do: to-dos with due date, subject, Important flag, link to a test/assignment; sorted Overdue / Today / Tomorrow / This week / Later.
+- To-do: to-dos with due date, subject, Important flag, link to a test/assignment; sorted Overdue / Today / Tomorrow / This week / Later; Scan papers (makes PDFs).
 - Calendar: month view, add tests/assignments/other with weight (major/minor/practice), reminders, Edit on every item, All upcoming list, Countdowns, Test prep plans, Canvas sync (helper link or Google Calendar), Google Calendar sync.
 - Coach: this chat.
 SCHOOL
