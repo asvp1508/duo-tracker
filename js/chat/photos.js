@@ -6,8 +6,8 @@
    sender's app deletes its photos after 30 days (vnClean). Firebase Storage would need the paid Blaze plan. */
 const PIC={},PIC_MAX=400e3,PIC_SIDE=1280,PEND=[];
 const picRef=(who,id)=>db.collection("people/"+who+"/parts").doc("ph-"+id);
-function picGot(id,d){const old=PIC[id];if(d&&old&&old.st==="ok")return;PIC[id]=d&&typeof d.d==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(d.d)?{st:"ok",u:URL.createObjectURL(dataBlob(d.d))}:{st:"gone"};picFill(id)}
-const msgTxt=x=>x?(x.x||(x.v?"🎤 Voice note":x.i?"📷 Photo":"")):"";
+function picGot(id,d){const old=PIC[id];if(d&&old&&old.st==="ok")return;PIC[id]=d&&typeof d.d==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(d.d)?{st:"ok",u:URL.createObjectURL(dataBlob(d.d)),...(d.g?{g:d.g}:{})}:{st:"gone"};picFill(id)}
+const msgTxt=x=>x?(x.x||(x.v?"🎤 Voice note":x.i?(x.i.g?"✨ Light drawing":"📷 Photo"):"")):"";
 function dataBlob(d){const [h,b]=d.split(","),bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:(h.match(/data:([^;]+)/)||[])[1]||"image/jpeg"})}
 async function picShrink(file,maxSide=PIC_SIDE,maxLen=PIC_MAX){
   if(!file||(file.type&&!/^image\//.test(file.type)))throw new Error("type");
@@ -29,9 +29,9 @@ async function picPick(file){
   catch(e){ui.pic=old&&!old.busy?old:null;chatRePaint();toast(/heic|heif/i.test(file.type+file.name)?"This browser can't open HEIC photos. Send it from your phone, or save it as JPG first.":"Couldn't open that photo. Try a different one.")}
 }
 function picSend(msg,pic){
-  PEND.push(msg);PIC[msg.id]={st:"ok",u:pic.u};chatPaint(true);
+  PEND.push(msg);PIC[msg.id]={st:"ok",u:pic.u,...(pic.g?{g:pic.g}:{})};chatPaint(true);
   const drop=()=>{const k=PEND.indexOf(msg);if(k>=0)PEND.splice(k,1)};
-  picRef(me,msg.id).set({json:"[]",d:pic.d,w:pic.w,h:pic.h,t:msg.t}).then(()=>{const mine=CHAT[me]||(CHAT[me]={m:[],read:0});
+  picRef(me,msg.id).set({json:"[]",d:pic.d,w:pic.w,h:pic.h,...(pic.g?{g:pic.g}:{}),t:msg.t}).then(()=>{const mine=CHAT[me]||(CHAT[me]={m:[],read:0});
     if(mine.server&&mine.m.length>=CHAT_MAX){mine.m=mine.m.concat(msg).slice(-(CHAT_MAX-200));chatRef().set({json:"[]",m:mine.m},{merge:true}).catch(chatFail)}
     else{mine.m=mine.m.concat(msg);chatRef().set({json:"[]",m:firebase.firestore.FieldValue.arrayUnion(msg)},{merge:true}).catch(chatFail)}
     mine.pending=true;drop();chatPaint();
@@ -46,7 +46,7 @@ function picLoad(from,id){
 function picInner(id){const p=PIC[id]||{};return p.st==="ok"?`<img src="${p.u}" alt="Photo" loading="lazy" decoding="async">`:p.st==="gone"?`<span class="picno">Photo deleted</span>`:p.st==="err"?`<span class="picno">Couldn't load photo · tap to retry</span>`:`<span class="picld" aria-label="Loading photo"></span>`}
 function picFill(id){document.querySelectorAll(`[data-pic="${CSS.escape(id)}"]`).forEach(el=>{el.innerHTML=picInner(id)})}
 function picHTML(x){const i=x.i||{},w=Math.max(1,+i.w||4),h=Math.max(1,+i.h||3),r=Math.max(.4,Math.min(2.5,w/h));if(!PIC[x.id]||PIC[x.id].st==="err")setTimeout(()=>picLoad(x.from,x.id),0);
-  return `<button type="button" class="pic" data-act="picView" data-id="${esc(x.id)}" data-from="${esc(x.from)}" data-pic="${esc(x.id)}" style="aspect-ratio:${r.toFixed(3)}" aria-label="Open photo">${picInner(x.id)}</button>`}
+  return `<button type="button" class="pic${i.g?" air3d":""}" data-act="picView" data-id="${esc(x.id)}" data-from="${esc(x.from)}" data-pic="${esc(x.id)}" style="aspect-ratio:${r.toFixed(3)}" aria-label="${i.g?"Open light drawing":"Open photo"}">${picInner(x.id)}</button>`}
 function picBar(){const p=ui.pic;if(!p)return "";
   return `<div class="rbar picbar">${p.busy?`<span class="picld sm"></span><span class="grow"><b>Getting your photo ready…</b></span>`:`<img src="${p.u}" alt="Photo to send"><span class="grow"><b>Photo ready</b><span class="s">Add a caption if you want, then Send</span></span><button type="button" data-act="picX" aria-label="Remove photo" title="Remove photo">✕</button>`}</div>`}
 function picView(id){const p=PIC[id];if(!p||p.st!=="ok")return;picClose();const x=chatAll().find(m=>m.id===id),el=document.createElement("div");el.className="picview";el.id="picView";el.setAttribute("role","dialog");el.setAttribute("aria-label","Photo");

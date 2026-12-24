@@ -45,7 +45,7 @@ function chatSend(text,o){
   const pic=o&&o.pic;text=String(text).trim().slice(0,1000);if(!text&&!(o&&o.v)&&!pic)return false;
   if(!db||!me||!chatReady){toast("Chat is still connecting, try again in a second");return false}
   if(!(o&&o.s)||(navigator.userActivation&&navigator.userActivation.isActive))presUse();
-  const msg={id:uid()+uid().slice(0,4),t:Date.now(),x:text,...(pic?{i:{w:pic.w,h:pic.h}}:{}),...(o&&o.u?{u:1}:{}),...(o&&o.v&&o.v.id?{v:{id:String(o.v.id).slice(0,40),d:Math.round(+o.v.d||0)}}:{}),...(o&&o.s?{s:1}:{}),...(o&&o.r&&o.r.id?{r:{id:String(o.r.id).slice(0,40),f:String(o.r.from||"").slice(0,128),x:String(o.r.x||"").slice(0,140)}}:{})},mine=CHAT[me]||(CHAT[me]={m:[],read:0});
+  const msg={id:uid()+uid().slice(0,4),t:Date.now(),x:text,...(pic?{i:{w:pic.w,h:pic.h,...(pic.g?{g:1}:{})}}:{}),...(o&&o.u?{u:1}:{}),...(o&&o.v&&o.v.id?{v:{id:String(o.v.id).slice(0,40),d:Math.round(+o.v.d||0)}}:{}),...(o&&o.s?{s:1}:{}),...(o&&o.r&&o.r.id?{r:{id:String(o.r.id).slice(0,40),f:String(o.r.from||"").slice(0,128),x:String(o.r.x||"").slice(0,140)}}:{})},mine=CHAT[me]||(CHAT[me]={m:[],read:0});
   if(pic)return picSend(msg,pic);
   if(mine.server&&mine.m.length>=CHAT_MAX){mine.m=mine.m.concat(msg).slice(-(CHAT_MAX-200));chatRef().set({json:"[]",m:mine.m},{merge:true}).catch(chatFail)}
   else{mine.m=mine.m.concat(msg);chatRef().set({json:"[]",m:firebase.firestore.FieldValue.arrayUnion(msg)},{merge:true}).catch(chatFail)}
