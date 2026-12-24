@@ -4,7 +4,7 @@ const nightPref=()=>Object.assign({on:false,k:"night"},lsGet(".night",{}));
 function nightNow(){const p=nightPref();if(!p.on)return false;const h=new Date().getHours();return h>=22||h<Math.max(5,dayStartH())}
 /* Surprise me: S.shuffle picks a pool; the theme changes every 30 minutes. The pick comes from the clock (30-minute slot + S.shuffleOff), so every device shows the same theme, nothing is written to the cloud each time, and it never repeats twice in a row. */
 const SHUFFLE_MS=30*6e4;
-const SHUFFLE_POOLS={moving:["Every moving theme",T=>!!T.fx],living:["Mandalas",T=>T.row===2],infinity:["Infinity",T=>T.row===3],odyssey:["Odyssey",T=>T.row===4],all:["Every theme",()=>true]};
+const SHUFFLE_POOLS={moving:["Every moving theme",T=>!!T.fx],living:["Mandalas",T=>T.row===2],infinity:["Infinity",T=>T.row===3],odyssey:["Odyssey",T=>T.row===4],studio:["Studio",T=>T.row===6],gold:["Gold",T=>!!T.gold],all:["Every theme",()=>true]};
 /* "show" and "elements" were pools of removed collections: they carry on as Odyssey. */
 const shuffleKey=()=>S.shuffle==="show"||S.shuffle==="elements"?"odyssey":S.shuffle;
 const shufflePool=()=>{const P=SHUFFLE_POOLS[shuffleKey()];return P?Object.keys(THEMES).filter(k=>P[1](THEMES[k])):[]};
