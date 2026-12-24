@@ -3,12 +3,12 @@ import { openApp, goTab, check, unlock } from "./harness.mjs";
 export default async function run() {
   const { page, errors, done } = await openApp({ mine: { theme: "ocean" } });
   const cur = () => page.evaluate(() => localStorage.getItem("duoTracker.theme"));
-  const rowOf = k => page.evaluate(k => { const b = document.querySelector(`[data-act=theme][data-id="${k}"]`); return b ? (b.closest(".lwtiles") ? "living" : b.closest(".odtiles") ? "odyssey" : b.closest(".shtiles") ? "infinity" : b.closest(".goldtiles") ? "gold" : "main") : "none"; }, k);
+  const rowOf = k => page.evaluate(k => { const b = document.querySelector(`[data-act=theme][data-id="${k}"]`); return b ? (b.closest(".lwtiles") ? "living" : b.closest(".eltiles") ? "elements" : b.closest(".odtiles") ? "odyssey" : b.closest(".shtiles") ? "infinity" : b.closest(".goldtiles") ? "gold" : "main") : "none"; }, k);
   try {
     await goTab(page, "settings");
     await page.click('.shufb[data-id="moving"]'); await page.waitForTimeout(150);
     const k1 = await cur(), txt = await page.$eval(".shuf", e => e.innerText);
-    check(["living", "infinity", "odyssey"].includes(await rowOf(k1)) && await page.evaluate(() => document.documentElement.dataset.fx) === k1, "Every moving theme: switched to a moving theme (" + k1 + ")");
+    check(["living", "infinity", "odyssey", "elements"].includes(await rowOf(k1)) && await page.evaluate(() => document.documentElement.dataset.fx) === k1, "Every moving theme: switched to a moving theme (" + k1 + ")");
     check(/next one in \d+ min/.test(txt) && await page.$eval('.shufb[data-id="moving"]', b => b.getAttribute("aria-pressed")) === "true", "Card shows the pool, current theme and minutes until the next");
     const seq = [k1];
     for (let i = 0; i < 14; i++) { await page.click('[data-act="shuffleNext"]'); await page.waitForTimeout(80); seq.push(await cur()); }
