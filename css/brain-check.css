@@ -1,0 +1,31 @@
+/* 30-second brain check (Dec 24): the eclipse screen, the Sleep tab card and the row on Today */
+#bc{position:fixed;inset:0;z-index:59;background:#03050c;color:#f3f6ff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+#bc canvas{position:absolute;inset:0;width:100%;height:100%}
+#bc .brcbar{position:absolute;left:0;right:0;top:0;height:3px;background:#ffffff14}
+#bc .brcbar i{display:block;height:100%;background:#ffd9a0;transform-origin:left}
+#bc .brcx{position:absolute;z-index:2;right:max(12px,env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));border:0;background:none;color:#c3cce0;font-size:18px;min-width:44px}
+#bc .brcword{position:absolute;left:0;right:0;bottom:15%;text-align:center;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;opacity:0}
+#bc .brcword.say{animation:brcsay 1s ease-out}
+@keyframes brcsay{0%,55%{opacity:1}100%{opacity:0}}
+#bc .brcpan{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;text-align:center;padding:24px 22px calc(34px + env(safe-area-inset-bottom));background:linear-gradient(transparent 30%,#03050ce6 62%);overflow-y:auto}
+#bc .brcpan[hidden],#bc .brcbar[hidden]{display:none}
+#bc h2{font-size:24px;margin:0;letter-spacing:-.02em;text-wrap:balance}
+#bc p{margin:0;max-width:44ch;color:#d5dcec;text-wrap:pretty}
+#bc p.brcs{font-size:14px;color:#a3aec6}
+#bc .brcbig{font-size:76px;font-weight:800;line-height:1;letter-spacing:-.04em;color:#fff;font-variant-numeric:tabular-nums}
+#bc .brcbig small{font-size:24px;letter-spacing:0}
+#bc .brcnums{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 26px;margin:6px 0}
+#bc .brcnums dt{font-size:13px;color:#a3aec6}#bc .brcnums dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
+#bc .brcpan button{min-width:120px;min-height:48px;background:#ffffff14;border-color:#ffffff2e;color:#f3f6ff}
+#bc .brcpan .row{justify-content:center}
+#bc .brcpan button.go{background:#ffd9a0;border-color:#ffd9a0;color:#241503}
+#bc button:focus-visible{outline-color:#fff}
+.brctop{display:flex;gap:14px;align-items:center}.brctop p{margin:0}.brctop p+p{margin-top:4px}
+.brctoday{gap:10px}.brccard details{margin-top:12px}.brccard>p{margin:8px 0 0}
+.brcpair{display:grid;gap:10px 28px;margin-top:18px}.brcpair p{margin:0}@media(min-width:900px){.brcpair{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center}}
+.brcfig{margin:0;max-width:560px}.brcfig figcaption{display:flex;flex-direction:column}
+.brcfig svg{display:block;width:100%;margin-top:6px}
+.brcfig text{fill:var(--mute);font:600 11px Manrope,sans-serif}
+.brcfig .g{stroke:var(--line);stroke-width:1}.brcfig .goal{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 4}
+.brcfig .hit{fill:transparent}.brcfig .pt{fill:var(--blue);stroke:var(--panel);stroke-width:2}
+.brcfig .now{fill:var(--blue);stroke:var(--ink);stroke-width:2.5}

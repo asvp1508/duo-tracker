@@ -15,9 +15,9 @@ function impFor(lk){if(!lk)return [];const a=[];for(const id of buddyIds()){cons
 const impUsed=(id,l)=>l?((CHAT[me]||{m:[]}).m.filter(x=>x.u&&!x.s&&+x.t>l.at).length):0;
 function impPop(){
   const old=document.getElementById("impPop"),lk=myLock(),seen=new Set(impSeen()),x=impFor(lk).filter(m=>!seen.has(m.id)).pop();
-  if(!x||!focusOn){if(old)old.remove();return}
+  if(!x||!(focusOn||deskOn)){if(old)old.remove();return}
   if(old&&old.dataset.id===x.id)return;if(old)old.remove();
-  const f=document.getElementById("focus");if(!f)return;const el=document.createElement("div");el.className="imppop";el.id="impPop";el.dataset.id=x.id;el.setAttribute("role","alert");
+  const f=document.querySelector("#focus,#desk");if(!f)return;const el=document.createElement("div");el.className="imppop";el.id="impPop";el.dataset.id=x.id;el.setAttribute("role","alert");
   el.innerHTML=`<div class="imph">❗ Important from ${esc(firstName(x.from))}<small>${chatTime(x.t)}</small></div><div class="impx">${chatText(msgTxt(x))}</div><div class="row"><span class="grow mute" style="font-size:12.5px">The rest of chat stays locked</span><button class="go" data-act="impOk" data-id="${esc(x.id)}">Got it</button></div>`;
   f.appendChild(el);ping("imp");try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}
 const MG_MAX=120*6e4,MG_CAP_TXT="or till this focus block runs out (2 hours at most)";
@@ -45,7 +45,7 @@ function chatSend(text,o){
   const pic=o&&o.pic;text=String(text).trim().slice(0,1000);if(!text&&!(o&&o.v)&&!pic)return false;
   if(!db||!me||!chatReady){toast("Chat is still connecting, try again in a second");return false}
   if(!(o&&o.s)||(navigator.userActivation&&navigator.userActivation.isActive))presUse();
-  const msg={id:uid()+uid().slice(0,4),t:Date.now(),x:text,...(pic?{i:{w:pic.w,h:pic.h}}:{}),...(o&&o.u?{u:1}:{}),...(o&&o.v&&o.v.id?{v:{id:String(o.v.id).slice(0,40),d:Math.round(+o.v.d||0)}}:{}),...(o&&o.s?{s:1}:{}),...(o&&o.r&&o.r.id?{r:{id:String(o.r.id).slice(0,40),f:String(o.r.from||"").slice(0,128),x:String(o.r.x||"").slice(0,140)}}:{})},mine=CHAT[me]||(CHAT[me]={m:[],read:0});
+  const msg={id:uid()+uid().slice(0,4),t:Date.now(),x:text,...(pic?{i:{w:pic.w,h:pic.h,...(pic.g?{g:1}:{})}}:{}),...(o&&o.u?{u:1}:{}),...(o&&o.v&&o.v.id?{v:{id:String(o.v.id).slice(0,40),d:Math.round(+o.v.d||0)}}:{}),...(o&&o.s?{s:1}:{}),...(o&&o.r&&o.r.id?{r:{id:String(o.r.id).slice(0,40),f:String(o.r.from||"").slice(0,128),x:String(o.r.x||"").slice(0,140)}}:{})},mine=CHAT[me]||(CHAT[me]={m:[],read:0});
   if(pic)return picSend(msg,pic);
   if(mine.server&&mine.m.length>=CHAT_MAX){mine.m=mine.m.concat(msg).slice(-(CHAT_MAX-200));chatRef().set({json:"[]",m:mine.m},{merge:true}).catch(chatFail)}
   else{mine.m=mine.m.concat(msg);chatRef().set({json:"[]",m:firebase.firestore.FieldValue.arrayUnion(msg)},{merge:true}).catch(chatFail)}

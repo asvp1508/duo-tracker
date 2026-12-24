@@ -15,6 +15,7 @@ Object.assign(CO_DO,{
     set("Budget",n(a.budget,0,1e6),v=>S.budget=Math.round(v));if(a.unit==="kg"||a.unit==="lb")set("Unit",a.unit,v=>S.unit=v);
     if(typeof a.nick==="string"&&a.nick.trim())set("Name",a.nick.trim().slice(0,30),v=>S.nick=v);
     return L.length?"Settings: "+L.join(", "):null},
+  water_set:(a,go)=>{const d=coD(a.date),n=Math.round(coNum(a.cups,0,30));if(a.cups==null||!isFinite(+a.cups))return null;if(go){S.water=S.water||{};S.water[d]=n}return "Water: "+n+" cup"+(n===1?"":"s")+(d!==today()?" · "+niceDate(d):"")},
   theme:(a,go)=>{const q=String(a.name||"").trim().toLowerCase(),k=Object.keys(THEMES).find(k=>k===q||String(THEMES[k].name||"").toLowerCase()===q)||Object.keys(THEMES).find(k=>String(THEMES[k].name||"").toLowerCase().includes(q));
     if(!q||!k||(/^s-\d+$/.test(k)&&!seasonOwned(k)))return null;if(go){S.theme=k;if(S.shuffle)S.shuffle=""}return "Theme: "+(THEMES[k].name||k)},
   look:(a,go)=>{if(a.look!=="quest"&&a.look!=="classic")return null;if(go)S.look=a.look;return a.look==="quest"?"Quest look":"Classic look"},

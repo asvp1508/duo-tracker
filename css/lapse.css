@@ -1,0 +1,18 @@
+/* Study timelapse (Dec 24): Study tab card, camera setup, filming light, clip player */
+.lpcard h2{margin:0 0 4px}.lpcard p{margin:0}
+.lpstat{font-weight:700;margin-top:10px!important;font-variant-numeric:tabular-nums}
+.lpleft{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.lpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:14px}
+.lpclip{display:grid;gap:2px;height:auto;padding:0 0 10px;text-align:left;overflow:hidden;border-radius:14px;font-weight:400}
+.lpclip img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;margin-bottom:6px}
+.lpclip b,.lpclip span{padding:0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lpclip span{font-size:13px}
+.sheet form.lpset,.sheet form.lpplay{position:relative;width:min(640px,100%)}
+.lpset label{display:grid;gap:4px;margin-top:10px;font-weight:700}.lpset p,.lpplay p{margin:8px 0 0}
+.lpprev,.lpvid{display:block;width:100%;max-height:56vh;background:#000;border-radius:12px;object-fit:contain;margin-top:10px}
+.lpprev{aspect-ratio:16/9;transform:scaleX(-1)}
+.lpend{margin-top:14px;justify-content:flex-end}
+.lpsave{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--blue);color:var(--on);font-weight:700;text-decoration:none}
+.lpx{position:absolute;top:12px;right:12px;min-width:44px;padding:0;border-color:transparent;background:transparent}
+.focus .lpfb{margin-left:auto;margin-right:8px;min-height:36px;padding:0 14px;font-size:13px;font-variant-numeric:tabular-nums}
+.focus .lpfb.on::before,.lprec{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3b3b;flex:none}
+.focus .lpfb.on::before{margin-right:8px}

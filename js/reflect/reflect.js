@@ -5,7 +5,8 @@ const MOODS=[["1","😞","Rough"],["2","😕","Meh"],["3","😐","Okay"],["4","�
 let RF={e:{},dirty:{}},rfState="",rfT=null,rfDay="",rfBusy=false;
 function rfLoad(){RF=lsGet(".refl",null)||{};RF.e=RF.e||{};RF.dirty=RF.dirty||{};rfDay=today();rfState=""}
 const rfStore=()=>lsSet(".refl",RF);
-const rfCol=()=>db.collection("people/"+me+"/private");
+/* Listening skips the one-second clips (docs named z-…, js/movie/clip-store.js): they're big, and only the movie needs them. */
+const rfCol=()=>{const c=db.collection("people/"+me+"/private");return {doc:id=>c.doc(id),onSnapshot:(...a)=>c.where(firebase.firestore.FieldPath.documentId(),"<","z-").onSnapshot(...a)}};
 const rfHas=x=>!!(x&&!x.del&&(x.mood||String(x.went||"").trim()||String(x.change||"").trim()||String(x.text||"").trim()));
 function rfMsg(){const n=Object.keys(RF.dirty).length;if(n&&rfStuck().length&&rfState!=="rules")return "Not in your account yet, only on this device. Trying again…";return rfState==="rules"?"Saved on this device only. Private syncing needs a one-time Firebase rules update.":rfState==="off"?"Saved on this device. It syncs when you're back online.":n?"Saving…":"Saved privately"}
 function rfMark(){const el=document.getElementById("rfMark");if(el)el.textContent=rfMsg()}

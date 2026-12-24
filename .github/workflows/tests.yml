@@ -10,6 +10,11 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Four machines each run a quarter of the test files (tests/run.mjs reads SHARD), so together they run all of them.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,4 +25,6 @@ jobs:
         run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
       - name: Run tests
         working-directory: tests
+        env:
+          SHARD: ${{ matrix.shard }}/4
         run: node run.mjs

@@ -4,7 +4,7 @@ const VX_MS=[3,7,14,21,30,50,75,100,150,200,365];
 function celebState(){const L=lvOf(xpTotal(S)).n,st=topStreak(S),g=(S.goals||[]).filter(x=>+x.target>0&&+x.cur>=+x.target).map(x=>x.id);return {lv:L,st,g}}
 function celebCheck(){
   if(!me||peek||loading||!S.updated||lsGet(".celeb",1)===0)return;
-  if(document.querySelector("#celeb,#focus,#galaxy,.bday,#vcall.on"))return;
+  if(document.querySelector("#celeb,#focus,#galaxy,#trailer,.bday,#vcall.on"))return;
   let now;try{now=celebState()}catch(e){return}const seen=lsGet(".celebSeen",null);
   if(!seen){lsSet(".celebSeen",{...now,day:{}});return}
   const day=seen.day||{},t=today();let ev=null;

@@ -1,0 +1,25 @@
+/* Draw in the air: the full-screen drawing and viewing screen, and the badge on drawings in chat. */
+#airDraw{position:fixed;inset:0;z-index:150;background:radial-gradient(circle at 50% 45%,#0d1024,#04050b 72%);color:#eef1ff;overflow:hidden;animation:fadeIn .2s}
+#airDraw canvas,#airDraw video{position:absolute;inset:0;width:100%;height:100%}
+#airDraw canvas{touch-action:none;cursor:crosshair}
+#airDraw video{object-fit:cover;transform:scaleX(-1);opacity:.4}
+#airDraw [hidden]{display:none}
+#airDraw button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;padding:0 13px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(16,19,38,.86);color:inherit;font:inherit;cursor:pointer}
+#airDraw button:hover{border-color:rgba(255,255,255,.4)}
+#airDraw button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#airDraw button:disabled{opacity:.4;cursor:default}
+#airDraw button[aria-pressed=true]{background:#eef1ff;color:#0a0c1a}
+#airDraw button.go{background:#ffc04d;border-color:#ffc04d;color:#1a1206;font-weight:700;padding:0 20px}
+#airDraw svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#airDots i{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border:2px solid rgba(238,241,255,.8);border-radius:50%;pointer-events:none}#airDots i.on{background:rgba(255,255,255,.35);border-color:#fff}
+.airtop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;pointer-events:none}
+.airtop button{pointer-events:auto}.airtop button span{display:none}
+.airtip{position:absolute;left:16px;right:16px;bottom:calc(150px + env(safe-area-inset-bottom));margin:0;text-align:center;color:#c3c9ea;pointer-events:none}
+.airbar{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 12px calc(16px + env(safe-area-inset-bottom));pointer-events:none}
+.airbar button{pointer-events:auto}
+.airtools,.aircols{display:flex;gap:8px;justify-content:center}
+#airDraw .aircols button{width:44px;padding:0;border-color:transparent;background:none}
+.aircols button::before{content:"";width:26px;height:26px;border-radius:50%;background:var(--c)}
+#airDraw .aircols button[aria-pressed=true]{background:none;border:2px solid #fff;border-radius:50%}
+.pic.air3d::after{content:"3D · tap to spin";position:absolute;left:10px;bottom:10px;padding:4px 10px;border-radius:99px;background:rgba(4,5,11,.8);color:#eef1ff;font-size:12.5px}
+@media(max-width:700px){#airDraw .airtools button{padding:0 10px}#airDraw .airtools button:not(.go) span{display:none}#airDraw .airbar{gap:10px}}

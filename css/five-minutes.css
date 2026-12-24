@@ -1,0 +1,14 @@
+/* Just 5 minutes: the card on Today and Study, and its part of the focus screen (Dec 24) */
+.j5card{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap}.two>.j5card{grid-column:1/-1}
+.j5card .grow{display:grid;gap:3px;min-width:min(220px,100%)}
+.j5k{font-size:13px;font-weight:700;color:var(--mute)}
+.j5step{font-size:18px;line-height:1.3;text-wrap:balance}
+.j5card .mute{overflow-wrap:anywhere}
+.j5btns{display:flex;align-items:center;gap:16px}.j5btns .linkb{min-height:44px}
+@media(max-width:700px){.j5btns{width:100%}.j5btns .go{flex:1;min-height:48px}}
+.focus.j5 #focusGoal .fgoal{display:none}.focus.j5up #focusCtl{display:none}
+/* the step takes the room, so the clock stays clear of the lotus */
+.focus.j5 #focusPd,.focus.j5:not(.j5up) #focusNote,.focus.j5 #focusDots{display:none}
+#focusJ5{margin:0 auto 10px;padding:0 20px;max-width:560px}.focus.j5up #focusJ5{margin-bottom:0}
+.j5now{margin:0;font-size:clamp(20px,4.6vw,28px);line-height:1.25;font-weight:600;color:#fff;text-wrap:balance}
+.focus .j5swap{margin-top:0;border-color:transparent;color:rgba(255,255,255,.65);font-size:14px;text-decoration:underline;text-underline-offset:3px}

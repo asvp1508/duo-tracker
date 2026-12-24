@@ -1,0 +1,38 @@
+/* Digital closet: outfits on a pale cloth, the swipe deck, and the rows of clothes. The cloth is light on every theme because
+   clothes come in every color, and the shadows are painted into the pictures, so nothing is blurred while a card moves. */
+.clfit{position:absolute;inset:4%}
+.clfit img,.clfit .clwait{position:absolute;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.clwait{border-radius:16px;background:rgba(90,70,40,.1)}
+.clcard,.clmini,.cltile,.clone{background:linear-gradient(160deg,#f6f1e8,#ddd3c4);color:#3a3126}
+/* outfit card */
+.clsky{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.clsky .fchips{margin:0}
+.clwx{display:flex;align-items:center;gap:8px;font-size:18px}.clwx small{color:var(--mute);font-size:14px;font-weight:600}
+.clgrid{display:grid;gap:18px;justify-items:center}
+.cldeck{position:relative;margin-bottom:24px;width:min(100%,340px);aspect-ratio:3/4;touch-action:pan-y}
+.clcard{position:absolute;inset:0;border-radius:22px;overflow:hidden;box-shadow:0 14px 30px -14px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.5)}
+.clcard.top{cursor:grab;will-change:transform;z-index:3}.clcard.top:active{cursor:grabbing}
+.clcard.n1,.clcard.n2{transform-origin:50% 100%}.clcard.n1{transform:translateY(12px) scale(.955);z-index:2}.clcard.n2{transform:translateY(24px) scale(.91);z-index:1}
+.clcard.n1::after,.clcard.n2::after{content:"";position:absolute;inset:0;background:rgba(40,30,15,.12)}.clcard.n2::after{background:rgba(40,30,15,.24)}
+.cldeck.fresh .top{animation:clUp .2s ease-out}@keyframes clUp{from{transform:translateY(12px) scale(.955)}}
+.clyes,.clno{position:absolute;top:18px;opacity:0;padding:6px 14px;border-radius:10px;border:3px solid;font-size:20px;font-weight:800;background:rgba(255,253,248,.92)}
+.clyes{left:18px;color:#1c7a45;transform:rotate(-10deg)}.clno{right:18px;color:#a8472f;transform:rotate(10deg)}
+.clghost{position:absolute;inset:7%;width:86%;height:86%;fill:rgba(120,95,55,.06);stroke:#a08d6c;stroke-width:2.5;stroke-dasharray:7 7;stroke-linejoin:round;stroke-linecap:round}
+.clside{width:100%;max-width:480px}.clside h2{font-size:22px;margin-bottom:4px}.clside>p{margin:0 0 12px}
+.clpieces{list-style:none;margin:0 0 14px;padding:0}.clpieces li+li{border-top:1px solid var(--line)}
+.clpieces button,.clpieces div{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:4px 2px;border:0;border-radius:0;background:none;text-align:left;font-weight:600}
+.clpieces i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none}
+.clpieces small{color:var(--mute);font-size:13px;font-weight:700}.clpieces .on small{color:var(--blue)}
+.clbtns{flex-wrap:nowrap}.clside .clbtns{margin-bottom:10px}.clsq{width:48px;flex:none;padding:0;font-size:20px}.clsq.on{color:var(--late)}
+.clside .clhint{margin-bottom:12px}
+@media(max-width:759px){.cldeck{width:min(100%,38svh)}.clside{display:flex;flex-direction:column}.clmain{order:-1}}
+@media(min-width:760px){.clgrid{grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:40px;align-items:center;justify-content:center;padding-bottom:22px}}
+/* saved outfits, what you wore */
+.clrow{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.clmini{position:relative;flex:none;width:112px;height:150px;border-radius:14px;padding:0;border:0;overflow:hidden}
+.clworn .clmini{height:172px}.clworn .clmini .clfit{bottom:26px}.clmini small{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:12px;font-weight:700}
+/* my clothes */
+.cltiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.cltile{position:relative;display:grid;grid-template-rows:112px auto;gap:2px;padding:8px;border:0;border-radius:14px;font-size:13px;line-height:1.25;color:#3a3126}
+.cltile img,.cltile .clwait{width:100%;height:112px;object-fit:contain}.cltile span:not(.clwait){align-self:center;overflow-wrap:anywhere}
+.cltile.wash img{opacity:.35}.cltile b{position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:99px;font-size:11px;background:#3a3126;color:#f6f1e8}
+@media(prefers-reduced-motion:reduce){.cldeck.fresh .top{animation:none}}

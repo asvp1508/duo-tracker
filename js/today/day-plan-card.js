@@ -1,0 +1,9 @@
+/* The day plan on Today: what's now, what's next, tick things off, or tap Change and say what's different. */
+function dpRow(b,now){const s=dpMin(b.s),e=dpEnd(b),on=now>=s&&now<e,t=b.todo&&find("todos",b.todo),done=b.done||!!(t&&t.done),run=S.timer&&S.timer.cat==="Study"&&S.timer.subjectId===b.sid;
+  return `<li class="${on&&!done?"now":""}${done||b.brk&&now>=e?" done":""}${b.brk?" brk":""}">${b.brk?`<span class="dpgap"></span>`:`<button class="chk${done?" on":""}" data-act="dpTick" data-id="${esc(b.id)}" aria-pressed="${done}" aria-label="Done: ${esc(b.text)}">${done?"✓":""}</button>`}
+   <span class="grow"><b>${esc(b.text)}</b><br><span class="mute">${esc(dpTimes(b))}${on&&!done?` · <b class="dpnow">now, ${Math.ceil(e-now)}m left</b>`:""}</span></span>
+   ${b.sid&&!done&&!run?`<button data-act="dpStudy" data-id="${esc(b.id)}" aria-label="Start studying ${esc(b.text)}">▶ Study</button>`:""}<button class="x" data-act="dpDel" data-id="${esc(b.id)}" aria-label="Remove ${esc(b.text)}">✕</button></li>`}
+function dpCard(){if(peek||!dpHas())return "";const L=S.dayPlan.blocks,real=L.filter(b=>!b.brk),n=real.filter(b=>b.done||(find("todos",b.todo)||{}).done).length;
+  return `<section class="card wide dpcard"><div class="row"><h2 class="grow">Your day</h2><span class="mute">${n} of ${real.length} done</span></div><ul class="list">${L.map(b=>dpRow(b,nowMin())).join("")}</ul>
+   <div class="row"><button class="go" data-act="dpTalk">Change it by voice</button><button data-act="dpClear">Clear plan</button></div></section>`}
+const dpInvite=()=>peek||dpHas()?"":`<section class="card wide row dpask"><span class="grow"><b>Plan my day</b><br><span class="mute">Say what you need to do and it lays out your hours.</span></span><button class="go" data-act="dpTalk">Say it</button></section>`;

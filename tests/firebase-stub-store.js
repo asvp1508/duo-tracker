@@ -1,7 +1,7 @@
 /* In-memory stand-in for the Firebase compat SDK, used only by the tests in this folder.
    The test page sets window.__SEED = {me:{uid,email,name}, docs:{"people/u1":{...}, "people/u1/parts/core":{json:"..."}}}
    before this file loads. Writes land in the same store, and onSnapshot listeners fire on every change.
-   This half is the in-memory Firestore; firebase-stub.js builds window.firebase on top of it (the harness serves both). */
+   firebase-stub.js builds window.firebase on top of it. */
 (() => {
   const seed = window.__SEED || {};
   const user = seed.me ? { uid: seed.me.uid, email: seed.me.email, displayName: seed.me.name, photoURL: "", emailVerified: true } : null;
@@ -40,8 +40,9 @@
       collection: c => coll(p + "/" + c),
     };
   }
-  function coll(path) {
-    const docsNow = () => [...store.keys()].filter(k => parentOf(k) === path).sort().map(snapDoc);
+  const OPS = { "<": (a, b) => a<b, ">=": (a, b) => a>=b };
+  function coll(path, ids = []) { /* ids: name ranges, the only where() followed */
+    const docsNow = () => [...store.keys()].filter(k => parentOf(k) === path && ids.every(([o, v]) => OPS[o](k.split("/").pop(), v))).sort().map(snapDoc);
     const q = {
       path,
       doc: id => docRef(path + "/" + (id || Math.random().toString(36).slice(2))),
@@ -61,7 +62,7 @@
         const l = p => { if (parentOf(p) === path) fire(); };
         listeners.add(l); setTimeout(fire, 0); return () => listeners.delete(l);
       },
-      where() { return q; }, orderBy() { return q; }, limit() { return q; }, limitToLast() { return q; },
+      where(f, o, v) { return f === "__id" ? coll(path, [...ids, [o, v]]) : q; }, orderBy() { return q; }, limit() { return q; }, limitToLast() { return q; },
     };
     return q;
   }
