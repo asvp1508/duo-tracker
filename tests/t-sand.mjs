@@ -21,6 +21,8 @@ export default async function () {
     await page.waitForFunction(() => sandOn && sandOn.ready, null, { timeout: 60000 });
     await page.evaluate(() => sandOn.set(1, 3));
     check(/11h 00m left/.test(await page.textContent("#sand")), "Says how much of the day is left");
+    const box = await page.evaluate(() => { const w = innerWidth, l = Math.min(400, w * .32); return { x: l + (w - l) / 2, y: (innerHeight - 40) / 2, k: Math.min((innerHeight - 40) / .93, (w - l) / .45) }; });
+    await page.mouse.click(box.x + box.k * .03, box.y + box.k * .285); check(/Class.*8:00.*12:00/.test(await page.textContent("#hgTip")), "Tapping a layer says what it was and when");
     await page.evaluate(() => sandOn.set(.5)); check(/Back at 9:30/.test(await page.textContent("#sand")), "Dragging back shows that time");
     await page.keyboard.press("Escape"); check(!(await page.$("#sand")) && await page.isVisible('[data-act="sand"]'), "Escape closes it");
   });
