@@ -13,6 +13,7 @@ export default async function () {
   let fails = 0;
   for (const [n, w, h] of [["portrait", 390, 844], ["small", 360, 640], ["small-land", 640, 340], ["laptop", 1440, 900], ["tablet", 820, 1180]])
     fails += await group("desk " + n, { now: at(24, 12, 48), viewport: { width: w, height: h }, mine: { ...base, timer: { cat: "Study", subjectId: "s1", start: at(24, 11, 40), method: "deep" }, todos: [{ id: "t1", text: "Write the first full draft of the comparative government essay", due: D(23), subjectId: "s1" }] } }, async page => {
+      await page.addStyleTag({ content: "#desk *{font-family:'DejaVu Sans',Verdana,sans-serif!important}" }); /* a wide font, so there is room to spare on any phone */
       await page.evaluate(() => openDesk()); await page.waitForTimeout(1500); await shot(page, "desk-" + n);
       const r = await layout(page); check(!r.out.length && !r.hit, "Everything fits and nothing overlaps " + JSON.stringify(r));
     });

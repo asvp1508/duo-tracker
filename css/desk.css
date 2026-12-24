@@ -47,4 +47,7 @@ body.desk #toast{left:22vw;max-width:40vw}
   .dkdial{grid-column:1/-1;justify-self:center;width:min(100%,43dvh)}
   .dktime{font-size:min(30cqw,11dvh)}.dkt{font-size:clamp(17px,4.6vw,30px)}.dktimer b{font-size:clamp(24px,7vw,44px)}
   .dkglass svg{height:min(24dvh,300px)}}
+/* short screens: a smaller clock and tighter lines, with room to spare for wide phone fonts */
+@media(orientation:portrait) and (max-height:760px){.dkdial{width:min(100%,33dvh)}.dkwrap{row-gap:12px}}
+@media(orientation:landscape) and (max-height:370px){#desk{padding-top:8px;padding-bottom:8px}.dktime{font-size:min(26cqw,19dvh)}.dkt{-webkit-line-clamp:1}.dkm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media(prefers-reduced-motion:reduce){#desk,.dkwrap,.dkgw,.dkring .f{animation:none;transition:none}}
