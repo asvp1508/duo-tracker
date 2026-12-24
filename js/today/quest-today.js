@@ -40,7 +40,7 @@ function questToday(){
   ${lowToday()}${ckCard()}${kqToday()}${talkCard("today")}${remindHTML(due,todoDue)}
   ${gitaHTML(gitaDay(t),"card")}`}
 /* grouped sidebar (Quest look). Phones: 4 main tabs + More, which opens every section in groups. */
-const QGROUPS=[["Daily",["today","todo","calendar"]],["School",["study","cards","grades","college","time"]],["Body",["food","gym","sleep"]],["Together",["duo","chat","dharma"]],["You",["goals","skills","money","reflect","stats","settings"]]];
+const QGROUPS=[["Daily",["today","todo","calendar"]],["School",["study","cards","grades","college","time"]],["Body",["food","gym","sleep"]],["Together",["duo","chat","dharma"]],["You",["goals","skills","money","reflect","movie","stats","settings"]]];
 const QMAIN=["today","study","duo","chat"];
 function questNav(){const name=Object.fromEntries(TABS),has=k=>name[k]&&(k!=="chat"||!chatOff());
   const btn=(k,cls)=>`<button data-tab="${k}" class="${k===tab?"on ":""}${cls||""}"${k===tab?' aria-current="page"':""}>${icon(k)}<span>${name[k]}</span>${k==="chat"?'<b class="nbadge" id="chatBadge"></b>':""}</button>`;

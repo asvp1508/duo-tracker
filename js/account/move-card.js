@@ -11,7 +11,7 @@ async function moveIn(from,ch){
 }
 async function moveOut(){
   const to=movedTo[me];if(!to||!db||!me)return;
-  if(!confirm("Delete everything this old account has in Duo Tracker, including its reflections and chat? Your new account "+(names[to]?"("+names[to]+") ":"")+"already has it all. This can't be undone."))return;
+  if(!confirm("Delete everything this old account has in Duo Tracker, including its reflections and chat? Your new account "+(names[to]?"("+names[to]+") ":"")+"already has it all"+(scDays().length?", except your one-second clips: save your movie from the Movie tab first":"")+". This can't be undone."))return;
   const dbx=db,uid0=me;db=null;clearTimeout(saveT);clearTimeout(rfT);toast("Removing this account's data…");
   try{
     for(const c of ["parts","private"]){const s=await dbx.collection("people/"+uid0+"/"+c).get();for(const x of s.docs)await x.ref.delete()}
