@@ -1,10 +1,10 @@
 /* Runs what the coach asked for. Changes to your own stuff happen at once, all in one change() so a single Undo takes
    them all back (deletions also land in Recently deleted). Things that reach your duo (CO_ASK) stay on the reply as
-   a "Send?" card until you tap Send. */
-function coApply(m){const acts=m.acts||[],auto=acts.filter(a=>!CO_ASK.has(a.type)),ask=acts.filter(a=>CO_ASK.has(a.type)&&coLabel(a));
+   a "Send?" card until you tap Send. say: your own toast text ("" for none), used by js/voice. */
+function coApply(m,say){const acts=m.acts||[],auto=acts.filter(a=>!CO_ASK.has(a.type)),ask=acts.filter(a=>CO_ASK.has(a.type)&&coLabel(a));
   m.acts=ask.length?ask:undefined;const n=auto.map(coLabel).filter(Boolean).length;if(!n)return;
   coPost=[];const did=[];
-  change(()=>{auto.forEach(a=>{try{const l=CO_DO[a.type](a,true);if(l)did.push(l)}catch(e){}})},"Coach did "+(n>1?n+" things":"it")+". Tap Undo if that's wrong.");
+  change(()=>{auto.forEach(a=>{try{const l=CO_DO[a.type](a,true);if(l)did.push(l)}catch(e){}})},say??"Coach did "+(n>1?n+" things":"it")+". Tap Undo if that's wrong.");
   m.did=did;const post=coPost;coPost=[];setTimeout(()=>post.forEach(f=>{try{f()}catch(e){}}),0)}
 function coSendAsk(i){const m=CO_.msgs[+i];if(!m||m.done||!m.acts)return;let ok=0,bad=0;
   const own=m.acts.filter(a=>!CO_ASK.has(a.type));if(own.length)change(()=>own.forEach(a=>{try{CO_DO[a.type](a,true)?ok++:bad++}catch(e){bad++}}));
