@@ -4,7 +4,7 @@
                  each with t, the time it changed. Newest t wins, and writes merge, so two devices don't overwrite each other.
    zz-pics-<n>   the pictures, many to a document (about 20), one field per piece. So a whole closet is a handful of reads, not
                  one per piece, and a new piece is 2 writes.
-   They're read only when the Closet is opened (never at app start: rfCol in reflect.js leaves out "zz-" names), and pictures this
+   They're read only when the Closet is opened (never at app start: rfCol in reflect.js leaves out names from "z-" on), and pictures this
    device already has come from its own cache, so a normal visit is 1 read. A piece's picture is about 40 KB. */
 const CL_MAX=150,CL_PACK=8e5,CL_FRESH=10*6e4;
 let CL={u:"",e:{},dirty:{},at:0,busy:false,off:false},clT=null;
