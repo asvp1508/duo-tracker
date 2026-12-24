@@ -24,11 +24,13 @@ const CT_BULLET=/^([•·‣▪■□●○★✓✔→*–—-]|\(?\w{1,2}[.)])
 function ctJoins(a,b,left,right){const z=a[a.length-1],f=b[0],h=Math.max(z.h,f.h),say=x=>x.l.words.map(w=>w.t).join(" "),w=f.l.words[0];
   if(a.length>1||b.length>1||Math.abs(z.h-f.h)>h*.35||right-left<h*9||f.x0>left+h*2.5||CT_BULLET.test(say(f)))return false;
   if(CT_BULLET.test(say(z))&&/^[A-Z]/.test(w.t))return false; /* the next thing in a list */
-  return z.x1+(w.b-w.a)*(f.x1-f.x0)+h*.6>right}
+  return z.x1+(w.b-w.a)*(f.x1-f.x0)+h*(/^[a-zà-ÿ]/.test(w.t)&&!/[.!?:]$/.test(say(z))?3.5:.6)>right} /* mid-sentence, the edge may be more ragged */
 /* Everything as one list of words, each with the gap that goes before it: "", " ", "\n" or "\n\n" */
-function ctWords(L){const out=[];ctOrder(L).forEach((R,bi)=>{const left=Math.min(...R.map(r=>r[0].x0)),right=Math.max(...R.map(r=>r[r.length-1].x1));
+function ctWords(L){const out=[];ctOrder(L).forEach((R,bi)=>{
+  /* the edges of the text right around a row, since a tilted page gets wider further down */
+  const near=(i,f)=>R.slice(Math.max(0,i-2),i+3).map(f),left=i=>Math.min(...near(i,r=>r[0].x0)),right=i=>Math.max(...near(i,r=>r[r.length-1].x1));
   R.forEach((r,ri)=>r.forEach((b,ci)=>b.l.words.forEach((w,wi)=>{let gap=" ";
-    if(!wi&&!ci)gap=ri?ctJoins(R[ri-1],r,left,right)?" ":"\n":bi?"\n\n":"";
+    if(!wi&&!ci)gap=ri?ctJoins(R[ri-1],r,left(ri-1),right(ri-1))?" ":"\n":bi?"\n\n":"";
     else if(!wi&&b.x0-r[ci-1].x1>b.h*2)gap="\t";
     /* a word cut in two by the end of a line */
     const p=out[out.length-1];let cut=false;if(!wi&&!ci&&gap===" "&&/[a-zà-ÿ]-$/i.test(p.t)&&/^[a-zà-ÿ]/.test(w.t)){gap="";cut=true}
