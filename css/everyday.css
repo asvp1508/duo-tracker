@@ -1,0 +1,14 @@
+/* Morning note, lock-in streak, meal combos and sleep debt (Dec 24) */
+.moseal{border-style:dashed}.care .care-h button.go{background:var(--red);color:var(--on);border:0}
+.mocard form{display:grid;gap:8px}.mocard p{margin:-6px 0 8px}.mocard textarea{width:100%;resize:vertical;font:inherit;font-size:16px}
+.lkline{margin-top:8px;font-size:14px}.lkline .bar{margin-top:6px}
+.lkcard .big,.sdebt .big{margin:0}.lkcard p,.sdebt p{margin:4px 0 0}
+.lkdots{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;margin-top:14px}
+.lkdots i{height:14px;border-radius:5px;background:var(--track)}.lkdots i.part{background:color-mix(in srgb,var(--ok) 35%,var(--track))}.lkdots i.on{background:var(--ok)}.lkdots i.now{outline:2px solid var(--blue);outline-offset:1px}
+.lkrisk{border-color:var(--ok);gap:10px}
+.cbsec{display:grid;gap:8px;margin-top:14px}.cbsec .row,.cbtoday .row{gap:8px;flex-wrap:wrap}.cbtoday h2{margin:0}.cbtoday .row+.row{margin-top:10px}.cbsec details .row{margin-top:8px}
+.cbform{display:grid;gap:6px;padding:12px;border:1px solid var(--line);border-radius:14px}.cbform p{margin:0}
+.cbform label{display:flex;gap:10px;align-items:center;min-height:36px}.cbform input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--red)}
+.sdgrid{display:grid;gap:18px}@media(min-width:700px){.sdgrid{grid-template-columns:1fr 1fr}}
+.sdebt .sdwarn{margin-top:12px;font-weight:700;color:var(--late)}
+.sdtoday{border-color:var(--warn);gap:10px}

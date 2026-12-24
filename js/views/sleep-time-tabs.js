@@ -6,6 +6,7 @@ V.sleep=()=>{
   <details style="margin-top:12px"><summary>Sleep target</summary><form autocomplete="off" class="row" data-form="sleepGoal" style="margin-top:8px"><input autocomplete="off" type="number" name="h" step="0.5" value="${S.sleepGoal}" style="width:90px" aria-label="Hours"> hours <button>Save</button></form></details></section>
   <section class="card"><h2>This week</h2><p class="big">${avg?avg.toFixed(1)+"h":"–"}</p><p class="mute">Average per night since Sunday. Target ${S.sleepGoal}h.</p>
   <div class="cols">${wk.map(x=>`<div><b class="${x.v&&x.v<S.sleepGoal-0.5?"over":""}" style="height:${x.v/mx*100}%"></b>${parseD(x.k).toLocaleDateString(undefined,{weekday:"narrow"})}</div>`).join("")}</div><p class="mute">Last 14 nights. Dark bars were more than 30 minutes short of your target.</p></section>
+  ${sleepDebtCard()}
   <section class="card wide"><h2>Recent nights</h2><ul class="list">${S.sleep.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,10).map(e=>`<li><span class="grow">${niceDate(e.date)}<br><span class="mute">${esc(e.bed)} to ${esc(e.wake)} · rested ${+e.q}/5${e.by?" · added by "+esc(firstName(e.by)):""}</span></span><b class="num">${sleepHrs(e).toFixed(1)}h</b><button data-act="editSleep" data-id="${esc(e.id)}">Edit</button><button class="x" data-act="delSleep" data-id="${esc(e.id)}" aria-label="Delete">✕</button></li>`).join("")||`<li class="mute">No nights logged yet.</li>`}</ul></section>`;
 };
 V.time=()=>{
