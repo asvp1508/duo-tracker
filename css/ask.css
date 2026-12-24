@@ -1,0 +1,14 @@
+/* Ask Duo: answer card in Search, example questions, Today row */
+.askcard{margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--hi);display:grid;gap:6px}
+.askcard p{margin:0}.askcard small{color:var(--mute);font-weight:700}.askbig{font-size:clamp(22px,5vw,30px);line-height:1.15;font-weight:800;overflow-wrap:anywhere}
+.askcard .row{gap:8px;flex-wrap:wrap;margin-top:6px}
+.askbars{display:flex;align-items:flex-end;gap:3px;height:64px;margin-top:8px}.askbars i{flex:1;min-width:2px;border-radius:4px 4px 0 0;background:var(--blue)}
+.askends{display:flex;justify-content:space-between;font-size:12px}
+.askrows{list-style:none;margin:6px 0 0;padding:0}.askrows li{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-top:1px solid var(--line)}
+.askrows li span{min-width:0;overflow-wrap:anywhere}.askrows li b{text-align:right;flex:none;max-width:60%}
+.askrows.wide li b{font-weight:600;flex:1;max-width:none}.askrows.wide li span{flex:none;width:92px;color:var(--mute)}
+.askskip{color:var(--late);font-weight:700;font-size:14px}
+.srch form{max-height:84vh;overflow:auto}.srch.asked .srchout>p.mute{display:none}
+.asktip{margin:12px 0 0}.askchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.askchips .tag{cursor:pointer;font-size:13px;text-align:left;white-space:normal;min-height:34px}
+.askopen{width:100%;text-align:left;color:var(--mute);font-weight:600}
+@media(max-width:700px){.srch{padding-top:12px}.askrow .askchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.askrow .askchips .tag{flex:none;white-space:nowrap}}
