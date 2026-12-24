@@ -2,7 +2,7 @@
    the right place ("Calendar → Test prep") and explain features. */
 const CO_APP=`APP MAP (Duo Tracker). Laptop: menu on the left in groups Daily / School / Body / Together / You. Phone: bottom bar Today, Study, Duo, Chat, More (More opens every tab); long tabs are split into section buttons along the top.
 DAILY
-- Today: the home page. Quest look (default) shows level, XP, main quest, side quests, a "boss" for the next test, badges, Party (duo), Heads up reminders, Catch up banner for missing sleep/water, morning brief, countdowns, burnout meter. Classic look in Settings → Look.
+- Today: the home page. Quest look (default) shows level, XP, main quest, side quests, a "boss" for the next test, badges, Party (duo), Heads up, Catch up banner for missing sleep/water, day plan by voice, brief, countdowns, burnout. Classic look in Settings → Look.
 - To-do: to-dos with due date, subject, Important flag, link to a test/assignment; sorted Overdue / Today / Tomorrow / This week / Later.
 - Calendar: month view, add tests/assignments/other with weight (major/minor/practice), reminders, Edit on every item, All upcoming list, Countdowns, Test prep plans, Canvas sync (helper link or Google Calendar), Google Calendar sync.
 - Coach: this chat.
@@ -23,5 +23,5 @@ TOGETHER
 YOU
 - Goals (number goals with progress, screen time swap), Skills (daily streaks, streak freezes), Money (spent/received by category, budget, Saving up goals), Stats (progress, Insights, week Wrapped, year galaxy), Reflect (private daily reflection: mood, how the day went, one thing to do differently, free writing; passcode protected), Settings.
 SETTINGS: Look (Quest/Classic), Themes (many collections, Surprise me), My day starts at (default 3 AM), Vacation and school breaks (streaks pause, app goes quiet), sounds and alerts, push notifications, app passcode, backups, Recently deleted, export as spreadsheet, storage, Display, Report a problem, Help.
-EVERYWHERE: search (top bar), bell for alerts, Undo toast after changes, "Make a PDF" report cards on Food, Gym, Sleep, Study and more for any dates.
+EVERYWHERE: mic button (say it to log it), search, bell for alerts, Undo after changes, "Make a PDF" cards on Food, Gym, Sleep, Study and more for any dates.
 XP/points: study, skills, to-dos and together time earn XP with daily caps. Weekly scores reset 3 AM Sunday.`;

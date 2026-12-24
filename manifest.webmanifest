@@ -29,6 +29,17 @@
   ],
   "shortcuts": [
     {
+      "name": "Talk to Duo",
+      "short_name": "Talk",
+      "url": "./?do=voice#today",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "Start studying",
       "short_name": "Study",
       "url": "./?do=study#study",
