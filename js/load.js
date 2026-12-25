@@ -426,6 +426,7 @@ const DUO_FILES=[
 "closet/closet-tab",
 "wiring/closet",
 "phone/sections",
+"phone/read-more",
 "phone/full-screen-tabs",
 "phone/steady-scroll",
 "app/drafts",
@@ -442,7 +443,9 @@ const DUO_FILES=[
 "sync/sign-in"];
 (async()=>{
   let src;
-  try{src=await Promise.all(DUO_FILES.map(f=>fetch("js/"+f+".js",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(f+".js: "+r.status);return r.text()})))}
+  /* weak wifi: each file gets three tries */
+  const get=(f,n=2)=>fetch("js/"+f+".js",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(f+".js: "+r.status);return r.text()}).catch(e=>{if(!n)throw e;return new Promise(r=>setTimeout(r,(3-n)*500)).then(()=>get(f,n-1))});
+  try{src=await Promise.all(DUO_FILES.map(f=>get(f)))}
   catch(e){document.getElementById("main").innerHTML='<section class="card"><h2>Couldn\'t load the app</h2><p class="mute">Check your connection and try again.</p><button onclick="location.reload()">Try again</button></section>';return}
   DUO_FILES.forEach((f,i)=>{const s=document.createElement("script");s.text=src[i]+"\n//# sourceURL="+new URL("js/"+f+".js",location.href);document.body.appendChild(s)});
   window.duoLoaded=true;

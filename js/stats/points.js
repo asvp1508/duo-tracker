@@ -21,7 +21,7 @@ function workMs(X,p){const from=dayBegin(rulesStart(X,p),X),to=dayBegin(addDays(
 function todoMoveOff(t,newDue){if(t.done||!t.due||t.due===newDue||t.due>today())return;if(+t.at>0&&(Date.now()-t.at<QUICK_MS||t.at>=dayBegin(t.due)+864e5))return;t.miss=[...new Set((t.miss||[]).concat(t.due))].slice(-10)}
 function todoArchive(list){const keep=addDays(today(),-21),arch=list.map(t=>{const x={at:t.at||0,due:t.due||"",miss:(t.miss||[]).slice(),done:!!t.done,doneOn:t.doneOn||"",doneAt:t.doneAt||0};if(!x.done){todoMoveOff(x,"");x.due=""}return x});
   S.todoArch=(Array.isArray(S.todoArch)?S.todoArch:[]).concat(arch).filter(x=>planOf(x).some(d=>d>=keep)).slice(-300)}
-const kcalOn=(X,d)=>X.food.filter(f=>f.date===d).reduce((a,f)=>a+ +f.kcal,0);
+const kcalOn=(X,d)=>tidy(X.food.filter(f=>f.date===d).reduce((a,f)=>a+ +f.kcal,0));
 const calDays=(X,d)=>winDays(win(X,d)).filter(k=>{const v=kcalOn(X,k);return v>0&&Math.abs(v-X.foodGoal.kcal)<=X.foodGoal.kcal*.1}).length;
 const waterDays=(X,d)=>winDays(win(X,d)).filter(k=>(X.water[k]||0)>=X.waterGoal).length;
 function streak(sk,X,end){let n=0,d=end||today(X);const F=(X||S).frozen||{},fz=k=>Array.isArray(F[k])&&F[k].includes(sk.id)||!!brOn(X||S,k);if(!end&&!sk.days[d])d=addDays(d,-1);while(sk.days[d]||fz(d)){if(sk.days[d])n++;d=addDays(d,-1)}return n}

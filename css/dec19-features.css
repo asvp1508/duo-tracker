@@ -69,7 +69,7 @@ button.mini{min-height:30px;min-width:30px;padding:0 8px;border-radius:9px;font-
 .wx{display:grid;justify-items:end;text-align:right}.wx .wxi{font-size:28px;line-height:1}.wx b{font-size:22px}.wx small{color:var(--mute);font-size:12px}
 .burn .bm{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--ok),var(--blue) 35%,var(--warn) 65%,var(--late));margin-top:8px}.burn .bm i{position:absolute;top:-5px;width:6px;height:22px;border-radius:3px;background:var(--ink);transform:translateX(-50%);box-shadow:0 0 0 2px var(--panel);transition:left .8s}
 .burncard{border-color:var(--warn)}
-.mtop{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.mtop div{background:var(--hi);border-radius:14px;padding:12px}.mtop b{display:block;font-size:24px}
+.mtop{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.mtop div{background:var(--hi);border-radius:14px;padding:12px}.mtop b{display:block;font-size:24px;text-align:left}
 .mform{display:grid;grid-template-columns:auto 110px 1fr;gap:8px;margin-top:14px;align-items:center}.mform input[name=note]{grid-column:1/3}.mform .go{grid-column:3}@media(max-width:620px){.mform{grid-template-columns:1fr 1fr}.mform .seg,.mform input[name=note]{grid-column:1/-1}.mform .go{grid-column:auto}}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}.seg label{display:block}.seg input{position:absolute;opacity:0;pointer-events:none}.seg span{display:block;padding:8px 14px;font-weight:700;cursor:pointer}.seg input:checked+span{background:var(--blue);color:var(--on)}.seg input:focus-visible+span{outline:2px solid var(--blue)}
 .msave{padding:10px 0;border-top:1px solid var(--line)}.msave:first-of-type{border-top:0}
