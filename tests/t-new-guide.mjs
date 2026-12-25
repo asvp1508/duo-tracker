@@ -13,7 +13,7 @@ export default async function () {
     await goTab(page, "today");
     await page.click('.nftoday [data-act="newsGo"]');
     const total = await page.evaluate(() => NF_ALL.length);
-    check(total === 29 && (await page.$$("#newsSheet [data-nk]")).length === 29, size + ": the list has all 29 features");
+    check(total === 24 && (await page.$$("#newsSheet [data-nk]")).length === 24, size + ": the list has all 24 features");
     await page.screenshot({ path: `/tmp/nf-${size}-list.png` });
     await page.click("#newsSheet [data-next]");
     const bad = [];
@@ -34,7 +34,7 @@ export default async function () {
     }
     check(!bad.length, size + ": every feature is on screen and not covered " + bad.join(", "));
     check(!(await page.$("#nfBox")), size + ": Finish closes the guide");
-    check(await page.evaluate(() => nfCount()) === 29, size + ": all 29 are ticked");
+    check(await page.evaluate(() => nfCount()) === 24, size + ": all 24 are ticked");
     await goTab(page, "today"); check(!(await page.$(".nftoday")), size + ": the reminder on Today goes away");
     check(!errors.length, size + ": no script errors " + errors.join("\n"));
     await done();
@@ -44,9 +44,9 @@ export default async function () {
     const { page, errors, done } = await openApp({ mine });
     await page.evaluate(() => { lsSet(".news", "dec19"); tourAuto(); });
     await page.waitForSelector("#newsSheet"); check(true, "It opens by itself for someone who hasn't had it");
-    await page.click('#newsSheet [data-nk="math"]'); check(await page.evaluate(() => tab) === "study", "Tapping a feature goes to its tab");
-    await page.click('#nfBox [data-act="m3Open"]'); await page.waitForSelector("#m3"); check(true, "Try it opens the feature");
-    await page.keyboard.press("Escape"); await page.evaluate(() => document.getElementById("m3")?.remove());
+    await page.click('#newsSheet [data-nk="desk"]'); check(await page.evaluate(() => tab) === "study", "Tapping a feature goes to its tab");
+    await page.click('#nfBox [data-act="desk"]'); await page.waitForSelector("#desk"); check(true, "Try it opens the feature");
+    await page.keyboard.press("Escape"); await page.evaluate(() => document.getElementById("desk")?.remove());
     await goTab(page, "food"); await page.click('#nfBox [data-act="nfGo"]');
     check(await page.evaluate(() => tab) === "study", "Take me there goes back to it");
     await page.click('#nfBox [data-act="nfClose"]');

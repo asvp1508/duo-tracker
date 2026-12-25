@@ -28,7 +28,7 @@ function dgCard(){if(peek||nfFresh())return "";const L=dgList(),G=dgGroups(L),i=
 
 /* open one: right here, or on its tab with the card lit up and a bar that takes you to the next */
 function dgGo(k){const x=DG_ALL.find(y=>y.k===k);if(!x)return;ui.dgOn=null;if(NF)nfClose();
-  if(x.k==="refl")rfDay=today();if(x.k==="line")ui.ylDay=today();
+  if(x.k==="refl")rfDay=today();
   if(x.tab!=="today")ui.dgOn=k;
   if(x.does){x.does();dgBar();return}
   goTo(x.tab);dgLight(x.at);

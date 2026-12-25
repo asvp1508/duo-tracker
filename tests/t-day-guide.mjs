@@ -30,11 +30,8 @@ const day = (name, viewport) => group("day " + name, { now: at(24, 13), viewport
   await page.evaluate(() => { change(() => S.skills.forEach(s => s.days[today()] = 1)); ACT.todo("t1"); });
   check(await rows(page) === "study", "Then what's left of the day");
   await page.evaluate(() => { const e = Date.now(); change(() => S.time.push({ id: "x", cat: "Study", subjectId: "s1", start: e - 30 * 6e4, end: e })); });
-  check(/That's it until tonight/.test(await main(page)) && /3 more from 6 PM/.test(await main(page)), "Evening things wait"); await shot(page, "day-3-" + name);
-  await page.click('.dgwait [data-act="dgPick"]'); check(await rows(page) === "refl line night", "They can be done early");
-  await page.click('[data-act="dgGo"][data-id="line"]'); await page.waitForTimeout(350); check(await page.isVisible(".ylcard textarea"), "One line opens its section");
-  await page.fill(".ylcard textarea", "Good day"); await page.click(".ylcard .ylform .go"); await page.waitForTimeout(100);
-  check(/Done/.test(await page.textContent("#dgBar")), "One line ticks off");
+  check(/That's it until tonight/.test(await main(page)) && /2 more from 6 PM/.test(await main(page)), "Evening things wait"); await shot(page, "day-3-" + name);
+  await page.click('.dgwait [data-act="dgPick"]'); check(await rows(page) === "refl night", "They can be done early");
   await goTab(page, "today"); await page.click('[data-act="dgEdit"]'); await shot(page, "day-4-" + name);
   await page.uncheck('#dgSheet [name=second]'); await page.check('#dgSheet [name=gym]'); await page.click("#dgSheet .go");
   check(await page.evaluate(() => !dgList().some(r => r.x.k === "second") && dgList().some(r => r.x.k === "gym")), "Edit picks what's in it");
