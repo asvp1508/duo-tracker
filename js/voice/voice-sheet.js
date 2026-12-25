@@ -26,5 +26,5 @@ function voOpen(plan){if(VO||JV||!me||!rlOpen||peek)return;VO={past:[],plan:!!pl
   el.innerHTML=`<div class="vobox"><button type="button" class="vox" data-act="voClose" aria-label="Close">✕</button><div class="vobody" aria-live="polite"></div>
    <form class="row" data-form="voType" autocomplete="off"><input id="voIn" name="t" class="grow" maxlength="500" placeholder="Or type it" aria-label="Type it instead" enterkeyhint="send"><button>Go</button></form>
    <button type="button" data-act="jvOpen">Have a real conversation</button>
-   <label class="voauto"><input type="checkbox" id="voAuto"${lsGet(".voAuto",0)?" checked":""}> Start listening when I open Duo</label></div>`;
+   <label class="voauto"><input type="checkbox" id="voAuto"${lsGet(".voAuto",0)?" checked":""}> Start listening when I open Duo</label>${hwRow()}</div>`;
   document.body.appendChild(el);voHear()}

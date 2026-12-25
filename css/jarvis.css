@@ -13,3 +13,6 @@
 .jvset label{display:flex;gap:8px;align-items:center}.jvset select{max-width:200px}.jvset input{width:20px;height:20px;min-height:0;accent-color:var(--red)}
 .jvcard{flex-wrap:nowrap}
 @media(max-width:700px),(max-height:760px){.jvorb{width:220px;height:220px}.jvsay{font-size:20px}}
+/* "hey Duo" is on: a small steady ring round the mic button, so you always know it's listening */
+#voBtn.hw::after{content:"";position:absolute;inset:-5px;border:2px solid var(--red);border-radius:50%}
+.hwrow{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}.hwrow input{width:20px;height:20px;min-height:0;accent-color:var(--red)}

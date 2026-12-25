@@ -23,5 +23,3 @@ DOING THINGS
 /* the coach's own list of actions, without its typed-reply format */
 const lvActList=()=>{const s=CO_SYS_ACT,a=s.indexOf("ADD:"),b=s.indexOf("You can't:");return "ACTIONS for do_in_app. Use ids exactly as in the data. Dates YYYY-MM-DD, times HH:MM 24h.\n"+s.slice(Math.max(0,a),b<0?undefined:b)};
 const lvSystem=x=>LV_SYS+"\n\n"+lvActList()+"\n"+DP_SYS+"\n\nUSER DATA (JSON):\n"+JSON.stringify(lvData())+(x.log.length?"\n\nTHE TALK SO FAR (the line dropped, carry on from here):\n"+x.log.slice(-12).join("\n"):"");
-/* the first talk of a morning may mention the day; every other time it's just a hey */
-const lvHello=x=>x.morning?`(They just opened you, first time this morning. Say good morning and one short sentence on the one thing that matters most from this: "${jvHello()}" Then stop and listen.)`:"(They just opened you. Say hey in two to five words, then listen. Mention nothing from their data.)";
