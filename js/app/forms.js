@@ -38,7 +38,7 @@ const FORMS={
   set:f=>{ui.gymEx=f.ex.trim();ui.gymExPick=false;const x={id:uid(),date:f.date||today(),ex:f.ex.trim(),w:+f.w,r:+f.r},pt=PARTS[f.part]&&PARTS[f.part].some(e=>e.toLowerCase()===x.ex.toLowerCase())?f.part:partOf(x)||f.part||"";if(pt)x.part=pt;change(()=>S.sets.push(x),"Set logged")},
   move:f=>{if(!MOVES[f.kind]||!(+f.min>0))return;const m={id:uid(),date:f.date||today(),kind:f.kind,type:String(f.type||"").slice(0,40),min:Math.min(600,Math.round(+f.min))};if(+f.dist>0)m.dist=+(+f.dist).toFixed(2);if(f.int)m.int=f.int;change(()=>{S.moves=movesOf(S).concat(m)},MOVES[f.kind].l+" logged")},
   sleep:f=>{const d=f.date||today();if(f.for&&buddies[f.for]){change(()=>S.duoLogs=[...(S.duoLogs||[]),{id:uid(),to:f.for,kind:"sleep",date:d,bed:f.bed,wake:f.wake,q:+f.q,at:Date.now()}].slice(-20),"Saved. It goes into "+firstName(f.for)+"'s sleep log next time they open the app");return}
-    change(()=>{S.sleep=S.sleep.filter(e=>e.date!==d);S.sleep.push({id:uid(),date:d,bed:f.bed,wake:f.wake,q:+f.q})},"Night saved")},
+    change(()=>{snClear(d,f.abed);S.sleep=S.sleep.filter(e=>e.date!==d);S.sleep.push({id:uid(),date:d,bed:f.bed,wake:f.wake,q:+f.q,...(+f.gap>0?{gap:+f.gap}:{})})},"Night saved")},
   sleepGoal:f=>change(()=>S.sleepGoal=+f.h||8,"Saved"),
   manual:f=>change(()=>{const st=parseD(f.date);st.setHours(12);S.time.push({id:uid(),cat:f.cat,subjectId:f.cat==="Study"?f.subjectId:"",start:st.getTime(),end:st.getTime()+f.min*6e4})},"Time added"),
   skill:f=>change(()=>S.skills.push({id:uid(),name:f.label.trim(),days:{}})),

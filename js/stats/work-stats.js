@@ -17,7 +17,7 @@ function partOf(x){if(x.part&&PARTS[x.part])return x.part;const n=String(x.ex||"
   return /bench|chest|pec|push-?up|fly|dip/.test(n)?"Chest":/row|pull|lat|deadlift|chin|back/.test(n)?"Back":/press|raise|delt|shoulder|shrug|ohp/.test(n)?"Shoulders":/curl|tricep|bicep|skull|arm/.test(n)?"Arms":/glute|hip thrust|kickback|bridge/.test(n)?"Glutes":/squat|leg|lunge|calf|quad|hamstring|rdl/.test(n)?"Legs":/plank|crunch|ab|core|twist|sit-?up/.test(n)?"Core":/clean|snatch|burpee|thruster|swing/.test(n)?"Full body":""}
 const movesOf=X=>Array.isArray(X.moves)?X.moves:[];
 const gymDays=(X,d)=>{const w=win(X,d);return new Set(X.sets.filter(s=>inWin(s.date,w)).map(s=>s.date).concat(movesOf(X).filter(m=>m.kind!=="meditate"&&inWin(m.date,w)).map(m=>m.date))).size};
-const sleepHrs=e=>{let a=e.bed.split(":").map(Number),b=e.wake.split(":").map(Number);let m=(b[0]*60+b[1])-(a[0]*60+a[1]);if(m<=0)m+=1440;return m/60};
+const sleepHrs=e=>{let a=e.bed.split(":").map(Number),b=e.wake.split(":").map(Number);let m=(b[0]*60+b[1])-(a[0]*60+a[1]);if(m<=0)m+=1440;return Math.max(0,m-(+e.gap||0))/60};
 const sleepAvg=(X,d)=>{const w=win(X,d),s=X.sleep.filter(e=>inWin(e.date,w));return s.length?s.reduce((a,e)=>a+sleepHrs(e),0)/s.length:0};
 const skillChecks=(X,d)=>{const w=win(X,d);return X.skills.reduce((a,s)=>a+Object.keys(s.days).filter(k=>inWin(k,w)).length,0)};
 const todosDone=(X,d)=>{const w=win(X,d);return X.todos.filter(t=>t.done&&t.doneOn&&inWin(t.doneOn,w)).length};

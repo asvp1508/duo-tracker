@@ -7,7 +7,7 @@ function firstDay(){const ds=[...S.sleep.map(e=>e.date),...Object.keys(S.water||
   return ds.length&&ds[0]>APP_START?ds[0]:APP_START}
 function catchUp(){
   const ct=calToday(),h=new Date().getHours(),t=today(),f0=firstDay();
-  const nights=[...Array(7)].map((_,i)=>addDays(ct,-i)).filter((d,i)=>d>f0&&(i>0||h>=10)&&!brOn(S,d)&&!S.sleep.some(e=>e.date===d)).reverse();
+  const nights=[...Array(7)].map((_,i)=>addDays(ct,-i)).filter((d,i)=>d>f0&&(i>0||h>=10)&&!(i===0&&S.abed)&&!brOn(S,d)&&!S.sleep.some(e=>e.date===d)).reverse();
   const water=[...Array(4)].map((_,i)=>addDays(t,-i)).filter((d,i)=>d>f0&&(i>0||h>=16)&&!brOn(S,d)&&!(S.water[d]>0)).reverse();
   return {nights,water}}
 const cuD=d=>parseD(d).toLocaleDateString(undefined,{weekday:"short",month:"numeric",day:"numeric"});
