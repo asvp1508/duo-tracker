@@ -1,0 +1,25 @@
+/* GPA card (Grades tab) */
+.gpacard h3{font-size:1rem;margin:0}
+.gpnums{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
+.gpnums b{display:block;text-align:center;font-size:2.6rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}.gpnums span{color:var(--mute);font-weight:700;font-size:14px}
+.gpsub{text-align:center;margin:8px 0 18px}
+.gpterm{align-items:center;margin-bottom:4px}
+.gplist{list-style:none;margin:0;padding:0}
+.gprow{display:grid;grid-template-columns:minmax(0,1fr) 150px 160px 150px 36px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.gprow select{width:100%;min-width:0}.gpname{overflow-wrap:anywhere}
+.gpg{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;white-space:nowrap}.gpg input{width:72px;min-width:0}
+.gpwi{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;white-space:nowrap}
+.gpwl{margin:12px 0}.gpwl.on{font-size:1.05rem}.gpwl.on>span{display:inline-block;margin-right:14px}.gpwl.on b{font-size:1.3rem;font-variant-numeric:tabular-nums}
+.gpup{color:var(--ok);font-weight:700}.gpdn{color:var(--late);font-weight:700}
+.gpmore{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.gpmore summary .mute{font-weight:600;margin-left:6px}
+.gpmore h3{margin:16px 0 6px}.gpmore form label,.gprules label{display:flex;align-items:center;gap:8px;font-size:14px}.gpmore form input[type=number],.gprules input{width:84px}
+.gpgi{width:110px}.gpsmall{font-size:13px;margin:6px 0 0}
+.gppast{margin-top:16px}.gppast p{margin:0 0 6px}.gppast .gprow{grid-template-columns:minmax(0,1fr) 170px 160px 36px}
+.gppm{display:block;margin-top:12px;font-size:14px}.gppm select{max-width:100%}
+@media(max-width:700px){
+ .gprow,.gppast .gprow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;gap:8px}
+ .gpname{grid-column:1}.gprow .gpg{grid-column:2/-1;justify-content:flex-end}
+ .gprow>select{grid-column:1;grid-row:2}.gpwi{grid-column:2;grid-row:2}.gprow>.x{grid-column:3;grid-row:2}.gppast .gprow>select{grid-column:1/3}
+ .gpwl.on>span{display:block}.gpterm h3{flex:0 0 100%}
+ .gpacard form [name=name]{flex:1 0 100%;order:-1}
+}
