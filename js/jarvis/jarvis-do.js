@@ -1,6 +1,7 @@
 /* ---------- Talk with Duo: doing what you said (Dec 24) ----------
    Your own things are saved at once ("undo" takes them back). A message to your duo is read back first and only goes
    out when you say yes or tap Yes. */
+function jvUndoLast(x){const k=x.mark;if(!k||last!==k)return false;S=fix(JSON.parse(k));last=null;x.mark=null;x.did=null;save();render();return true}
 function jvDidLine(acts){const L=acts.map(a=>{if(/^water/.test(a.type)){const w=(S.water||{})[today()]||0,g=S.waterGoal||8;return `That's ${w} of ${g} glasses${w>=g?". Goal reached!":"."}`}
     if(a.type==="sleep")return `Got it, ${jvDur(sleepHrs(a)*60)}.`;if(a.type==="todo")return "Added to your list.";
     if(a.type==="timer_start")return `${a.subject&&subj(coSid(a.subject))?subj(coSid(a.subject)).name+" timer":"Timer"} is on. Go get it.`;if(a.type==="timer_stop")return "Timer stopped.";return ""}).filter(Boolean);

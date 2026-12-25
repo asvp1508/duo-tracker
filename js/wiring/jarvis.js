@@ -1,17 +1,18 @@
 /* ---------- wiring: Talk with Duo (Dec 24) ---------- */
 Object.assign(ACT,{
   jvOpen:()=>{jvOpen();if(tab==="today")render()},jvClose:()=>jvClose(),jvSkip:()=>{lsSet(".jvDay",today());render()},jvKey:()=>{jvClose();goTo("coach")},
-  jvYes:()=>jvHear("yes"),jvNo:()=>jvHear("no"),
+  jvYes:()=>JV&&JV.live?lvTap(JV,true):jvHear("yes"),jvNo:()=>JV&&JV.live?lvTap(JV,false):jvHear("no"),
   /* the orb: cut in while it talks, finish while it listens, wake it when it rests */
-  jvOrb:()=>{const x=JV;if(!x)return;if(x.fresh)return jvStart();if(x.st==="listen"&&x.mic)return x.mic.stop();if(x.st==="think")return;x.quiet=0;
+  jvOrb:()=>{const x=JV;if(!x)return;if(x.fresh)return jvStart();if(x.live){if(x.st==="say"){x.live.play.hush();x.st="listen";return jvPaint()}return jvRest()}
+    if(x.st==="rest"&&!x.basic&&!x.key&&lvWanted())return lvAgain(x,"(They tapped to keep talking. Pick it back up in a few words.)");if(x.st==="listen"&&x.mic)return x.mic.stop();if(x.st==="think")return;x.quiet=0;
     if(x.leave){const f=x.leave;jvClose();if(f!==true)f();return}
     if(voNoSR&&!CO_.key){x.say="Talking on this browser needs your free Coach key. Typing works without it.";x.key=true;return jvPaint()}jvListen()},
 });
 FORMS.jvType=f=>{const i=document.getElementById("jvIn");if(i)i.value="";jvHear(f.t)};
 KEYS.splice(KEYS.findIndex(k=>k[0]==="/"),0,["j","Talk with Duo out loud",()=>jvOpen()]);
 document.addEventListener("change",e=>{if(e.target.id==="jvAuto")lsSet(".jvAuto",e.target.checked?1:0);
-  if(e.target.id==="jvVoice"){const off=e.target.value==="off";lsSet(".jvMute",off?1:0);if(!off)lsSet(".jvVoice",e.target.value);if(JV&&!JV.leave)jvTell(off?"Okay, just words.":"Hi, I'm Duo.")}});
-document.addEventListener("input",e=>{if(e.target.id==="jvIn"&&JV&&JV.st!=="think"&&!JV.leave)jvRest()});
+  if(e.target.id==="jvVoice"){const lv=/^live:(.+)/.exec(e.target.value);lsSet(".jvLive",lv?1:0);if(lv){lsSet(".jvMute",0);lsSet(".jvLiveVoice",lv[1]);if(JV&&!JV.leave){jvStop(JV);JV.basic=false;lvAgain(JV,"(They just switched your voice. Say hi with it in one playful line.)")}return}const off=e.target.value==="off";if(JV)JV.basic=true;lsSet(".jvMute",off?1:0);if(!off)lsSet(".jvVoice",e.target.value);if(JV&&!JV.leave)jvTell(off?"Okay, just words.":"Hi, I'm Duo.")}});
+document.addEventListener("input",e=>{if(e.target.id==="jvIn"&&JV&&JV.st!=="think"&&!JV.leave&&!JV.live)jvRest()});
 addEventListener("keydown",e=>{if(JV&&e.key==="Escape"){e.preventDefault();jvClose()}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)jvClose()});
 try{speechSynthesis.addEventListener("voiceschanged",()=>{const s=document.getElementById("jvVoice");if(s&&document.activeElement!==s)s.innerHTML=jvPick()})}catch(e){}

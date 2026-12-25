@@ -18,7 +18,7 @@ export default async function () {
       await tell("add two waters"); await listening(); s = await said(); check(/6 of 8 glasses/.test(s) && await page.evaluate(() => S.water[today()]) === 6, "Water by voice, no key: " + s);
       await tell("undo that"); await listening(); check(/Undone/.test(await said()) && await page.evaluate(() => S.water[today()]) === 4, "Undo by voice");
       await tell("tell me a story about chem"); await page.waitForFunction(() => JV.st === "rest"); check(/Coach key/.test(await said()) && !fake.bodies.length, "No key: it says so");
-      await withKey(page); fake.reply = () => "Sure.\n```actions\n[{\"type\":\"chat\",\"text\":\"on my way\",\"to\":\"Dhiya\"}]\n```";
+      await withKey(page); await page.evaluate(() => lsSet(".jvLive", 0)); fake.reply = () => "Sure.\n```actions\n[{\"type\":\"chat\",\"text\":\"on my way\",\"to\":\"Dhiya\"}]\n```";
       const sent = () => page.evaluate(() => JSON.stringify(window.__store.get("people/uMe/parts/chat") || {}).includes("on my way"));
       await page.click(".jvorb"); await tell("text dhiya on my way"); await listening(); s = await said(); check(/on my way\. Send it\?/.test(s) && !await sent(), "Reads a text back first: " + s); await shot("send");
       const sys = fake.bodies[0].b; check(sys.contents[0].role === "user" && /You are Duo/.test(sys.systemInstruction.parts[0].text) && !/reflections"/.test(sys.systemInstruction.parts[0].text), "The AI gets the talk so far, not reflections");
