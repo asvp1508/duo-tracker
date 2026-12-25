@@ -15,7 +15,7 @@ try { pw = require("playwright"); } catch { pw = require("@playwright/test"); }
 const { chromium } = pw;
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const stub = ["firebase-stub-keep.js", "firebase-stub-store.js", "firebase-stub.js"].map(f => fs.readFileSync(path.join(root, "tests", f), "utf8")).join("\n");
+const stub = ["firebase-stub-keep.js", "firebase-stub-merge.js", "firebase-stub-store.js", "firebase-stub.js"].map(f => fs.readFileSync(path.join(root, "tests", f), "utf8")).join("\n");
 
 export async function openApp({ mine, theirs, extra, viewport = { width: 1280, height: 860 }, as = ME, browser: given, now } = {}) {
   const srv = await serve();

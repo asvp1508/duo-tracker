@@ -8,7 +8,7 @@
     batch: () => { const ops = []; return { set: (r, d, o) => ops.push(() => r.set(d, o)), update: (r, d) => ops.push(() => r.update(d)), delete: r => ops.push(() => r.delete()), commit: async () => { for (const f of ops) await f(); } }; },
   };
   const fsFn = () => fs;
-  fsFn.FieldValue = { serverTimestamp: () => STAMP, delete: () => DEL, arrayUnion: (...a) => ({ __union: a }) };
+  fsFn.FieldValue = { serverTimestamp: () => STAMP, delete: () => DEL, arrayUnion: (...a) => ({ __union: a }), arrayRemove: (...a) => ({ __remove: a }) };
   fsFn.FieldPath = { documentId: () => "__id" };
   fsFn.Blob = { fromUint8Array: a => window.__stubKeep.bytes(Array.from(a)) };
   fsFn.Timestamp = { now: () => ts(Date.now()), fromMillis: ts };

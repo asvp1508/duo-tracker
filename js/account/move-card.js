@@ -4,6 +4,7 @@ async function moveIn(from,ch){
     const m=ch&&Array.isArray(ch.m)?JSON.parse(JSON.stringify(ch.m).split(from).join(me)).filter(x=>x&&x.id&&typeof x.x==="string"&&+x.t>0):[];
     const up={json:"[]"},mine=CHAT[me]||{};if(m.length)up.m=firebase.firestore.FieldValue.arrayUnion(...m);
     ["read","clr","uns"].forEach(k=>{if(ch&&+ch[k]>0)up[k]=Math.max(+ch[k],+mine[k]||0)});
+    if(ch&&ch.st&&Object.keys(ch.st).length)up.st=JSON.parse(JSON.stringify(ch.st).split(from).join(me));
     await chatRef().set(up,{merge:true});
     await db.doc("people/"+me).set({was:from},{merge:true});
     movedTo[from]=me;render();

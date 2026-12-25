@@ -1,7 +1,7 @@
 /* In-memory stand-in for the Firebase compat SDK, used only by the tests in this folder.
    The test page sets window.__SEED = {me:{uid,email,name}, docs:{"people/u1":{...}, "people/u1/parts/core":{json:"..."}}}
    before this file loads. Writes land in the same store, and onSnapshot listeners fire on every change.
-   firebase-stub.js builds window.firebase on top of it. */
+   firebase-stub-merge.js (served before this) says how a write changes a doc, firebase-stub.js builds window.firebase on top of it. */
 (() => {
   const seed = window.__SEED || {};
   const user = seed.me ? { uid: seed.me.uid, email: seed.me.email, displayName: seed.me.name, photoURL: "", emailVerified: true } : null;
@@ -9,16 +9,7 @@
   const store = new Map(window.__stubKeep.load(seed.docs, ts));
   const DEL = { __del: true }, STAMP = { __stamp: true };
   const listeners = new Set();
-  const clean = (o, prev) => {
-    const out = { ...(prev || {}) };
-    for (const [k, v] of Object.entries(o)) {
-      if (v === DEL) delete out[k];
-      else if (v === STAMP) out[k] = ts(Date.now());
-      else if (v && v.__union) out[k] = [...new Set([...(out[k] || []), ...v.__union])];
-      else out[k] = v;
-    }
-    return out;
-  };
+  const clean = window.__stubMerge({ DEL, STAMP, ts });
   const parentOf = p => p.split("/").slice(0, -1).join("/");
   const snapDoc = (p) => ({ id: p.split("/").pop(), exists: store.has(p), data: () => store.get(p), ref: docRef(p), metadata: { hasPendingWrites: false, fromCache: false } });
   const changed = (p) => { window.__writes.push(p); window.__stubKeep.save(store); setTimeout(() => listeners.forEach(l => l(p)), 0); };
