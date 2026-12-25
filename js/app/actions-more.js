@@ -41,7 +41,7 @@ Object.assign(ACT,{
   stRange:d=>{ui.stRange=+d;render()},
   gTarget:v=>change(()=>{G().courses.find(x=>x.id===ui.course).target=+v}),
   planCat:id=>change(()=>{const c=G().courses.find(x=>x.id===ui.course),k=c&&c.cats.find(x=>x.id===id);if(k)c.items.push({id:uid(),name:k.name,catId:k.id,max:100,exp:"",score:""})},"Added. Give it a guess in Expected if you like"),
-  newSem:()=>{const c=G().courses.find(x=>x.id===ui.course);if(c&&confirm(`Start a new semester for ${c.name}? This clears its assignments and category averages but keeps the categories, weights and target. (Settings → Backups has today's copy if you change your mind.)`))change(()=>{c.items=c.items.filter(it=>it.canvasId);c.cats.forEach(k=>{delete k.avg;delete k.n})},"Fresh semester. Add assignments as they come")},
+  newSem:()=>{const c=G().courses.find(x=>x.id===ui.course);if(c&&confirm(`Start a new semester for ${c.name}? This saves its grade to your GPA, then clears its assignments and category averages but keeps the categories, weights and target. (Settings → Backups has today's copy if you change your mind.)`))change(()=>gpFreshOne(c),"Fresh semester. Add assignments as they come")},
   unhideCourses:()=>{change(()=>{G().hidden=[]},"Hidden courses come back on the next sync");gradesSync(true)},
   courseMode:m=>change(()=>{const c=G().courses.find(x=>x.id===ui.course);c.mode=m}),
   delCat:id=>change(()=>{const c=G().courses.find(x=>x.id===ui.course);c.cats=c.cats.filter(k=>k.id!==id)}),
