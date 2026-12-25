@@ -11,3 +11,5 @@ Object.assign(ACT,{
 {const _n=notifPanel;notifPanel=function(){_n.apply(this,arguments);const f=document.querySelector("#notif .nfoot");
   if(f)f.insertAdjacentHTML("beforebegin",`<div class="row nfbell"><span class="grow"><b>Guide to the new features</b><br><span class="mute">Play it as many times as you want.</span></span><button class="go" data-act="nfOpen">Play</button></div>`)}}
 ACT.nfOpen=()=>{ui.notifOpen=false;notifPanel();newsSheet()};
+/* the features guide points at things inside the open chat */
+{const was=nfGo;nfGo=k=>{const x=nfFind(k);if(x&&x[1]==="chat"&&!ui.chatOpen){goTo("chat");chatOpen()}was(k)}}

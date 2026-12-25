@@ -8,4 +8,4 @@ function chatSheet(id,title,html){
 const sheetClose=()=>document.querySelectorAll(".csheet").forEach(x=>x.remove());
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".csheet")&&!document.getElementById("picView")){e.preventDefault();e.stopPropagation();sheetClose()}},true);
 /* chat isn't on screen (locked, signed out, another tab): nothing of it may stay up */
-function sheetCheck(){if(!me||!rlOpen||tab!=="chat"||peek||chatOff()||myLock()){sheetClose();popClose();fxStop()}}
+function sheetCheck(){if(!me||!rlOpen||tab!=="chat"||!ui.chatOpen||peek||chatOff()||myLock()){sheetClose();popClose();fxStop()}}

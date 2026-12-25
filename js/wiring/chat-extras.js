@@ -2,6 +2,7 @@
 const chatBox=()=>document.getElementById("chatIn"),chatFocus=()=>{const i=chatBox();if(i)i.focus({preventScroll:true})};
 const viaMenu=f=>id=>{popClose();f(id)};
 Object.assign(ACT,{
+  chatOpen:()=>chatOpen(),chatClose:()=>chatClose(),
   chatMenu:id=>chatMenu(id),chatPlus:(id,b)=>chatPlus(b),
   chatReact:v=>{const i=v.lastIndexOf("|");popClose();react(v.slice(0,i),v.slice(i+1))},chatReactMore:id=>reactMore(id),
   cmReply:viaMenu(id=>ACT.chatReply(id)),cmEdit:viaMenu(id=>ACT.chatEdit(id)),cmStar:viaMenu(star),
@@ -25,4 +26,4 @@ Object.assign(ACT,{
   if(ui.at&&!ui.chatEdit){if(ui.pic)return toast("Only texts can be sent later. Take the photo off or the time.");if(ui.at<=Date.now()+5e3){ui.at=0;chatRePaint();return toast("That time already passed. Pick a new one.")}}
   was(f)}}
 /* each redraw: a new visit to chat, and nothing of chat left up when it isn't on screen */
-{const _r=render;render=function(){if(me!==ui.cxWho){ui.cxWho=me;ui.fx="";ui.at=0;ui.un=null}jumpVisit();_r.apply(this,arguments);sheetCheck()}}
+{const _r=render;render=function(){if(me!==ui.cxWho){ui.cxWho=me;ui.fx="";ui.at=0;ui.un=null}chatKeep();jumpVisit();_r.apply(this,arguments);sheetCheck()}}

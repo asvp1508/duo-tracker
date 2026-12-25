@@ -36,12 +36,13 @@ function chatDraw(el){
   const t=document.createElement("template");t.innerHTML=now.slice(a,now.length-z).join("");el.insertBefore(t.content,next);
 }
 function chatPaint(bottom){
-  chatBadge();const el=document.getElementById("chatLog");if(!el)return;
+  chatBadge();chatRowPaint();const el=document.getElementById("chatLog");if(!el)return;
   const near=el.scrollHeight-el.scrollTop-el.clientHeight<120;chatDraw(el);
   if(bottom||near)el.scrollTop=el.scrollHeight;chatAfter();chatMarkRead();
 }
 function chatAfter(){pinPaint();fxCheck();jumpPaint()}
 function chatJump(id){
+  if(chatShut())chatOpen();
   const log=document.getElementById("chatLog");if(!log)return;const sel=`[data-mid="${CSS.escape(id)}"]`;let el=log.querySelector(sel);
   if(!el&&!ui.chatMore&&chatAll().some(m=>m.id===id)){ui.chatMore=true;chatDraw(log);el=log.querySelector(sel)}
   if(!el){toast("That message isn't here anymore");return}

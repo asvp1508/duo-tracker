@@ -18,12 +18,12 @@ function chatListen(){return chatRef().onSnapshot({includeMetadataChanges:true},
 function chatIn(id,doc){const old=CHAT[id];chatTake(id,doc);chatNews(id,old)}
 /* something from my duo changed: ring, pop up, repaint */
 function chatNews(id,old){
-  if(old&&chatReady&&id!==me&&buddyIds().includes(id)&&(tab!=="chat"||document.visibilityState!=="visible")){const top=Math.max(0,...old.m.map(x=>+x.t)),r=(CHAT[me]||{}).read||0,nw=CHAT[id].m.filter(x=>+x.t>top&&+x.t>r);
+  if(old&&chatReady&&id!==me&&buddyIds().includes(id)&&(tab!=="chat"||chatShut()||document.visibilityState!=="visible")){const top=Math.max(0,...old.m.map(x=>+x.t)),r=(CHAT[me]||{}).read||0,nw=CHAT[id].m.filter(x=>+x.t>top&&+x.t>r);
     const lk=myLock(),sh=lk?nw.filter(x=>impFor(lk).some(m=>m.id===x.id)):nw,lx=sh[sh.length-1];
-    /* While the app sits on its passcode screen, say who wrote but never what. A study lock already hides all but Important. */
-    const tx=lx?(rlOpen?(msgTxt(lx).length>80?msgTxt(lx).slice(0,80)+"…":msgTxt(lx)):"New message"):"";
-    if(lx&&!chatOff()&&(tab!=="chat"||lx.u)&&!(lk&&focusOn))toast((lx.u?"❗ Important from ":"💬 ")+firstName(id)+": "+tx);
-    if(lx&&!chatOff()){ping(lx.u?"imp":"msg");if(chatPop())osNotify((lx.u?"❗ Important from ":"")+firstName(id),sh.length>1&&rlOpen?tx+" (+"+(sh.length-1)+" more)":tx,"chat-"+id)}}
+    /* While the app sits on its passcode screen, say who wrote but never what. Same while the chat is closed on its list. A study lock already hides all but Important. */
+    const tx=lx?(rlOpen&&!chatShut()?(msgTxt(lx).length>80?msgTxt(lx).slice(0,80)+"…":msgTxt(lx)):"New message"):"";
+    if(lx&&!chatOff()&&(tab!=="chat"||chatShut()||lx.u)&&!(lk&&focusOn))toast((lx.u?"❗ Important from ":"💬 ")+firstName(id)+": "+tx);
+    if(lx&&!chatOff()){ping(lx.u?"imp":"msg");if(chatPop())osNotify((lx.u?"❗ Important from ":"")+firstName(id),sh.length>1&&rlOpen&&!chatShut()?tx+" (+"+(sh.length-1)+" more)":tx,"chat-"+id)}}
   if(old&&chatReady&&myLock()&&tab==="chat"&&!peek&&CHAT[id].m.length!==old.m.length)render();
   impPop();reactNews(id,old);
   chatPaint();if(tab==="today"&&!peek&&old&&chatUnread()&&!myLock())render();
