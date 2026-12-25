@@ -6,7 +6,6 @@ Object.assign(ACT,{
   airUndo:()=>{if(AIR){const A=AIR;if(!A.lines.length&&A.wiped){A.lines=A.wiped;A.wiped=null}else A.lines.pop();A.dirty=true;airBar()}},
   airWipe:()=>{const A=AIR;if(!A||!A.lines.length)return;A.wiped=A.lines;A.lines=[];A.dirty=true;airBar()},
   airPlay:()=>{if(AIR)AIR.play=0},
-  airCam:()=>{if(AIR)AIR.cam?airCamStop():airCamGo()},
 });
 /* A drawing in chat opens in 3D instead of as a flat photo. */
 {const _pv=ACT.picView;ACT.picView=(id,b)=>{const p=PIC[id];if(p&&p.st==="ok"&&p.g&&airShow(id))return;_pv(id,b)}}

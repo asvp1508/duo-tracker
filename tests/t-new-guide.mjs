@@ -13,7 +13,7 @@ export default async function () {
     await goTab(page, "today");
     await page.click('.nftoday [data-act="newsGo"]');
     const total = await page.evaluate(() => NF_ALL.length);
-    check(total === 31 && (await page.$$("#newsSheet [data-nk]")).length === 31, size + ": the list has all 31 features");
+    check(total === 29 && (await page.$$("#newsSheet [data-nk]")).length === 29, size + ": the list has all 29 features");
     await page.screenshot({ path: `/tmp/nf-${size}-list.png` });
     await page.click("#newsSheet [data-next]");
     const bad = [];
@@ -34,7 +34,7 @@ export default async function () {
     }
     check(!bad.length, size + ": every feature is on screen and not covered " + bad.join(", "));
     check(!(await page.$("#nfBox")), size + ": Finish closes the guide");
-    check(await page.evaluate(() => nfCount()) === 31, size + ": all 31 are ticked");
+    check(await page.evaluate(() => nfCount()) === 29, size + ": all 29 are ticked");
     await goTab(page, "today"); check(!(await page.$(".nftoday")), size + ": the reminder on Today goes away");
     check(!errors.length, size + ": no script errors " + errors.join("\n"));
     await done();

@@ -7,8 +7,7 @@ const NF_LIST=[["Study",[
   ["math","study","See the math","Type any equation and it becomes a 3D shape you can spin, stretch and slice.",".m3card","m3Open"],
   ["desk","study","Desk mode","Prop your phone up while you study. It shows a clock, your next task, your timer and your water.",".deskrow","desk"],
   ["scan","study","Scan papers","Snap your homework pages and get one clean PDF to turn in.",".scncard:has([data-act=scan])","scan"],
-  ["copy","study","Copy text off anything","Point your camera at a book, slide or whiteboard and copy the words.",".scncard:has([data-act=copytext])","copytext"],
-  ["head","study","Head control","Hands full? Tilt your head to scroll, and nod to flip a flashcard.",".nodcard"]]],
+  ["copy","study","Copy text off anything","Point your camera at a book, slide or whiteboard and copy the words.",".scncard:has([data-act=copytext])","copytext"]]],
 ["Every day",[
   ["voice","today","Talk to Duo","Tap the round mic and say what you did, like \"I slept at 11 and woke up at 7\". Duo logs it.","#voBtn","voOpen"],
   ["plan","today","Plan my day","Say what you need to get done and Duo turns it into a plan with times.",".dpask,.dpcard","dpTalk"],
@@ -34,8 +33,7 @@ const NF_LIST=[["Study",[
   ["ghost","stats","Race your past self","A ghost of an earlier week or month races you on study, gym and sleep.",".grace"],
   ["sand","time","Your day in sand","Your day as an hourglass, with a color for everything you spent time on.",".hg-card","sand"]]],
 ["Fun and settings",[
-  ["air","chat","Draw in the air","Draw glowing 3D shapes with your finger or your hand, then send them to your duo.","[data-act=airOpen]","airOpen"],
-  ["hands","settings","Control Duo","Use the app with your hands in the air. Works best on a laptop.",".hgcard"],
+  ["air","chat","Draw in the air","Draw glowing 3D shapes with your finger or mouse, then send them to your duo.","[data-act=airOpen]","airOpen"],
   ["photo","settings","Theme from a photo","Pick a photo and Duo makes a theme out of its colors.",":has(>[data-act=ptPick]),[data-act=ptPick]","ptPick"],
   ["face","settings","Face ID or fingerprint","Open Duo without typing your passcode. You turn it on once on each device.",".faceset"]]]];
 const NF_ALL=NF_LIST.flatMap(g=>g[1]);
