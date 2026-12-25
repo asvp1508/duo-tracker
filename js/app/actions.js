@@ -82,7 +82,7 @@ const ACT={
   chatReplyX:()=>{ui.reply=null;chatRePaint();const i=document.getElementById("chatIn");if(i)i.focus({preventScroll:true})},
   chatJump:id=>chatJump(id),
   chatClear:()=>chatClearSheet(),
-  chatMore:()=>{ui.chatMore=true;const el=document.getElementById("chatLog");if(el){const h=el.scrollHeight;el.innerHTML=chatHTML();el.scrollTop=el.scrollHeight-h}},
+  chatMore:()=>{ui.chatMore=true;const el=document.getElementById("chatLog");if(el){const h=el.scrollHeight;chatDraw(el);el.scrollTop=el.scrollHeight-h}},
   peekDay:n=>{if(!peek||!buddies[peek.id])return;const t=today(buddies[peek.id]),d=+n===0?t:addDays(ui.peekDay&&ui.peekDay<=t?ui.peekDay:t,+n);if(d<=t){ui.peekDay=d;render()}},
   peekGo:d=>{if(peek&&/^\d{4}-\d{2}-\d{2}$/.test(d)){ui.peekDay=d;render()}},
   peekTab:id=>{if(peek){peek.tab=id;render()}},

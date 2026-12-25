@@ -44,7 +44,11 @@ function tick() {
     info.forEach(function (p) {
       var chat = get_('people/' + p.id + '/parts/chat', tok);
       if (!chat) return;
-      var m = (doc_(chat).m || []).filter(function (x) { return x && +x.t > since && !x.s; });
+      // q = messages set to send later: they count once their time comes, and may already have been moved into m
+      var c = doc_(chat), seen = {}, now = Date.now(), m = (c.m || []).concat(c.q || []).filter(function (x) {
+        if (!x || x.s || seen[x.id] || +x.t <= since || +x.t > now + 60000) return false;
+        return (seen[x.id] = true); // a minute of slack: phones' clocks differ a little
+      });
       if (!m.length) return;
       m.forEach(function (x) { if (+x.t > newest) newest = +x.t; });
       var last = m[m.length - 1], body = m.length > 1 ? m.length + ' new messages · ' + text_(last) : text_(last);
@@ -56,4 +60,4 @@ function tick() {
     P.setProperty('since', String(newest));
   } finally { lock.releaseLock(); }
 }
-function text_(x) { return x.x ? String(x.x).slice(0, 140) : x.v ? '🎤 Voice note' : x.i ? '📷 Photo' : 'New message'; }
+function text_(x) { return x.x ? String(x.x).slice(0, 140) : x.g ? 'GIF' : x.v ? '🎤 Voice note' : x.i ? '📷 Photo' : 'New message'; }

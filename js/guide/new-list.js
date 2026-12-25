@@ -27,6 +27,10 @@ const NF_LIST=[["Study",[
   ["trailer","stats","Your trailer","Your month as a 30-second video, with your numbers and best moments.",".trban"],
   ["ghost","stats","Race your past self","A ghost of an earlier week or month races you on study, gym and sleep.",".grace"],
   ["sand","time","Your day in sand","Your day as an hourglass, with a color for everything you spent time on.",".hg-card","sand"]]],
+["Chat",[
+  ["chreact","chat","React, star, pin, unsend","Double-tap a text to heart it. Hold it, or right-click, for everything else.","#chatLog"],
+  ["chplus","chat","Stickers, GIFs, effects, send later","Tap + next to the message box. Send later shows up on time even if your app is closed.",".plusbtn"],
+  ["chpanel","chat","Search, starred, photos, your look","Find any text, see your photos in one grid, and pick a wallpaper, bubble colors and a font.",".srchb"]]],
 ["Fun and settings",[
   ["air","chat","Draw in the air","Draw glowing 3D shapes with your finger or mouse, then send them to your duo.","[data-act=airOpen]","airOpen"],
   ["photo","settings","Theme from a photo","Pick a photo and Duo makes a theme out of its colors.",":has(>[data-act=ptPick]),[data-act=ptPick]","ptPick"],

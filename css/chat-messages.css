@@ -1,0 +1,34 @@
+/* Chat extras in the conversation: reactions, New line, jump buttons, pin, stickers, link cards, effects, chat look */
+.rxs{display:flex;flex-wrap:wrap;gap:4px;margin:-7px 8px 2px;position:relative;z-index:1}
+.rxs button{min-height:0;height:25px;padding:0 7px;border-radius:99px;border:2px solid var(--bg);background:var(--panel2);font-size:14px;line-height:1;display:inline-flex;align-items:center;gap:3px}
+.rxs button.on{background:color-mix(in srgb,var(--blue) 38%,var(--panel2))}.rxs small{font-size:11px;font-weight:800}
+.chatnew{display:flex;align-items:center;gap:10px;margin:12px 4px 4px;color:var(--blue);font-size:12px;font-weight:800}
+.chatnew::before,.chatnew::after{content:"";flex:1;height:1px;background:currentColor;opacity:.45}
+.cjump{height:0;position:relative;margin-top:-10px;z-index:2}.cjump.top button{bottom:auto;top:20px}
+.cjump button{position:absolute;bottom:20px;min-height:38px;min-width:38px;padding:0 12px;border-radius:99px;background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.35);font-weight:800;font-size:14px}
+.cjump button[hidden]{display:none}
+#cjDown{right:12px}#cjDown b{margin-left:6px;color:var(--blue)}#cjUp{left:50%;transform:translateX(-50%);color:var(--blue)}
+#chatPin:empty{display:none}
+.cpin{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:2px 4px 2px 10px;font-size:14px}
+.cpin button{min-height:36px;background:none;border:0;text-align:left;padding:0 4px;font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpin .x{flex:none;width:36px;text-align:center;color:var(--mute)}
+.msg .bub.sb{background:none;padding:0}
+.stk img{display:block;width:128px;height:128px;object-fit:contain}.stkno{font-size:84px;line-height:1.2}
+.pic.gif{cursor:default}.bub .pic.gif{min-width:0}
+.msg.lm{width:min(78%,330px)}.msg.lm .brow{width:100%}.bub.lb{padding:4px;flex:1;min-width:0}.bub.lb .bt{display:block;padding:5px 8px 7px}.bub.lb .rq,.bub.lb .urg{margin:4px}
+.bub a.lcard{display:block;text-decoration:none;border-radius:12px;overflow:hidden;background:var(--panel);color:var(--ink);white-space:normal}
+.lcard img{display:block;width:100%;aspect-ratio:1.9;object-fit:cover}
+.lcard span{display:block;padding:8px 11px 9px;min-width:0}.lcard b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;line-height:1.3}.lcard small{color:var(--mute);font-size:12px}
+.bub a.lcard.flat{display:flex;align-items:center}.lcard i{flex:none;width:40px;height:40px;margin-left:9px;border-radius:10px;display:grid;place-items:center;font:800 18px Manrope,sans-serif;background:var(--panel2);color:var(--blue)}
+.msg.wait .bub{background:transparent;color:var(--ink);border:1.5px dashed var(--mute)}
+.fxre{min-height:0;background:none;border:0;padding:3px 0;font:inherit;font-weight:700;color:var(--blue);cursor:pointer}
+#fxCv{position:fixed;inset:0;width:100%;height:100%;z-index:63;pointer-events:none}
+.brow.slam{animation:slam .65s cubic-bezier(.2,.8,.3,1) both;transform-origin:85% 50%;z-index:3;position:relative}.msg:not(.me) .brow.slam{transform-origin:15% 50%}
+@keyframes slam{0%{transform:scale(3.2) rotate(-5deg);opacity:0}38%{transform:scale(1);opacity:1}48%{transform:scale(.93)}60%,100%{transform:none;opacity:1}}
+.quake{animation:quake .65s linear both}@keyframes quake{0%,36%,72%,100%{transform:none}40%{transform:translateY(5px)}48%{transform:translate(-4px,-4px)}56%{transform:translate(4px,3px)}64%{transform:translateY(-2px)}}
+/* chat look: set by js/chat/look.js */
+.ck-w .chatlog{background:var(--cw)}
+.ck-w .msg .mt,.ck-w .who2,.ck-w .chatempty{color:#e8ebf2;text-shadow:0 1px 3px rgba(0,0,0,.8)}.ck-w .chatday{background:rgba(10,12,20,.6);color:#e8ebf2}.ck-w .msg.sys .bub,.ck-w .msg.wait .bub{background:rgba(10,12,20,.5);color:#e8ebf2}
+.ck-w .rxs button{border-color:rgba(10,12,20,.75)}.ck-w .msg .fxre{color:#fff}.ck-w .chatnew{color:#fff}
+.ck-m .msg.me:not(.wait) .bub:not(.po,.sb){background:var(--cm);color:var(--cmi)}.ck-m .msg.me .rq{border-left-color:currentColor}
+.ck-t .msg:not(.me,.sys) .bub:not(.po,.sb){background:var(--ct);color:var(--cti)}.ck-t .msg:not(.me) .rq{border-left-color:currentColor;background:rgba(0,0,0,.16)}
+.ck-f .bt{font-family:var(--cf)}.ck-book .bt{font-size:1.14em}.ck-hand .bt{font-size:1.38em;line-height:1.15}

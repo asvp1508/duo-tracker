@@ -1,0 +1,12 @@
+/* Phone: chat extras (loads after the other phone styles) */
+@media(hover:none){.chatlog .bub{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.msg .rbtn.ebtn{display:none}}
+@media(max-width:700px){
+ .cjump{margin-top:-6px}.cjump button{bottom:12px}.cjump.top button{top:12px}
+ .chathead [data-act=chatClear]{display:none}
+ .msg.lm{width:min(86%,320px)}
+ .ck-w .chatlog{border-radius:14px;padding:4px 8px}
+ .chatbar:has(textarea:not(:placeholder-shown)) label.picbtn{display:none}
+ .csheet{place-items:end center;padding:0}.csheet form{width:100%;max-height:none;height:calc(var(--vvh,100dvh) - 36px);border-radius:20px 20px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+ .csheet#laterSheet form{height:auto}
+ .csheet{top:var(--vvt,0);bottom:auto;height:var(--vvh,100dvh)}
+}
