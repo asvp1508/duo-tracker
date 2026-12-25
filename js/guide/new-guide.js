@@ -11,14 +11,17 @@ function nfNext(){const i=NF?NF_ALL.indexOf(NF)+1:0;return NF_ALL.slice(i).conca
 
 function newsSheet(){nfClose();document.getElementById("newsSheet")?.remove();
   const n=nfCount(),all=NF_ALL.length,el=document.createElement("div");el.className="sheet";el.id="newsSheet";
-  el.innerHTML=`<form class="nflist"><h2>What's new</h2><p class="mute">${n<all?`${all} new features. Go through them one by one, or tap any of them to go straight there.`:"You've seen all of them. Tap any to go back to it."}</p>
+  el.innerHTML=`<form class="nflist"><h2>What's new</h2><p class="mute">${n<all?`${all} new features. Go through them one by one, or tap any of them to go straight there.`:"You've seen all of them. Play it again whenever you like, on your phone or your laptop."}</p>
    <div class="nfbar"><i style="width:${n/all*100}%"></i></div><p class="mute nfn">${n} of ${all} seen</p>
    ${NF_LIST.map(([g,L])=>`<h3>${g}</h3><div class="nfgrid">${L.map(([k,t,name])=>`<button type="button" data-nk="${k}"${nfSeen()[k]?' class="seen"':""}>${icon(t)}<span>${esc(name)}</span>${nfSeen()[k]?'<b aria-label="seen">✓</b>':""}</button>`).join("")}</div>`).join("")}
-   <div class="row nfgo"><button type="button" data-x>Close</button><button type="button" class="go" data-next>${n===0?"Start":n<all?"Keep going":"Start over"}</button></div></form>`;
+   <div class="row nfgo"><button type="button" data-x>Close</button>${n?`<button type="button"${n<all?"":' class="go"'} data-replay>Play from the start</button>`:""}${n<all?`<button type="button" class="go" data-next>${n?"Keep going":"Start"}</button>`:""}</div></form>`;
   document.body.appendChild(el);
   el.addEventListener("click",e=>{const b=e.target.closest("[data-nk]");
-    if(b){el.remove();nfGo(b.dataset.nk)}else if(e.target.closest("[data-next]")){el.remove();nfGo((nfNext()||NF_ALL[0])[0])}
+    if(b){el.remove();nfGo(b.dataset.nk)}else if(e.target.closest("[data-next]")){el.remove();nfGo(nfNext()[0])}else if(e.target.closest("[data-replay]")){el.remove();nfReplay()}
     else if(e.target===el||e.target.closest("[data-x]"))el.remove()})}
+
+/* from the first one again: the ticks clear, so "Keep going" works on the replay too, on any device */
+function nfReplay(){S.newSeen={};nfGo(NF_ALL[0][0])}
 
 /* go to one feature */
 function nfGo(k){NF=nfFind(k);if(!NF)return nfClose();
