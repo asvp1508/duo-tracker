@@ -48,6 +48,11 @@ export default async function () {
     check(await page.evaluate(() => voBtn.parentElement === document.body), "The mic goes back to its corner");
     await page.evaluate(() => ACT.look("clean")); check(await cards(page) <= 5, "And clean again");
   });
+  await run("hello", async () => {
+    await page.evaluate(() => { delete S.look; }); await goTab(page, "today");
+    check(/cleaner layout/.test(await page.textContent(".ly-notes")) && await cards(page) <= 5, "Someone who never picked a layout is told what changed");
+    await page.click('.lyhello [data-id="clean"]'); check(!await seen(page, ".lyhello"), "Once");
+  });
   await run("errors", async () => check(!errors.length, "no script errors " + errors.join("\n")));
   await done(); return fails;
 }
