@@ -1,6 +1,6 @@
 /* ---------- draw in the air: fingers and mouse ----------
    One finger draws (or spins, in Spin mode and in the viewer). Two fingers always spin and zoom. On a laptop: drag draws, right-drag spins,
-   the wheel zooms. The camera draws through the same three steps: airBegin, airGo, airEnd. */
+   the wheel zooms. */
 function airBegin(A,at){if(airFull(A))return;A.now={c:A.c,p:[at]};A.dirty=true}
 function airGo(A,at){const s=A.now;if(!s)return;const l=s.p[s.p.length-1];if(airDist(at,l)<AIR_GAP*.8)return;s.p.push(at);A.dirty=true;if(airCount(A.lines)+s.p.length>=AIR_MAX)airEnd(A)}
 function airEnd(A){const s=A.now;if(!s)return;A.now=null;s.p=airSmooth(s.p).slice(0,AIR_MAX-airCount(A.lines));if(s.p.length)A.lines.push(s);A.dirty=true;airBar()}

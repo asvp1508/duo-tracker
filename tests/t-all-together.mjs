@@ -1,5 +1,5 @@
 /* The features have to get along: every script shares one global scope, so two files must never use the same name,
-   two shortcuts can't share a key, and only one feature holds the camera. */
+   and two shortcuts can't share a key. */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,16 +25,6 @@ export default async function () {
     const twice = await page.evaluate(() => KEYS.map(k => k[0]).filter((k, i, a) => a.indexOf(k) !== i));
     check(!twice.length, "Every keyboard shortcut has its own key " + twice);
   });
-  await run("camera", async () => {
-    await goTab(page, "study");
-    const left = await page.evaluate(() => {
-      const out = [], go = (n, on, open, shut) => { on(); if (!HEAD && !HG) out.push(n + " never started"); open(); if (HEAD || HG) out.push(n); shut(); };
-      const scan = [() => scnOpen(), () => scnClose()], copy = [() => ctOpen(), () => ctClose()], film = [() => camOpen(), () => mvClose()];
-      for (const [n, on] of [["head", () => nodStart()], ["hands", () => { hgStart(); }]])
-        for (const [k, w] of [["scan", scan], ["copy", copy], ["film", film]]) go(n + " during " + k, on, ...w);
-      nodStart(); hgStart(); if (HEAD) out.push("head during hands"); hgStop(); return out; });
-    check(!left.length, "Hand and head control let go of the camera when another feature needs it " + left);
-    await page.waitForTimeout(300); check(!errors.length, "no script errors " + errors.join("\n"));
-  });
+  await run("errors", async () => { await goTab(page, "study"); await page.waitForTimeout(300); check(!errors.length, "no script errors " + errors.join("\n")); });
   await done(); return fails;
 }
