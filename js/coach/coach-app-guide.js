@@ -18,6 +18,6 @@ BODY
 - Sleep: log a night (bed, wake, quality 1–5, morning-of date; can log for your duo), sleep dial, Recent nights, goal, debt, consistency.
 TOGETHER
 - Duo: head to head scores, study this week, send nudges, (morning) notes, bets, lock-in streak, daily duo question, their day, bucket list, time capsule, Time to talk / free today. Tap their name to see their stuff (never their Reflect).
-- Chat: messages with your duo, replies, photos, voice notes, edit/unsend, clear chat, voice calls, micro goal study lock.
+- Chat: messages with your duo, replies, photos, voice notes, edit/unsend, clear chat, video calls (Call button: camera, mute, screen share, raise hand, reactions, rejoin), micro goal study lock.
 - Dharma: one of 18 Gita traits each week (Monday weeks), daily check-in, "call your shot" scoring, chariot game, Sunday debrief, boss, the four pillars.
 `+CO_APP_YOU;

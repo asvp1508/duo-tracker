@@ -61,10 +61,8 @@ const ACT={
   tmCancel:()=>{ui.themeDraft=null;render()},
   tmSave:()=>{const d=ui.themeDraft;if(!d)return;ui.themeDraft=null;change(()=>{S.customTheme={bg:d.bg,acc:d.acc,acc2:d.acc2};S.theme="custom"},"Your theme is on")},
   heroK:()=>change(()=>S.heroKrishna=S.heroKrishna===false,S.heroKrishna===false?"Krishna is back on Today":"Krishna hidden on Today"),
-  callMenu:id=>{ui.callOpen=ui.callOpen===id?"":id;render()},
-  callApp:id=>{ui.callOpen="";render();vcCall(id)},
-  callPhone:id=>{ui.callOpen="";chatSend("is calling your phone 📞",{u:1,s:1});setTimeout(render,0)},
-  callMeet:id=>{const mt=meetLink(id);ui.callOpen="";window.open(mt||"https://meet.google.com/new","_blank","noopener");
+  callApp:id=>vcCall(id),
+  callMeet:id=>{const mt=meetLink(id);window.open(mt||"https://meet.google.com/new","_blank","noopener");
     if(mt)chatSend("started a Google Meet call 📞 Join: "+mt,{u:1,s:1});else{chatSend("is starting a Google Meet call 📞 Link coming in a sec.",{u:1,s:1});toast("Copy the Meet link and send it here. Save it in Settings → Calls so next time is one tap.")}render()},
   mgDone:()=>{const g=S.sess&&S.sess.mg;if(!g)return;change(()=>{g.done=Date.now()});chatSend("finished a micro goal ✅ “"+g.text+"”",{s:1});toast("Goal done. Chat's open.");try{burst(document.querySelector("[data-act=mgDone]")||document.querySelector(".chat"),true)}catch(e){}},
   mgOff:()=>{const g=S.sess&&S.sess.mg;if(!g)return;change(()=>{g.off=Date.now();S.mgOverrides=(S.mgOverrides||0)+1});chatSend("unlocked chat before finishing a micro goal 🔓 “"+g.text+"”",{s:1});toast("Chat unlocked. "+chatWho()+" can see you did.")},
