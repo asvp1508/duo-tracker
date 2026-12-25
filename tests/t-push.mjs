@@ -9,6 +9,7 @@ export default async function () {
     await page.route(/script\.google\.com/, r => { told.push(r.request().postData()); return r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"ok":true,"sent":1}' }); });
     const text = () => page.textContent("#main"), wait = ms => page.waitForTimeout(ms);
     await goTab(page, "settings");
+    await page.click('[data-act="pushMore"]'); await wait(100);
     check(/Step 1 of 5/.test(await text()), "Settings shows the first step");
     await page.fill('form[data-form="vapid"] input', "B" + "x".repeat(86)); await page.click('form[data-form="vapid"] button'); await wait(200);
     check(/Step 2 of 5/.test(await text()), "saving the key moves on");
@@ -25,6 +26,7 @@ export default async function () {
     await page.click('[data-act="pushOnB"]'); await page.waitForSelector('[data-act="pushTest"]');
     const doc = () => page.evaluate(async () => (await pushDoc().get()).data());
     check((await doc()).tokens[0].t === "tok1" && (await doc()).tz, "this device is saved for the sender"); check(told.includes("set"), "the sender is told about it");
+    await page.click('[data-act="pushMore"]'); await wait(100);
     await page.click('[data-act="pushPick"][data-id="due"]'); await wait(200); check((await doc()).set.due === false, "a switched-off kind is saved");
     await page.click('[data-act="pushTest"]'); await wait(300); check(told.includes("test") && (await doc()).test > 0, "Send a test reaches the sender");
 
