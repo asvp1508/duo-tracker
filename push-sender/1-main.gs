@@ -56,7 +56,7 @@ function check_(kind) {
     if (kind === 'timer') dues_(people, core, out);
     var paths = [];
     people.forEach(function (p) { paths.push('people/' + p.id + '/parts/chat', 'people/' + p.id + '/parts/call'); });
-    var docs = getAll_(paths, ['m', 'read', 'id', 'to', 'st', 're']);
+    var docs = getAll_(paths, ['m', 'q', 'read', 'id', 'to', 'st', 're']);
     people.forEach(function (p) {
       texts_(p, people, docs, core, out);
       call_(p, people, docs, out);
