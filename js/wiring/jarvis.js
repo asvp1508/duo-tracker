@@ -14,7 +14,9 @@ document.addEventListener("change",e=>{if(e.target.id==="jvAuto")lsSet(".jvAuto"
   if(e.target.id==="jvVoice"){const lv=/^live:(.+)/.exec(e.target.value);lsSet(".jvLive",lv?1:0);if(lv){lsSet(".jvMute",0);lsSet(".jvLiveVoice",lv[1]);if(JV&&!JV.leave){jvStop(JV);JV.basic=false;lvAgain(JV,"(They just switched your voice. Say hi with it in one playful line.)")}return}const off=e.target.value==="off";if(JV)JV.basic=true;lsSet(".jvMute",off?1:0);if(!off)lsSet(".jvVoice",e.target.value);if(JV&&!JV.leave)jvTell(off?"Okay, just words.":"Hi, I'm Duo.")}});
 document.addEventListener("input",e=>{if(e.target.id==="jvIn"&&JV&&JV.st!=="think"&&!JV.leave&&!JV.live)jvRest()});
 addEventListener("keydown",e=>{if(JV&&e.key==="Escape"){e.preventDefault();jvClose()}});
-document.addEventListener("visibilitychange",()=>{if(document.hidden)jvClose()});
+{const _s=liveSafe;liveSafe=function(){return !JV&&_s()}}
+/* a glance at another window keeps the talk going; a minute away turns the mic off but leaves the screen as it was */
+{let t=0;document.addEventListener("visibilitychange",()=>{clearTimeout(t);if(!document.hidden||!JV)return;if(!JV.live)return jvRest();t=setTimeout(()=>{if(JV&&document.hidden){jvRest();JV.note="You were away, so the mic is off. Tap the orb to keep going.";jvPaint()}},LV_HIDDEN)})}
 try{speechSynthesis.addEventListener("voiceschanged",()=>{const s=document.getElementById("jvVoice");if(s&&document.activeElement!==s)s.innerHTML=jvPick()})}catch(e){}
 {const _tt=topToday;topToday=()=>jvCard()+_tt()}
 /* a call, the lock or signing out ends it; the first open of the day can start it */
