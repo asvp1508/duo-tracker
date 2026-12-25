@@ -17,6 +17,7 @@ function lyFold(){
     r.innerHTML=`<button type="button" aria-expanded="${on}"><span class="grow">${esc(LY_LABEL[L[i][0]]||L[i][0])}</span>${icon("lygo")}</button><div class="ly-body"${on?"":" hidden"}></div>`;
     r.lastChild.append(...C);box.append(r)});
   if(!box.children.length)return;m.append(box);
+  const pond=m.querySelector(".pond");if(pond)m.append(pond); /* the bond picture stays last, under the rows */
   /* grids whose cards all moved away leave no gap */
   m.querySelectorAll(".dash,.stack,.q-grid").forEach(g=>{if(!g.closest(".ly-folds")&&!g.children.length)g.remove()});
   if(at&&document.activeElement!==at[0]){at[0].focus({preventScroll:true});try{if(at[1]!=null)at[0].setSelectionRange(at[1],at[2])}catch(e){}}}

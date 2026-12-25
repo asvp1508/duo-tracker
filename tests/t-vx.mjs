@@ -19,6 +19,11 @@ export default async function run() {
     check(!(await page.$("#celeb")), "Tapping closes the celebration");
     await goTab(page, "duo"); await page.waitForTimeout(500);
     check(await page.$(".pond #pondCv"), "Duo tab shows the bond pond");
+    const last = () => page.evaluate(() => { const L = [...document.querySelectorAll("#main .card,#main .ly-folds")].filter(e => e.getClientRects().length); return L.length > 2 && L.at(-1).matches(".pond"); });
+    check(await last(), "The bond pond is the last thing on the Duo tab");
+    await page.evaluate(() => { S.look = "clean"; render(); }); await page.waitForTimeout(300);
+    check(await page.$(".ly-folds") && await last(), "In the clean layout it sits under the folded rows");
+    await page.evaluate(() => { S.look = "full"; render(); }); await page.waitForTimeout(500);
     await page.click(".pond [data-act=galaxy]"); await page.waitForTimeout(900);
     check(await page.$("#galaxy canvas"), "Galaxy opens from the pond");
     const n = await page.$$eval("#galaxy .gx-n", e => e.map(x => x.textContent));
