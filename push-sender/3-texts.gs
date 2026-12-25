@@ -1,12 +1,8 @@
 /* Duo alerts, part 3 of 7: new texts and missed calls. Every alert is added to `out` as {to: person, title, body, tag, kind, id, tab}. */
 
 function texts_(p, people, docs, core, out) {
-  var P = PropertiesService.getScriptProperties(), key = 'chat_' + p.id, last = Number(P.getProperty(key) || P.getProperty('since') || Date.now());
-  var chat = docs['people/' + p.id + '/parts/chat'], now = Date.now();
-  var fresh = ((chat && chat.m) || []).filter(function (x) { return x && +x.t > last; });
+  var now = Date.now(), fresh = fresh_(p.id, docs['people/' + p.id + '/parts/chat'], now);
   if (!fresh.length) return;
-  // remembered before sending, so a failed send can never repeat itself every 5 minutes
-  P.setProperty(key, String(Math.max.apply(null, fresh.map(function (x) { return +x.t; }))));
   fresh = fresh.filter(function (x) { return now - x.t < 6 * 36e5; });
   people.forEach(function (q) {
     if (q.id === p.id || !q.tokens.length) return;
@@ -25,7 +21,22 @@ function texts_(p, people, docs, core, out) {
     out.push({ to: q, title: (x.u ? '❗ Important from ' : '') + p.name, body: body, tag: 'duo-chat-' + p.id, kind: 'chat', id: x.id, tab: 'chat' });
   });
 }
-function text_(x) { return x.x ? String(x.x).slice(0, 140) : x.v ? '🎤 Voice note' : x.i ? '📷 Photo' : 'New message'; }
+/* Texts not handled yet: sent ones (m) plus "send later" ones (q) whose time has come. A send-later text moves from q to m with
+   the same id and time, so handled ids are kept for 10 minutes back, not just the newest time. */
+function fresh_(id, chat, now) {
+  if (!chat) return [];
+  var P = PropertiesService.getScriptProperties(), key = 'chat_' + id, since = Number(P.getProperty('since') || now);
+  var was = JSON.parse(P.getProperty(key) || 'null') || { t: since, ids: [] }, got = {}, from = Math.max(since, was.t - 6e5);
+  was.ids.forEach(function (i) { got[i] = 1; });
+  var L = (chat.m || []).concat((chat.q || []).filter(function (x) { return x && +x.t <= now; })).filter(function (x) {
+    if (!x || !(+x.t > from) || got[x.id]) return false;
+    return got[x.id] = true;
+  }).sort(function (a, b) { return a.t - b.t; });
+  // remembered before sending, so a failed send can never repeat itself every 5 minutes
+  if (L.length) P.setProperty(key, JSON.stringify({ t: Math.max(was.t, Math.min(now, +L[L.length - 1].t)), ids: was.ids.concat(L.map(function (x) { return x.id; })).slice(-300) }));
+  return L;
+}
+function text_(x) { return x.x ? String(x.x).slice(0, 140) : x.v ? '🎤 Voice note' : x.i ? '📷 Photo' : x.g ? 'GIF' : 'New message'; }
 
 /* Same rule as mgLock() in js/chat/micro-goals.js: chat is locked during a study block with a micro goal. */
 var FOCUS_MIN = { pomo: 25, 5217: 52, deep: 90, sprint: 15 };

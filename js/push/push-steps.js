@@ -13,7 +13,7 @@ const PUSH_STEPS=[
  ()=>["Connect it",`<p>Tap <b>Deploy → New deployment</b>. Click the gear and pick <b>Web app</b>. Execute as <b>Me</b>, access <b>Anyone</b>. Tap <b>Deploy</b>, copy the <b>Web app URL</b> and paste it here.</p>
    <form data-form="pushUrl" class="row" autocomplete="off" style="gap:8px"><input name="u" type="url" class="grow" value="${esc(pushUrl())}" placeholder="https://script.google.com/macros/s/…/exec" aria-label="Web app URL"><button class="go">Save</button></form>`]];
 function pushSteps(){const n=PUSH_STEPS.length,i=Math.min(pushAt||(S.vapid?1:0),n-1),[t,h]=PUSH_STEPS[i]();
-  return `<p>Texts, calls and due dates can ring your phone even when Duo is closed. It takes one setup, best done on a laptop.</p><div class="pushstep"><h3>Step ${i+1} of ${n}: ${t}</h3>${h}</div>
+  return `<div class="pushstep"><h3>Step ${i+1} of ${n}: ${t}</h3>${h}</div>
    <div class="row" style="margin-top:12px">${i?`<button data-act="pushStep" data-id="${i-1}">Back</button>`:""}${i<n-1?`<button data-act="pushStep" data-id="${i+1}">Next step</button>`:""}</div>`}
 async function pushCopy(what){
   try{const tx=pushText[what]||(pushText[what]=await pushLoad(what==="code"?PUSH_FILES:["appsscript.json"]));await navigator.clipboard.writeText(tx);toast("Copied. Paste it into the script project")}

@@ -17,6 +17,13 @@ const T = {
     S.now += 40 * MIN; S.text("a", "done?"); check(S.tell("chat").length === 2, "rings again once the block is over");
     S.docs["people/b/private/push"].set = { chat: false }; S.tell("set"); S.text("a", "x"); check(!S.tell("chat").length, "texts switched off: silent");
   },
+  "send later": () => {
+    const S = setup(), C = S.docs["people/a/parts/chat"], x = { id: "later", t: S.now + 5 * MIN, x: "happy birthday" }; C.q = [x];
+    check(!S.tell("chat").length, "not before its time"); S.now += 6 * MIN; S.text("a", "normal one");
+    check(S.tick()[0].body === "2 new messages", "rings once its time has come, even with the sender's app closed");
+    C.q = []; C.m.push(x); check(!S.tell("chat").length, "no repeat when it moves in with the sent texts");
+    C.q = [{ id: "l2", t: S.now - 2000, x: "hi" }]; check(S.tell("chat").length === 2, "still rings if a newer text went first");
+  },
   calls: () => {
     const S = setup(), P = "people/a/parts/call"; S.docs[P] = { id: "c1", to: "b", st: "ring", sdp: "x" }; S.saved[P] = S.now;
     check(S.tell("call")[0].title === "📞 Arjun is calling", "a call rings"); S.now += 3000; check(!S.tell("call").length, "not twice in the same moment");
