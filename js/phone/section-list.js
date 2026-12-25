@@ -15,5 +15,6 @@ const PH_SECTIONS={
   dharma:[["Today"],["The trait",/kqtr|kqboss/],["18 traits",/kqpathc|kqpil/],["Week",/kqdeb|kqmine|kqduo|rpcard/]],
   reflect:[["Write"],["Worries",/worrybox/],["Letters",/futureletters/],["One line",/ylcard/],["Past",/Last two weeks|Past entries|rpcard/]],
   stats:[["Overview"],["Charts",/stcard|Where your tracked/],["Habits",/Skill streaks|Goals|Time-wasters|burncard|Burnout/]],
+  grades:[["Classes"],["GPA",/gpacard/]],
   college:[["Schools"],["Checklist",/Checklist|due next|aid dates/],["Essays",/Essays|Recommendation/]],
   settings:[["Theme",/ Theme|Seasons/],["Look",/card wide Look|Home page|Display|Study focus/],["You"],["Alerts",/Sounds and alerts|Notifications|card Chat|Micro goals|card Calls/],["Data",/Backups|Moving to|New Google|Old accounts|Recently deleted|Storage|Export|Report a problem|rpcard/]]};

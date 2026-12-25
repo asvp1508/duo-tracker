@@ -33,3 +33,5 @@ const LETTER_T=[["A",90],["B",80],["C",70]];
 const needTone=n=>n>100?"late":n>90?"warn":"ok";
 function needCell(n,max){if(n<=0)return `<span class="gneed ok" title="Already safe">any</span>`;if(n>100)return `<span class="gneed late" title="More than full marks">${+(n/100*max).toFixed(1)}/${+max} ✕</span>`;
   return `<span class="gneed ${needTone(n)}">${+(Math.ceil(n/100*max*10)/10).toFixed(1)}/${+max}</span>`}
+// New semester: scores go, categories, weights and target stay.
+function courseFresh(c){c.items=c.items.filter(it=>it.canvasId);c.cats.forEach(k=>{delete k.avg;delete k.n})}

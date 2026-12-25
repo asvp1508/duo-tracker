@@ -9,7 +9,7 @@ DAILY
 SCHOOL
 - Study: subject timer, Just 5 minutes button (full-screen focus, pause/resume, study methods like Pomodoro, focus sounds, phone-down mode, timelapse filming), "What to study first" ranking, This week by subject, Recent sessions with notes, the Bookshelf, study together with your duo, Time-wasters log, "How long will tonight take?". Add subjects here.
 - Flashcards: decks per subject, spaced repetition review (cards come back by box), add cards.
-- Grades: courses with weighted categories or total points, assignments, Grade simulator (what-if), what you need on the rest to hit a target.
+- Grades: courses with weighted categories or total points, assignments, Grade simulator (what-if), what you need on the rest to hit a target. GPA card: weighted and unweighted, by semester, what-if grades, how the school counts AP/Honors.
 - College: senior applications view (schools, checklist across schools, essays, recs, financial aid dates, What's due next) or planning view for grades 9–11 (course plan, year by year).
 - Time: what you're doing right now (category timer), where your tracked time went, manual time.
 BODY
