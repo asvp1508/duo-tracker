@@ -461,6 +461,7 @@ const DUO_FILES=[
 "clean/today",
 "clean/me",
 "wiring/clean",
+"app/keep-dropdowns",
 "sync/sign-in"];
 (async()=>{
   let src;
