@@ -17,6 +17,10 @@ const dayBegin=(s,X)=>{const d=parseD(s);d.setHours(dayStartH(X));return d.getTi
 const daysUntil=(s,X)=>Math.round((parseD(s)-parseD(today(X)))/864e5);
 const uid=()=>Math.random().toString(36).slice(2,10);
 const fmtDur=ms=>{const m=Math.round(ms/6e4);return m<60?m+"m":Math.floor(m/60)+"h "+pad(m%60)+"m"};
+/* "23:30" as people say it, 11:30 PM */
+const clock12=t=>{const[h,m]=String(t||"").split(":").map(Number);return Number.isFinite(h)&&Number.isFinite(m)?(h%12||12)+":"+pad(m)+(h%24<12?" AM":" PM"):String(t||"")};
+/* sums of typed or scanned amounts, without 30.299999999999997 */
+const tidy=n=>Math.round((+n||0)*10)/10;
 const fmtClock=ms=>{const s=Math.max(0,Math.floor(ms/1e3));return Math.floor(s/3600)+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60)};
 /* remembered per date: formatting is slow and a render asks for the same few dates hundreds of times */
 const NICE={},niceDate=s=>NICE[s]||(NICE[s]=parseD(s).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}));

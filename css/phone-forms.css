@@ -1,0 +1,17 @@
+/* Phones: forms, totals and headers that were squeezed. Boxes you type in stay wide enough to read, and nothing overlaps. */
+@media(max-width:700px){
+ .card>h2+p.mute.full{display:block}
+ /* long names get their own line, buttons go under */
+ .card .list li:has(> .pinb)>.grow{flex:1 1 100%}
+ .card .list.gcats li:has(> .num){flex-wrap:wrap!important}.card .list.gcats li:has(> .num)>.grow{flex:1 1 100%}
+ .lpcard>.row:first-child{flex-direction:column;align-items:stretch}
+ /* Stats: 7 days / 4 weeks / 12 weeks sits under the title instead of on it */
+ .card .row:has(> .seg[aria-label="Range"]){flex-wrap:wrap}.row>.seg[aria-label="Range"]{flex:1 1 100%}.row>.seg[aria-label="Range"] button{flex:1}
+ /* Money: amounts fit their boxes */
+ .mtop{gap:6px}.mtop div{padding:10px 9px;min-width:0;display:flex;flex-direction:column;justify-content:space-between}.mtop b{font-size:17px}
+ /* forms: name and date boxes take a full line, small numbers share one */
+ form[data-form="goal"] input[name="due"],form[data-form="set"] input[name="date"],form[data-form="colAct"] input[name="name"]{flex:1 1 100%}
+ form[data-form="food"]>.row{display:grid;grid-template-columns:1fr 1fr}form[data-form="food"]>.row input{width:100%!important;min-width:0}
+ /* Reflect: all five moods on one line */
+ .moods{flex-wrap:nowrap;gap:6px}.moods button{flex:1 1 0;min-width:0;padding:6px 2px}
+}
