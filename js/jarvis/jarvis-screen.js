@@ -6,19 +6,22 @@ function jvPaint(){const x=JV,el=document.getElementById("jarvis");if(!x||!el)re
   el.querySelector(".jvhint").textContent=hint}
 const jvPick=()=>{const L=jvVoices(),v=jvVoice(),live=lvWanted();return (CO_.key?`<optgroup label="Live voices">${LV_VOICES.map(([k,n])=>`<option value="live:${k}"${live&&lvVoice()===k?" selected":""}>${esc(n)}</option>`).join("")}</optgroup>`:"")+`<optgroup label="Basic, slower"><option value="off"${lsGet(".jvMute",0)?" selected":""}>No voice, just words</option>`+L.map(o=>`<option value="${esc(o.voiceURI)}"${!live&&!lsGet(".jvMute",0)&&v&&v.voiceURI===o.voiceURI?" selected":""}>${esc(o.name.replace(/^(?:Microsoft|Google) /,""))}</option>`).join("")+"</optgroup>"};
 function jvOpen(auto){if(JV||!me||!rlOpen||peek||vc)return;if(VO)voClose();coLoad();document.getElementById("jarvis")?.remove();const morning=!jvLate()&&new Date().getHours()<12&&lsGet(".jvDay","")!==today();lsSet(".jvDay",today());
-  JV={morning,st:"rest",say:"",heard:"",did:null,offer:null,asked:new Set(),past:[],log:[],mic:null,hush:null,quiet:0};
+  JV={morning:morning&&auto!=="hey",hey:auto==="hey",hold:auto==="hey",st:"rest",say:"",heard:"",did:null,offer:null,asked:new Set(),past:[],log:[],mic:null,hush:null,quiet:0};
   const el=document.createElement("div");el.id="jarvis";el.setAttribute("role","dialog");el.setAttribute("aria-label","Talk with Duo");
   el.innerHTML=`<button type="button" class="vox" data-act="jvClose" aria-label="Close">✕</button>
    <button type="button" class="jvorb" data-act="jvOrb" aria-label="Talk"><canvas></canvas></button><p class="jvhint mute"></p><div class="jvtext"></div>
    <form class="row" data-form="jvType" autocomplete="off"><input id="jvIn" name="t" class="grow" maxlength="500" placeholder="Or type it" aria-label="Type it instead" enterkeyhint="send"><button>Go</button></form>
-   <div class="jvset"><label>Voice <select id="jvVoice">${jvPick()}</select></label><label><input type="checkbox" id="jvAuto"${lsGet(".jvAuto",0)?" checked":""}> Talk to me the first time I open Duo each day</label></div>`;
+   <div class="jvset"><label>Voice <select id="jvVoice">${jvPick()}</select></label><label><input type="checkbox" id="jvAuto"${lsGet(".jvAuto",0)?" checked":""}> Talk to me the first time I open Duo each day</label>${hwRow()}</div>`;
   document.body.appendChild(el);jvOrb(el.querySelector("canvas"));el.querySelector(".jvorb").focus({preventScroll:true});
   /* browsers stay silent until you've tapped something */
   const ua=navigator.userActivation;if(auto&&ua&&!ua.hasBeenActive){JV.say="Tap the orb and I'll catch you up.";JV.fresh=true;jvPaint()}else jvStart()}
+/* opened by "hey Duo": wait until the sentence is finished */
+const jvHeld=async x=>{for(let i=0;i<300&&x.hold&&JV===x;i++)await new Promise(r=>setTimeout(r,40))};
 async function jvStart(){const x=JV;x.fresh=false;sndCtx();
   /* a new device hasn't got the key yet: give it a moment to arrive */
   if(!CO_.key&&!CO_.loaded){x.st="think";jvPaint();for(let i=0;i<8&&!CO_.key&&!CO_.loaded;i++)await new Promise(r=>setTimeout(r,150));if(JV!==x)return;const s=document.getElementById("jvVoice");if(s)s.innerHTML=jvPick()}
   x.first=jvOffer(x.asked);if(lvWanted()){x.st="think";jvPaint();const ok=await lvStart(x);if(JV!==x||ok)return;x.basic=true}
+  await jvHeld(x);if(JV!==x)return;if(x.hey){x.first=null;const q=x.queue;x.queue="";return q?jvHear(q):jvTell("Yeah?")}
   x.offer=x.first;const say=jvHello()+" "+(x.offer?x.offer.q:"What do you need?");jvPast("(opened the app to talk)",say);jvTell(say)}
 function jvClose(){if(!JV)return;jvStop(JV);JV=null;document.getElementById("jarvis")?.remove()}
 /* mornings only, until you've talked or closed it */

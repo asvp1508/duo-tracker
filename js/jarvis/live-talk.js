@@ -11,7 +11,7 @@ async function lvStart(x,first){const ctx=sndCtx();if(!ctx||!window.AudioWorklet
     l.play=lvPlayer(ctx,n=>{if(x.live===l){jvBeat(n);if(x.st!=="say"){x.st="say";jvPaint()}}},()=>lvQuiet(x,l));
     try{l.link=await lvLink(model,lvSystem(x),{msg:m=>{if(x.live===l&&JV===x)lvMsg(x,l,m)},gone:()=>{if(x.live===l&&JV===x)lvDrop(x,l)}})}
     catch(e){if(/key|quota|billing|credit/i.test(String(e))){x.note=/quota|billing|credit/i.test(String(e))?"The live voice hit its free limit, so this is the basic one.":"";return false}lvBad.add(model);continue}
-    if(!ok()){l.link.close();return true}
+    await jvHeld(x);if(!ok()){l.link.close();return true}
     x.live=l;x.on=true;l.tick=setInterval(()=>lvCheck(x,l),500);const say=x.queue||first||lvHello(x);if(say!==LV_HUSH)l.link.send({realtimeInput:{text:say}});else{x.st="listen";jvPaint()}x.queue="";
     lvMic(ctx,(b,n)=>lvBit(x,l,b,n)).then(off=>{if(x.live===l)l.micOff=off;else off()}).catch(c=>{if(x.live===l){x.note=VO_ERR[c]||VO_ERR.none;jvPaint()}});return true}
   return false}
