@@ -413,6 +413,7 @@ const DUO_FILES=[
 "visuals/motion",
 "visuals/ghost-race-track",
 "wiring/ghost-race",
+"hands/hand-worker",
 "hands/hand-tracker",
 "hands/hand-shape",
 "hands/gestures",

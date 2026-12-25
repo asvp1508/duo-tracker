@@ -17,14 +17,10 @@ async function hgCamera(c){const st=await visCam();if(HG!==c||document.hidden){v
   await c.video.play().catch(()=>{})}
 function hgLoop(t){
   const c=HG;if(!c)return;if(!me||hgOther()){hgStop();return}c.raf=requestAnimationFrame(hgLoop);
-  /* nobody there: look less often. Slow laptop: leave at least half the time for the app itself */
-  const v=c.video,idle=t-c.seen>3000,gap=Math.max(idle?110:30,c.cost*2);
-  if(!c.st||v.readyState<2||v.currentTime===c.vt||t-c.last<gap)return;c.vt=v.currentTime;c.last=t;c.as=v.videoWidth/v.videoHeight||4/3;
-  const t0=performance.now();let L;try{L=c.tr.see(v)}catch(e){hgSlow(c);return}c.cost=c.cost*.9+Math.min(200,performance.now()-t0)*.1;
-  if(!c.tr.cpu&&c.cost>90){hgSlow(c);return}
-  if(L.length){if(!c.seen)hgSay("Hands on",true);c.seen=t}else if(c.seen&&idle){c.seen=0;hgSay("Show me your hand",true)}
-  const H=c.g.feed(L,t);if(H.length||c.drawn){hgDots(c.cv,H,c.as,t);c.drawn=H.length>0}}
+  c.idle=t-c.seen>3000;hgLook(c,t,(L,at)=>{if(HG!==c)return;
+    if(L.length){if(!c.seen)hgSay("Hands on",true);c.seen=at}else if(c.seen&&c.idle){c.seen=0;hgSay("Show me your hand",true)}
+    const H=c.g.feed(L,at);if(H.length||c.drawn){hgDots(c.cv,H,c.as,at);c.drawn=H.length>0}},()=>hgSlow(c))}
 /* the graphics chip gave up or is very slow: carry on with the processor, and stop if that fails too */
-async function hgSlow(c){cancelAnimationFrame(c.raf);const was=c.tr;c.tr=null;was.close();
+async function hgSlow(c){cancelAnimationFrame(c.raf);const was=c.tr;c.tr=null;c.busy=false;was.close();
   try{if(was.cpu)throw 0;const tr=await hgTracker(true);if(HG!==c){tr.close();return}c.tr=tr;c.cost=12;c.raf=requestAnimationFrame(hgLoop)}catch(e){if(HG===c){hgStop();toast("Hand tracking stopped working. Turn it on again to retry")}}}
 function hgStop(){const c=HG;if(!c)return;HG=null;cancelAnimationFrame(c.raf);clearTimeout(hgSay.t);c.g.stop();hgGrabs.clear();hgPutBack();visCamStop(c.st);c.video.srcObject=null;if(c.tr)c.tr.close();c.ui.remove();if(tab==="settings"&&me)render()}

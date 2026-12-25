@@ -6,7 +6,8 @@ const hgOut=(P,tip,mid)=>hgD(P[tip],P[0])>hgD(P[mid],P[0])*1.15;
 function hgShape(P,wasPinch){
   const s=hgSize(P),up=[[8,6],[12,10],[16,14],[20,18]].filter(([t,m])=>hgOut(P,t,m)).length,gap=hgD(P[4],P[8])/s;
   /* in a fist the thumb also touches the index finger, but its tip is tucked in near the wrist */
-  const pinch=gap<(wasPinch?.5:.27)&&hgD(P[8],P[0])>s*1.08;
+  /* that only matters for starting one: tilt your hand along a curve and the tips look close to the wrist mid-pinch too */
+  const pinch=wasPinch?gap<.6:gap<.3&&hgD(P[8],P[0])>s*1.02;
   const thumb=hgD(P[4],P[17])>hgD(P[2],P[17])*1.08,facing=hgD(P[5],P[17])>s*.48;
   return {s,pinch,flat:up>=3&&!pinch,palm:up===4&&thumb&&facing&&!pinch&&gap>.6&&P[12].y<P[0].y-s,
     x:(P[4].x+P[8].x)/2,y:(P[4].y+P[8].y)/2,cx:P[9].x,cy:P[9].y,roll:Math.atan2(P[9].y-P[0].y,P[9].x-P[0].x)}}

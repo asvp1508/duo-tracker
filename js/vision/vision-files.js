@@ -3,7 +3,7 @@
    send usage logs to Google. Nothing is downloaded until a camera feature opens. Every file is checked against its hash,
    then kept in its own cache (sw.js leaves VIS_CACHE alone), so the gym's bad signal only matters the first time.
      visFetch({u,n,h}, onBytes)  -> the file's bytes (u address, n size, h sha-384)
-     visLib(onBytes)             -> {lib, files}: the module, and what createFromOptions wants as its first argument
+     visLib(onBytes)             -> {lib, files, at}: the module (at = its address, for a worker), and what createFromOptions wants as its first argument
    To use a new model, add it to your own feature and load it with visFetch. */
 const VIS_CACHE="duo-vision",VIS_AT="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/";
 const VIS_FILES=[
@@ -22,5 +22,5 @@ async function visFetch(f,onBytes){
 let visGot=null;
 function visLib(onBytes){return visGot=visGot||(async()=>{
   const [lib,loader,wasm]=await Promise.all(VIS_FILES.map(f=>visFetch(f,onBytes))),url=(b,type)=>URL.createObjectURL(new Blob([b],{type}));
-  return {lib:await import(url(lib,"text/javascript")),files:{wasmLoaderPath:url(loader,"text/javascript"),wasmBinaryPath:url(wasm,"application/wasm")}}
+  const at=url(lib,"text/javascript");return {at,lib:await import(at),files:{wasmLoaderPath:url(loader,"text/javascript"),wasmBinaryPath:url(wasm,"application/wasm")}}
 })().catch(e=>{visGot=null;throw e})}

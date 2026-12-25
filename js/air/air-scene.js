@@ -15,17 +15,19 @@ function airPieces(L){
 function airDraw(A,show){
   if(A.dirty){const r=airPieces(A.now?[...A.lines,A.now]:A.lines);A.gl.fill(r.f);A.n=r.n;A.dirty=false}
   A.gl.draw(show==null?A.n:Math.min(A.n,AIR_DUST.length+show),{yaw:A.yaw,pitch:A.pitch,zoom:A.zoom,time:(performance.now()-A.t0)/1000})}
-function airSize(A){const r=A.cv.getBoundingClientRect(),k=Math.min(devicePixelRatio||1,2);A.w=r.width;A.h=r.height;A.cv.width=Math.max(1,Math.round(r.width*k));A.cv.height=Math.max(1,Math.round(r.height*k))}
+function airSize(A){const r=A.cv.getBoundingClientRect(),k=Math.min(devicePixelRatio||1,2)*(A.sharp||1);A.w=r.width;A.h=r.height;A.cv.width=Math.max(1,Math.round(r.width*k));A.cv.height=Math.max(1,Math.round(r.height*k))}
 /* Where a spot on the screen is in the drawing, at a given depth. It stays exactly under your finger, whatever the depth. */
 function airSpot(A,x,y,deep){const s=Math.min(A.w,A.h)*A.zoom*AIR_LENS,d=(AIR_FAR-deep)/s;return airUnturn([(x-A.w/2)*d,(A.h/2-y)*d,deep],A.yaw,A.pitch)}
 /* How deep a finger stroke is u units along. The line drifts nearer and further, so even a flat doodle turns into a 3D shape. */
 const airWave=u=>.3*Math.sin(u*1.7);
 const airMove=(A,dx,dy)=>{A.yaw+=dx*.008;A.pitch=Math.max(-1.45,Math.min(1.45,A.pitch+dy*.008))};
 const airZoom=(A,k)=>{A.zoom=Math.max(.4,Math.min(3,A.zoom*k))};
+/* Falling behind (a big drawing, a slow device): fewer pixels, so it stays smooth. */
+function airPace(A,dt){A.gap=(A.gap||16)*.95+dt*.05;if(A.gap>23&&(A.late=(A.late||0)+1)>30&&(A.sharp||1)>.5){A.sharp=(A.sharp||1)*.75;A.late=0;A.gap=16;airSize(A)}}
 /* Each frame: replay the light being drawn, keep gliding after a spin, turn slowly by itself in the viewer. */
 function airLoop(A){
   let last=0;const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const frame=ts=>{if(AIR!==A)return;A.raf=requestAnimationFrame(frame);if(document.hidden)return;const dt=Math.min(50,last?ts-last:16);last=ts;
+  const frame=ts=>{if(AIR!==A)return;A.raf=requestAnimationFrame(frame);if(document.hidden)return;const dt=Math.min(50,last?ts-last:16);last=ts;airPace(A,dt);
     if(!A.held){airMove(A,A.vx,A.vy);const k=Math.pow(.95,dt/16);A.vx*=k;A.vy*=k;if(A.view&&!still)A.yaw+=dt*.00035}
     if(A.play!=null){A.play+=dt;const all=A.n-AIR_DUST.length,ms=Math.max(1400,Math.min(6000,all*4));if(A.play>=ms)A.play=null;else return airDraw(A,Math.floor(all*A.play/ms))}
     airDraw(A)};
