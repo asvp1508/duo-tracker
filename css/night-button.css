@@ -1,0 +1,9 @@
+/* Going to sleep / I'm awake (Dec 25) */
+.sncard{display:grid;gap:10px;justify-items:stretch;margin-bottom:var(--gap,16px)}
+.sncard h2,.sncard p{margin:0}
+.sncard .snbig{min-height:56px;font-size:18px;width:100%}
+.sncard .linkb{justify-self:center}
+.sntimes{display:grid;gap:8px;margin-top:8px}.sntimes input{width:100%}
+.snq{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.snq button{min-height:52px;font-size:18px;font-weight:700}
+.snends{justify-content:space-between}
+@media(min-width:700px){.sncard .snbig,.snq{max-width:420px}}

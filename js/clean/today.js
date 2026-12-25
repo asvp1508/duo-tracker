@@ -26,7 +26,8 @@ const lyHello=()=>S.look==="clean"||nfFresh()?"":`<section class="card lyhello">
 function lyNotices(L){if(!L.length)return "";const at=el=>{const n=phName(el);return LY_SOON.test(n)?0:LY_LATE.test(n)?2:1},Q=L.map(el=>[at(el),el]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),n=Q.length-1;
   return `<div class="ly-notes">${(ui.lyMore?Q:Q.slice(0,1)).map(el=>el.outerHTML).join("")}${n?`<button class="linkb ly-mid" data-act="lyMore" aria-expanded="${!!ui.lyMore}">${ui.lyMore?"Show less":n+" more reminder"+(n>1?"s":"")}</button>`:""}</div>`}
 function lyToday(html){const t=document.createElement("template");t.innerHTML=lyHello()+lyCatch()+html;const box=t.content;featHide(box);
+  const night=box.querySelector(".sncard");if(night)night.remove(); /* going to sleep / I'm awake: always on top, never waits behind a notice */
   const boss=qBoss(),due=S.events.filter(e=>!e.done&&daysUntil(e.date)>=0&&daysUntil(e.date)<=(e.remind??2)&&!(boss&&boss.ev.id===e.id));
   const notes=[...box.children].flatMap(phCards).filter(el=>!LY_GONE.test(phName(el)));
   const day=lyDayCard(box,due),next=lyNext(box,boss);
-  return lyHero(box.querySelector(".q-hero"))+`<div class="ly-grid"><div class="stack">${next}${lyNotices(notes)}</div><div class="stack">${day}${lyDuo()}</div></div>`}
+  return lyHero(box.querySelector(".q-hero"))+(night&&!featOff("sleep")?night.outerHTML:"")+`<div class="ly-grid"><div class="stack">${next}${lyNotices(notes)}</div><div class="stack">${day}${lyDuo()}</div></div>`}
