@@ -9,4 +9,4 @@ Object.assign(ACT,{
 /* the round closes if the app locks or the account changes */
 {const _r=render;render=function(){if(brcG&&(!rlOpen||me!==brcG.who))brcClose();return _r.apply(this,arguments)}}
 /* the coach can use it next to your sleep */
-{const _cc=coContext;coContext=function(){const C=_cc(),L=brcList(S).slice(-14);if(L.length)C.brainCheck={what:"30-second reaction test on the Sleep tab, median ms, lower is sharper; compare same device only",last:L.map(r=>({day:r.d,ms:r.ms,zonedOut:r.sl,device:brcDev(r.k)}))};return C}}
+{const _cc=coContext;coContext=function(lite){const C=_cc(lite),L=brcList(S).slice(-14);if(L.length)C.brainCheck={what:"30-second reaction test on the Sleep tab, median ms, lower is sharper; compare same device only",last:L.map(r=>({day:r.d,ms:r.ms,zonedOut:r.sl,device:brcDev(r.k)}))};return C}}

@@ -2,7 +2,7 @@
 {const _td=V.today;V.today=()=>sunBanner()+_td()}
 {const _lo=lowToday;lowToday=()=>sunWinsCard()+_lo()}
 {const _to=V.todo;V.todo=()=>_to()+sunRow()}
-{const _cc=coContext;coContext=function(){const C=_cc(),x=sunOf(wkOf(today()));C.sundayReset={where:"To-do tab, or Today on Sundays",winsThisWeek:x?x.wins.map(w=>w.t+(w.d?" (done)":"")):[]};return C}}
+{const _cc=coContext;coContext=function(lite){const C=_cc(lite),x=sunOf(wkOf(today()));C.sundayReset={where:"To-do tab, or Today on Sundays",winsThisWeek:x?x.wins.map(w=>w.t+(w.d?" (done)":"")):[]};return C}}
 /* The walkthrough follows every redraw (undo, a sync), but never pulls a box or an open day list from under you,
    and it goes away behind the passcode screen, then comes back where you were. */
 {const _r=render;render=function(){_r.apply(this,arguments);if(!SUNR)return;if(!me)return sunClose();if(!rlOpen)return sunGone();

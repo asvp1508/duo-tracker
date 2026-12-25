@@ -5,8 +5,8 @@ function jvPaint(){const x=JV,el=document.getElementById("jarvis");if(!x||!el)re
     +`<p class="jvsay" aria-live="polite">${esc(x.say)}</p>`+(yn?`<div class="row jvyn"><button type="button" class="go" data-act="jvYes">Yes</button><button type="button" data-act="jvNo">No</button></div>`:"")+(x.key?`<button type="button" class="go" data-act="jvKey">Open Coach</button>`:"");
   el.querySelector(".jvhint").textContent=hint}
 const jvPick=()=>{const L=jvVoices(),v=jvVoice(),live=lvWanted();return (CO_.key?`<optgroup label="Live voices">${LV_VOICES.map(([k,n])=>`<option value="live:${k}"${live&&lvVoice()===k?" selected":""}>${esc(n)}</option>`).join("")}</optgroup>`:"")+`<optgroup label="Basic, slower"><option value="off"${lsGet(".jvMute",0)?" selected":""}>No voice, just words</option>`+L.map(o=>`<option value="${esc(o.voiceURI)}"${!live&&!lsGet(".jvMute",0)&&v&&v.voiceURI===o.voiceURI?" selected":""}>${esc(o.name.replace(/^(?:Microsoft|Google) /,""))}</option>`).join("")+"</optgroup>"};
-function jvOpen(auto){if(JV||!me||!rlOpen||peek||vc)return;if(VO)voClose();coLoad();document.getElementById("jarvis")?.remove();lsSet(".jvDay",today());
-  JV={st:"rest",say:"",heard:"",did:null,offer:null,asked:new Set(),past:[],log:[],mic:null,hush:null,quiet:0};
+function jvOpen(auto){if(JV||!me||!rlOpen||peek||vc)return;if(VO)voClose();coLoad();document.getElementById("jarvis")?.remove();const morning=!jvLate()&&new Date().getHours()<12&&lsGet(".jvDay","")!==today();lsSet(".jvDay",today());
+  JV={morning,st:"rest",say:"",heard:"",did:null,offer:null,asked:new Set(),past:[],log:[],mic:null,hush:null,quiet:0};
   const el=document.createElement("div");el.id="jarvis";el.setAttribute("role","dialog");el.setAttribute("aria-label","Talk with Duo");
   el.innerHTML=`<button type="button" class="vox" data-act="jvClose" aria-label="Close">✕</button>
    <button type="button" class="jvorb" data-act="jvOrb" aria-label="Talk"><canvas></canvas></button><p class="jvhint mute"></p><div class="jvtext"></div>

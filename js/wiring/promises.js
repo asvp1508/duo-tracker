@@ -17,7 +17,7 @@ FORMS.promise=f=>prAdd(f);
 {const was=ACT.clearDone;ACT.clearDone=(...a)=>{prSettle(S.todos.filter(t=>t.done).map(t=>t.id));was(...a)}}
 {const was=ACT.delTodo;ACT.delTodo=(id,...a)=>{prSettle([id]);was(id,...a)}}
 /* the coach can bring them up */
-{const _cc=coContext;coContext=function(){const C=_cc(),s=prScore(),O=prOpen();
+{const _cc=coContext;coContext=function(lite){const C=_cc(lite),s=prScore(),O=prOpen();
   if(O.length||s.all)C.promisesToMyself={open:O.map(p=>({text:p.text,due:p.due,movedOnce:!!p.push})),keptLast30:s.kept+" of "+s.all,where:"To-do tab"};return C}}
 TRASH_L.promises="Promise";
 /* a promise spotted on one account never shows on another */

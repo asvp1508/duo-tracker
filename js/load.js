@@ -380,6 +380,7 @@ const DUO_FILES=[
 "jarvis/live-link",
 "jarvis/live-sound",
 "jarvis/live-tools",
+"jarvis/live-data",
 "jarvis/live-persona",
 "jarvis/live-talk",
 "jarvis/jarvis-screen",

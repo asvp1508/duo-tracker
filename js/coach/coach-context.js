@@ -2,7 +2,8 @@
 const coMin=(X,w,sid)=>X.time.filter(e=>e.cat==="Study"&&e.end&&inWin(dayOf(e.start,X),w)&&(sid===undefined||e.subjectId===sid)).reduce((a,e)=>a+(e.end-e.start),0)/6e4;
 function coBuddy(id){const X=buddies[id];if(!X)return null;const w=win(X,"wk"),sl=(X.sleep||[]).filter(e=>inWin(e.date,win(X,7)));
   return {name:firstName(id),studyMinThisWeek:Math.round(coMin(X,w)),gymDaysThisWeek:new Set([...(X.sets||[]),...(X.moves||[])].filter(e=>inWin(e.date,w)).map(e=>e.date)).size,avgSleepH7:sl.length?+(sl.reduce((a,e)=>a+sleepHrs(e),0)/sl.length).toFixed(1):null,todosDoneThisWeek:(X.todos||[]).filter(t=>t.done&&inWin(t.doneOn,w)).length}}
-function coContext(){
+/* lite: without the full history, for the live voice (js/jarvis/live-data.js) */
+function coContext(lite){
   const t=today(),now=new Date(),sn=id=>(subj(id)||{}).name||"",w7=win(S,7),w28=win(S,28),wk=win(S,"wk");
   const C={me:firstName(me),now:now.toLocaleString(undefined,{weekday:"long",year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}),appToday:t,dayStartsAt:dayStartH()+":00 (late-night time counts for the day before)",
     subjects:S.subjects.map(s=>s.name),
@@ -26,5 +27,5 @@ function coContext(){
   try{C.duo=buddyIds().map(coBuddy).filter(Boolean)}catch(e){}
   try{const w=x=>x.date>=addDays(t,-14),L=(k,f)=>coArr(k).filter(f).slice(-60).map(x=>x.id+" "+String(coName(x)).slice(0,50)+(x.date?" "+x.date:""));
     C.recentIdsForEditDelete={food:L("food",w),sets:L("sets",w),sleep:L("sleep",w),moves:L("moves",w),money:L("money",w),time:S.time.filter(e=>dayOf(e.start)>=addDays(t,-14)).slice(-60).map(e=>e.id+" "+dayOf(e.start)+" "+e.cat+" "+sn(e.subjectId)+" "+Math.round(((e.end||Date.now())-e.start)/6e4)+"m"),events:L("events",x=>x.date>=addDays(t,-14)&&x.date<t),cds:L("cds",()=>1),bucket:L("bucket",()=>1),saves:L("saves",()=>1),subjects:S.subjects.map(s=>s.id+" "+s.name),doneTodosLast14:L("todos",x=>x.done&&(x.doneOn||"")>=addDays(t,-14))}}catch(e){}
-  try{C.history=coHistoryFit(CO_.refl===true)}catch(e){}
+  if(!lite)try{C.history=coHistoryFit(CO_.refl===true)}catch(e){}
   return C}

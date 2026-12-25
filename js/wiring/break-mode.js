@@ -3,7 +3,7 @@
 {const _du=V.duo;V.duo=()=>{const h=_du();return peek?h:brDuo()+h}}
 {const _se=V.settings;V.settings=()=>{const h=_se();return h.replace(/(<section class="card"><h2>My day starts at<\/h2>)/,m=>brCard()+m)}}
 /* the coach knows when you're on a break */
-{const _cc=coContext;coContext=function(){const C=_cc(),b=brNow(S),s=brSoon(S,14);
+{const _cc=coContext;coContext=function(lite){const C=_cc(lite),b=brNow(S),s=brSoon(S,14);
   if(b)C.onBreak={kind:brKind(b)[1],name:brName(b),from:b.from,to:b.to};else if(s)C.breakComing={kind:brKind(s)[1],name:brName(s),from:s.from,to:s.to};return C}}
 Object.assign(ACT,{
   brEnd:id=>brEnd(id),

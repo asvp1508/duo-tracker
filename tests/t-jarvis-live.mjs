@@ -24,7 +24,7 @@ export default () => group("jarvis live", { now: at(24, 9), mine, theirs: {}, vi
   await page.click('[data-act="jvYes"]'); check(await sent() && /They tapped Yes/.test(await L(() => __live.texts.at(-1))), "Tapping Yes sends it");
   await listening(); await L(() => __live.ws.got({ serverContent: { outputTranscription: { text: "Long story" }, modelTurn: { parts: [{ inlineData: { mimeType: "audio/pcm", data: btoa("\0".repeat(96000)) } }] } } })); await page.waitForTimeout(60);
   await L(() => __live.ws.got({ serverContent: { interrupted: true } })); check(await L(() => !JV.live.play.busy() && JV.st === "listen"), "Cutting in hushes it at once");
-  await L(() => __live.drop()); check(await L(() => JV.st === "rest" && !JV.live), "A dropped line rests"); await page.click(".jvorb"); await listening(); check(/THE TALK SO FAR/.test(await L(() => __live.setups.at(-1).systemInstruction.parts[0].text)), "Tapping picks it back up where it was");
+  await L(() => __live.drop()); await listening(); check(/THE TALK SO FAR/.test(await L(() => __live.setups.at(-1).systemInstruction.parts[0].text)), "A dropped line comes back by itself");
   await L(() => { __live.reply = ""; __live.hear("start calc"); }); await act([{ type: "timer_start", subject: "Calculus" }]); await L(() => __live.talk("Go get it.")); await page.waitForSelector("#focus");
   check(await L(() => S.timer.subjectId === "s1" && S.sess.ev === "e1" && !JV && __live.open === 0), "Starting the timer closes the talk, mic and line");
 });

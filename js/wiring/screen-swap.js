@@ -1,7 +1,7 @@
 /* ---------- wiring: screen time swap (js/screen/, Dec 24) ---------- */
 {const _go=V.goals;V.goals=()=>_go()+scCard()}
 {const _lo=lowToday;lowToday=()=>_lo()+scToday()}
-{const _cc=coContext;coContext=function(){const C=_cc(),s=scCoach();if(s)C.screenTimeSwap=s;return C}}
+{const _cc=coContext;coContext=function(lite){const C=_cc(lite),s=scCoach();if(s)C.screenTimeSwap=s;return C}}
 CSVS.screen=["Screen time",()=>[["date","minutes scrolled","limit","minutes saved","goal"],...Object.entries(scOf(S).log).sort().map(([d,e])=>[d,e.m,e.l,scSaved(e),(scGoal(e.g)||{}).title||""])]];
 /* The file box sits outside the page content, so a redraw while the photo picker is open can't lose the pick. */
 const scFile=document.createElement("input");
