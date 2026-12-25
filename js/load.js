@@ -58,6 +58,7 @@ const DUO_FILES=[
 "today/day-plan-card",
 "food/checkins",
 "food/combos",
+"food/what-to-eat",
 "food/food-shot-read",
 "food/food-shot",
 "food/barcode-reader",
