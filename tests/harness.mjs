@@ -56,10 +56,12 @@ export async function unlock(page, code = "1234") {
   await page.waitForSelector("#rlGate", { state: "detached", timeout: 10000 });
 }
 
-export async function goTab(page, k) {
+/* Chat opens on its list; tests want the messages unless they pass closed. */
+export async function goTab(page, k, closed) {
   await page.evaluate(k => { location.hash = k; }, k);
   await page.evaluate(k => { const b = document.querySelector(`[data-tab="${k}"]`); if (b) b.click(); else window.dispatchEvent(new HashChangeEvent("hashchange")); }, k);
   await page.waitForTimeout(150);
+  if (k === "chat" && !closed) { const row = await page.$("[data-act=chatOpen]"); if (row) { await row.click(); await page.waitForTimeout(80); } }
 }
 
 export function check(cond, msg) { if (!cond) throw new Error("FAILED: " + msg); console.log("  ok  " + msg); }

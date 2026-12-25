@@ -18,7 +18,7 @@ async function clFitPhoto(ids){const W=900,H=1200,c=clCanvas(W,H),g=c.getContext
 /* puts it in the chat box, ready for a caption. Nothing goes out until you press Send. */
 async function clAsk(ids){if(!buddyIds().length||chatOff()||myLock())return toast(myLock()?"Chat is locked while you study":"Chat isn't available right now");
   if(ids.some(i=>!CLP[i]))return toast("The pictures are still loading. Try again in a second.");
-  const p=await clFitPhoto(ids);if(ui.pic&&ui.pic.u)URL.revokeObjectURL(ui.pic.u);ui.pic=p;goTo("chat");const i=document.getElementById("chatIn");if(i)i.focus({preventScroll:true});toast("Your outfit is ready to send. Add a caption if you want.")}
+  const p=await clFitPhoto(ids);if(ui.pic&&ui.pic.u)URL.revokeObjectURL(ui.pic.u);ui.pic=p;goTo("chat");chatOpen();const i=document.getElementById("chatIn");if(i)i.focus({preventScroll:true});toast("Your outfit is ready to send. Add a caption if you want.")}
 
 /* dashed outlines shown before there are any clothes */
 const CL_GHOST=`<svg class="clghost" viewBox="0 0 300 400" aria-hidden="true"><path d="M112 22 58 48 28 112l36 18 14-26v96h144v-96l14 26 36-18-30-64-54-26c-10 20-66 20-76 0z"/><path d="M88 196h124l16 184h-54l-22-116h-4l-22 116H72z"/><path d="M206 352c18 2 26-8 36-14l10 14c12 8 34 8 38 18v14h-84z"/></svg>`;

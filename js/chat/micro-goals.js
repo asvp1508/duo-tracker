@@ -36,7 +36,7 @@ function chatAll(){const a=[],c=chatClr(),got=new Set();for(const id in CHAT){co
 function chatUnread(){if(!chatReady||!CHAT[me])return 0;const r=CHAT[me].read||0;let n=0;for(const id in CHAT)if(id!==me&&buddies[id])n+=CHAT[id].m.filter(x=>+x.t>r&&+x.t>chatClr()).length;return n}
 function chatBadge(){const n=chatOff()||myLock()?0:chatUnread(),b=document.getElementById("chatBadge");if(b)b.textContent=n?(n>99?"99+":String(n)):"";document.title=(n?"("+n+") ":"")+"Duo Tracker"}
 function chatMarkRead(){
-  if(tab!=="chat"||peek||document.visibilityState!=="visible"||!db||!me||!chatReady||!CHAT[me])return;
+  if(tab!=="chat"||!document.getElementById("chatLog")||peek||document.visibilityState!=="visible"||!db||!me||!chatReady||!CHAT[me])return;
   let t=0;for(const id in CHAT)if(id!==me)CHAT[id].m.forEach(x=>{if(+x.t>t)t=+x.t});
   if(t>(CHAT[me].read||0)&&t>chatReadSent){chatReadSent=t;CHAT[me].read=t;chatRef().set({json:"[]",read:t},{merge:true}).catch(()=>{chatReadSent=0})}
   chatBadge();

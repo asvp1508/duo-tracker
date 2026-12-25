@@ -143,6 +143,7 @@ const DUO_FILES=[
 "chat/stickers",
 "chat/gifs",
 "chat/chat-screen",
+"chat/chat-list",
 "chat/clear-chat",
 "chat/photos",
 "chat/chat-view",

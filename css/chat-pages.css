@@ -1,4 +1,8 @@
 /* Chat extras over the conversation: the message menu, the + menu, and the pages (search, starred, photos, look, stickers, GIFs, send later) */
+.chatlist{padding-bottom:16px}.chatlist h2,.chatlist p{margin:0}
+.chatrow{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:10px 12px;text-align:left;border-radius:16px;background:var(--panel2)}.chatrow .av+.av{margin-left:-20px}.chatrow b{font-size:16px}.chatrow small{display:block;color:var(--mute);font-size:13.5px;font-weight:500;min-height:18px;margin-top:2px}.chatrow.un small{color:var(--ink);font-weight:700}.chatrow i{font-style:normal;font-size:24px;color:var(--mute)}.chatrow .pdot{font-size:0}
+.chatrow .crn{min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--red);color:var(--on);font:800 12.5px/24px Manrope,sans-serif;text-align:center}
+.chathead .cback{flex:none;width:40px;min-height:40px;padding:0;display:grid;place-items:center;background:none;border-color:transparent;margin-right:-6px}.cback svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .cmenu{position:fixed;inset:0;z-index:61;background:rgba(0,0,0,.28)}
 .cmbox{position:fixed;width:max-content;min-width:216px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 24px);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 14px 44px rgba(0,0,0,.5);animation:cmin .13s ease-out}
 @keyframes cmin{from{opacity:0;transform:scale(.94)}}

@@ -6,7 +6,7 @@ const VC_DO={
   mic:()=>{if(vc)vcMicSet(!vc.mic)},cam:()=>{if(vc)vcCamGo(!vc.cam)},flip:()=>vcFlip(),
   share:()=>{if(vc&&!vc.live)toast("You can share your screen once "+firstName(vc.peer)+" joins.");else vcShare()},
   hand:()=>{if(!vc)return;vc.hand=!vc.hand;vcTell();vcPaint()},
-  small:()=>vcSmall(true),big:()=>vcSmall(false),chat:()=>{vcSmall(true);goTo("chat")},
+  small:()=>vcSmall(true),big:()=>vcSmall(false),chat:()=>{vcSmall(true);goTo("chat");chatOpen()},
   again:()=>{const o=vcOver;if(o)vcCall(o.peer,!!o.dur)},home:()=>{vcOver=null;vcPaint()},
   key:()=>{vcOver=null;vcPaint();goTo("settings");setTimeout(()=>{const i=document.querySelector('[name="turnApp"]');if(i){i.closest("details").open=true;i.scrollIntoView({block:"center"})}},150)},
   meet:()=>{const o=vcOver;vcOver=null;vcPaint();if(o)ACT.callMeet(o.peer)}};
