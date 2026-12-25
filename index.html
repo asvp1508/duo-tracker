@@ -54,6 +54,7 @@ window.FIREBASE_CONFIG = {
 <link rel="stylesheet" href="css/everyday.css">
 <link rel="stylesheet" href="css/ghost-race.css">
 <link rel="stylesheet" href="css/food-shot.css">
+<link rel="stylesheet" href="css/gpa.css">
 <link rel="stylesheet" href="css/recovery.css">
 <link rel="stylesheet" href="css/next-set.css">
 <link rel="stylesheet" href="css/private-notes.css">
@@ -68,6 +69,7 @@ window.FIREBASE_CONFIG = {
 <link rel="stylesheet" href="css/closet.css">
 <link rel="stylesheet" href="css/closet-sheets.css">
 <link rel="stylesheet" href="css/barcode.css">
+<link rel="stylesheet" href="css/what-to-eat.css">
 <link rel="stylesheet" href="css/copytext.css">
 <link rel="stylesheet" href="css/sand.css">
 <link rel="stylesheet" href="css/air.css">
@@ -88,6 +90,9 @@ window.FIREBASE_CONFIG = {
 <link rel="stylesheet" href="css/jarvis.css">
 <link rel="stylesheet" href="css/new-guide.css">
 <link rel="stylesheet" href="css/day-guide.css">
+<link rel="stylesheet" href="css/call-room.css">
+<link rel="stylesheet" href="css/call-bar.css">
+<link rel="stylesheet" href="css/call-ring.css">
 <link rel="stylesheet" href="css/clean.css">
 <link rel="stylesheet" href="css/clean-today.css">
 <link rel="stylesheet" href="css/clean-phone.css">
@@ -96,7 +101,7 @@ window.FIREBASE_CONFIG = {
 <div class="app"><nav class="side" id="tabs" aria-label="Sections"></nav>
 <div><header class="top"><h1>Duo Tracker</h1><span class="mute" id="sync">Saved on this device</span><div id="timerPill" style="margin-left:auto"></div><button id="srchBtn" class="bell" data-act="search" aria-label="Search (press /)" title="Search (/ or Ctrl+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button id="bell" class="bell" data-act="notif" aria-label="Notifications" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><b id="bellN"></b></button></header><div id="notif"></div>
 <div id="goalPins"></div><main id="main"><section class="card">Loading…</section></main></div></div>
-<audio id="vcAudio" autoplay playsinline></audio>
+<audio id="vcAudio" autoplay playsinline></audio><audio id="vcShareAudio" autoplay playsinline></audio>
 <div id="toast"><span id="toastMsg"></span><button id="undo">Undo</button></div>
 <!-- js/load.js lists every file. Fetched with no-cache (like the files it loads) so a browser never pairs an old list with new files after an update. -->
 <script>fetch("js/load.js",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const s=document.createElement("script");s.text=t+"\n//# sourceURL="+new URL("js/load.js",location.href);document.body.appendChild(s)}).catch(()=>{const s=document.createElement("script");s.src="js/load.js";document.body.appendChild(s)})</script>
