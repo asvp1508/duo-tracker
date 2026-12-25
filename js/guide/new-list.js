@@ -4,7 +4,6 @@
 const NF_LIST=[["Study",[
   ["five","study","Just 5 minutes","Can't start? Duo picks one small step and you only owe it 5 minutes.",".j5card"],
   ["lapse","study","Study timelapse","Film yourself studying and get the whole session back as a clip of 15 seconds or less.",".lpcard"],
-  ["math","study","See the math","Type any equation and it becomes a 3D shape you can spin, stretch and slice.",".m3card","m3Open"],
   ["desk","study","Desk mode","Prop your phone up while you study. It shows a clock, your next task, your timer and your water.",".deskrow","desk"],
   ["scan","study","Scan papers","Snap your homework pages and get one clean PDF to turn in.",".scncard:has([data-act=scan])","scan"],
   ["copy","study","Copy text off anything","Point your camera at a book, slide or whiteboard and copy the words.",".scncard:has([data-act=copytext])","copytext"]]],
@@ -13,9 +12,7 @@ const NF_LIST=[["Study",[
   ["plan","today","Plan my day","Say what you need to get done and Duo turns it into a plan with times.",".dpask,.dpcard","dpTalk"],
   ["ask","today","Ask Duo","Ask about anything you've logged, like \"When did I last sleep 8 hours?\"",".askrow","ask"],
   ["jarvis","today","Talk with Duo","A real back and forth out loud. Duo tells you about your day and you just answer.",".jvcard","jvOpen"],
-  ["promise","todo","Promises","Text \"I'll do it tomorrow\" in Chat and Duo offers to hold you to it. They're kept here.",".prcard"],
-  ["sunday","todo","Sunday reset","Five short steps that clear old to-dos and set up your week.",".sunrow","sunOpen"],
-  ["swap","goals","Screen time swap","Set a scrolling limit. Every minute you stay under it goes toward a goal you pick.",".sccard"]]],
+  ["sunday","todo","Sunday reset","Five short steps that clear old to-dos and set up your week.",".sunrow","sunOpen"]]],
 ["Body",[
   ["barcode","food","Barcode scanner","Scan the barcode on a package and Duo fills in the calories.",":has(>[data-act=bcScan]),[data-act=bcScan]","bcScan"],
   ["recover","gym","Muscle recovery","The figure shows which muscles are rested and which need another day.",".rccard"],
@@ -24,9 +21,7 @@ const NF_LIST=[["Study",[
   ["brain","sleep","Brain check","A 30-second reaction game that shows how sharp you are after the night you had.",".brccard","brcOpen"],
   ["closet","closet","Closet","Add photos of your clothes, then swipe through outfits that fit the weather. Only you can see it.","#main>.card"]]],
 ["Just for you",[
-  ["worry","reflect","Worry box","Write a worry down and lock it away. Later you check if it actually happened.",".worrybox"],
   ["letter","reflect","Letters to future me","Write to yourself and pick the day it opens. No peeking early.",".futureletters","flNew"],
-  ["line","reflect","The year in one line","One sentence a day turns into a book of your year.",".ylcard"],
   ["second","movie","One second a day","Film one second every day and watch it back as a movie of your year.",".sechero","secFilm"]]],
 ["Looking back",[
   ["trailer","stats","Your trailer","Your month as a 30-second video, with your numbers and best moments.",".trban"],

@@ -1,4 +1,5 @@
-/* ---------- private notes: storage for the worry box and letters to future you ----------
+/* ---------- private notes: storage for letters to future you ----------
+   The worry box was removed Dec 25 2026. Its notes (k:"worry") are never shown, but stay saved, in backups and in "Erase everything".
    Never stored in S (S is readable by your duo). Each one is a doc people/<uid>/private/pv-<id> {json,updated}, owner-only
    in the Firestore rules like Reflect. It has no "date" field, so the reflections listener skips it.
    Device copy: KEY+".pvt" {e:{id:item},dirty:{id:1},draft:{worry:{},letter:{}}}. An item is {id,k:"worry"|"letter",at,updated,...}. */
@@ -43,7 +44,7 @@ function pvMerge(a){if(!Array.isArray(a))return;a.forEach(x=>{if(!x||!/^\w{6,40}
 const pvDraft=k=>PV.draft[k]||{};
 document.addEventListener("input",e=>{const f=e.target.closest&&e.target.closest("form[data-pv]");if(!f||!e.target.name||peek)return;
   PV.draft[f.dataset.pv]={...pvDraft(f.dataset.pv),[e.target.name]:e.target.value};pvStore()});
-/* the quick date buttons in both forms */
+/* the quick date buttons */
 document.addEventListener("click",e=>{const b=e.target.closest("[data-pvd]"),f=b&&b.closest("form[data-pv]");if(!f)return;
   const set=(n,v)=>{const i=f.elements[n];if(i){i.value=v;i.dispatchEvent(new Event("input",{bubbles:true}))}};
   set("on",b.dataset.pvd);const auto=[...f.querySelectorAll("[data-pvn]")].map(x=>x.dataset.pvn),nm=f.elements.name;
