@@ -26,7 +26,7 @@ async function secAlive(){const b=document.getElementById("secScreen"),d=b&&b.da
   b.appendChild(secVid);secVid.play().catch(()=>{})}
 
 /* Today: one row until today's second is filmed */
-function secToday(){const t=today(),off=lsGet(".secNo","");if(peek||secHas(t)||off===t||(off==="never"&&!secDays().length))return "";const n=secDays(t.slice(0,4)).length;
+function secToday(){const t=today(),off=lsGet(".secNo","");if(peek||dgAsks("second")||secHas(t)||off===t||(off==="never"&&!secDays().length))return "";const n=secDays(t.slice(0,4)).length;
   return `<section class="card row sectoday">${icon("movie")}<span class="grow"><b>Film today's second</b><br><span class="mute">${n?`Your ${t.slice(0,4)} movie is ${secPl(n)} long.`:"One second a day turns into a movie of your year."}</span></span><button type="button" class="linkb" data-act="secNo">${n?"Not today":"No thanks"}</button><button type="button" class="go" data-act="secFilm">Film</button></section>`}
 
 /* one day's clip */
