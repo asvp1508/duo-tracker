@@ -449,6 +449,15 @@ const DUO_FILES=[
 "guide/new-list",
 "guide/new-guide",
 "wiring/new-guide",
+"clean/features",
+"clean/places",
+"clean/fold-list",
+"clean/folds",
+"clean/header",
+"clean/day-list",
+"clean/today",
+"clean/me",
+"wiring/clean",
 "sync/sign-in"];
 (async()=>{
   let src;

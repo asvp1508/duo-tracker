@@ -24,7 +24,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 
 /* Long lists: show the first few rows and a "Show all" button. Remembered until you leave the tab. */
 let phAll=new Set();
-const PH_TRIM=[[".q-side",":scope>.q-row",6],[".plancard",":scope>.plan",4],[".card>.list",":scope>li",8],[".card",":scope>.gday,:scope>.list",6]];
+const PH_TRIM=[[".q-side:not(.ly-day)",":scope>.q-row",6],[".plancard",":scope>.plan",4],[".card>.list",":scope>li",8],[".card",":scope>.gday,:scope>.list",6]];
 function phTrim(){if(!phOn())return;
   PH_TRIM.forEach(([box,rows,max],t)=>document.querySelectorAll("#main "+box).forEach((el,n)=>{
     const L=[...el.querySelectorAll(rows)],k=t+"."+n;if(L.length<max+3||phAll.has(k)||el.querySelector(":scope>.ph-cut"))return;

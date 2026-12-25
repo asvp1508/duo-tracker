@@ -1,0 +1,48 @@
+/* Clean layout (js/clean): the 5 places, the header with Mic and Camera, folded rows, the Me page. body.clean only. */
+#subs,body:not(.clean) #camBtn{display:none}
+body.clean .side .ly-place{min-height:46px;font-size:15px;gap:12px;margin-top:4px;position:relative}
+body.clean .q-brand{padding-bottom:12px}
+body.clean .side .ly-place svg{width:21px;height:21px}
+.ly-sub{display:flex;flex-direction:column;margin:2px 0 8px 22px;padding-left:10px;border-left:1px solid var(--line)}
+body.clean .side .ly-sub button{min-height:36px;font-size:14px;color:var(--mute);background:none}
+body.clean .side .ly-sub button:hover{color:var(--ink)}
+body.clean .side .ly-sub button.on{color:var(--ink);font-weight:800}
+/* header: the mic and camera stand out, nothing floats over the page */
+body.clean #deskBtn{display:none}
+body.clean #camBtn{color:var(--red);border-color:color-mix(in srgb,var(--red) 55%,var(--line))}
+body.clean #camBtn svg{stroke:currentColor}
+body.clean #voBtn{position:static;flex:none;width:44px;height:44px;min-height:44px;box-shadow:none;z-index:auto}
+body.clean #voBtn svg{width:21px;height:21px}
+body.clean:has(#voBtn:not([hidden])) main{padding-bottom:60px}
+@media(min-width:701px){
+ body.clean #srchBtn{width:auto;min-width:230px;border-radius:14px;display:flex;align-items:center;gap:10px;justify-content:flex-start;padding:0 14px;color:var(--mute);font:600 15px Manrope,sans-serif}
+ body.clean #srchBtn::after{content:"Search or ask Duo"}
+}
+/* Food: the barcode and picture buttons sit side by side without their explanations (the camera menu has them too) */
+body.clean .fpbox:has(>.fpgo){display:inline-grid;width:calc(50% - 4px);margin:0 0 10px;padding:0;border:0;vertical-align:top}
+body.clean .fpbox:has(>.fpgo)+.fpbox:has(>.fpgo){margin-left:8px}
+body.clean .fpbox:has(>.fpgo) p{display:none}body.clean .fpgo{font-size:14px;padding:0 8px;min-height:48px;line-height:1.2}
+/* rows that open right where they are */
+.ly-folds,.ly-rows{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:4px 18px}
+.ly-fold+.ly-fold,.ly-rows button+button{border-top:1px solid var(--line)}
+.ly-fold>button,.ly-rows button{display:flex;align-items:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:0;background:none;padding:0;text-align:left;font-size:15px}
+.ly-fold>button svg,.ly-rows svg{width:18px;height:18px;color:var(--mute);transition:transform .2s}
+.ly-fold.on>button svg{transform:rotate(90deg)}
+.ly-body{display:grid;gap:14px;padding:2px 0 18px;grid-template-columns:minmax(0,1fr)}
+.ly-body[hidden]{display:none}
+@media(min-width:900px){.ly-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ly-body>.wide,.ly-body>.card:only-child{grid-column:1/-1}}
+.ly-body>.card{background:var(--bg)}
+/* Me */
+.ly-me{display:flex;align-items:center;gap:16px}.ly-me b{display:block;font-size:18px}.ly-me .grow .mute{display:block}
+.ly-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ly-tiles .card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:108px;text-align:left}
+.ly-tiles svg{width:24px;height:24px;color:var(--red);margin-bottom:6px}
+.ftgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 8px}#ftSheet .opt{margin:4px 0}
+/* the camera menu */
+#lyCam button[data-c],#lyCam .ly-x{display:flex;align-items:center;gap:14px;width:100%;min-height:66px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;text-align:left;padding:0}
+#lyCam em{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--panel2);color:var(--red)}
+#lyCam em svg{width:22px;height:22px}#lyCam button>svg{width:18px;height:18px;color:var(--mute)}
+#lyCam .grow .mute{display:block;font-weight:500}#lyCam h2{margin-bottom:12px}
+#lyCam .ly-x{justify-content:center;min-height:48px;color:var(--mute)}
+.ly-vo{justify-content:center}
+@media(prefers-reduced-motion:reduce){.ly-fold>button svg{transition:none}}

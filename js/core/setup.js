@@ -1,4 +1,4 @@
-const TABS=[["today","Today"],["duo","Duo"],["chat","Chat"],["dharma","Dharma"],["study","Study"],["cards","Flashcards"],["calendar","Calendar"],["todo","To-do"],["food","Food"],["gym","Gym"],["sleep","Sleep"],["time","Time"],["skills","Skills"],["goals","Goals"],["money","Money"],["stats","Stats"],["reflect","Reflect"],["movie","Movie"],["grades","Grades"],["college","College"],["settings","Settings"]];
+const TABS=[["today","Today"],["duo","Duo"],["chat","Chat"],["dharma","Dharma"],["study","Study"],["cards","Flashcards"],["calendar","Calendar"],["todo","To-do"],["food","Food"],["gym","Gym"],["sleep","Sleep"],["time","Time"],["skills","Skills"],["goals","Goals"],["money","Money"],["stats","Stats"],["reflect","Reflect"],["movie","Movie"],["grades","Grades"],["college","College"],["settings","Settings"],["me","Me"]];
 const CATS=["Study","Class","Gym","Work","Sleep","Social","Phone / screens","Chores","Other"];
 const LOGS=["food","sets","time","sleep"];
 let KEY="duoTracker.v1";
