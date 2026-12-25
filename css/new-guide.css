@@ -12,6 +12,7 @@
 #nfBox.up{bottom:auto;top:14px}
 #nfBox small{color:var(--mute);font-weight:700}#nfBox .x{width:36px;height:36px;min-height:0;padding:0}
 #nfBox h3{margin:2px 0 4px;font-size:18px}#nfBox p{margin:0 0 12px;line-height:1.45}
+.nfbell{gap:12px;padding:12px 18px;border-top:1px solid var(--line);flex-wrap:nowrap}
 .nfbtns{gap:8px;flex-wrap:nowrap}.nfbtns button{flex:1;min-height:44px;padding:0 10px}
 .nfbtns button:disabled{opacity:.4}
 .rlocked #nfBox,.ph-kb #nfBox{display:none}
