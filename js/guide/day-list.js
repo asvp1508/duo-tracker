@@ -26,5 +26,4 @@ const DG_ALL=[
   {k:"cards",n:()=>"Review your flashcards",ic:"study",tab:"cards",does:()=>{goTo("cards");ACT.cardGo("")},b:"Review",has:()=>cardsDue().length>0||!!(S.cardLog||{})[today()],done:()=>!cardsDue().length,s:()=>cardsDue().length+" due"},
   {k:"gym",n:()=>"Work out",ic:"gym",tab:"gym",at:"#main>.card",b:"Log",off:1,done:()=>kqGymN(S,today())>0,s:()=>"Any set or workout you log"},
   {k:"refl",n:()=>"Reflect on your day",ic:"reflect",tab:"reflect",at:".refl",b:"Write",eve:1,quiet:1,done:()=>rfHas(RF.e[today()]),s:()=>"Only you can see it"},
-  {k:"line",n:()=>"Today in one line",ic:"reflect",tab:"reflect",at:".ylcard",b:"Write",eve:1,quiet:1,done:()=>ylHas(today()),s:()=>"One sentence for your year book"},
   {k:"night",n:()=>"Dharma check-in",ic:"dharma",tab:"dharma",at:".kqnight",b:"Check in",eve:1,has:()=>kqStarted(kqOf(S)),done:()=>!!kqOf(S).n[today()],s:()=>"How today went"}];
