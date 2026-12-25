@@ -1,7 +1,7 @@
 /* ---------- draw in the air: with your real hand ----------
    Uses Control Duo's hand tracking (js/hands, js/vision), so the camera picture never leaves the device. Pinch thumb and finger to draw,
-   let go to stop. In Spin mode a pinch turns it, and closer or further zooms. One hand only: looking for two takes twice as long. Moving your hand closer or further is real depth: a hand that looks bigger
-   puts the light nearer. It turns off when the screen closes, the app is hidden or the passcode screen comes up. */
+   let go to stop. In Spin mode a pinch turns it, and closer or further zooms. One hand only: looking for two takes
+   twice as long. Moving your hand closer or further is real depth: a hand that looks bigger puts the light nearer. It turns off when the screen closes, the app is hidden or the passcode screen comes up. */
 const airAt=(A,h)=>{const k=Math.max(A.w/A.cam.as,A.h);return [A.w/2+(h.x-A.cam.as/2)*k,A.h/2+(h.y-.5)*k]};
 async function airCamGo(){
   const A=AIR;if(!A||A.view||A.cam)return;if(typeof hgStop==="function")hgStop();if(typeof nodStop==="function")nodStop();
@@ -17,10 +17,12 @@ function airCamLoop(A,c,t){
   c.raf=requestAnimationFrame(t=>airCamLoop(A,c,t));airPen(A,c,t);
   hgLook(c,t,(L,at)=>{if(AIR===A&&A.cam===c)airDots(A,c.g.feed(L,at))},()=>airCamSlow(A,c))}
 /* The camera gives about 30 spots a second. The pen glides from one to the next on every screen refresh, which makes curves round. */
-function airPen(A,c,t){const p=c.pen,dt=Math.min(60,t-(c.pt||t));c.pt=t;if(!p)return;const k=1-Math.exp(-dt/24);
+function airPen(A,c,t){const p=c.pen,dt=Math.min(60,t-(c.pt||t));c.pt=t;if(!p)return;const k=1-Math.exp(-dt/30);
   p.mx+=(p.tx-p.mx)*k;p.my+=(p.ty-p.my)*k;p.ms+=(p.s-p.ms)*k*.3;p.x+=(p.mx-p.x)*k;p.y+=(p.my-p.y)*k;airGo(A,airSpot(A,p.x,p.y,airDeep(c)));
   if(p.end&&Math.hypot(p.tx-p.x,p.ty-p.y)<2)airPenUp(A,c)}
-function airPenUp(A,c){if(c.pen){c.pen=null;airEnd(A)}}
+function airPenUp(A,c){if(c.pen){c.pen=null;if(A.now)A.now.p=airSteady(airSteady(A.now.p));airEnd(A)}}
+/* Takes the shake of a hand held in the air out of a finished line. The ends stay where they are. */
+const airSteady=p=>p.map((q,i)=>{const n=Math.min(4,i,p.length-1-i);return n?q.map((_,j)=>{let s=0;for(let k=-n;k<=n;k++)s+=p[i+k][j];return s/(2*n+1)}):q});
 /* The graphics chip gave up: carry on with the processor, and stop if that fails too. */
 async function airCamSlow(A,c){const was=c.tr;c.tr=null;c.busy=false;was.close();const live=()=>AIR===A&&A.cam===c;
   try{if(was.cpu)throw 0;const tr=await hgTracker(true,null,1);if(!live()){tr.close();return}c.tr=tr}catch(e){if(live()){airCamStop();toast("Hand tracking stopped working. Tap Use hand to retry")}}}

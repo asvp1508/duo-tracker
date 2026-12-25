@@ -17,7 +17,7 @@ function hgGestures(emit){
     /* a slow laptop looks rarely, so one missed look isn't a lost hand */
     for(const h of free)if(++h.miss>1&&t-h.seen>(h.pinch?HG_LOST_PINCH:HG_LOST)){end(h);H.splice(H.indexOf(h),1)}}
   function pinch(h,q,t){
-    if(q.pinch){h.open=0;if(!h.pinch&&++h.on>=2){h.pinch=true;emit("grab",{id:h.id,x:q.x,y:q.y,s:q.s})}else if(h.pinch)emit("drag",{id:h.id,x:q.x,y:q.y,s:q.s})}
+    if(q.pinch){h.open=0;if(!h.pinch&&++h.on>=2){h.pinch=true;emit("grab",{id:h.id,x:q.x,y:q.y,s:q.s})}/* fingers coming apart flick the end of a move, so that part is left out */else if(h.pinch&&q.gap<.45)emit("drag",{id:h.id,x:q.x,y:q.y,s:q.s})}
     /* one odd look mid-pinch doesn't let go: it has to stay open for a moment */
     else{h.on=0;if(h.pinch){if(!h.open){h.open=t;return}if(t-h.open<HG_OPEN)return;h.open=0;h.pinch=false;h.trail=[];quiet=h.seen+500;emit("drop",{id:h.id})}}}
   function sweep(h,q,t){

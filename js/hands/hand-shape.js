@@ -9,5 +9,5 @@ function hgShape(P,wasPinch){
   /* that only matters for starting one: tilt your hand along a curve and the tips look close to the wrist mid-pinch too */
   const pinch=wasPinch?gap<.6:gap<.3&&hgD(P[8],P[0])>s*1.02;
   const thumb=hgD(P[4],P[17])>hgD(P[2],P[17])*1.08,facing=hgD(P[5],P[17])>s*.48;
-  return {s,pinch,flat:up>=3&&!pinch,palm:up===4&&thumb&&facing&&!pinch&&gap>.6&&P[12].y<P[0].y-s,
+  return {s,gap,pinch,flat:up>=3&&!pinch,palm:up===4&&thumb&&facing&&!pinch&&gap>.6&&P[12].y<P[0].y-s,
     x:(P[4].x+P[8].x)/2,y:(P[4].y+P[8].y)/2,cx:P[9].x,cy:P[9].y,roll:Math.atan2(P[9].y-P[0].y,P[9].x-P[0].x)}}
