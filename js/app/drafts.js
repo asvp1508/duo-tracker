@@ -2,7 +2,7 @@
    are also kept on this device for 3 days, so they survive leaving the tab, the passcode screen, a reload or Android closing the app.
    Sending or cancelling clears the draft. Reflect is left out (it saves itself, encrypted) and so are passcodes and keys. */
 const DR={who:"",m:{}},DR_KEEP=3*864e5;
-const DR_BOX="textarea,input:not([type=password]):not([type=hidden]):not([type=file]):not([type=radio]):not([type=button])";
+const DR_BOX="textarea,select,input:not([type=password]):not([type=hidden]):not([type=file]):not([type=radio]):not([type=button])";
 function drLoad(){if(DR.who===me)return;DR.who=me;DR.m={};if(!me)return;const L=lsGet(".drafts",{}),n=Date.now();for(const k in L)if(L[k]&&n-L[k].t<DR_KEEP)DR.m[k]=L[k]}
 let drT=0;
 function drStore(){clearTimeout(drT);drT=0;if(!me||DR.who!==me)return;const o={};for(const k in DR.m)if(DR.m[k].keep)o[k]=DR.m[k];lsSet(".drafts",o)}
@@ -12,7 +12,7 @@ const drForm=f=>f&&f.dataset.form?tab+"|"+f.dataset.form+"|"+(f.dataset.form==="
 function drKey(el){if(!el||!el.matches||!el.matches(DR_BOX)||peek||tab==="reflect"||!el.closest("#main"))return "";
   const f=el.closest("form[data-form]"),n=el.name||el.id;if(!f||!n||(el.id==="chatIn"&&ui.chatEdit)||f.querySelector("[type=password]"))return "";
   return drForm(f)+"|"+n}
-const drTick=el=>el.type==="checkbox",drVal=el=>drTick(el)?el.checked:el.value,drDef=el=>el.id==="chatIn"||el.id==="coIn"?"":drTick(el)?el.defaultChecked:el.defaultValue;
+const drTick=el=>el.type==="checkbox",drVal=el=>drTick(el)?el.checked:el.value,drDef=el=>el.matches("select")?([...el.options].find(o=>o.defaultSelected)||el.options[0]||{value:""}).value:el.id==="chatIn"||el.id==="coIn"?"":drTick(el)?el.defaultChecked:el.defaultValue;
 function drSave(el){const k=drKey(el);if(!k)return;drLoad();const v=drVal(el),d=drDef(el);
   if(v===d)delete DR.m[k];
   else DR.m[k]={v,d,t:Date.now(),keep:/^(textarea|text)$/.test(el.type)&&!el.form.querySelector("input[type=hidden][name=id]")};
@@ -22,6 +22,7 @@ function drPut(){if(!me||!rlOpen||peek)return;drLoad();
   document.querySelectorAll("#main form[data-form]").forEach(f=>f.querySelectorAll(DR_BOX).forEach(el=>{
     const r=DR.m[drKey(el)];if(!r||drVal(el)===r.v||drDef(el)!==r.d)return;
     if(drTick(el)){el.checked=r.v;return}
+    if(el.matches("select")&&![...el.options].some(o=>o.value===r.v))return;
     el.value=r.v;if(el.id==="chatIn"){ui.chatDraft=r.v;chatGrow(el)}else if(el.id==="coIn")ui.coDraft=r.v}))}
 /* leaving a tab: half-picked dates, numbers and edits start fresh next time, written text stays */
 function drLeave(t){for(const k in DR.m)if(!DR.m[k].keep&&k.startsWith(t+"|"))delete DR.m[k]}

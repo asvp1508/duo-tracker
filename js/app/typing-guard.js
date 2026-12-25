@@ -3,17 +3,19 @@
    anything you do yourself (a tap, sending, picking an option) still redraws at once. Runs around every other render wrapper. */
 const TG={act:0,typed:0,wait:false,tab:"",down:false};
 const tgBox=el=>!!el&&el.matches("textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button]):not([type=color])")&&!!el.closest("#main");
+/* a dropdown you have open: a redraw would shut it before you pick */
+const tgSel=el=>!!el&&el.matches("select")&&!!el.closest("#main");
 const tgDid=()=>{TG.act=Date.now()};
 document.addEventListener("pointerdown",()=>{TG.down=true},{passive:true,capture:true});
 for(const k of ["pointerup","pointercancel"])document.addEventListener(k,()=>{TG.down=false},{passive:true,capture:true});
-document.addEventListener("click",e=>{if(!tgBox(e.target))tgDid()},true);
+document.addEventListener("click",e=>{if(tgSel(e.target))TG.typed=Date.now();else if(!tgBox(e.target))tgDid()},true);
 document.addEventListener("submit",tgDid,true);
-document.addEventListener("change",e=>{if(!tgBox(e.target))tgDid()},true);
+document.addEventListener("change",e=>{if(tgSel(e.target))TG.typed=0;if(!tgBox(e.target))tgDid()},true);
 document.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key==="Escape")tgDid()},true);
 document.addEventListener("input",e=>{if(tgBox(e.target))TG.typed=Date.now()},true);
-document.addEventListener("focusin",e=>{if(tgBox(e.target))TG.typed=Date.now()});
+document.addEventListener("focusin",e=>{if(tgBox(e.target)||tgSel(e.target))TG.typed=Date.now()});
 /* in a box with unsent text, or one you were in less than 45 s ago */
-function tgTyping(){const a=document.activeElement;return tgBox(a)&&((a.value!==a.defaultValue)||!!DR.m[drKey(a)]||Date.now()-TG.typed<45e3)}
+function tgTyping(){const a=document.activeElement;return tgSel(a)&&Date.now()-TG.typed<45e3||tgBox(a)&&((a.value!==a.defaultValue)||!!DR.m[drKey(a)]||Date.now()-TG.typed<45e3)}
 {const _r=render;render=function(){
   if(me&&rlOpen&&!peek&&!denied&&TG.tab===tab&&Date.now()-TG.act>700&&tgTyping()){TG.wait=true;return}
   TG.wait=false;const a=document.activeElement,k=drKey(a),same=TG.tab===tab,s=k?[a.selectionStart,a.selectionEnd]:0;
