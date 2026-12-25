@@ -1,0 +1,32 @@
+/* Chat extras over the conversation: the message menu, the + menu, and the pages (search, starred, photos, look, stickers, GIFs, send later) */
+.cmenu{position:fixed;inset:0;z-index:61;background:rgba(0,0,0,.28)}
+.cmbox{position:fixed;width:max-content;min-width:216px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 24px);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 14px 44px rgba(0,0,0,.5);animation:cmin .13s ease-out}
+@keyframes cmin{from{opacity:0;transform:scale(.94)}}
+.cmbox>button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;background:none;border:0;border-radius:10px;padding:0 12px;text-align:left;font-weight:600}.cmbox>button span{width:20px;text-align:center}
+.cmbox>button:hover{background:var(--panel2)}.cmbox>button.red{color:var(--late);background:none}
+.cmre{display:flex;gap:2px;padding-bottom:5px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.cmre button,.cmall button{width:42px;height:42px;min-height:0;padding:0;border:0;border-radius:50%;background:none;font-size:23px;line-height:1}
+.cmre button:last-child{font-size:19px;color:var(--mute)}:is(.cmre,.cmall) button:hover{background:var(--panel2)}:is(.cmre,.cmall) button.on{background:color-mix(in srgb,var(--blue) 38%,transparent)}
+.cmall{display:grid;grid-template-columns:repeat(7,42px);gap:2px}
+.cmfx{border-top:1px solid var(--line);margin-top:4px;padding:8px 6px 4px;display:flex;flex-wrap:wrap;gap:6px;max-width:300px}.cmfx small{width:100%;color:var(--mute);padding-left:6px}.cmfx button{min-height:38px;padding:0 11px;border-radius:99px;font-size:14px}.cmfx .on{border-color:var(--blue)}
+.csheet form{width:min(520px,100%);height:min(680px,88vh);display:flex;flex-direction:column;gap:10px}
+.csheet#laterSheet form{height:auto}
+.csheet .cshead{flex-wrap:nowrap;margin:0}.csheet .cshead h2{margin:0}.csheet .x{flex:none;width:40px;min-height:40px;padding:0;border-radius:50%;background:none;border-color:transparent}
+.csheet h3{margin:16px 0 8px;font-size:15px}.csheet input[type=search],.gifset input,#laterAt{width:100%;font-size:16px;min-height:44px}
+.cptabs{display:flex;gap:4px;background:var(--panel2);border-radius:12px;padding:4px;flex:none}.cptabs button{flex:1;min-height:38px;padding:0 6px;border:0;background:none;border-radius:9px;font-size:14px;color:var(--mute)}.cptabs .on{background:var(--panel);color:var(--ink)}
+.cprow{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}.cprow>button.grow{display:block;text-align:left;background:none;border:0;border-radius:0;padding:10px 4px;font-weight:500;min-width:0;line-height:1.4;overflow-wrap:anywhere}
+.cprow small{display:block;color:var(--mute);font-size:12px}.cprow .x{color:var(--warn);font-size:19px}.cprow .stk img{width:64px;height:64px}
+.cprow mark{background:color-mix(in srgb,var(--blue) 42%,transparent);color:inherit;border-radius:3px}
+.cpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:4px}.cpgrid .pic{aspect-ratio:1!important;border-radius:8px}
+.lqs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.skgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:4px;margin-top:10px}.skgrid button{min-height:0;aspect-ratio:1;padding:0;border:0;background:none;border-radius:12px;font-size:36px;line-height:1}.skgrid button:hover{background:var(--panel2)}
+.gifgrid{columns:2;column-gap:6px;margin-top:10px}.gifgrid button{display:block;width:100%;min-height:0;padding:0;border:0;border-radius:10px;overflow:hidden;margin-bottom:6px;background:var(--panel2);break-inside:avoid}.gifgrid img{display:block;width:100%;height:100%;object-fit:cover}
+.gifby{font-weight:800}.gifset ol{padding-left:20px;display:grid;gap:8px;line-height:1.45}.gifset .go{margin-top:10px}.gifset a{color:var(--blue)}
+.lkdemo{padding:0}.lkdemo .chatlog{height:auto;padding:14px 12px}
+.lkwalls,.lkfonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.lkwalls>*{min-height:66px;border:2px solid var(--line);border-radius:12px;padding:6px 9px;display:flex;align-items:flex-end;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;cursor:pointer;background:var(--panel2)}
+.lkwalls input{position:absolute;opacity:0;width:1px;height:1px}
+.csheet :is(.lkwalls,.lkfonts) .on{border-color:var(--blue)}.lkfonts button{border-width:2px;font-size:16px;padding:0 6px}
+.lkrow{display:flex;flex-wrap:wrap;gap:8px}.lkdot{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line)}.lkdot.none{font-size:11px}.lkdot.on{outline:2px solid var(--blue);outline-offset:2px}
+.lkchk{display:flex;gap:10px;align-items:flex-start}.lkchk input{width:20px;height:20px;min-height:0;flex:none}.lkchk small{display:block;color:var(--mute);margin-top:3px}
+.lkclear{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}

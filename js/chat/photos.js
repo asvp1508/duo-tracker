@@ -7,7 +7,7 @@
 const PIC={},PIC_MAX=400e3,PIC_SIDE=1280,PEND=[];
 const picRef=(who,id)=>db.collection("people/"+who+"/parts").doc("ph-"+id);
 function picGot(id,d){const old=PIC[id];if(d&&old&&old.st==="ok")return;PIC[id]=d&&typeof d.d==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(d.d)?{st:"ok",u:URL.createObjectURL(dataBlob(d.d)),...(d.g?{g:d.g}:{})}:{st:"gone"};picFill(id)}
-const msgTxt=x=>x?(x.x||(x.v?"🎤 Voice note":x.i?(x.i.g?"✨ Light drawing":"📷 Photo"):"")):"";
+const msgTxt=x=>x?(x.x||(x.g?"GIF":x.v?"🎤 Voice note":x.i?(x.i.g?"✨ Light drawing":"📷 Photo"):"")):"";
 function dataBlob(d){const [h,b]=d.split(","),bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:(h.match(/data:([^;]+)/)||[])[1]||"image/jpeg"})}
 async function picShrink(file,maxSide=PIC_SIDE,maxLen=PIC_MAX){
   if(!file||(file.type&&!/^image\//.test(file.type)))throw new Error("type");

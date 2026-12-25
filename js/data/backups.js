@@ -1,5 +1,5 @@
 function downloadBackup(){
-  const c=CHAT[me]||{},chat={m:c.m||[],read:c.read||0,clr:c.clr||0,uns:c.uns||0};
+  const c=CHAT[me]||{},chat={m:c.m||[],read:c.read||0,clr:c.clr||0,uns:c.uns||0,st:c.st||{}};
   const blob=new Blob([JSON.stringify({app:"duo-tracker",v:2,exported:new Date().toISOString(),uid:me||"",data:S,reflections:rlHas()&&!rlOpen?[]:Object.values(RF.e).filter(rfHas),privateNotes:rlHas()&&!rlOpen?[]:Object.values(PV.e).filter(x=>!x.del),yearLines:rlHas()&&!rlOpen?[]:ylBackup(),chat},null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="duo-tracker-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   lsSet(".lastDownload",Date.now());toast(rlHas()&&!rlOpen?"Backup downloaded without reflections. Unlock Reflect first to include them.":"Backup file downloaded");render();
