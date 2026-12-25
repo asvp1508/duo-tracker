@@ -18,11 +18,11 @@ export default async function () {
   });
   await run("today", async () => {
     await goTab(page, "today");
-    check(await cards(page) <= 5, "Today has 5 cards at most: " + await cards(page));
+    check(await cards(page) <= 4 && !await seen(page, ".q-main"), "Today has 4 cards at most, and no study pick: " + await cards(page));
     check(/Lab write-up[\s\S]*English essay/.test(await text(".ly-day")), "Your day puts what's due first");
     check(/Dhiya/.test(await text(".ly-duo")), "Your duo is on Today");
     await page.click('.ly-day [data-act="todo"]'); check(await page.evaluate(() => S.todos.filter(t => t.done).length) === 1, "Ticking a to-do works there");
-    await page.click('[data-act="lyAll"]'); check(/Guitar/.test(await text(".ly-day")) && /2 more|1 more/.test(await text(".ly-day")), "Show all shows the rest");
+    await page.click('[data-act="lyAll"]'); check(/Calculus test · test in 3 days, \d+% ready/.test(await text(".ly-day")), "The next test is in the list"); check(/Guitar/.test(await text(".ly-day")) && /2 more|1 more/.test(await text(".ly-day")), "Show all shows the rest");
     if (await page.$('[data-act="lyMore"]')) { const n = await page.$$eval(".ly-notes>.card,.ly-notes>.nbig,.ly-notes>.alert", L => L.length); await page.click('[data-act="lyMore"]'); check(n === 1, "One reminder at a time, the rest a tap away"); }
   });
   await run("folds", async () => {
