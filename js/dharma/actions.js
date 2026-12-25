@@ -61,4 +61,3 @@ document.addEventListener("change",e=>{if(e.target.dataset&&"kqp" in e.target.da
 setInterval(()=>{const K=S.kq;if(!K||!K.pause||!me)return;const left=KQ_PAUSE-(Date.now()-K.pause.start),el=document.getElementById("kqPz");if(el)el.textContent=focusClock(Math.max(0,left));
   if(left<=0){const t=today(),n=+(K.pz||{})[t]||0;change(()=>{const k=kqMe();k.pause=null;k.pz[t]=n+1},"Ten minutes. You held it.")}},1000);
 
-document.addEventListener("click",e=>{if(ui.callOpen&&!e.target.closest(".callwrap")){ui.callOpen="";render()}});

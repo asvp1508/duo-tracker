@@ -66,17 +66,6 @@
 .duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px;align-items:center}
 .duel .l{grid-column:1/-1;display:flex;justify-content:space-between;font-size:14px;margin-top:10px}
 .duel .bar.me{direction:rtl}.duel .win{font-weight:800}
-#vcall{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(5,10,25,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#vcall .vcbox{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px 26px 22px;min-width:270px;max-width:92vw;display:grid;justify-items:center;gap:6px;box-shadow:0 20px 60px rgba(0,0,0,.45);text-align:center}
-#vcall .vcav{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--blue),var(--red));margin-bottom:6px}
-#vcall.inc .vcav{animation:vcpulse 1.4s ease-out infinite}
-@keyframes vcpulse{0%{box-shadow:0 0 0 0 rgba(31,138,76,.55)}100%{box-shadow:0 0 0 26px rgba(31,138,76,0)}}
-#vcall b{font-size:22px}#vcall .vcbtns{display:flex;gap:28px;margin-top:18px}
-#vcall .vcdiag{display:block;font-size:11px;opacity:.7;margin-top:4px;max-width:250px;word-break:break-word}
-#vcall .vcbtns button{width:64px;height:64px;border-radius:50%;border:0;font-size:24px;display:grid;place-items:center;position:relative;cursor:pointer;color:#fff;margin-bottom:20px}
-#vcall .vcbtns small{position:absolute;top:70px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--ink);white-space:nowrap;font-weight:600}
-#vcall .vcyes{background:#1f8a4c}#vcall .vcno{background:#d23c3c}#vcall .vcmute{background:var(--line);color:var(--ink)}#vcall .vcmute.on{background:var(--ink);color:var(--bg)}
-@media (prefers-reduced-motion:reduce){#vcall.inc .vcav{animation:none}}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;display:none;gap:10px;align-items:center;z-index:9;max-width:92vw}
 #toast button{min-height:36px;background:var(--bg);color:var(--ink)}
 textarea{width:100%;min-height:90px;font:13px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px}
