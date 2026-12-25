@@ -2,7 +2,8 @@
 import { goTab, check, ME, BUD } from "./harness.mjs";
 import { at, subjects, main, shot, group } from "./dec-days.mjs";
 
-const mine = { subjects }, path = `people/${ME.uid}/private/yl-2027`;
+/* the line is switched off in the day guide here, so Today asks for it in its own card */
+const mine = { subjects, dg: { set: { line: 0 } } }, path = `people/${ME.uid}/private/yl-2027`;
 const doc = page => page.evaluate(p => window.__store.get(p) || {}, path);
 const day = (y, m, d, h) => new Date(y, m - 1, d, h, 5).getTime();
 const line = (x, t = 1) => ({ x, t });

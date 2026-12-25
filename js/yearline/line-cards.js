@@ -34,7 +34,7 @@ function ylAsk(){const t=today(),h=new Date().getHours(),any=Object.keys(YL.e).f
 function ylToday(){
   const t=today(),done=ylBooks().find(ylDone);
   if(done&&daysUntil(done+"-12-31")>-15&&lsGet(".ybSeen",0)<done)return `<section class="card wide ylnow ylfin"><span class="yl-book">${ybCover(done)}</span><div class="yl-main"><h2>Your ${done} book is finished</h2><p class="mute">${ylPl(ylLines(done).length)}, all in your words.</p><button class="go" data-act="ybOpen" data-id="${done}">Open it</button></div></section>`;
-  const d=ylAsk();if(!d)return "";
+  const d=ylAsk();if(!d||(d===t&&!d.endsWith("-12-31")&&dgAsks("line")))return "";
   const first=!Object.keys(YL.e).some(ylHas),last=d.endsWith("-12-31")&&d.slice(0,4)>="2027",h=last?"The last line of "+d.slice(0,4):d===t?"Today in one line":"Yesterday in one line";
   return `<section class="card wide ylnow"><div class="row"><h2 class="grow">${h}</h2><button class="x" data-act="ylNo" data-id="${d}" aria-label="${first?"Hide this":"Skip this one"}">✕</button></div>
    ${first?`<p class="mute">Write one sentence a day and they become your ${ylYear(t)} book on December 31. Only you can see it.</p>`:last?`<p class="mute">Your book is finished once this one is in.</p>`:""}${ylForm(d,h)}</section>`}
