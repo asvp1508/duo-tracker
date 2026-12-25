@@ -4,7 +4,7 @@ import { openApp } from "./harness.mjs";
 export async function openHands() {
   const { page, errors, done } = await openApp({});
   await page.context().grantPermissions(["camera", "microphone"]);
-  await page.evaluate(() => { hgTracker = async () => ({ see: () => window.__H || [], close() { window.__closed = true; } }); });
+  await page.evaluate(() => { hgTracker = async () => ({ away: true, see: async () => window.__H || [], close() { window.__closed = true; } }); });
   const show = (...H) => page.evaluate(H => { window.__H = H; }, H), wait = ms => page.waitForTimeout(ms);
   const move = async (f, n = 8, ms = 40) => { for (let i = 0; i <= n; i++) { await show(...f(i / n)); await wait(ms); } };
   const gone = async () => { await show(); await wait(900); };

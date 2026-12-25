@@ -26,6 +26,6 @@ function airBar(){const A=AIR;if(!A||A.view)return;const q=s=>A.el.querySelector
   A.el.querySelectorAll(".aircols button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.id===A.c)));
   ["airUndo","airWipe","airSave"].forEach(k=>{q(k).disabled=none});q("airUndo").disabled=none&&!A.wiped;q("airSend").disabled=none;q("airSend").hidden=!airCanSend();
   const s=q("airSpin");s.setAttribute("aria-pressed",String(A.spin));
-  if(!A.cam)airTip(A.spin?"Drag to spin. Tap Spin again to draw.":none?"Drag to draw with light":A.lines.length<3?"Spin it, then keep drawing from the new side":"")}
+  if(A.cam){if(A.cam.tr)airCamTip(A)}else airTip(A.spin?"Drag to spin. Tap Spin again to draw.":none?"Drag to draw with light":A.lines.length<3?"Spin it, then keep drawing from the new side":"")}
 function airClose(){const A=AIR;if(!A)return;airCamStop();airEnd(A);AIR=null;cancelAnimationFrame(A.raf);A.ro.disconnect();A.gl.end();A.el.remove();if(!A.view)airKept=A.lines;
   if(A.back&&A.back.isConnected)A.back.focus({preventScroll:true})}

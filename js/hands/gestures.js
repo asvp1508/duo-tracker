@@ -4,7 +4,7 @@
      hold {k}, palm                  an open palm kept still: k fills 0 to 1, then palm fires once
      roll {a}                        an open hand turns like a dial (radians)
    Knows nothing about the app, so other camera features can use it too. */
-const HG_HOLD=900,HG_LOST=260,HG_SWEEP=380;
+const HG_HOLD=900,HG_LOST=260,HG_LOST_PINCH=500,HG_OPEN=80,HG_SWEEP=380;
 function hgGestures(emit){
   let H=[],next=1,quiet=0,rearm=true,held=false,off=0,offAt=0,was=0,gap=33;
   const smooth=(o,p)=>{const a=Math.min(1,.3+hgD(o,p)*14);return {x:o.x+(p.x-o.x)*a,y:o.y+(p.y-o.y)*a}};
@@ -15,10 +15,11 @@ function hgGestures(emit){
       else H.push(b={id:next++,pts:P.map(p=>({...p})),trail:[],on:0,k:0});
       b.seen=t;b.miss=0}
     /* a slow laptop looks rarely, so one missed look isn't a lost hand */
-    for(const h of free)if(++h.miss>1&&t-h.seen>HG_LOST){end(h);H.splice(H.indexOf(h),1)}}
-  function pinch(h,q){
-    if(q.pinch){if(!h.pinch&&++h.on>=2){h.pinch=true;emit("grab",{id:h.id,x:q.x,y:q.y,s:q.s})}else if(h.pinch)emit("drag",{id:h.id,x:q.x,y:q.y,s:q.s})}
-    else{h.on=0;if(h.pinch){h.pinch=false;h.trail=[];quiet=h.seen+500;emit("drop",{id:h.id})}}}
+    for(const h of free)if(++h.miss>1&&t-h.seen>(h.pinch?HG_LOST_PINCH:HG_LOST)){end(h);H.splice(H.indexOf(h),1)}}
+  function pinch(h,q,t){
+    if(q.pinch){h.open=0;if(!h.pinch&&++h.on>=2){h.pinch=true;emit("grab",{id:h.id,x:q.x,y:q.y,s:q.s})}/* fingers coming apart flick the end of a move, so that part is left out */else if(h.pinch&&q.gap<.45)emit("drag",{id:h.id,x:q.x,y:q.y,s:q.s})}
+    /* one odd look mid-pinch doesn't let go: it has to stay open for a moment */
+    else{h.on=0;if(h.pinch){if(!h.open){h.open=t;return}if(t-h.open<HG_OPEN)return;h.open=0;h.pinch=false;h.trail=[];quiet=h.seen+500;emit("drop",{id:h.id})}}}
   function sweep(h,q,t){
     const T=h.trail;T.push({x:q.cx,y:q.cy,t,flat:q.flat});while(T.length&&t-T[0].t>Math.max(HG_SWEEP,gap*2.5))T.shift();
     const slow=T.filter(p=>t-p.t<170),still=t-T[0].t>150&&Math.hypot(q.cx-slow[0].x,q.cy-slow[0].y)<q.s*.3;
@@ -39,6 +40,6 @@ function hgGestures(emit){
   function lower(up,t){if(up||!held){off=0;return}if(!off++)offAt=t;if(off>2&&t-offAt>500)held=false}
   return {
     feed(L,t){let up=false;if(was)gap+=(Math.min(500,t-was)-gap)*.2;was=t;match(L,t);if(!H.length)rearm=true;
-      for(const h of [...H]){if(h.seen!==t)continue;const q=hgShape(h.pts,h.pinch||h.on>0);up=up||q.palm;pinch(h,q);if(h.pinch||h.on){h.roll=h.at=null;h.trail=[];if(h.k){h.k=0;emit("hold",{k:0,id:h.id})}continue}sweep(h,q,t);palm(h,q,t);turn(h,q)}
+      for(const h of [...H]){if(h.seen!==t)continue;const q=hgShape(h.pts,h.pinch||h.on>0);up=up||q.palm;pinch(h,q,t);if(h.pinch||h.on){h.roll=h.at=null;h.trail=[];if(h.k){h.k=0;emit("hold",{k:0,id:h.id})}continue}sweep(h,q,t);palm(h,q,t);turn(h,q)}
       lower(up,t);return H},
     stop(){H.forEach(end);H=[]}}}
