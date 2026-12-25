@@ -7,7 +7,7 @@ function coSetup(){return `<section class="card wide coach"><h2>✨ Coach</h2><p
 function coBubble(m,i){if(m.r==="u")return `<div class="cob u"><div>${esc(m.t).replace(/\n/g,"<br>")}</div></div>`;
   if(m.r==="e")return `<div class="cob e" role="alert"><div>${esc(m.t)} <button class="linkb" data-act="coRetry">Try again</button></div></div>`;
   const acts=(m.acts||[]).map(a=>({a,l:coLabel(a)})).filter(x=>x.l);
-  return `<div class="cob m"><div>${coMd(m.t)}${coDidHTML(m)}${acts.length?`<div class="coacts"><b>${m.done?"✓ Sent":m.skip?"Not sent":"Send "+(acts.length>1?"these":"this")+"?"}</b><ul>${acts.map(x=>`<li>${esc(x.l)}</li>`).join("")}</ul>${m.done||m.skip?"":`<div class="row"><button class="go" data-act="coAdd" data-id="${i}">Send</button><button data-act="coSkip" data-id="${i}">Don't send</button></div>`}</div>`:""}</div></div>`}
+  return `<div class="cob m"><div>${coMd(m.t)}${coDidHTML(m)}${coGoHTML(m)}${acts.length?`<div class="coacts"><b>${m.done?"✓ Sent":m.skip?"Not sent":"Send "+(acts.length>1?"these":"this")+"?"}</b><ul>${acts.map(x=>`<li>${esc(x.l)}</li>`).join("")}</ul>${m.done||m.skip?"":`<div class="row"><button class="go" data-act="coAdd" data-id="${i}">Send</button><button data-act="coSkip" data-id="${i}">Don't send</button></div>`}</div>`:""}</div></div>`}
 function coView(){coLoad();
   if(!CO_.key)return CO_.loaded||!db?coSetup():`<section class="card wide">Loading your coach…</section>`;
   const M=CO_.msgs,empty=!M.length;

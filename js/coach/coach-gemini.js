@@ -14,6 +14,6 @@ function coBody(){
   const hist=CO_.msgs.filter(m=>m.r==="u"||m.r==="m").slice(-16),contents=[];
   hist.forEach(m=>{const role=m.r==="u"?"user":"model",last=contents[contents.length-1];if(last&&last.role===role)last.parts[0].text+="\n\n"+m.t;else contents.push({role,parts:[{text:m.t}]})});
   while(contents.length&&contents[0].role!=="user")contents.shift();
-  return {systemInstruction:{parts:[{text:CO_SYS+"\n"+CO_SYS_ACT+"\n\n"+CO_APP+"\n\nUSER DATA (JSON):\n"+JSON.stringify(coContext())}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:2048}}}
+  return {systemInstruction:{parts:[{text:CO_SYS+"\n"+CO_SYS_ACT+"\n"+CO_STAY+"\n\n"+CO_APP+"\n\nUSER DATA (JSON):\n"+JSON.stringify(coContext())}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:2048}}}
 /* Newer Gemini models "think" before answering by default, which made a plain "hi" take ages. Turn it down as far as each model allows. */
 const coThink=m=>/gemini-2\.5-flash/.test(m)?{thinkingBudget:0}:/gemini-2\.5-pro/.test(m)?{thinkingBudget:128}:/gemini-(?:[3-9]|\d\d)/.test(m)?{thinkingLevel:/flash/.test(m)?"minimal":"low"}:null;
