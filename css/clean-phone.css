@@ -1,0 +1,26 @@
+/* Clean layout on a phone: 5 places at the bottom, the place's tabs under the header */
+@media(max-width:700px){
+ body.clean .ly-sub{display:none}
+ body.clean .side .ly-place{margin:0;gap:3px;font-size:11px;min-height:50px}
+ body.clean .side .ly-place svg{width:22px;height:22px}
+ body.clean .top{padding-bottom:2px}
+ body.clean .top h1{font-size:22px}
+ body.clean #sync{font-size:0;padding-right:0}
+ body.clean #voBtn,body.clean #camBtn{width:40px;height:40px;min-height:40px}
+ body.clean .top:has(.pill) #srchBtn{display:none}
+ body.clean #subs:not(:empty){display:flex;gap:3px;padding:8px 10px 0;overflow-x:auto;scrollbar-width:none}
+ #subs::-webkit-scrollbar{display:none}
+ #subs button{flex:1 0 auto;min-height:40px;padding:0 10px;border-radius:99px;font-size:13.5px;border-color:transparent;background:none;color:var(--mute)}
+ #subs button.on{background:var(--panel2);border-color:var(--line);color:var(--ink)}
+ .ph-full .app #subs{flex:none}.ph-kb #subs,.rlocked #subs{display:none!important}
+ body.clean:has(#voBtn:not([hidden])) main{padding-bottom:84px}
+ html.ph-full body.clean:has(#voBtn:not([hidden])) main{padding-bottom:0}
+ body.clean.quest .q-hero .over{padding-bottom:16px}body.clean #heroCv{opacity:.35}
+ .ly-folds,.ly-rows{padding:2px 14px;border-radius:16px}
+ .ly-body>.card{margin:0 -6px}
+ .glass{flex-wrap:nowrap}.glass button{flex:1;min-width:0;max-width:40px}
+ .ly-tiles{grid-template-columns:1fr 1fr}
+ .ly-grid{gap:10px}.ly-grid .stack{display:contents}.ly-notes{order:2}.ly-duo{order:1}
+ .ly-who{flex-basis:170px}
+ .ly-low.sheet{place-items:end stretch;padding:0}.ly-low.sheet form{width:100%;border-radius:24px 24px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+}

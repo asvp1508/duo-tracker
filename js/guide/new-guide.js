@@ -31,7 +31,7 @@ function nfGo(k){NF=nfFind(k);if(!NF)return nfClose();
   /* some tabs grow a moment after they open (the sleep dial), so line it up once more */
   clearTimeout(nfGo.t);nfGo.t=setTimeout(()=>{if(NF&&NF[0]===k&&tab===NF[1])nfShow()},250)}
 function nfClose(){NF=null;document.getElementById("nfBox")?.remove();document.querySelectorAll(".nfhl").forEach(e=>e.classList.remove("nfhl"))}
-const nfSpot=()=>NF&&tab===NF[1]&&!peek?document.querySelector(NF[4]):null;
+let nfSpot=()=>NF&&tab===NF[1]&&!peek?document.querySelector(NF[4]):null;
 
 /* the box, redrawn with the page */
 function nfPaint(){let box=document.getElementById("nfBox");if(!NF||!me||!rlOpen){if(box)nfClose();return}

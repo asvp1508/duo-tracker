@@ -33,7 +33,7 @@ function questToday(){
    ${boss?`<section class="card q-boss"><div class="row"><span class="q-k" style="color:var(--late)">BOSS · ${esc(whenTxt(daysUntil(boss.ev.date)).toUpperCase())}</span><span class="grow"></span><span class="mute">ready ${boss.ready}%</span></div>
     <h2>${esc(boss.ev.title)}</h2><div class="q-bar hp"><i style="width:${100-boss.ready}%"></i></div>
     <p class="mute" style="margin:6px 0 0">${boss.sub?`Every minute of ${esc(boss.sub.name)} hits it. ${boss.need===180?boss.mins+"m in the last 7 days, 3h knocks it out.":fmtDur(boss.mins*6e4)+" of your "+fmtDur(boss.need*6e4)+" prep goal done."}`:"Link this test to a subject in Calendar so study counts against it."}</p></section>`:""}
-   <section class="card q-badges"><h2>Badges this week</h2><div class="q-bwrap">${badges.map(b=>`<div class="q-b${b.got?" got":""}" style="--bc:${b.c}"><span>${icon(b.ic)}</span><small>${esc(b.l)}</small></div>`).join("")}</div></section>
+   ${qBadgeCard(badges)}
   </div><div class="stack">
    <section class="card q-side"><div class="row"><h2 class="grow" style="margin:0">Side quests</h2><span class="mute">${doneN} of ${side.length}</span></div>${side.join("")}</section>
    ${party?`<section class="card"><div class="row"><h2 class="grow" style="margin:0">Party</h2><button class="linkb" data-tab="duo">Scoreboard</button></div>${party}<p class="reflnote" data-refl hidden></p></section>`:""}
@@ -43,9 +43,9 @@ function questToday(){
 /* grouped sidebar (Quest look). Phones: 4 main tabs + More, which opens every section in groups. */
 const QGROUPS=[["Daily",["today","todo","calendar"]],["School",["study","cards","grades","college","time"]],["Body",["food","gym","sleep"]],["Together",["duo","chat","dharma"]],["You",["goals","skills","money","reflect","movie","stats","settings"]]];
 const QMAIN=["today","study","duo","chat"];
-function questNav(){const name=Object.fromEntries(TABS),has=k=>name[k]&&(k!=="chat"||!chatOff());
+function questNav(){if(lookClean())return lyNav();const name=Object.fromEntries(TABS),has=k=>name[k]&&(k!=="chat"||!chatOff());
   const btn=(k,cls)=>`<button data-tab="${k}" class="${k===tab?"on ":""}${cls||""}"${k===tab?' aria-current="page"':""}>${icon(k)}<span>${name[k]}</span>${k==="chat"?'<b class="nbadge" id="chatBadge"></b>':""}</button>`;
-  const seen=new Set(QGROUPS.flatMap(g=>g[1])),extra=TABS.map(x=>x[0]).filter(k=>!seen.has(k)&&has(k));
+  const seen=new Set(QGROUPS.flatMap(g=>g[1])),extra=TABS.map(x=>x[0]).filter(k=>k!=="me"&&!seen.has(k)&&has(k));
   const groups=QGROUPS.map(([g,ks],i)=>`<div class="q-grp"><small>${g}</small>${ks.concat(i===4?extra:[]).filter(has).map(k=>btn(k,QMAIN.includes(k)?"pm":"")).join("")}</div>`).join("");
   return `<div class="q-brand"><span>D</span>Duo Tracker</div>${groups}<button class="q-more${ui.navMore?" on":""}" data-act="navMore" aria-expanded="${!!ui.navMore}">${icon("more")}<span>More</span></button>`}
 IC.money='<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>';IC.cards='<rect x="3" y="6" width="14" height="13" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v11"/><path d="M7 11h6M7 14.5h4"/>';IC.more='<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>';

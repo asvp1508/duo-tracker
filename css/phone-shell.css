@@ -1,7 +1,7 @@
 /* Phone shell: slim header, slim catch-up line, section buttons, and nothing that shifts the page by itself */
 .phtabs,.ph-more{display:none}
 @media(max-width:700px){
- .ph-off,.ph-cut,.q-grid:not(:has([data-phg]:not(.ph-off))),.stack:not(:has(>[data-phg]:not(.ph-off))){display:none!important}
+ .ph-off,.ph-cut,body:not(.clean) .q-grid:not(:has([data-phg]:not(.ph-off))),body:not(.clean) .stack:not(:has(>[data-phg]:not(.ph-off))){display:none!important}
  html{overflow-x:clip;scroll-padding-top:60px}
  .app{overflow-x:clip;min-height:100svh}
  .top{padding:8px 12px 0;gap:8px;flex-wrap:nowrap}.top h1{font-size:17px;white-space:nowrap}
