@@ -1,10 +1,9 @@
-/* Clean layout: Today in 5 cards (js/clean/today.js, js/clean/day-list.js) */
+/* Clean layout: Today in a few cards (js/clean/today.js, js/clean/day-list.js) */
 .ly-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .ly-grid .stack{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(max-width:900px){.ly-grid{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:701px){body.clean .q-hero{min-height:0;height:270px}}
 button.linkb.ly-mid{display:block;margin:8px auto 0;min-height:36px;text-align:center}
-.ly-test{margin-top:-4px!important}
 .ly-day h2{margin:0}.ly-day>.row{gap:12px}
 .ly-day .q-xp{display:none}
 .ly-plus{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:4px 12px;font-size:13px;font-weight:700}

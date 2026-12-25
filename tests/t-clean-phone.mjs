@@ -16,7 +16,7 @@ export default async function () {
   });
   await run("today", async () => {
     await goTab(page, "today");
-    check(await cards(page) <= 5 && await seen(page, ".ly-day") && await seen(page, ".q-main"), "Today shows its 5 cards");
+    check(await cards(page) <= 4 && await seen(page, ".ly-day") && !await seen(page, ".q-main"), "Today shows its cards, without a study pick");
     await page.click('#subs [data-tab="todo"]'); check(await page.evaluate(() => tab) === "todo", "The tabs under the header work");
   });
   await run("camera", async () => {
