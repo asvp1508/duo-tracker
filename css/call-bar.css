@@ -1,0 +1,42 @@
+/* Calls: the bottom bar, its menus, and the small floating call. */
+#vcall .vfoot{position:absolute;left:0;right:0;bottom:0;height:calc(var(--bar) + env(safe-area-inset-bottom));padding:0 20px env(safe-area-inset-bottom);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;background:none;border:0;margin:0}
+#vcall .vinfo{display:flex;align-items:center;gap:10px;font-size:15px;min-width:0;white-space:nowrap}
+#vcall .vinfo i{width:1px;height:16px;background:#80868b}
+#vcall .vinfo b{font-weight:500}#vcall .vinfo [data-vct]{color:#bdc1c6;font-variant-numeric:tabular-nums}
+#vcall .vmid{display:flex;gap:10px;align-items:center}
+#vcall .vside{display:flex;gap:4px;justify-content:flex-end}
+#vcall .vb{width:48px;height:48px;min-width:0;min-height:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:#3c4043;color:#e8eaed;cursor:pointer;transition:border-radius .15s,background .15s}
+#vcall .vb:hover{background:#4a4e52}
+#vcall .vb.plain{background:transparent}#vcall .vb.plain:hover{background:#3c4043}
+/* off = red and square like Meet's muted buttons; sharing and a raised hand turn blue */
+#vcall .vb.on[data-vc=mic],#vcall .vb.on[data-vc=cam]{background:#f9dedc;color:#8c1d18;border-radius:14px}
+#vcall .vb.on[data-vc=share],#vcall .vb.on[data-vc=hand]{background:#a8c7fa;color:#062e6f;border-radius:14px}
+#vcall .vb.end{width:72px;border-radius:24px;background:#dc362e;color:#fff}#vcall .vb.end:hover{background:#e46962}
+#vcall button:focus-visible,#vcall .me:focus-visible{outline:3px solid #8ab4f8;outline-offset:2px}
+#vcall .vpop{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bar) + env(safe-area-inset-bottom) + 4px);z-index:6;background:#2d2e31;border-radius:28px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#vcall .vreact{display:flex;gap:2px;padding:6px 10px;max-width:calc(100vw - 16px);overflow-x:auto}
+#vcall .vreact button{width:44px;height:44px;min-width:36px;min-height:0;padding:0;border:0;background:none;font-size:25px;border-radius:50%;cursor:pointer}
+#vcall .vreact button:hover{background:#4a4e52}
+#vcall .vmore{border-radius:16px;padding:8px;width:min(320px,calc(100vw - 24px))}
+#vcall .vmore:empty::after{content:"Nothing else to change here";display:block;padding:12px;font-size:14px;color:#bdc1c6}
+#vcall .vmore button{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:0 14px;border:0;border-radius:10px;background:none;color:#e8eaed;font-size:15px;font-weight:500;text-align:left;cursor:pointer}
+#vcall .vmore button:hover{background:#3c4043}
+#vcall .vmore label{display:block;padding:8px 14px;font-size:13px;color:#bdc1c6}
+#vcall .vmore select{width:100%;margin-top:4px;background:#3c4043;color:#e8eaed;border:0;border-radius:8px;padding:10px;font-size:14px}
+/* small call: a floating picture, so the rest of Duo stays usable */
+#vcall .vmini{display:none}
+#vcall.vmin{inset:auto 16px calc(16px + env(safe-area-inset-bottom)) auto;width:264px;height:200px;border-radius:16px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.55);cursor:pointer}
+#vcall.vmin .vfoot,#vcall.vmin .vpop,#vcall.vmin .vfloats,#vcall.vmin .vname{display:none}
+#vcall.vmin .vstage{inset:0 0 52px}
+#vcall.vmin .vtile,#vcall.vmin .vscr{border-radius:0}
+#vcall.vmin .vcav{width:64px;font-size:26px}
+#vcall.vmin.sharing .vscr{inset:0;width:100%}#vcall.vmin.sharing .them{visibility:hidden}
+#vcall.vmin:not(.solo) .me{display:none}
+#vcall.vmin .vmsg{top:auto;bottom:8px;width:max-content;font-size:12px;padding:5px 10px}
+#vcall.vmin .vmini{display:flex;position:absolute;left:0;right:0;bottom:0;height:52px;align-items:center;justify-content:center;gap:12px}
+#vcall.vmin .vmini .vb{width:40px;height:40px}#vcall.vmin .vmini .vb.end{width:56px}
+:root:has(#vcall:not(.vmin)) #toast{z-index:150;bottom:100px}
+@media (min-width:701px){#vcall .vmore .ph{display:none}}
+@media (max-width:700px){#vcall .vfoot{grid-template-columns:1fr;justify-items:center;padding-left:8px;padding-right:8px}
+ #vcall .vinfo,#vcall .vside,#vcall .vb.wide{display:none}#vcall .vmid{gap:12px}
+ #vcall.vmin{bottom:auto;top:calc(64px + env(safe-area-inset-top));right:8px;width:168px;height:196px}}
