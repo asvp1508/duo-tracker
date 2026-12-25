@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { serve } from "./server.mjs";
 import { ME, seedDocs } from "./seed.mjs";
+import { unlock } from "./page-steps.mjs";
+export { unlock, goTab } from "./page-steps.mjs";
 export { serve } from "./server.mjs";
 export { ME, BUD, seedDocs } from "./seed.mjs";
 
@@ -44,26 +46,6 @@ export async function openApp({ mine, theirs, extra, viewport = { width: 1280, h
   await page.waitForSelector("#tabs [data-tab]", { timeout: 15000 });
   const done = async () => { await ctx.close(); if (!given) await browser.close(); srv.close(); };
   return { page, errors, done, browser, port };
-}
-
-/* First run asks for a passcode; set one so the app opens. */
-export async function unlock(page, code = "1234") {
-  await page.waitForFunction(() => window.duoLoaded === true, null, { timeout: 15000 }); /* js/load.js has run every file */
-  await page.waitForSelector("#rlGate input, #main .card", { timeout: 15000 });
-  const gate = await page.$("#rlGate");
-  if (!gate) return;
-  const ins = await page.$$("#rlGate input[type=password]");
-  for (const i of ins) await i.fill(code);
-  await page.click("#rlGate button[type=submit], #rlGate form button");
-  await page.waitForSelector("#rlGate", { state: "detached", timeout: 10000 });
-}
-
-/* Chat opens on its list; tests want the messages unless they pass closed. */
-export async function goTab(page, k, closed) {
-  await page.evaluate(k => { location.hash = k; }, k);
-  await page.evaluate(k => { const b = document.querySelector(`[data-tab="${k}"]`); if (b) b.click(); else window.dispatchEvent(new HashChangeEvent("hashchange")); }, k);
-  await page.waitForTimeout(150);
-  if (k === "chat" && !closed) { const row = await page.$("[data-act=chatOpen]"); if (row) { await row.click(); await page.waitForTimeout(80); } }
 }
 
 export function check(cond, msg) { if (!cond) throw new Error("FAILED: " + msg); console.log("  ok  " + msg); }
