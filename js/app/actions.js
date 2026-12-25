@@ -52,7 +52,7 @@ const ACT={
   nudge:(id,b)=>{S.nudges=[...S.nudges,{to:id,text:b.dataset.n,at:Date.now()}].slice(-20);save();burst(b);toast("Nudge sent to "+firstName(id))},
   bdReplay:()=>{try{bdOpen()}catch(e){}},bdNote:()=>bdEdit(),bdEnd:()=>{bdPrev=false;bdClose();bdAmbStop();render()},
   water:()=>change(()=>{const d=today();S.water[d]=(S.water[d]||0)+1},"Water +1"),
-  navMore:()=>{ui.navMore=!ui.navMore;render()},look:k=>{if(k==="quest"||k==="classic")change(()=>S.look=k,k==="quest"?"Quest look on":"Classic look on")},
+  navMore:()=>{ui.navMore=!ui.navMore;render()},look:k=>{const n={clean:"Clean",full:"Quest",classic:"Classic"}[k];if(n)change(()=>S.look=k,n+" look on")},
   theme:k=>{ui.themeDraft=null;if(THEMES[k]||(k==="custom"&&S.customTheme)||(/^s-\d+$/.test(k)&&seasonOwned(k)))change(()=>{S.theme=k;if(S.shuffle)S.shuffle=""},S.shuffle?"Surprise me is off, keeping "+(themeOf(k).name||"this theme"):undefined)},
   shuffle:k=>change(()=>{S.shuffle=SHUFFLE_POOLS[k]?k:"";S.shuffleOff=0},SHUFFLE_POOLS[k]?"Surprise me on: a new theme every 30 minutes":"Surprise me off"),
   shuffleNext:()=>change(()=>{S.shuffleOff=(S.shuffleOff||0)+1},"Next theme"),

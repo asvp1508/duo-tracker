@@ -18,7 +18,7 @@ Object.assign(CO_DO,{
   water_set:(a,go)=>{const d=coD(a.date),n=Math.round(coNum(a.cups,0,30));if(a.cups==null||!isFinite(+a.cups))return null;if(go){S.water=S.water||{};S.water[d]=n}return "Water: "+n+" cup"+(n===1?"":"s")+(d!==today()?" · "+niceDate(d):"")},
   theme:(a,go)=>{const q=String(a.name||"").trim().toLowerCase(),k=Object.keys(THEMES).find(k=>k===q||String(THEMES[k].name||"").toLowerCase()===q)||Object.keys(THEMES).find(k=>String(THEMES[k].name||"").toLowerCase().includes(q));
     if(!q||!k||(/^s-\d+$/.test(k)&&!seasonOwned(k)))return null;if(go){S.theme=k;if(S.shuffle)S.shuffle=""}return "Theme: "+(THEMES[k].name||k)},
-  look:(a,go)=>{if(a.look!=="quest"&&a.look!=="classic")return null;if(go)S.look=a.look;return a.look==="quest"?"Quest look":"Classic look"},
+  look:(a,go)=>{const k=a.look==="quest"?"full":a.look,n={clean:"Clean",full:"Quest",classic:"Classic"}[k];if(!n)return null;if(go)S.look=k;return n+" look"},
   open:(a,go)=>{const k=CO_TABN()[String(a.tab||"").trim().toLowerCase()];if(!k)return null;if(go)coPost.push(()=>{tab=k;history.replaceState(null,"","#"+k);render();scrollTo(0,0)});return "Open "+Object.fromEntries(TABS)[k]},
   chat:(a,go)=>{const t=String(a.text||"").trim().slice(0,1000),b=coWho(a.to);if(!t||!b||chatOff())return null;if(go&&!chatSend(t,a.important?{u:1}:undefined))throw 0;return (a.important?"❗ ":"")+"Text "+firstName(b)+": "+t},
   nudge:(a,go)=>{const t=String(a.text||"").trim().slice(0,80),b=coWho(a.to);if(!t||!b)return null;if(go){S.nudges=[...S.nudges,{to:b,text:t,at:Date.now()}].slice(-20);save()}return "Nudge "+firstName(b)+": "+t},
