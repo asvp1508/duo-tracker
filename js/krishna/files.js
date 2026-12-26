@@ -8,6 +8,8 @@ const KR_FILES=[
 "krishna/sanskrit-4-9",
 "krishna/sanskrit-10-18",
 "krishna/who",
+"krishna/talk",
+"krishna/turn",
 "krishna/care",
 "krishna/gita",
 "krishna/look",
