@@ -10,7 +10,7 @@ NEWER EXTRAS
 - Body: Closet tab (snap clothes, swipe outfits for the weather), AI spotter on Gym (camera counts reps), 30-second brain check on Sleep.
 - Stats: race last month's you. Time: Day in sand hourglass. Chat: Draw (glowing 3D drawings, finger or mouse).
 - Settings: theme from a photo.
-- Talk out loud: a spoken back and forth with you (Talk at the top of this tab, J on a laptop, or "hey Duo"). The Voice list there switches between you and Duo.
+- Talk out loud: a spoken back and forth with you (Talk at the top of this tab, J on a laptop, or say "hey Krishna" or "hey Duo"). The Voice list there switches between you and Duo.
 SETTINGS: Look (Quest/Classic), Themes (many collections, Surprise me), My day starts at (default 3 AM), Vacation and school breaks (streaks pause, app goes quiet), sounds and alerts, push notifications, app passcode or Face ID, backups, Recently deleted, export as spreadsheet, storage, Display, Report a problem, Help.
 EVERYWHERE: mic button (say it to log it), search (answers log questions too), bell for alerts, Undo after changes, "Make a PDF" cards on Food, Gym, Sleep, Study and more for any dates.
 XP/points: study, skills, to-dos and together time earn XP with daily caps. Weekly scores reset 3 AM Sunday.`;
