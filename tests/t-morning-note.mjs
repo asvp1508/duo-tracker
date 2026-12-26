@@ -27,5 +27,15 @@ export default async function () {
     check(/opens when Dhiya logs sleep/.test(await main(page)), "Duo tab says it's still sealed");
     check(await page.evaluate(b => { buddies[b].sleep = []; return moFor(b); }, BUD.uid) === D(25), "In the evening it's tomorrow even if they never logged today");
   });
+
+  fails += await group("morning note, phone", { now: at(24, 21), mine: { subjects }, theirs: { nick: "Radha" }, viewport: { width: 360, height: 740 } }, async page => {
+    await goTab(page, "today"); const box = '[data-form="moNote"] textarea', seen = () => page.isVisible(box);
+    check(!await seen(), "On a phone the note is one row at first");
+    await page.click('[data-act="moWrite"]'); check(await seen() && await page.evaluate(q => document.activeElement === document.querySelector(q), box), "Write opens the box, ready to type");
+    await page.fill(box, "sleep well"); await page.evaluate(() => { document.activeElement.blur(); ui.moWrite = ""; render(); });
+    check(await seen() && await page.inputValue(box) === "sleep well", "A note you started stays open, so it can't get lost");
+    await page.click('[data-form="moNote"] button.go'); await page.waitForTimeout(200);
+    check(await page.evaluate(() => S.care[0].text) === "sleep well" && !await page.$(".mocard"), "Sealing it works from a phone");
+  });
   return fails;
 }

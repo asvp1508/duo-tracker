@@ -13,10 +13,10 @@ function moSealed(c){const n=esc(firstName(c.from)),due=calToday()>=c.mo;
 /* your side: what the list of sent notes says about it */
 const moSent=(c,b)=>!c.mo?"":moLocked(c,buddies[b])?` · 🔒 opens when ${esc(firstName(b))} logs sleep ${esc(moWord(c.mo))}`:` · opened`;
 
-/* Evenings: write tonight's note right from Today */
+/* Evenings: write tonight's note right from Today. On phones it's one row until you tap Write (css/phone-evening.css). */
 function moCard(){if(peek||!me||lsGet(".moNo","")===today())return "";const h=new Date().getHours();if(h<20&&h>=dayStartH())return "";
   return buddyIds().filter(b=>!(S.care||[]).some(c=>c.to===b&&c.mo===moFor(b))).map(b=>{const n=esc(firstName(b));
-    return `<section class="card wide mocard"><h2>🌅 Leave ${n} a morning note</h2><p class="mute">It stays locked until ${n} wakes up and logs their sleep.</p>
+    return `<section class="card wide mocard${ui.moWrite===b?" open":""}"><div class="mohead"><h2>🌅 Leave ${n} a morning note</h2><button class="mowrite" data-act="moWrite" data-id="${esc(b)}">Write</button></div><p class="mute">It stays locked until ${n} wakes up and logs their sleep.</p>
      <form data-form="moNote" autocomplete="off"><input type="hidden" name="to" value="${esc(b)}"><textarea name="text" rows="2" maxlength="600" aria-label="Morning note for ${n}" placeholder="Something nice to wake up to..."></textarea>
      <div class="row"><button type="button" class="linkb" data-act="moNo">Not tonight</button><span class="grow"></span><button class="go">Seal it</button></div></form></section>`}).join("")}
 function moAdd(b,text,g){const d=moFor(b);change(()=>careAdd(b,text,g,d),"Sealed. "+firstName(b)+" opens it "+moWord(d))}
