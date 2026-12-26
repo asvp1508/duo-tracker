@@ -1,6 +1,5 @@
 /* Starts the app. The code is split into small files by purpose (see CLAUDE.md). They share one global scope and
-   run in this order, so code that runs straight away can only use what an earlier file defined (functions called
-   later, from clicks or timers, can live anywhere). New file? Add it to this list in the right place. Krishna's are listed in js/krishna/files.js.
+   run in this order, so code that runs straight away can only use what an earlier file defined. New file? Add it to this list in the right place. Krishna's are listed in js/krishna/files.js.
    Every file is fetched first, then all run back to back, so nothing (sign-in, a click) can happen while only half
    the app is loaded. */
 const DUO_FILES=[
@@ -30,6 +29,7 @@ const DUO_FILES=[
 "themes/odyssey-theme-list",
 "themes/gold-theme-list",
 "themes/simple-theme-list",
+"themes/krishna-theme-list",
 "themes/colours-and-fx-layer",
 "themes/photo-colours",
 "themes/mandala-art",
@@ -44,6 +44,9 @@ const DUO_FILES=[
 "themes/simple-noise",
 "themes/simple-shaders",
 "themes/gold-shaders",
+"themes/krishna-shaders",
+"themes/krishna-shaders-flute-gem",
+"themes/material-shaders",
 "themes/shader-pace",
 "themes/shader-timer",
 "themes/infinity-render",

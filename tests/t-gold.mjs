@@ -5,7 +5,7 @@ export default async function run() {
   try {
     await goTab(page, "settings");
     const ids = await page.$$eval(".goldtiles [data-act=theme]", b => b.map(x => x.dataset.id));
-    check(ids.join() === "midas,royal,rosegold,emerald,rubygold,amethystgold,tealgold,onyxgold,whitegold,coppergold,liquid,srigold", "Twelve gold themes in the Gold collection row (" + ids + ")");
+    check(ids.join() === "midas,royal,rosegold,emerald,rubygold,amethystgold,tealgold,onyxgold,whitegold,coppergold,saffrongold,midnightsilver,winerose,liquid,srigold", "Fifteen gold themes in the Gold collection row (" + ids + ")");
     for (const k of ids) {
       await page.click(`.goldtiles [data-id="${k}"]`); await page.waitForTimeout(120);
       const r = await page.evaluate(() => ({ gold: document.documentElement.classList.contains("gold"), grad: getComputedStyle(document.documentElement).getPropertyValue("--grad") }));
