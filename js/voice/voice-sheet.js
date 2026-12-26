@@ -13,7 +13,7 @@ function voBody(){const x=VO,mic=(l,c)=>`<button type="button" class="vomic ${c|
   if(x.st==="think")return `<div class="codots" aria-hidden="true"><i></i><i></i><i></i></div>${q||`<p class="voheard mute">Working it out…</p>`}`;
   const did=x.did&&x.did.length?`<ul class="vodid">${x.did.map(l=>`<li>✓ ${esc(l.replace(/\b\d\d:\d\d\b/g,t=>hm(toMin(t))))}</li>`).join("")}</ul>`:"";
   const ask=x.ask&&x.ask.length?`<div class="voask"><ul>${x.ask.map(a=>`<li>${esc(coLabel(a)||"")}</li>`).join("")}</ul>${x.sent?`<b>✓ Sent</b>`:`<button type="button" class="go" data-act="voSend">Send</button>`}</div>`:"";
-  return q+did+(x.say?`<p class="vosay">${esc(x.say)}</p>`:"")+ask+(x.key?`<button type="button" class="go" data-act="voKey">Open Coach</button>`:"")
+  return q+did+(x.say?`<p class="vosay">${esc(x.say)}</p>`:"")+ask+(x.key?`<button type="button" class="go" data-act="voKey">Open Krishna</button>`:"")
     +`<div class="row vobtns">${mic("Talk","sm")}${did&&x.mark?`<button type="button" data-act="voUndo">Undo</button>`:""}</div>`
     +(x.st==="idle"?`<p class="mute">Say things like ${voEx().slice(0,3).map(e=>"“"+esc(e)+"”").join(", ")}.</p>`:"")}
 function voPaint(){const el=document.getElementById("voice");if(VO&&el)el.querySelector(".vobody").innerHTML=voBody()}

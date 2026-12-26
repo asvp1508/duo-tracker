@@ -11,7 +11,7 @@ const names = src => [...src.matchAll(/^(?:async )?(?:function\*?|const|let|var|
 export default async function () {
   let fails = 0;
   const run = async (name, fn) => { try { await fn(); } catch (e) { fails++; console.log("  " + name + ": " + e.message); } };
-  const files = [...fs.readFileSync(path.join(js, "load.js"), "utf8").matchAll(/^"([^"]+)"/gm)].map(m => m[1]);
+  const files = ["load.js", "krishna/files.js"].flatMap(f => [...fs.readFileSync(path.join(js, f), "utf8").matchAll(/^"([^"]+)"/gm)].map(m => m[1]));
 
   await run("names", async () => {
     const at = {}, twice = [];
