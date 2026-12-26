@@ -11,13 +11,16 @@ async function lvStart(x,first){const ctx=sndCtx();if(!ctx||!window.AudioWorklet
     l.play=lvPlayer(ctx,n=>{if(x.live===l){jvBeat(n);if(x.st!=="say"){x.st="say";jvPaint()}}},()=>lvQuiet(x,l));
     try{l.link=await lvLink(model,lvSystem(x),{msg:m=>{if(x.live===l&&JV===x)lvMsg(x,l,m)},gone:()=>{if(x.live===l&&JV===x)lvDrop(x,l)}})}
     catch(e){if(/key|quota|billing|credit/i.test(String(e))){x.note=/quota|billing|credit/i.test(String(e))?"The live voice hit its free limit, so this is the basic one.":"";return false}lvBad.add(model);continue}
-    await jvHeld(x);if(!ok()){l.link.close();return true}
-    x.live=l;x.on=true;l.tick=setInterval(()=>lvCheck(x,l),500);const say=x.queue||first||lvHello(x);if(say!==LV_HUSH)l.link.send({realtimeInput:{text:say}});else{x.st="listen";jvPaint()}x.queue="";
+    if(!ok()){l.link.close();return true}
+    x.live=l;x.on=true;l.tick=setInterval(()=>lvCheck(x,l),500);const m=x.ear,say=x.queue||first||(m?LV_HUSH:lvHello(x));if(say!==LV_HUSH)l.link.send({realtimeInput:{text:say}});else{x.st="listen";jvPaint()}x.queue="";
+    if(m){x.ear=null;x.on=true;l.woke=Date.now();l.micOff=wkGive(m,(b,n)=>lvBit(x,l,b,n));return true}
     lvMic(ctx,(b,n)=>lvBit(x,l,b,n)).then(off=>{if(x.live===l)l.micOff=off;else off()}).catch(c=>{if(x.live===l){x.note=VO_ERR[c]||VO_ERR.none;jvPaint()}});return true}
   return false}
 function lvBit(x,l,b64,loud){if(x.live!==l)return;l.link.send({realtimeInput:{audio:{data:b64,mimeType:"audio/pcm;rate=16000"}}});if(l.play.busy())return;
   if(loud>.02){l.loud++;l.hush=0;jvBeat(Math.min(.8,loud*6));if(l.loud>12)l.last=Date.now()}else if(l.loud>12&&++l.hush>12){l.loud=0;if(!l.heard&&!l.owe)l.owe=Date.now()}else if(l.hush>12)l.loud=0;else l.hush=(l.hush||0)+1}
 function lvCheck(x,l){if(l.play.busy()){l.last=Date.now();return}
+  /* called by name, but the line didn't pick that up: tell it */
+  if(l.woke&&(l.heard||l.text))l.woke=0;const wk=l.woke&&Date.now()-l.woke;if(wk>3500||wk>1800&&(l.hush>12||!l.loud)){l.woke=l.owe=0;l.askAt=Date.now();return l.link.send({realtimeInput:{text:lvHello(x)}})}
   /* some live models open fine and then never hear a word */
   if(l.owe&&!l.heard&&Date.now()-l.owe>5e3){lvBad.add(l.model);lvEnd(x);return lvAgain(x,"(The line glitched and you missed what they said. Ask them, in a few words, to say it again.)")}
   if(x.leave&&Date.now()-l.last>5e3)return lvLeave(x);
