@@ -1,0 +1,16 @@
+/* Phones in the evening: the night cards on Today stay one row each, so the page isn't longer at night than by day. */
+.mowrite{display:none}
+@media(max-width:700px){
+ /* morning note: a row with Write, the box opens under it. It stays open while you're in it or it holds text you haven't sealed. */
+ .mocard{padding-block:12px}
+ .mohead{display:flex;align-items:center;gap:10px}.mohead h2{flex:1;margin:0;font-size:16px}
+ .mocard p{margin:8px 0}
+ .mocard:not(.open,:has(form:focus-within),:has(textarea:not(:placeholder-shown))) :is(p,form){display:none}
+ .mocard:not(.open,:has(form:focus-within),:has(textarea:not(:placeholder-shown))) .mowrite{display:block}
+ /* heading to bed: question and button side by side */
+ .snask{grid-template-columns:1fr auto;align-items:center;padding-block:12px}.snask h2{font-size:16px}
+ .card.snask>h2+p.mute{display:none}.snask .snbig{width:auto;min-height:48px;font-size:16px}
+ .lkrisk{flex-wrap:nowrap;font-size:14px;padding-block:12px}.lkrisk button{flex:none}
+ /* meal check-in: both answers fit on one line */
+ .ckcard{padding:0 14px}.ckrow{gap:10px}.ckq button{padding-inline:10px}
+}

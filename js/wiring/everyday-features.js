@@ -3,6 +3,7 @@
 {const _tg=tgCard;tgCard=()=>_tg()+lkRisk()}
 Object.assign(ACT,{
   moLog:()=>goTo("sleep"),moNo:()=>{lsSet(".moNo",today());render()},
+  moWrite:b=>{ui.moWrite=b;render();document.querySelector("#main .mocard.open textarea")?.focus()},
   cbUse:(id,b)=>{const c=(S.combos||[]).find(x=>x.id===id);if(!c)return;const d=b.dataset.d;c.n=(c.n||0)+1;cbLog(c.items,d,"Logged "+c.name)},
   cbRep:(x,b)=>{const d=b.dataset.d,Y=cbYest(d);if(Y.length)cbLog(Y,d,"Repeated "+Y.length+" food"+(Y.length===1?"":"s"))},
   cbNew:()=>{ui.cbNew=!ui.cbNew;render()},cbDel:id=>change(()=>{S.combos=(S.combos||[]).filter(c=>c.id!==id)},"Combo deleted"),
