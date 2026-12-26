@@ -3,7 +3,7 @@ Object.assign(ACT,{
   jvOpen:()=>{jvOpen();if(tab==="today")render()},jvClose:()=>jvClose(),jvSkip:()=>{lsSet(".jvDay",today());render()},jvKey:()=>{jvClose();goTo("coach")},
   jvYes:()=>JV&&JV.live?lvTap(JV,true):jvHear("yes"),jvNo:()=>JV&&JV.live?lvTap(JV,false):jvHear("no"),
   /* the orb: cut in while it talks, finish while it listens, wake it when it rests */
-  jvOrb:()=>{const x=JV;if(!x)return;if(x.fresh)return jvStart();if(x.live){if(x.st==="say"){x.live.play.hush();x.st="listen";return jvPaint()}return jvRest()}
+  jvOrb:()=>{const x=JV;if(!x||x.ear)return;if(x.fresh)return jvStart();if(x.live){if(x.st==="say"){x.live.play.hush();x.st="listen";return jvPaint()}return jvRest()}
     if(x.st==="rest"&&!x.basic&&!x.key&&lvWanted())return lvAgain(x,"(They tapped to keep talking. Pick it back up in a few words.)");if(x.st==="listen"&&x.mic)return x.mic.stop();if(x.st==="think")return;x.quiet=0;
     if(x.leave){const f=x.leave;jvClose();if(f!==true)f();return}
     if(voNoSR&&!CO_.key){x.say="Talking on this browser needs your free Coach key. Typing works without it.";x.key=true;return jvPaint()}jvListen()},

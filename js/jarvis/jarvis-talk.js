@@ -7,7 +7,7 @@ const jvAny=s=>new RegExp("^(?:(?:"+s+")[\\s,.!]*)+(?:duo|jarvis|bro|man|thanks|
 const JV_YES=jvAny("yes|yeah|yep|yup|sure|ok|okay|please|do it|do that|go ahead|go for it|start it|send it|sounds good|let's go|let's do it|of course|definitely"),
   JV_NO=jvAny("no|nope|nah|not now|not yet|not really|later|maybe later|no thanks|no thank you|don't|skip|skip it"),
   JV_BYE=jvAny("no|nope|nah|bye|goodbye|stop|that's all|that's it|i'm good|i'm done|nothing|nothing else|never ?mind|thanks|thank you|good ?night|close");
-function jvStop(x){if(x.hush)x.hush();if(x.mic)x.mic.cancel();x.hush=x.mic=null;x.turn=null;clearTimeout(x.endT);lvEnd(x)}
+function jvStop(x){if(x.hush)x.hush();if(x.mic)x.mic.cancel();x.hush=x.mic=null;x.turn=null;clearTimeout(x.endT);if(x.ear)x.ear.stop();x.ear=null;lvEnd(x)}
 /* say it out loud, then listen (or rest / leave) */
 function jvTell(say,o){const x=JV;jvStop(x);Object.assign(x,{st:"say",say,did:null,key:false,leave:null},o);jvPaint();
   x.hush=jvSay(say,{beat:()=>jvBeat(.55),done:()=>{if(JV!==x)return;x.hush=null;if(x.leave){const f=x.leave;jvClose();if(f!==true)f()}else if(o&&o.rest)jvRest();else jvListen()}})}

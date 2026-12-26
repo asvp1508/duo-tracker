@@ -1,6 +1,9 @@
-/* A stand-in for the browser's on-device speech model. window.__hear(text) speaks; __w counts what's running. */
-export const fakeModel = page => page.evaluate(() => {
-    window.__w = { installs: 0, live: 0, cloud: 0, state: "downloadable" }; HW_SR.available = async o => o.processLocally ? __w.state : "unavailable"; HW_SR.install = async () => { __w.installs++; __w.state = "available"; return true; };
-    HW_SR.prototype.start = function () { __w.live++; __w.r = this; this.onstart && this.onstart(); if (HW.rec === this && !this.processLocally) __w.cloud++; }; HW_SR.prototype.abort = function () { if (__w.r === this) { __w.live--; __w.r = null; } };
-    window.__hear = t => __w.r && __w.r.onresult({ resultIndex: 0, results: [[{ transcript: t }]] });
+/* A stand-in for the "hey Duo" listener. The mic, the pieces of sound and the handover are real (the browser's test beep).
+   window.__hear(score) = how sure the listener is; __w counts downloads, pieces heard and open mics. */
+export const fakeEar = page => page.evaluate(() => {
+  const w = window.__w = { gets: 0, bits: 0, open: new Set() }, ear = { postMessage: m => { if (m === "clear") return; w.bits++; ear.onmessage({ data: { score: 0 } }); } };
+  let got = null; wkEar = async on => { if (!got) { got = ear; w.gets++; if (on) on(1); } if (w.fail) { got = null; throw new Error("download 503"); } return got; };
+  const real = HW.realMic; HW.realMic = async c => { if (w.block) throw new DOMException("no", "NotAllowedError"); const s = await real(c); w.open.add(s); return s; };
+  w.live = () => [...w.open].filter(s => s.getTracks().some(t => t.readyState === "live")).length;
+  window.__hear = (p = .99) => ear.onmessage({ data: { score: p } });
 });
