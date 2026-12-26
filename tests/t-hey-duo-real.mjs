@@ -21,7 +21,7 @@ function micFile(name) {
 }
 export default async function () {
   if (!dist) { console.log("  skipped: WAKE_ENGINE isn't set"); return 0; }
-  const L = await Promise.all((wav ? [path.basename(wav)] : ["hey-duo", "hey-krishna"]).map(calls)); return L.reduce((a, b) => a + b, 0);
+  const L = await Promise.all((wav ? [path.basename(wav)] : ["hey-duo", "hey-krishna", "hey-krishna-indian"]).map(calls)); return L.reduce((a, b) => a + b, 0);
 }
 async function calls(name) {
   const { chromium } = createRequire(import.meta.url)("playwright"), exe = process.env.CHROMIUM;
