@@ -5,14 +5,11 @@ import { fakeGemini } from "./coach-fake-gemini.mjs";
 import { withKey } from "./voice-fake-mic.mjs";
 import { fakeVoice } from "./jarvis-fake-voice.mjs";
 import { fakeLive } from "./jarvis-fake-live.mjs";
+import { fakeModel } from "./hey-duo-fake-model.mjs";
 export default () => group("hey duo", { now: at(24, 13), mine: { subjects, water: { [D(24)]: 4 } }, theirs: {} }, async page => {
   page.setDefaultTimeout(8000); const L = (f, a) => page.evaluate(f, a);
   await fakeGemini(page, () => D(24)); await fakeVoice(page); await fakeLive(page); await withKey(page);
-  await L(() => { /* a stand-in for the browser's on-device model */
-    window.__w = { installs: 0, live: 0, cloud: 0, state: "downloadable" }; HW_SR.available = async o => o.processLocally ? __w.state : "unavailable"; HW_SR.install = async () => { __w.installs++; __w.state = "available"; return true; };
-    HW_SR.prototype.start = function () { __w.live++; __w.r = this; this.onstart && this.onstart(); if (HW.rec === this && !this.processLocally) __w.cloud++; }; HW_SR.prototype.abort = function () { if (__w.r === this) { __w.live--; __w.r = null; } };
-    window.__hear = t => __w.r && __w.r.onresult({ resultIndex: 0, results: [[{ transcript: t }]] });
-  });
+  await fakeModel(page);
   const on = () => page.waitForFunction(() => __w.live === 1 && HW.rec), listening = () => page.waitForFunction(() => JV && JV.live && JV.st === "listen");
   await page.waitForTimeout(1200); check(await L(() => __w.live === 0), "Off until I switch it on");
   await page.click("#voBtn"); await page.click("#voice .hwbox"); await L(() => voClose()); await on(); check(await L(() => __w.installs === 1 && document.querySelector("#voBtn.hw")), "Switching it on gets the model once, and the mic button shows it's listening");
@@ -22,6 +19,8 @@ export default () => group("hey duo", { now: at(24, 13), mine: { subjects, water
   check(/called? you|to call you/.test(await L(() => __live.texts.at(-1))) && await L(() => __w.live === 0), "It answers, and the wake listener lets go of the mic");
   await L(() => jvClose()); await on(); const n = await L(() => __live.texts.length);
   await L(() => { __hear("hey duo add"); setTimeout(() => __hear("hey duo add two waters"), 300); }); await page.waitForFunction(n => __live.texts.length > n, n); check(await L(() => __live.texts.at(-1)) === "add two waters", "Hey Duo, add two waters goes through in one breath");
+  await L(() => jvClose()); await on(); const k = await L(() => __live.texts.length);
+  await L(() => { let s = "hey duo"; __hear(s); window.__loop = setInterval(() => __hear(s += " Duo"), 100); }); await page.waitForFunction(k => __live.texts.length > k, k); check(/to call you/.test(await L(() => __live.texts.at(-1))) && !await L(() => { clearInterval(__loop); return JV.heard; }), "The model stuck on Duo Duo Duo doesn't hold it up or show");
   await L(() => jvClose()); await on(); await L(() => lsSet(".jvLive", 0)); await L(() => __hear("okay duo add two waters")); await page.waitForFunction(() => S.water[today()] === 6); check(true, "Works with the basic voice too");
   await L(() => { jvClose(); lsSet(".jvLive", 1); }); await on(); await L(async () => { window.__st = await navigator.mediaDevices.getUserMedia({ audio: true }); }); await page.waitForTimeout(1200); check(await L(() => __w.live === 0), "Steps aside while a voice note or call has the mic");
   await L(() => __st.getTracks().forEach(t => t.stop())); await on(); check(true, "Comes back after");
