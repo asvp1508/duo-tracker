@@ -13,7 +13,7 @@ export default () => group("hey duo", { now: at(24, 13), mine: { subjects, water
   await page.waitForTimeout(1200); check(await L(() => __w.live() === 0 && !__w.gets), "Off until I switch it on");
   await page.click("#voBtn"); await page.click("#voice .hwbox"); await L(() => voClose()); await on();
   check(await L(() => __w.gets === 1 && __w.live() === 1 && document.querySelector("#voBtn.hw")), "Switching it on gets the listener once, and the mic button shows it's listening");
-  await L(() => { __hear(.2); __hear(.5); __hear(.2); }); check(await L(() => !JV && __live.audio === 0 && __live.open === 0), "Other talking does nothing, and none of it is sent");
+  await L(() => { __hear(.2, .99, .3, .99, .5); }); check(await L(() => !JV && __live.audio === 0 && __live.open === 0), "Other talking does nothing, even with one lucky piece, and none of it is sent");
   await L(() => { window.__mic = [...__w.open].at(-1); __hear(); }); check(await L(() => !!JV && document.querySelector("#jarvis .jvhint").textContent === "Listening…"), "Hey Duo opens it at once, already listening");
   await live(); await page.waitForFunction(() => __live.audio > 45);
   check(await L(() => __w.live() === 1 && __mic.getTracks()[0].readyState === "live" && __w.open.size === 1), "The talk keeps the same open mic, so nothing I say in between is lost");
@@ -21,7 +21,7 @@ export default () => group("hey duo", { now: at(24, 13), mine: { subjects, water
   await L(() => { __live.hear("Hey Duo, add two waters"); }); check(await L(() => document.querySelector(".jvheard").textContent) === "add two waters", "Shows what I asked, without its name");
   await L(() => __live.call("do_in_app", { actions: '[{"type":"water","cups":2}]' })); check(await L(() => S.water[today()]) === 6, "and does it");
   await L(() => jvClose()); check(await L(() => __w.live() === 0), "Closing lets go of the mic"); await on(); check(true, "then it listens for its name again");
-  await L(() => { __hear(.5); __hear(.5); }); await live(); await page.waitForFunction(() => __live.texts.length === 1, null, { timeout: 6000 }); check(/call you/.test(await L(() => __live.texts[0])), "Two fairly sure pieces count, and if the line didn't catch its name, it's told");
+  await L(() => { __hear(.7, .7); }); await live(); await page.waitForFunction(() => __live.texts.length === 1, null, { timeout: 6000 }); check(/call you/.test(await L(() => __live.texts[0])), "If the line didn't catch its name, it's told");
   await L(() => { jvRest(); }); await on(); await L(() => __hear()); await live(); check(true, "Wakes a talk that went quiet");
   await L(() => { jvClose(); lsSet(".jvLive", 0); }); await on(); await L(() => __hear()); await page.waitForFunction(() => S.water[today()] === 8, null, { timeout: 16000 }); check(ai.bodies.some(x => JSON.stringify(x.b).includes("audio/wav")) && await L(() => !JV.ear), "Works with the basic voice too: it sends what I said and does it");
   await L(() => { jvClose(); lsSet(".jvLive", 1); }); await on(); await L(async () => { window.__st = await navigator.mediaDevices.getUserMedia({ audio: true }); }); await page.waitForTimeout(1200); check(await L(() => __w.live() === 0), "Steps aside while a voice note or call has the mic");
