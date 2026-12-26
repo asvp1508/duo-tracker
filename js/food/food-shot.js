@@ -7,7 +7,7 @@ function fpSection(){if(peek||ui.bc)return "";const x=ui.fp,btn=(t,c)=>`<button 
   if(!x)return `<div class="fpbox">${btn("📷 Fill in from a screenshot","fpgo")}<p class="mute">Screenshot Google's calorie answer and pick it here${matchMedia("(pointer:fine)").matches?", or paste it with Ctrl+V":""}. A photo of the food works too. Google's AI reads it with your Coach key.</p></div>`;
   const th=x.u?`<img src="${x.u}" alt="Your picture">`:"",no=`<button type="button" data-act="fpCancel">Cancel</button>`;
   if(x.st==="busy")return `<div class="fpbox"><div class="fphead" role="status">${th}<b class="grow">Reading your picture…</b>${no}</div></div>`;
-  if(x.st==="nokey")return `<div class="fpbox"><p>Reading pictures uses the same free Google key as your Coach. Connect it once in the Coach tab, then come back here.</p><div class="row"><button type="button" class="go" data-tab="coach">Open Coach</button>${no}</div></div>`;
+  if(x.st==="nokey")return `<div class="fpbox"><p>Reading pictures uses the same free Google key as Krishna. Connect it once in the Krishna tab, then come back here.</p><div class="row"><button type="button" class="go" data-tab="coach">Open Krishna</button>${no}</div></div>`;
   if(x.st==="err")return `<div class="fpbox"><div class="fphead" role="alert">${th}<span class="grow">${esc(x.err)}</span></div><div class="row">${x.pics?`<button type="button" class="go" data-act="fpRetry">Try again</button>`:""}${btn("Pick another")}${no}</div></div>`;
   const s=fpSum(x.rows),off=x.total!==""&&Math.abs(x.total-s)>Math.max(20,x.total*.05);
   const num=(r,k,t)=>`<label>${t}<input type="number" inputmode="decimal" step="any" min="0" name="${k}_${r.id}" value="${r[k]}"${k==="kcal"?" required":""}></label>`;

@@ -1,16 +1,16 @@
-/* ---------- AI Coach (Gemini, free tier) ----------
-   A chat coach that sees only YOUR own logs (never your duo's chat, Reflect or private stuff; for duo challenges it
-   gets your duo's shared weekly totals only). It gets your full history (coach-history.js) and a map of the app
-   (coach-app-guide.js). Your own reflections go only if you switch that on (CO_.refl, saved in private/ai). Your Google AI Studio key is pasted in the Coach tab and kept in
+/* ---------- Krishna, once called Coach (Gemini, free tier) ----------
+   He sees only YOUR own logs (never your duo's chat, Reflect or private stuff; for duo challenges it
+   gets your duo's shared weekly totals only). He gets your full history (coach-history.js) and a map of the app
+   (coach-app-guide.js). Your own reflections go only if you switch that on (CO_.refl, saved in private/ai). Your Google AI Studio key is pasted in his tab and kept in
    people/<uid>/private/ai, owner-only like Reflect, plus a copy on this device. The chat lives in
    people/<uid>/private/coach (owner-only, last 120 messages) + a device copy (KEY+".coach").
    The app calls Google's Gemini API straight from the browser; no key is ever in this repo.
    When you ask it to log or add something, the reply carries an ```actions``` JSON block. Nothing is added
    until you tap Add on the card under the reply. */
-TABS.splice(TABS.findIndex(t=>t[0]==="dharma"),0,["coach","Coach"]);
+TABS.splice(TABS.findIndex(t=>t[0]==="dharma"),0,["coach","Krishna"]);
 QGROUPS[0][1].push("coach");
 if(location.hash==="#coach")tab="coach";
-IC.coach='<path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M18.5 14.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/><path d="M5 15.5l.7 1.5 1.5.7-1.5.7-.7 1.5-.7-1.5-1.5-.7 1.5-.7z"/>';
+IC.coach='<path d="M12 21.5V15"/><path d="M12 15.5C6.8 14 5 10.3 6.6 6.6 7.8 4 9.8 2.8 12 2.2c2.2.6 4.2 1.8 5.4 4.4 1.6 3.7-.2 7.4-5.4 8.9z"/><circle cx="12" cy="9" r="2.9"/><circle cx="12" cy="9.4" r=".9"/>';/* a peacock feather */
 const AI_API="https://generativelanguage.googleapis.com/v1beta/";
 let CO_={u:"",msgs:[],key:"",model:"",models:[],loaded:false,busy:false,err:"",saveT:null};
 function coLoad(){if(CO_.u===me)return;const L=lsGet(".coach",null)||{};CO_={u:me,msgs:Array.isArray(L.msgs)?L.msgs:[],updated:+L.updated||0,key:String(L.key||""),model:String(L.model||""),models:Array.isArray(L.models)?L.models:[],kAt:+L.kAt||0,refl:L.refl,loaded:false,busy:false,err:"",saveT:null};coPull()}

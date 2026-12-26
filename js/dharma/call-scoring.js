@@ -46,7 +46,7 @@ const kqLastReport=K=>Object.keys(K.n).sort().pop()||"";
 const kqShort=d=>parseD(d).toLocaleDateString(undefined,{weekday:"short"});
 const kqTag=p=>KQ_P[p]?`<span class="kqtag kq-${p}">${esc(KQ_P[p].n)}</span>`:"";
 const kqDrop=d=>KQ_DROPS[(kqDayOfSeason(d)-1)%18];
-const kqDropHTML=(q,lbl)=>`<figure class="kqdrop"><span class="kqk">${esc(lbl||"Krishna, coach mode")} · Gita ${q[0]}</span><blockquote>${esc(q[1])}</blockquote></figure>`;
+const kqDropHTML=(q,lbl)=>`<figure class="kqdrop"><span class="kqk">${esc(lbl||"Krishna")} · Gita ${q[0]}</span><blockquote>${esc(q[1])}</blockquote></figure>`;
 /* horses: who rides which, and are they calm, wild or idle. A slip makes it wild until you hold it again or your duo steadies it. */
 function kqHorses(){const t=today(),out={};KQ_H.forEach(([k])=>out[k]={st:"idle",who:[]});
   [[me,kqOf(S),kqBK()],...buddyIds().slice(0,1).map(b=>[b,kqOf(buddies[b]),kqOf(S)])].forEach(([id,K,O])=>{const r=kqReinsOf(K,kqWeekOf(t));if(!r.h||!out[r.h])return;const H=out[r.h];H.who.push(id);

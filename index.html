@@ -79,6 +79,7 @@ window.FIREBASE_CONFIG = {
 <link rel="stylesheet" href="css/phone.css">
 <link rel="stylesheet" href="css/visual-upgrades.css">
 <link rel="stylesheet" href="css/coach.css">
+<link rel="stylesheet" href="css/krishna.css">
 <link rel="stylesheet" href="css/report.css">
 <link rel="stylesheet" href="css/scan.css">
 <link rel="stylesheet" href="css/scan-page.css">
@@ -109,7 +110,7 @@ window.FIREBASE_CONFIG = {
 <div id="goalPins"></div><main id="main"><section class="card">Loading…</section></main></div></div>
 <audio id="vcAudio" autoplay playsinline></audio><audio id="vcShareAudio" autoplay playsinline></audio>
 <div id="toast"><span id="toastMsg"></span><button id="undo">Undo</button></div>
-<!-- js/load.js lists every file. Fetched with no-cache (like the files it loads) so a browser never pairs an old list with new files after an update. -->
-<script>fetch("js/load.js",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const s=document.createElement("script");s.text=t+"\n//# sourceURL="+new URL("js/load.js",location.href);document.body.appendChild(s)}).catch(()=>{const s=document.createElement("script");s.src="js/load.js";document.body.appendChild(s)})</script>
+<!-- js/krishna/files.js and js/load.js list every file. Fetched with no-cache (like the files they load) so a browser never pairs an old list with new files after an update. -->
+<script>Promise.all(["js/krishna/files.js","js/load.js"].map(f=>fetch(f,{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.text()}))).then(T=>T.map((t,i)=>{const s=document.createElement("script");s.text=t+"\n//# sourceURL="+new URL(["js/krishna/files.js","js/load.js"][i],location.href);document.body.appendChild(s)})).catch(()=>["js/krishna/files.js","js/load.js"].forEach(f=>{const s=document.createElement("script");s.src=f;s.async=false;document.body.appendChild(s)}))</script>
 </body>
 </html>

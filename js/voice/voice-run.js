@@ -1,6 +1,6 @@
 /* ---------- talk to Duo: from what you said to what gets saved (Dec 24) ---------- */
 function voHear(){const x=VO;if(!x)return;if(x.mic)x.mic.cancel();const mine=f=>v=>{if(VO===x)f(v)};
-  if(voNoSR){voSet({st:"think"});fpKey().then(mine(k=>{if(x.st==="think"&&!x.heard){if(k)voMicOn(x,mine);else voSet({st:"idle",key:true,say:"Talking on this browser needs your free Coach key. Connect it once in the Coach tab. Typing works without it."})}}));return}
+  if(voNoSR){voSet({st:"think"});fpKey().then(mine(k=>{if(x.st==="think"&&!x.heard){if(k)voMicOn(x,mine);else voSet({st:"idle",key:true,say:"Talking on this browser needs your free Google key. Connect it once in the Krishna tab. Typing works without it."})}}));return}
   voMicOn(x,mine)}
 function voMicOn(x,mine){voSet({st:voNoSR?"rec":"listen",on:false});
   x.mic=voListen({start:mine(()=>{x.st=voNoSR?"rec":"listen";x.on=true;voPaint()}),live:mine(t=>{x.heard=t;voPaint()}),
@@ -13,7 +13,7 @@ async function voRun(text,wav){const x=VO,who=me;if(!x)return;text=String(text||
   const quick=text&&!x.plan?voLocal(text,!!CO_.key):null;if(quick)return voDo({heard:text,acts:quick});
   voSet({st:"think",heard:text});
   try{if(!await fpKey()){if(!here())return;const plain=!x.plan&&voLocal(text,false);if(plain)return voDo({heard:text,acts:plain});
-      return voSet({st:"err",heard:text,key:true,say:x.plan?"Planning your day needs your free Coach key. Connect it once in the Coach tab.":"Without your Coach key I know water, sleep, to-dos and timers. Connect the key once in the Coach tab and I'll get everything else, like food and gym."})}
+      return voSet({st:"err",heard:text,key:true,say:x.plan?"Planning your day needs your free Google key. Connect it once in the Krishna tab.":"Without your Google key I know water, sleep, to-dos and timers. Connect the key once in the Krishna tab and I'll get everything else, like food and gym."})}
     if(!here())return;const r=await voAsk(text,wav,x.past,x.plan);if(!here())return;
     if(!r.heard)return voSet({st:"err",say:VO_ERR["no-speech"]});
     if(voIsUndo(r.heard))return voUndo();

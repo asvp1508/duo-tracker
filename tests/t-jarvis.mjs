@@ -17,11 +17,11 @@ export default async function () {
       check(/Good morning, .+ You slept 6 hours\. Calc homework is due at 11:59 PM\. Want me to start the Calculus timer\?/.test(s), "The hello: " + s); await shot("hello");
       await tell("add two waters"); await listening(); s = await said(); check(/6 of 8 glasses/.test(s) && await page.evaluate(() => S.water[today()]) === 6, "Water by voice, no key: " + s);
       await tell("undo that"); await listening(); check(/Undone/.test(await said()) && await page.evaluate(() => S.water[today()]) === 4, "Undo by voice");
-      await tell("tell me a story about chem"); await page.waitForFunction(() => JV.st === "rest"); check(/Coach key/.test(await said()) && !fake.bodies.length, "No key: it says so");
+      await tell("tell me a story about chem"); await page.waitForFunction(() => JV.st === "rest"); check(/Google key/.test(await said()) && !fake.bodies.length, "No key: it says so");
       await withKey(page); await page.evaluate(() => lsSet(".jvLive", 0)); fake.reply = () => "Sure.\n```actions\n[{\"type\":\"chat\",\"text\":\"on my way\",\"to\":\"Dhiya\"}]\n```";
       const sent = () => page.evaluate(() => JSON.stringify(window.__store.get("people/uMe/parts/chat") || {}).includes("on my way"));
       await page.click(".jvorb"); await tell("text dhiya on my way"); await listening(); s = await said(); check(/on my way\. Send it\?/.test(s) && !await sent(), "Reads a text back first: " + s); await shot("send");
-      const sys = fake.bodies[0].b; check(sys.contents[0].role === "user" && /You are Duo/.test(sys.systemInstruction.parts[0].text) && !/reflections"/.test(sys.systemInstruction.parts[0].text), "The AI gets the talk so far, not reflections");
+      const sys = fake.bodies[0].b; check(sys.contents[0].role === "user" && /You are Krishna/.test(sys.systemInstruction.parts[0].text) && !/reflections"/.test(sys.systemInstruction.parts[0].text), "The AI gets the talk so far, not reflections");
       await tell("no"); await listening(); check(/not sent/.test(await said()) && !await sent(), "No means it isn't sent");
       await tell("text dhiya on my way"); await tell("yes"); await listening(); check(/Sent/.test(await said()) && await sent(), "Yes sends it");
       check(!await page.evaluate(() => window.__micOn), "The mic is off while it talks"); check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Fits the screen");

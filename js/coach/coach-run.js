@@ -8,7 +8,7 @@ const coGoHTML=m=>m.go&&m.go.length?`<div class="row" style="margin-top:8px">${m
 function coApply(m,say){if(m.r==="m")coStay(m);const acts=m.acts||[],auto=acts.filter(a=>!CO_ASK.has(a.type)),ask=acts.filter(a=>CO_ASK.has(a.type)&&coLabel(a));
   m.acts=ask.length?ask:undefined;const n=auto.map(coLabel).filter(Boolean).length;if(!n)return;
   coPost=[];const did=[];
-  change(()=>{auto.forEach(a=>{try{const l=CO_DO[a.type](a,true);if(l)did.push(l)}catch(e){}})},say??"Coach did "+(n>1?n+" things":"it")+". Tap Undo if that's wrong.");
+  change(()=>{auto.forEach(a=>{try{const l=CO_DO[a.type](a,true);if(l)did.push(l)}catch(e){}})},say??"Krishna did "+(n>1?n+" things":"it")+". Tap Undo if that's wrong.");
   m.did=did;const post=coPost;coPost=[];if(m.r!=="m")setTimeout(()=>post.forEach(f=>{try{f()}catch(e){}}),0)}
 function coSendAsk(i){const m=CO_.msgs[+i];if(!m||m.done||!m.acts)return;let ok=0,bad=0;
   const own=m.acts.filter(a=>!CO_ASK.has(a.type));if(own.length)change(()=>own.forEach(a=>{try{CO_DO[a.type](a,true)?ok++:bad++}catch(e){bad++}}));
