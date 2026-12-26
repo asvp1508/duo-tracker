@@ -10,7 +10,7 @@ export default () => group("jarvis live stays", { now: at(24, 13), mine, theirs:
   page.setDefaultTimeout(8000); await fakeGemini(page, () => D(24)); await fakeMic(page); await fakeVoice(page); await fakeLive(page); await withKey(page);
   const L = (f, a) => page.evaluate(f, a), listening = () => page.waitForFunction(() => JV && JV.live && JV.st === "listen"), call = (n, a) => L(([n, a]) => __live.call(n, a), [n, a]);
   await L(() => { __live.reply = "Hey."; jvOpen(); }); await listening();
-  const sys = await L(() => __live.setups.at(-1).systemInstruction.parts[0].text), d = JSON.parse(sys.split("USER DATA (JSON):\n")[1]);
+  const sys = await L(() => __live.setups.at(-1).systemInstruction.parts[0].text), d = JSON.parse(sys.split("USER DATA (JSON):\n")[1].split("\n\nNOW ANSWER")[0]);
   check(/Unit 5: test.*in 15 days/.test(d.datesInOrder.join()) && d.study.thisWeekMin > 0 && d.sleep.last14.length && /2026-12-23\|75\|/.test(d.lastTwoMonths) && !d.history && !/reflections"/.test(sys), "It has my dates, study, sleep and every day"); console.log("      sends " + Math.round(sys.length / 4) + " tokens or so");
   check(/Mention nothing/.test(await L(() => __live.texts[0])), "After the morning it just says hey");
   await L(() => __live.hear("summarize my dates")); check((await call("do_in_app", { actions: '[{"type":"open","tab":"today"}]' })).error && await L(() => !JV.leave), "It can't send me to a tab instead of answering");

@@ -5,7 +5,7 @@ function coScroll(){const L=document.getElementById("coLog");if(L)L.scrollTop=CO
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="coIn")ui.coDraft=e.target.value});
 document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="coIn"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();const f=e.target.form;if(f)f.requestSubmit()}});
 async function coGo(){if(CO_.busy||!CO_.key)return;CO_.busy=true;CO_.live="";coRender();
-  try{const raw=await coAsk(t=>{CO_.live=t;const el=document.getElementById("coLive");if(el){el.innerHTML=coMd(krClean(coSplit(t).t));coScroll()}}),p=coSplit(raw),m={id:uid(),r:"m",k:1,t:krClean(p.t)||"It is done.",acts:p.acts||undefined,at:Date.now()};CO_.msgs.push(m);CO_.busy=false;coApply(m)}
+  try{const raw=await coAsk(t=>{CO_.live=t;const el=document.getElementById("coLive");if(el){el.innerHTML=coMd(krClean(coSplit(t).t));coScroll()}}),p=coSplit(raw),m={id:uid(),r:"m",k:2,t:krClean(p.t)||"It is done.",acts:p.acts||undefined,at:Date.now()};CO_.msgs.push(m);CO_.busy=false;coApply(m)}
   catch(e){CO_.msgs.push({id:uid(),r:"e",t:typeof e==="string"?e:"Something went wrong. Try again.",at:Date.now()})}
   CO_.busy=false;CO_.live="";coSave();if(tab==="coach")coRender();else toast("Krishna answered")}
 function coSendText(t){t=String(t||"").trim();if(!t||CO_.busy)return;CO_.msgs=CO_.msgs.filter(m=>m.r!=="e");CO_.msgs.push({id:uid(),r:"u",t:t.slice(0,4000),at:Date.now()});ui.coDraft="";coSave();coGo()}
