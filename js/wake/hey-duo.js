@@ -4,7 +4,7 @@
    it's heard. Off until you switch it on, per device (.heyDuo).
    HW = {mic: while listening, st: ""|"get"|"on"|"no", part: download so far, tracks: mics other features hold} */
 const HW={mic:null,st:"",part:0,tracks:new Set(),next:0,fails:0,strong:0};
-const HW_SURE=.7,HW_MAYBE=.4;/* one very sure piece, or two fairly sure ones in a row */
+const HW_SURE=.6;/* two sure pieces in a row: a single one is too easy to fool */
 const hwCan=()=>!!(HW.realMic&&window.AudioWorkletNode&&window.WebAssembly&&window.Worker);
 /* its own name at the start of what you said */
 const hwClean=t=>String(t||"").replace(/^(?:\s*(?:hey|hay|hi|yo|ok|okay)[\s,.!]+(?:duos?|dual|duel|do)\b[\s,.!?]*)+/i,"").trim();
@@ -27,7 +27,7 @@ async function hwTick(){if(!hwWant()){if(HW.mic)hwStop();return}
 /* two 40 ms pieces at a time go to the listener; skip some if the device can't keep up */
 function hwFeed(w,m){let half=null,owed=0;w.onmessage=e=>{owed=Math.max(0,owed-1);if(HW.mic===m&&e.data.score!==undefined)hwScore(e.data.score)};
   m.on=f=>{if(!half){half=f;return}const o=new Float32Array(1280);o.set(half.subarray(0,640));o.set(f.subarray(0,640),640);half=null;if(owed<12){owed++;w.postMessage(o,[o.buffer])}}}
-function hwScore(p){HW.strong=p>HW_MAYBE?HW.strong+1:0;if(p>HW_SURE||HW.strong>1)hwGot()}
+function hwScore(p){HW.strong=p>HW_SURE?HW.strong+1:0;if(HW.strong>1)hwGot()}
 /* heard it: open at once and hand over the open mic, with the words so far */
 function hwGot(){const m=HW.mic;if(!m||!hwWant())return;HW.mic=null;HW.strong=0;m.on=null;hwDot();const log=JV?JV.log:[];if(JV)jvClose();ping("alert");m.keep=500;m.last.splice(0,m.last.length-32);HW.give=m;jvOpen("hey");if(HW.give){HW.give=null;m.stop()}else JV.log=log}
 /* the talk takes the mic from here */
