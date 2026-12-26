@@ -14,11 +14,9 @@ function chatSend(text,o={}){
   const pic=o.pic;text=String(text).trim().slice(0,1000);if(!text&&!o.v&&!o.g&&!pic)return false;
   if(!db||!me||!chatReady){toast("Chat is still connecting, try again in a second");return false}
   if(!o.s||(navigator.userActivation&&navigator.userActivation.isActive))presUse();
-  const msg=chatMsg(text,o),mine=CHAT[me]||(CHAT[me]={m:[],read:0});
+  const msg=chatMsg(text,o);if(!CHAT[me])CHAT[me]={m:[],read:0};
   if(o.at)return laterAdd({...msg,t:o.at});
   if(pic)return picSend(msg,pic);
-  if(mine.server&&mine.m.length>=CHAT_MAX){mine.m=mine.m.concat(msg).slice(-(CHAT_MAX-200));chatRef().set({json:"[]",m:mine.m},{merge:true}).catch(chatFail)}
-  else{mine.m=mine.m.concat(msg);chatRef().set({json:"[]",m:firebase.firestore.FieldValue.arrayUnion(msg)},{merge:true}).catch(chatFail)}
-  mine.pending=true;chatPaint(true);if(msg.fx)fxPlay(msg);if(!o.s)lpGo(msg);return true;
+  chatPush(msg);chatPaint(true);if(msg.fx)fxPlay(msg);if(!o.s)lpGo(msg);return true;
 }
 function chatFail(e){toast(e&&e.code==="permission-denied"?"Couldn't send: this account isn't allowed to write":"Couldn't send that message. Check your connection.")}
