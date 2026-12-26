@@ -1,19 +1,6 @@
-/* Odyssey collection, part 3: deep space (a star's boiling surface, a star nursery, Earth at night from orbit) and an endlessly morphing
+/* Odyssey collection, part 3: deep space (a star nursery, Earth at night from orbit) and an endlessly morphing
    Julia fractal. The wormhole is in wormhole-shader.js. */
 Object.assign(GLS,{
-solar:{bg:"radial-gradient(circle at 22% 55%,#fff6c8,#ffb43a 22%,#ff5a0a 34%,#7a1400 37%,#2a0500 46%,transparent 60%),#070100",f:`
-vec3 fire(float x){return vec3(1.,.2,.02)*smoothstep(0.,.5,x)+vec3(.12,.3,.05)*smoothstep(.35,.95,x)+vec3(.1,.42,.6)*smoothstep(.75,1.3,x);}
-vec3 scene(vec2 p,vec2 q){vec2 cen=vec2(-.62*E.x,-.1),d=p-cen;float rad=.6,r=length(d)/rad,a=atan(d.y,d.x)/6.2832;vec3 c=stars(p)*.55*smoothstep(1.05,1.8,r)+vec3(.02,.004,0.);
-if(r<1.02){float rr=min(r,.9995);vec3 n=vec3(d/rad*(rr/max(r,.001)),sqrt(1.-rr*rr));n.xz=rot(T*.012)*n.xz;vec3 w=vec3(f3(n*3.+T*.02),f3(n*3.+vec3(9.,4.,1.)-T*.02),f3(n*3.+17.));
-float big=f3(n*2.6+w*1.3),mid=f3(n*8.+w*2.6+T*.03),gr=f3(n*34.+w*3.+vec3(0.,T*.12,0.));float fil=pow(1.-abs(mid*2.-1.),5.),lat=abs(n.y);
-float spot=smoothstep(.62,.72,f3(n*3.4+31.))*smoothstep(.75,.4,lat),um=smoothstep(.7,.77,f3(n*3.4+31.))*smoothstep(.75,.4,lat);float act=smoothstep(.5,.75,big);
-float h=.3+.32*big+.34*(gr-.35)+fil*(.16+.4*act);h*=1.-.5*spot-.35*um;float mu=sqrt(1.-rr*rr);h*=.42+.68*pow(mu,.5);c=mix(fire(h*1.12)*(.5+h),c,smoothstep(.995,1.012,r));}
-float o=max(r-1.,0.),on=smoothstep(.99,1.012,r);float f=pf(vec2(a*10.+.6*o,o*3.-T*.05),10.),g=pf(vec2(a*34.+f*3.,o*2.2-T*.09),34.);
-c+=on*(vec3(1.,.34,.06)*exp(-o*5.5)*(.18+1.1*f*g*1.7)+vec3(1.,.6,.25)*exp(-o*34.)*.75);
-/* Loops of plasma standing on the edge. */
-for(int i=0;i<3;i++){float k=float(i),A=.62-k*.62+.05*sin(T*.05+k),R0=.1+.035*sin(k*2.+T*.07);vec2 e=vec2(cos(A),sin(A)),x=rot(A)*vec2(0.);vec2 u=vec2(dot(d,vec2(-e.y,e.x)),dot(d,e)-rad*.985);u.x/=.85;float l=length(u),b=pn(vec2(atan(u.y,u.x)*4.+T*.35,l*46.),64.);
-c+=on*fire(.75)*exp(-pow((l-R0)/(.012+.012*b),2.))*(.25+.9*b)*.75+on*vec3(1.,.3,.05)*smoothstep(R0,0.,l)*.07;}
-return tone(c*.95);}`},
 nursery:{bg:"radial-gradient(50% 40% at 40% 45%,#2a8a9a88,transparent),radial-gradient(40% 35% at 65% 60%,#d0603a77,transparent),radial-gradient(30% 30% at 30% 70%,#b03a9a55,transparent),#04020a",f:`
 vec3 scene(vec2 p,vec2 q){float t=T*.01;vec2 x=rot(t*.3)*p*1.35+vec2(.6,.2);vec2 w=vec2(fbm(x+vec2(t,0.)),fbm(x+vec2(5.2,1.3)-t)),v=vec2(fbm(x*1.3+w*2.2+vec2(1.7,9.2)+t*.6),fbm(x*1.3+w*2.2+vec2(8.3,2.8)));
 vec2 y=x*1.1+v*1.9;float f=fbm(y),l=clamp((f-fbm(y+vec2(.1,.12)))*4.+.6,.1,1.4),r=pow(1.-abs(fbm(y*2.3+4.)*2.-1.),4.);

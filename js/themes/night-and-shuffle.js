@@ -1,6 +1,6 @@
 /* ---------- night theme ----------
    Per device (.night = {on, k}): from 10 PM until your day starts, the app switches to a darker theme. */
-const nightPref=()=>Object.assign({on:false,k:"night"},lsGet(".night",{}));
+const nightPref=()=>{const p=Object.assign({on:false,k:"night"},lsGet(".night",{}));p.k=movedTheme(p.k);return p};
 function nightNow(){const p=nightPref();if(!p.on)return false;const h=new Date().getHours();return h>=22||h<Math.max(5,dayStartH())}
 /* Surprise me: S.shuffle picks a pool; the theme changes every 30 minutes. The pick comes from the clock (30-minute slot + S.shuffleOff), so every device shows the same theme, nothing is written to the cloud each time, and it never repeats twice in a row. */
 const SHUFFLE_MS=30*6e4;

@@ -1,13 +1,13 @@
-/* Odyssey collection: ten more live WebGL shader themes in their own Settings row. Each compiles and draws, its tile gets a real
+/* Odyssey collection: eight live WebGL shader themes in their own Settings row. Each compiles and draws, its tile gets a real
    frame as its picture, and the Surprise me "Odyssey" pool picks only from them. */
 import { openApp, goTab, check } from "./harness.mjs";
-const KEYS = "aurora,cloudsea,reef,mercury,lattice,solar,nursery,earth,julia,tunnel";
+const KEYS = "aurora,reef,mercury,lattice,nursery,earth,julia,tunnel";
 export default async function run() {
   const { page, errors, done } = await openApp({ mine: { theme: "ocean" } });
   try {
     await goTab(page, "settings");
     const ids = await page.$$eval(".odtiles [data-act=theme]", b => b.map(x => x.dataset.id));
-    check(ids.join() === KEYS, "Ten themes in the Odyssey row (" + ids + ")");
+    check(ids.join() === KEYS, "Eight themes in the Odyssey row (" + ids + ")");
     const gl = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl"));
     for (const k of ids) {
       await page.click(`.odtiles [data-id="${k}"]`); if (gl) await page.waitForSelector("#fx canvas.on"); else await page.waitForTimeout(150);
@@ -21,7 +21,7 @@ export default async function run() {
     check(await page.evaluate(() => Promise.all([...document.querySelectorAll(".odtiles [data-act=theme]")].map(b => fetch("img/themes/" + b.dataset.id + ".webp").then(r => r.ok && b.style.background.includes(b.dataset.id + ".webp")))).then(a => a.every(Boolean))), "Odyssey tiles show a real frame of each shader");
     await page.click('.shufb[data-id="odyssey"]'); await page.waitForTimeout(150);
     const cur = await page.evaluate(() => document.documentElement.dataset.fx);
-    check(KEYS.split(",").includes(cur), "Surprise me \"Odyssey\" picks one of the ten (" + cur + ")");
+    check(KEYS.split(",").includes(cur), "Surprise me \"Odyssey\" picks one of the eight (" + cur + ")");
     check(!errors.length, "No page errors (" + errors.join(" | ") + ")");
   } finally { await done(); }
 }
