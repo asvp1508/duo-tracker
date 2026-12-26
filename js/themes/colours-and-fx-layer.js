@@ -8,13 +8,16 @@ function customTheme(c){c=c||{};const bg=hx(c.bg)?c.bg:"#0b1220",acc=hx(c.acc)?c
   const ink=dark?mixC("#f5f7fa",acc2,.06):mixC("#141821",acc2,.08),m=(t)=>mixC(bg,ink,t);
   return {name:"My theme",dark:dark?1:0,bg,panel:dark?m(.06):"#ffffff",panel2:dark?m(.1):m(.03),line:m(dark?.2:.16),ink,mute:mixC(ink,bg,dark?.38:.42),red:acc,blue:acc2,g1:mixC(acc2,bg,.25),hi:mixC(bg,acc2,dark?.18:.14),core:mixC(bg,acc2,dark?.24:.06),track:m(dark?.12:.1),sun1:mixC(acc,"#ffffff",.6),sun2:acc,hill:mixC(bg,acc2,.4),on:contrast(acc,"#ffffff")>=3?"#ffffff":"#0b0f14",ok:dark?"#4ade80":"#15803d",warn:dark?"#fbbf24":"#b45309",late:dark?"#fb7185":"#c81e3a"}}
 const SWATCH=["#061626","#0f0f14","#1b1030","#0b1d13","#2a1018","#f4f1ea","#fdf2f8","#eef4ff","#2dd4bf","#38bdf8","#60a5fa","#a78bfa","#f472b6","#fb7185","#f97316","#facc15","#4ade80","#e8b545","#ffffff","#94a3b8"];
-const themeOf=(k,cust)=>/^s-\d+$/.test(k||"")?seasonTheme(k):k==="custom"?customTheme(cust||(typeof S!=="undefined"&&S&&S.customTheme)||lsGetRaw("duoTracker.themeCustom")):THEMES[k]||THEMES[THEME_MOVED[k]]||THEMES.ocean;
+const themeOf=(k,cust)=>/^s-\d+$/.test(k||"")?seasonTheme(k):k==="custom"?customTheme(cust||(typeof S!=="undefined"&&S&&S.customTheme)||lsGetRaw("duoTracker.themeCustom")):THEMES[movedTheme(k)]||THEMES.ocean;
+const movedTheme=k=>THEMES[k]?k:THEME_MOVED[k]||k;
 /* The Showpiece collection and most of Living worlds were removed on Dec 21; anyone still on one of its themes gets the closest live-rendered one instead. */
-const THEME_MOVED={nebula:"nursery",synth:"lattice",borealis:"aurora",cyber:"lattice",holo:"julia",chrome:"mercury",lava:"solar",abyss:"reef",hanami:"cloudsea",storm:"nursery",fireflies:"aurora",frost:"aurora",dunes:"cloudsea",lamp:"mercury",lanterns:"lotus",
+const THEME_MOVED={nebula:"nursery",synth:"lattice",borealis:"aurora",cyber:"lattice",holo:"julia",chrome:"mercury",lava:"horizon",abyss:"reef",hanami:"earth",storm:"nursery",fireflies:"aurora",frost:"aurora",dunes:"earth",lamp:"mercury",lanterns:"lotus",
   /* the Elements collection, live for a few minutes on Dec 23 */
-  eclipse:"horizon",thunder:"cloudsea",himalaya:"cloudsea",stardune:"cloudsea",grove:"aurora",diya:"lotus",jelly:"reef",glacier:"geode",magma:"solar",gilded:"mandala",
+  eclipse:"horizon",thunder:"earth",himalaya:"earth",stardune:"earth",grove:"aurora",diya:"lotus",jelly:"reef",glacier:"geode",magma:"horizon",gilded:"mandala",
   /* two live gold themes, live for a few minutes the same night */
-  goldpool:"liquid",dial:"srigold"};
+  goldpool:"liquid",dial:"srigold",
+  /* Above the clouds and Solar flare, removed on Dec 26 */
+  cloudsea:"earth",solar:"horizon"};
 function lsGetRaw(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
 /* Moving backgrounds: one fixed layer behind everything (z-index -1). Rebuilt only when the effect changes, since applyTheme runs on every render.
    Code rain's random columns use a fixed seed so a re-render never reshuffles them. */
