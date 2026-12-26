@@ -3,14 +3,15 @@ Object.assign(GLS,{
 opal:{bg:"radial-gradient(circle at 30% 30%,#0f8f6a55,transparent 30%),radial-gradient(circle at 65% 55%,#2a4cff55,transparent 32%),radial-gradient(circle at 50% 75%,#ff4a2a44,transparent 24%),#05070c",f:GLN+`
 vec3 hue(float x){x=clamp(x,0.,1.);vec3 c=vec3(smoothstep(.52,.86,x)+.35*smoothstep(.16,.0,x),smoothstep(.12,.42,x)*smoothstep(.98,.62,x),smoothstep(.5,.24,x));c=mix(c,c.gbr,.12)+vec3(.03,.08,.09);return c;}
 /* One layer of the stone: patches of stacked silica, each tilted its own way, so each lights up its own colour as the light moves. */
-vec3 fire(vec2 p,float k,vec2 l,float so){p+=vec2(gn(p*1.7+k),gn(p*1.7+k+5.))*.3+vec2(gn(p*5.+k),gn(p*5.+k+2.))*.06;vec3 v=vor(p);vec2 h=h22(v.yz+k*3.1),h2=h22(v.yz+k*7.7+2.);vec2 tl=(h-.5)*2.;
-float a=dot(tl,l),ph=.5+.42*sin(a*3.2+h2.x*6.28)+.1*gn(p*2.5+h*9.),br=pow(.5+.5*sin(a*4.1+h2.y*6.28),1.7);vec2 g=rot(h.x*6.28)*p;
-float st=.85+.3*gn(vec2(g.x*1.2,g.y*13.))+.22*gn(vec2(g.x*3.,g.y*40.)),cl=smoothstep(-.35,.45,gf(p*1.4+h*5.));return hue(ph)*br*st*cl*smoothstep(0.,so,v.x);}
+float g3(vec2 p){return .6*gn(p)+.3*gn(rot(.6)*p*2.1+3.7)+.15*gn(rot(1.2)*p*4.3+7.);}
+vec3 fire(vec2 p,float k,vec2 l,float so,vec2 wp){p+=wp+vec2(gn(p*4.+k),gn(p*4.+k+2.))*.09;vec3 v=vor(p);vec2 h=h22(v.yz+k*3.1),h2=h22(v.yz+k*7.7+2.);vec2 tl=(h-.5)*2.;
+float a=dot(tl,l),ph=.5+.42*sin(a*3.2+h2.x*6.28)+.12*wp.x*3.,br=pow(.5+.5*sin(a*4.1+h2.y*6.28),1.7);vec2 g=rot(h.x*6.28)*p;
+float st=.85+.3*gn(vec2(g.x*1.2,g.y*13.))+.22*gn(vec2(g.x*3.,g.y*40.)),cl=smoothstep(-.32,.4,gn(p*1.9+h*5.));return hue(ph)*br*st*cl*smoothstep(0.,so,v.x);}
 vec3 scene(vec2 p,vec2 q){float t=T*.075;vec2 l=vec2(sin(t),cos(t*.83)),dr=vec2(t*.05,0.);vec2 pr=l*.03;
-float cv=gf(p*1.15+4.);vec3 c=mix(vec3(.004,.006,.011),vec3(.012,.02,.034),smoothstep(-.4,.5,cv));
-float veil=smoothstep(-.4,.12,gf(p*1.1+9.+dr)),veil2=smoothstep(-.35,.2,gf(p*1.8+20.));
-c+=fire(p*2.6+pr*.6,1.,l,.2)*.2*veil;c+=fire(p*6.+pr*1.6+3.,2.,l*1.2,.06)*.6*veil*veil2;c+=fire(p*14.+pr*4.+8.,3.,l*1.4,.07)*.55*smoothstep(-.2,.3,gf(p*2.4+31.));c+=fire(p*34.+pr*9.+2.,4.,l*1.7,.1)*.5*smoothstep(-.1,.4,gf(p*3.+11.));
-c*=.55+.6*smoothstep(-.3,.4,gf(p*6.));
+vec2 wp=vec2(gn(p*4.4),gn(p*4.4+5.))*.3;float cv=g3(p*1.15+4.),m1=g3(p*2.6+31.);vec3 c=mix(vec3(.004,.006,.011),vec3(.012,.02,.034),smoothstep(-.4,.5,cv));
+float veil=smoothstep(-.4,.12,g3(p*1.1+9.+dr)),veil2=smoothstep(-.35,.2,g3(p*1.8+20.));
+c+=fire(p*2.6+pr*.6,1.,l,.2,wp)*.2*veil;c+=fire(p*6.+pr*1.6+3.,2.,l*1.2,.06,wp.yx)*.6*veil*veil2;c+=fire(p*14.+pr*4.+8.,3.,l*1.4,.07,-wp)*.55*smoothstep(-.2,.3,m1);c+=fire(p*34.+pr*9.+2.,4.,l*1.7,.1,wp)*.5*smoothstep(.12,-.35,m1);
+c*=.55+.6*smoothstep(-.3,.4,gn(p*7.));
 /* polished dome: a faint curve and one soft window of light */
 vec3 n=normalize(vec3(p*.55+vec2(gn(p*2.),gn(p*2.+4.))*.03,1.)),r=reflect(vec3(0.,0.,-1.),n);vec2 w=(r.xy-vec2(-.42+.12*l.x,.36+.06*l.y));w=rot(.3)*w;c+=vec3(.8,.9,1.)*(smoothstep(.24,.0,abs(w.x))*smoothstep(.17,.0,abs(w.y))*.075+.012*smoothstep(-.2,.9,r.y));
 return tone(c*1.9*mix(1.,.5,smoothstep(.76,1.,q.y)));}`},
@@ -63,9 +64,9 @@ if(r>.3){h=max(h,pet(r,a,24.,0.,.306,.418,.031,.5)*.85);h=max(h,pet(r,a,24.,.5,.
 if(r>.47){h=max(h,pet(r,a,32.,0.,.474,.62,.04,.5)*.8);h=max(h,pet(r,a,32.,.5,.474,.572,.027,.5)*1.1);h=max(h,bnd(r,.634,.008));h=max(h,bead(r,a,110.,.655,.008)*.9);h=max(h,bnd(r,.676,.008));if(r>.684)h=max(h,pet(r,a,40.,0.,.688,.86,.046,.5)*.8);if(r>.684)h=max(h,pet(r,a,40.,.5,.688,.8,.03,.5)*1.05);h=max(h,bnd(r,.876,.009));h=max(h,step(.885,r)*.75);}return h;}
 /* the block itself: long grain with tight growth rings */
 float grain(vec2 p){float w=p.y*1.+.09*gn(vec2(p.x*.9,p.y*2.6))+.025*gn(vec2(p.x*3.,p.y*9.));float g=sin(w*150.+3.*gn(vec2(p.x*.7,w*8.)));return .5+.5*g*(.5+gn(vec2(p.x,w*14.))*1.2);}
-vec3 scene(vec2 p,vec2 q){p/=1.06;float px=.75/min(R.x,R.y),e=max(px,.0008),z=.0135,h=M(p);vec2 g=vec2(M(p+vec2(e,0.))-M(p-vec2(e,0.)),M(p+vec2(0.,e))-M(p-vec2(0.,e)))/(2.*e)*z;g=clamp(g,-2.4,2.4);
+vec3 scene(vec2 p,vec2 q){p/=1.06;float px=.75/min(R.x,R.y),e=max(px,.0008),z=.0135,h=M(p);vec2 g=vec2(M(p+vec2(e,0.))-h,M(p+vec2(0.,e))-h)/e*z;g=clamp(g,-2.4,2.4);
 float t=T*.14;vec3 lp=vec3(.68*cos(t),.12+.56*sin(t),.4),L=normalize(lp-vec3(p,0.));
-float ao=0.;for(int i=0;i<8;i++){float a=float(i)*.785+.2;ao+=max(M(p+.012*vec2(cos(a),sin(a)))-h,0.);}ao=exp(-ao*.24);float sh=0.;for(int i=1;i<7;i++){float s=float(i)*.0042;sh=max(sh,(M(p+normalize(L.xy)*s)-h)*z-s*L.z/length(L.xy));}sh=1.-smoothstep(0.,.0075,sh);
+float ao=0.;for(int i=0;i<5;i++){float a=float(i)*1.2566+.2;ao+=1.6*max(M(p+.012*vec2(cos(a),sin(a)))-h,0.);}ao=exp(-ao*.24);float sh=0.;for(int i=1;i<5;i++){float s=float(i)*.0062;sh=max(sh,(M(p+normalize(L.xy)*s)-h)*z-s*L.z/length(L.xy));}sh=1.-smoothstep(0.,.0075,sh);
 float gr=grain(p),fb=gn(vec2(p.x*26.,p.y*420.)),fb2=gn(vec2(p.x*60.,p.y*900.)),cl=gf(p*2.2+3.);vec3 al=mix(vec3(.3,.125,.045),vec3(.6,.31,.135),clamp(.42+.38*gr+.5*cl+.25*fb,0.,1.));
 al*=1.-.3*smoothstep(.2,.4,gn(vec2(p.x*18.,p.y*300.)+9.));al*=mix(vec3(.42,.3,.24),vec3(1.),smoothstep(.0,1.,ao*.6+.4*smoothstep(0.,.8,h)));
 /* chisel marks in the flats, softened edges on the high points */

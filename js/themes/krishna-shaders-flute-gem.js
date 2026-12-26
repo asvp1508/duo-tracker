@@ -52,7 +52,7 @@ Q(vec3(c*.62,.785),.62*kc)Q(vec3(e*.42,.9075),.42*ke+.1)Q(vec3(g*.76,.65),.76*kg
 {vec2 a=o.xy/el,c=d.xy/el;float A=dot(c,c)+1e-6,B=dot(a,c),D=B*B-A*(dot(a,a)-.955);if(D<0.)return vec3(-1.);D=sqrt(D);float s=(-B-D)/A;if(s>ti){ti=s;nn=normalize(vec3((a+c*s)/el,0.));}te=min(te,(-B+D)/A);}
 if(ti>te)return vec3(-1.);vec3 x=o+d*ti,rf=reflect(d,nn);rf.yz=r2*rf.yz;rf.xy=r1*rf.xy;float fr=.076+.924*pow(1.-max(dot(-d,nn),0.),5.);b+=env(rf)*fr;
 vec3 k=refract(d,nn,.568),th=vec3(1.-fr);float pul=.85+.15*sin(T*.5);
-for(int i=0;i<6;i++){float s=hit(x-k*1e-3,k,m);s=max(s,0.);vec3 ab=exp(-s*vec3(.42,2.1,1.6));
+for(int i=0;i<5;i++){float s=hit(x-k*1e-3,k,m);s=max(s,0.);vec3 ab=exp(-s*vec3(.42,2.1,1.6));
 /* the glow at its heart, added up along this stretch of the path */
 vec3 z=x-vec3(0.,0.,-.12);float bb=dot(z,k),hh=sqrt(max(dot(z,z)-bb*bb,0.)+.008),gl=(atan((bb+s)/hh)-atan(bb/hh))/hh;b+=th*vec3(1.,.085,.03)*gl*.018*pul;
 th*=ab;x+=k*s;vec3 ou=refract(k,-m,1.76);if(dot(ou,ou)>.1){float f=.076+.924*pow(1.-max(dot(ou,m),0.),5.);vec3 w=ou;w.yz=r2*w.yz;w.xy=r1*w.xy;b+=th*(1.-f)*env(w)*vec3(1.,.42,.4)*1.5;th*=f;}k=reflect(k,m);}
@@ -64,7 +64,6 @@ float R0=length(g/el),dR=(R0-1.)*.92,px=S/min(R.x,R.y);if(dR>-.12&&dR<.24){float
 float s=6.2832/64.,ab=(mod(a,s)-.5*s),rr=.036;vec2 b=vec2(ab*mix(1.,.84,abs(cos(a))),(dR-.109));float bl=length(b)/rr;if(bl<1.){n=vec3((o1*b.y+tn*b.x)/rr,sqrt(1.-bl*bl));m=smoothstep(1.,1.-px/rr,bl);}
 float k3=(dR-.158)/.014;if(abs(k3)<1.){n=vec3(o1*k3*.9,sqrt(1.-k3*k3*.8));m=smoothstep(1.,1.-px/.014,abs(k3));}
 n=normalize(n+vec3(gn(g*40.),gn(g*40.+7.),0.)*.12);vec3 rf=reflect(normalize(vec3(g*.06,-1.)),n);vec3 e=env(rf)*.62+vec3(.05)+vec3(1.)*pow(max(dot(rf,normalize(vec3(-.5,.6,.65))),0.),8.)*.55;c*=1.-.6*smoothstep(.3,.1,dR);c=mix(c,e*vec3(1.,.6,.22)+vec3(.5,.02,.01)*max(-dot(n.xy,o1),0.)*.35,m);}
-if(length(g*vec2(.9,1.))<1.12){float an=t*1.6,tl=.07*cos(t*1.3)-.02;mat2 a=rot(an),b=rot(tl);vec3 acc=vec3(0.);float cv=0.,o=.25/min(R.x,R.y)*S;for(int i=0;i<2;i++){vec2 s=g*.835+(i==0?vec2(o,o*.4):-vec2(o,o*.4));vec3 ro=vec3(s,3.),rd=normalize(vec3(s*.05,-1.));
-ro.yz=ro.yz*b;rd.yz=rd.yz*b;vec3 h=gem(ro,rd,a,b);if(h.x>=0.){acc+=h;cv+=.5;}}c=mix(c,acc*.5/max(cv,.5),cv*smoothstep(.985,.965,R0));}
+if(length(g*vec2(.9,1.))<1.12){float an=t*1.6,tl=.07*cos(t*1.3)-.02;mat2 a=rot(an),b=rot(tl);vec2 s=g*.835;vec3 ro=vec3(s,3.),rd=normalize(vec3(s*.05,-1.));ro.yz=ro.yz*b;rd.yz=rd.yz*b;vec3 h=gem(ro,rd,a,b);if(h.x>=0.)c=mix(c,h,smoothstep(.985,.965,R0));}
 return tone(c*1.5);}`}
 });

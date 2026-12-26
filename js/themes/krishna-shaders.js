@@ -29,7 +29,7 @@ return tone(c*1.18*mix(1.,.55,smoothstep(.76,1.,q.y)));}`},
 pitambara:{bg:"linear-gradient(115deg,#3a1c03,#c98a14 22%,#5a3006 36%,#e0a62a 52%,#4a2604 68%,#b87a12 84%,#2a1402)",f:GLN+`
 /* Heavy silk: round folds with tight valleys that split and join, hung from the top and drifting a little. */
 float sa(float x){x=sin(x);return sqrt(x*x+.006);}
-float H(vec2 p){float t=T*.028;vec2 u=rot(.52)*p;vec2 w=vec2(gn(vec2(u.x*1.1,u.y*.55)+vec2(2.,t)),gn(vec2(u.x*1.3+7.,u.y*.8-t*.7)));float a=u.x*5.2+w.x*5.4+.5*u.y;
+float H(vec2 p){float t=T*.028;vec2 u=rot(.52)*p;vec2 w=vec2(gn(vec2(u.x*1.1,u.y*.55)+vec2(2.,t)),gn(vec2(u.x*1.3+7.,u.y*.8-t*.7)));float a=u.x*5.2+w.x*3.9+.5*u.y;
 float h=sa(a)*(.62+.5*w.y);h+=.34*sa(a*1.73+w.y*4.+1.+u.y*1.1)*smoothstep(-.35,.45,w.y);h+=.1*gn(vec2(u.x*7.+w.x*6.,u.y*1.7)+t);h+=.05*sa(a*3.1+w.x*9.+u.y*2.)*smoothstep(.0,.4,w.x);return h*.15;}
 vec3 scene(vec2 p,vec2 q){float e=.0028,h=H(p);vec2 g=vec2(H(p+vec2(e,0.))-h,H(p+vec2(0.,e))-h)/e;float t=T*.09;vec3 L=normalize(vec3(-.72+.25*sin(t),.62,.62));
 /* folds shade each other */
