@@ -17,7 +17,7 @@ export default async function () {
       check(!fake.bodies.length, "Nothing was sent anywhere");
       await page.click('[data-act="voUndo"]'); check(await water() === 4, "Undo takes it back");
       await page.fill("#voIn", "had two dosas"); await page.press("#voIn", "Enter"); await page.waitForSelector('[data-act="voKey"]');
-      check(/Without your Coach key/.test(await box(page)) && !fake.bodies.length, "Without a key it says what it can do");
+      check(/Without your Google key/.test(await box(page)) && !fake.bodies.length, "Without a key it says what it can do");
       await withKey(page);
       fake.reply = () => reply("Logged two dosas and your night.", [{ type: "food", name: "Dosa", kcal: 420, protein: 10 }, { type: "sleep", bed: "01:00", wake: "08:00", date: D(24) }, { type: "chat", text: "had dosa", to: "Dhiya" }]);
       await page.click('[data-act="voMic"]'); await say(page, "slept at 1 up at 8 had two dosas and tell Dhiya"); await done();

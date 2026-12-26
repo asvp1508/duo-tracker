@@ -1,7 +1,7 @@
 /* Ask Duo: the answer card at the top of Search, the example questions, and the "Ask Duo" row on Today. */
 function askHTML(r,q){if(!r)return "";
-  const coach=`<button type="button" data-ask-coach>✨ Ask the Coach</button>`;
-  if(r.cant)return `<div class="askcard"><b>I can't work that one out exactly</b><p class="mute">${r.duo?"Ask Duo only looks at your own logs. Your duo's numbers are on the Duo tab.":"I'm good at when, how much, how often, averages, bests and comparisons from your own logs. Your Coach can take a guess at the rest."}</p><div class="row">${coach}</div></div>`;
+  const coach=`<button type="button" data-ask-coach>Ask Krishna</button>`;
+  if(r.cant)return `<div class="askcard"><b>I can't work that one out exactly</b><p class="mute">${r.duo?"Ask Duo only looks at your own logs. Your duo's numbers are on the Duo tab.":"I'm good at when, how much, how often, averages, bests and comparisons from your own logs. Ask Krishna about the rest."}</p><div class="row">${coach}</div></div>`;
   const mx=r.bars?Math.max(...r.bars.map(b=>b[1])):0,name=(TABS.find(t=>t[0]===r.tab)||[])[1]||"";
   return `<div class="askcard">${r.left&&r.left.length?`<p class="askskip">I didn't get “${esc(r.left.slice(0,4).join(" "))}”, so this may not be what you asked.</p>`:""}<small>${esc(r.read)}</small><b class="askbig">${esc(r.big)}</b>${r.sub?`<p>${esc(r.sub)}</p>`:""}
    ${mx>0&&r.bars.length>1?`<div class="askbars" aria-hidden="true">${r.bars.map(([d,v])=>`<i title="${esc(askDate(d))}" style="height:${v?Math.max(6,Math.round(100*v/mx)):2}%"></i>`).join("")}</div><div class="askends mute" aria-hidden="true"><span>${esc(askDate(r.bars[0][0]))}</span><span>${esc(askDate(r.bars[r.bars.length-1][0]))}</span></div>`:""}

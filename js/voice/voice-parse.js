@@ -5,7 +5,7 @@
 const VO_NUM={a:1,an:1,another:1,some:1,one:1,two:2,"a couple":2,couple:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
 const VO_N="\\d+|a couple|"+Object.keys(VO_NUM).filter(k=>k!=="a couple").join("|");
 const voN=s=>s?VO_NUM[s.toLowerCase()]||+s:1;
-const VO_PRE=/^(?:yo+|hey|hi|ok(?:ay)?|um+|uh+|so|like|alright|bro|dude|duo|coach|please|can you|could you|just|also|then|and)\b[\s,]*/i;
+const VO_PRE=/^(?:yo+|hey|hi|ok(?:ay)?|um+|uh+|so|like|alright|bro|dude|duo|coach|krishna|please|can you|could you|just|also|then|and)\b[\s,]*/i;
 const VO_POST=/[\s,]*\b(?:please|for me|bro|dude|thanks|thank you|real quick|right now)$/i;
 function voClean(t){t=String(t||"").replace(/[’‘]/g,"'").replace(/[!?"“”]/g," ").replace(/[.,\s]+$/,"").replace(/\s+/g," ").trim();
   for(let was="";was!==t;){was=t;t=t.replace(VO_PRE,"").replace(VO_POST,"").trim()}return t}

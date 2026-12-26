@@ -5,7 +5,7 @@
    to open or never hears you. */
 const LV_URL="wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=";
 const LV_VOICES=[["Puck","Puck, upbeat"],["Fenrir","Fenrir, excitable"],["Charon","Charon, calm and deep"],["Sadachbia","Sadachbia, lively"],["Aoede","Aoede, breezy"],["Leda","Leda, youthful"],["Sulafat","Sulafat, warm"]];
-const lvVoice=()=>{const v=lsGet(".jvLiveVoice","");return LV_VOICES.some(x=>x[0]===v)?v:"Puck"};
+const lvVoice=()=>{if(krOn())return krVoice();const v=lsGet(".jvLiveVoice","");return LV_VOICES.some(x=>x[0]===v)?v:"Puck"};
 const LV_HUSH="hush";/* open the line and just listen */
 const lvBad=new Set();/* models that let us down since the app opened */
 function lvRank(ms){const sc=n=>/^gemini-4-live/.test(n)?90:/gemini-3\.1-flash-live/.test(n)?80:/gemini-3\.8-live/.test(n)?70:10;

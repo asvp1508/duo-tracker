@@ -40,7 +40,7 @@ function lvMsg(x,l,m){const c=m.serverContent;if(m.toolCall){l.owe=0;l.heard=tru
   for(const p of c.modelTurn&&c.modelTurn.parts||[])if(p.inlineData&&/^audio\//.test(p.inlineData.mimeType||"audio/")){l.owe=l.askAt=0;l.spoke=true;l.play.add(p.inlineData.data)}
   if(c.turnComplete){if(l.nudged)l.askAt=0;lvTurn(x,l);l.over=true;if(!l.play.busy())lvQuiet(x,l)}else if(c.modelTurn)l.over=false}
 /* its turn ended. A yes to a message only counts from here on, once it has been read out. */
-function lvTurn(x,l){if(l.text&&!l.done)x.log.push("Duo: "+l.text.trim());l.done=true;l.doneAt=Date.now();const o=x.offer;if(o&&o.send&&!o.read){o.read=true;x.saidSince=""}}
+function lvTurn(x,l){if(l.text&&!l.done)x.log.push(krOr("Krishna: ","Duo: ")+l.text.trim());l.done=true;l.doneAt=Date.now();const o=x.offer;if(o&&o.send&&!o.read){o.read=true;x.saidSince=""}}
 function lvLeave(x){const f=x.leave;jvClose();if(f!==true)f()}
 /* it finished talking */
 function lvQuiet(x,l){if(x.live!==l||JV!==x||!l.over)return;if(x.leave&&l.spoke)return lvLeave(x);x.st="listen";x.on=true;jvPaint()}

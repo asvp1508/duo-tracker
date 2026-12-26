@@ -1,0 +1,22 @@
+/* Krishna's tab, his verse cards, and his face in the spoken talk (js/krishna) */
+.krface{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px color-mix(in srgb,#ffb648 60%,transparent)}
+.krhead{gap:12px;flex-wrap:nowrap}.krhead h2{margin:0;line-height:1.15}.krhead .krface{width:52px;height:52px}.krhead>div{min-width:0}.krhead small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.krhead button{display:inline-flex;gap:7px;align-items:center;flex:none}
+.krhead svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.cob.m{gap:10px;align-items:flex-start}
+.krart{border-radius:16px;overflow:hidden;background:#000;margin:0 0 12px;flex:none}.krart img{display:block;width:100%;height:clamp(150px,24vw,300px);object-fit:cover;object-position:53% 40%}
+.krart.kr-d img{object-position:50% 32%}.krart.kr-old img{object-position:50% 22%}
+/* a real verse, under the words that name it */
+.krv{margin:12px 0 4px;padding:12px 14px;border-left:3px solid #ffb648;border-radius:4px 12px 12px 4px;background:color-mix(in srgb,#ffb648 9%,transparent);text-align:left}
+.krv p[lang]{margin:0 0 8px;font:500 15.5px/1.75 "Noto Serif Devanagari","Kohinoor Devanagari","Nirmala UI","Noto Sans Devanagari",serif}
+.krv blockquote{margin:0;font:italic 1.02rem/1.5 Georgia,"Times New Roman",serif}
+.krv figcaption{margin-top:8px;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--mute)}
+.krhelp{padding:12px 14px;border:1px solid var(--red);border-radius:14px;line-height:1.5;text-align:left}.krhelp .row{margin-top:10px}
+.krhelp a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);font-weight:700;text-decoration:none;color:var(--ink)}.krhelp a.btn.go{background:var(--red);color:var(--on);border-color:transparent}
+/* talking out loud: his face with the dots turning around him */
+.jvorb{position:relative}.jvorb .krorb{display:none}
+#jarvis.kr .krorb{display:block;position:absolute;inset:21%;width:58%;height:58%;box-shadow:0 0 34px color-mix(in srgb,#ffb648 35%,transparent);transition:opacity .4s}
+#jarvis.kr .jvtext{flex:none}
+#jarvis.kr .jvorb canvas{position:relative;color:#ffb648}#jarvis.kr[data-st=rest] .krorb{opacity:.6}
+#jarvis .krv{width:min(520px,100%);margin:0 0 12px}#jarvis .krv p[lang]{margin:0 0 8px}
+@media(max-width:700px){.krhead .krface{width:44px;height:44px}.krhead>div{min-width:0}.krhead small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.krhead button{padding:0 12px;min-height:40px}.cob .krface{width:32px;height:32px}.krart img{height:170px}
+ .coach:has(.coreflask) .colog .krart{display:none}}

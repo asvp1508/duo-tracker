@@ -1,8 +1,7 @@
 /* Starts the app. The code is split into small files by purpose (see CLAUDE.md). They share one global scope and
-   run in order, so code that runs straight away can only use what an earlier file defined (functions called
-   later, from clicks or timers, can live anywhere). New file? Add it to this list in the right place.
-   Every file is fetched first and then all of them run back to back, so nothing (sign-in, timers, a click) can
-   happen while only half the app is loaded. */
+   run in this order, so code that runs straight away can only use what an earlier file defined. New file? Add it to this list in the right place. Krishna's are listed in js/krishna/files.js.
+   Every file is fetched first, then all run back to back, so nothing (sign-in, a click) can happen while only half
+   the app is loaded. */
 const DUO_FILES=[
 "core/setup",
 "core/ui-busy",
@@ -259,6 +258,7 @@ const DUO_FILES=[
 "sleep/night-button",
 "app/welcome-tour",
 "wiring/display-sleepdial-tour",
+...KR_FILES,
 "coach/coach-store",
 "coach/coach-context",
 "coach/coach-history",
