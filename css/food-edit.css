@@ -1,0 +1,4 @@
+/* Editing a food you already logged, in Food (Dec 27). The number boxes reuse .fpnums from food-shot.css. */
+.feb{border:0;background:none;color:var(--mute);padding:0 6px;min-width:44px;text-decoration:underline;text-underline-offset:3px}
+.feform{display:grid;gap:10px;min-width:0}.feform>input{width:100%}
+.feday{display:flex;gap:8px;align-items:center;font-size:14px}.feday input{flex:1;min-width:0}
