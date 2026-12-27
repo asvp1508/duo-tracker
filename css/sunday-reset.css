@@ -24,5 +24,5 @@ body.sunr-on{overflow:hidden}body.sunr-on #toast{z-index:75;bottom:calc(84px + e
 .sun-empty,.sun-end{text-align:center;padding:40px 0}.sun-empty span,.sun-end>span{font-size:48px;display:inline-block}
 .sun-end ol{display:inline-grid;gap:8px;text-align:left;margin:10px 0 22px;padding-left:22px;font-weight:700}.sun-end .row{justify-content:center}
 @media(max-width:700px){#sunr form.row [name=title]{flex:1 1 100%}#sunr form.row input[type=date]{flex:1 1 150px}#sunr form.row select{flex:1 1 130px}}
-/* phones: the invite is one row, and the What's new row waits while it's up, so Today isn't longer on Sundays */
-@media(max-width:700px){.sunban{flex-wrap:nowrap;gap:10px;padding-block:10px}.sunban .grow{flex:1 1 0}.sunban :is(br,.mute){display:none}.sunic{font-size:22px}#main:has(.sunban) .nftoday{display:none}}
+/* phones: the invite is one row, the talk invite under it too, and the What's new row waits while it's up, so Today isn't longer on Sundays */
+@media(max-width:700px){.sunban{flex-wrap:nowrap;gap:10px;padding-block:10px}.sunban .grow{flex:1 1 0}.sunban :is(br,.mute){display:none}.sunic{font-size:22px}#main:has(.sunban) :is(.nftoday,.jvcard br,.jvcard .mute){display:none}}
