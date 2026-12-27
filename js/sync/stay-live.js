@@ -7,8 +7,13 @@ function setSync(t){const el=document.getElementById("sync");el.textContent=t;el
    everything they missed). If it's still stuck, or the database layer itself broke (iOS can kill IndexedDB under it),
    the page reloads by itself, but only while the network is up and you're not in the middle of typing something.
    Your data is in localStorage before any of this, and the reload's normal start-up pushes anything unsynced. */
-const LIVE={ok:0,err:0,t:null,hid:0,busy:false,stuck:false,tries:0,relisten:null,fdb:null};
+const LIVE={ok:0,err:0,t:null,hid:0,busy:false,stuck:false,tries:0,relisten:null,fdb:null,ask:0};
 function liveOk(){LIVE.ok=Date.now();LIVE.err=0;LIVE.tries=0;if(LIVE.stuck){LIVE.stuck=false;setSync("Synced")}}
+/* My own doc changes with every heartbeat. The local copy shows up at once and proves nothing; Firestore only marks it "not pending" once
+   the listening connection brought it back. So a copy still pending after ECHO_MS means texts can't get in either, even though saving works. */
+const ECHO_MS=12e3;
+function liveEcho(m){if(m.hasPendingWrites){LIVE.ask=LIVE.ask||Date.now();return}LIVE.ask=0;if(!m.fromCache)liveOk()}
+setInterval(()=>{if(document.visibilityState!=="visible"){LIVE.ask=0;return}if(LIVE.ask&&Date.now()-LIVE.ask>ECHO_MS&&!LIVE.busy&&db&&me){LIVE.ask=Date.now();liveCheck(true)}},4e3);
 const liveBroken=e=>/AsyncQueue|INTERNAL ASSERTION|IndexedDB|Indexed Database/i.test(String(e&&(e.message||e)||""));
 const liveWait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Object.assign(new Error("timed out"),{code:"timeout"})),ms))]);
 function liveErr(e){

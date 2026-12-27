@@ -29,7 +29,7 @@
       const uid=me,listenAll=()=>{if(me!==uid)return;
       try{offs.push(rfListen())}catch(e){}try{offs.push(chatListen())}catch(e){}
       /* tells the header the truth: fromCache means Firestore thinks it's offline */
-      offs.push(fdb.doc("people/"+me).onSnapshot({includeMetadataChanges:true},d=>{if(d.metadata.fromCache){if(/^(Synced|Refreshing…)$/.test(document.getElementById("sync").textContent))setSync(navigator.onLine===false?"Offline, showing saved data":"Reconnecting…")}else{liveOk();if(/^(Reconnecting…|Offline, showing saved data|Can't reach sync)/.test(document.getElementById("sync").textContent))setSync(saving||saveT?"Saving…":"Synced")}},liveErr));
+      offs.push(fdb.doc("people/"+me).onSnapshot({includeMetadataChanges:true},d=>{liveEcho(d.metadata);if(d.metadata.fromCache){if(/^(Synced|Refreshing…)$/.test(document.getElementById("sync").textContent))setSync(navigator.onLine===false?"Offline, showing saved data":"Reconnecting…")}else{if(/^(Reconnecting…|Offline, showing saved data|Can't reach sync)/.test(document.getElementById("sync").textContent))setSync(saving||saveT?"Saving…":"Synced")}},liveErr));
       offs.push(fdb.collection("people/"+me+"/parts").onSnapshot(ps=>{
         const vcc=ps.docChanges().find(x=>x.doc.id==="call");if(vcc){try{vcMineDoc(vcc.type==="removed"?null:vcc.doc.data())}catch(e){}}
         if(ps.metadata&&ps.metadata.hasPendingWrites)return;

@@ -11,6 +11,7 @@ export default async function () {
     const now = new Date(); now.setHours(9, 0, 0, 0); /* the Talk with Duo card only shows in the morning */
     const { page, errors, done } = await openApp({ mine, viewport, now: now.getTime() });
     await goTab(page, "today");
+    const sun = await page.$('[data-act="sunNo"]'); if (sun) await sun.click(); /* on phones the row waits behind the Sunday invite */
     await page.click('.nftoday [data-act="newsGo"]');
     const total = await page.evaluate(() => NF_ALL.length);
     check(total === 27 && (await page.$$("#newsSheet [data-nk]")).length === 27, size + ": the list has all 27 features");
@@ -52,7 +53,7 @@ export default async function () {
     await page.click('#nfBox [data-act="nfClose"]');
     await page.evaluate(() => { document.querySelector("#newsSheet")?.remove(); lsSet(".news", "dec19"); tourAuto(); }); await page.waitForTimeout(800);
     check(!(await page.$("#newsSheet")), "A second device doesn't pop it up again");
-    await goTab(page, "today"); await page.click('[data-act="nfOff"]'); check(!(await page.$(".nftoday")), "Hide puts the reminder away");
+    await goTab(page, "today"); { const sun = await page.$('[data-act="sunNo"]'); if (sun) await sun.click(); } await page.click('[data-act="nfOff"]'); check(!(await page.$(".nftoday")), "Hide puts the reminder away");
     check(!errors.length, "no script errors " + errors.join("\n")); await done();
   });
   return fails;
