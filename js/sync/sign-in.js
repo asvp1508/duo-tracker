@@ -19,22 +19,16 @@
       const wait=setTimeout(()=>{setSync("Can't reach sync yet, still trying");if(loading){loading=false;render()}},10000);
       const mine=await fdb.collection("people/"+me+"/parts").get();clearTimeout(wait);
       db=fdb;fdb.doc("people/"+me).set({name:S.nick||authUser?.displayName||"",photo:authUser?.photoURL||"",email:authUser?.email||""},{merge:true}).catch(()=>{});try{rlCheck()}catch(e){}
-      mine.docs.forEach(x=>{if(x.id!=="chat"&&x.id!=="call"&&!/^(vn|ph)-/.test(x.id))written[x.id]=x.data().json});
-      const R=assemble(mine.docs),ru=R?(R.updated||0):0,lu=S.updated||0;
-      if(!R){if(lu)flush()}
-      else if(lu>ru&&getBase()===ru){flush()}
-      else if(lu>ru){keepCopy(S,"Unsynced changes on this device");S=R;setBase(ru);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setTimeout(()=>toast("This device had old changes that never synced. Loaded your synced data and kept a copy in Settings → Backups."),500)}
-      else{S=R;setBase(ru);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-      loading=false;setSync("Synced");render();liveOk();
+      openParts(mine.docs);
+      loading=false;setSync(isDirty()?"Saving…":"Synced");render();liveOk();
       const uid=me,listenAll=()=>{if(me!==uid)return;
       try{offs.push(rfListen())}catch(e){}try{offs.push(chatListen())}catch(e){}
       /* tells the header the truth: fromCache means Firestore thinks it's offline */
       offs.push(fdb.doc("people/"+me).onSnapshot({includeMetadataChanges:true},d=>{liveEcho(d.metadata);if(d.metadata.fromCache){if(/^(Synced|Refreshing…)$/.test(document.getElementById("sync").textContent))setSync(navigator.onLine===false?"Offline, showing saved data":"Reconnecting…")}else{if(/^(Reconnecting…|Offline, showing saved data|Can't reach sync)/.test(document.getElementById("sync").textContent))setSync(saving||saveT?"Saving…":"Synced")}},liveErr));
       offs.push(fdb.collection("people/"+me+"/parts").onSnapshot(ps=>{
         const vcc=ps.docChanges().find(x=>x.doc.id==="call");if(vcc){try{vcMineDoc(vcc.type==="removed"?null:vcc.doc.data())}catch(e){}}
-        if(ps.metadata&&ps.metadata.hasPendingWrites)return;
-        const X=assemble(ps.docs);if(!X||saving||saveT||(X.updated||0)<=(S.updated||0))return;
-        ps.docs.forEach(x=>{if(x.id!=="chat"&&x.id!=="call"&&!/^(vn|ph)-/.test(x.id))written[x.id]=x.data().json});S=X;setBase(X.updated);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();
+        if(ps.docs.some(d=>logDoc(d.id)&&d.metadata&&d.metadata.hasPendingWrites))return;
+        takeParts(ps.docs);
       },liveErr));
       offs.push(fdb.collection("people").onSnapshot(snap=>{
         pplIds.clear();snap.docs.forEach(p=>pplIds.add(p.id));if(!snap.metadata.fromCache&&!pplReady){pplReady=true;if(["today","reflect"].includes(tab))setTimeout(render,0)}

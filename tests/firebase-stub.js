@@ -5,6 +5,7 @@
   const fs = {
     collection: coll, doc: docRef,
     enablePersistence: () => Promise.resolve(),
+    runTransaction: async f => { const ops = [], r = await f({ get: d => d.get(), set: (d, v, o) => ops.push(() => d.set(v, o)) }); ops.forEach(g => g()); return r; },
     batch: () => { const ops = []; return { set: (r, d, o) => ops.push(() => r.set(d, o)), update: (r, d) => ops.push(() => r.update(d)), delete: r => ops.push(() => r.delete()), commit: async () => { for (const f of ops) await f(); } }; },
   };
   const fsFn = () => fs;
