@@ -31,11 +31,7 @@ async function picPick(file){
 function picSend(msg,pic){
   PEND.push(msg);PIC[msg.id]={st:"ok",u:pic.u,...(pic.g?{g:pic.g}:{})};chatPaint(true);
   const drop=()=>{const k=PEND.indexOf(msg);if(k>=0)PEND.splice(k,1)};
-  picRef(me,msg.id).set({json:"[]",d:pic.d,w:pic.w,h:pic.h,...(pic.g?{g:pic.g}:{}),t:msg.t}).then(()=>{const mine=CHAT[me]||(CHAT[me]={m:[],read:0});
-    if(mine.server&&mine.m.length>=CHAT_MAX){mine.m=mine.m.concat(msg).slice(-(CHAT_MAX-200));chatRef().set({json:"[]",m:mine.m},{merge:true}).catch(chatFail)}
-    else{mine.m=mine.m.concat(msg);chatRef().set({json:"[]",m:firebase.firestore.FieldValue.arrayUnion(msg)},{merge:true}).catch(chatFail)}
-    mine.pending=true;drop();chatPaint();
-  }).catch(e=>{drop();chatPaint();toast("Couldn't send that photo. Check your connection and try again.")});
+  picRef(me,msg.id).set({json:"[]",d:pic.d,w:pic.w,h:pic.h,...(pic.g?{g:pic.g}:{}),t:msg.t}).then(()=>{chatPush(msg);drop();chatPaint()}).catch(e=>{drop();chatPaint();toast("Couldn't send that photo. Check your connection and try again.")});
   return true;
 }
 function picLoad(from,id){

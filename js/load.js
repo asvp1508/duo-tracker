@@ -128,6 +128,7 @@ const DUO_FILES=[
 "chat/chat",
 "chat/micro-goals",
 "chat/send",
+"chat/deliver",
 "chat/links",
 "chat/link-previews",
 "chat/message-html",
