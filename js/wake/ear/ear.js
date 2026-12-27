@@ -12,6 +12,6 @@ const run=async(s,x,d)=>(await s.run({[s.inputNames[0]]:new ort.Tensor("float32"
 const push=(a,b)=>{a.copyWithin(0,b.length);a.set(b,a.length-b.length)};
 async function step(bit){push(raw,bit.map(v=>v*32767));push(rows,(await run(sound,raw,[1,1760])).slice(0,256).map(v=>v/10+2));
   if(left>9){left--;return 0}push(heard,await run(speech,rows,[1,76,32,1]));if(left>0){left--;return 0}
-  const [d,k]=await run(names,heard,[1,960]);return Math.max(d*.86,k)}/* "hey Duo" has more sound-alikes, so it has to be surer */
+  const [d,k]=await run(names,heard,[1,960]);return Math.max(d,k*.93)}/* "hey Krishna" is said many ways, so it lets a little more through: ask it to be a bit surer */
 let chain=Promise.resolve();
 onmessage=e=>{const m=e.data;chain=chain.then(async()=>{if(m==="clear")clear();else if(m.ort){await start(m);postMessage({ready:1})}else postMessage({score:await step(m)})}).catch(x=>postMessage({err:String(x&&x.message||x)}))};
