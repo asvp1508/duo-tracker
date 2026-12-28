@@ -2,8 +2,8 @@
    Never stored in S (S is readable by your duo). Lives in people/<uid>/private/r-<date>,
    which the Firestore rules let only the owner read or write. Local cache: KEY+".refl". */
 const MOODS=[["1","😞","Rough"],["2","😕","Meh"],["3","😐","Okay"],["4","🙂","Good"],["5","😄","Great"]];
-let RF={e:{},dirty:{}},rfState="",rfT=null,rfDay="",rfBusy=false;
-function rfLoad(){RF=lsGet(".refl",null)||{};RF.e=RF.e||{};RF.dirty=RF.dirty||{};rfDay=today();rfState=""}
+let RF={e:{},dirty:{}},rfState="",rfT=null,rfDay="",rfBusy=false,rfSeen=0; /* rfSeen: when your account's entries first arrived */
+function rfLoad(){RF=lsGet(".refl",null)||{};RF.e=RF.e||{};RF.dirty=RF.dirty||{};rfDay=today();rfState="";rfSeen=0}
 const rfStore=()=>lsSet(".refl",RF);
 /* Listening skips the one-second clips (docs named z-…, js/movie/clip-store.js): they're big, and only the movie needs them. */
 const rfCol=()=>{const c=db.collection("people/"+me+"/private");return {doc:id=>c.doc(id),onSnapshot:(...a)=>c.where(firebase.firestore.FieldPath.documentId(),"<","z-").onSnapshot(...a)}};
@@ -60,7 +60,7 @@ function rfStrayDone(st){const done=lsGet(".strayDone",{});st.forEach(x=>{done[x
 function rfListen(){
   return rfCol().onSnapshot(ps=>{
     if(ps.metadata&&ps.metadata.hasPendingWrites)return;
-    const seen={};let ch=false;
+    rfSeen=rfSeen||Date.now();const seen={};let ch=false;
     const lk=ps.docs.find(doc=>doc.id==="lock"),hadL=rlHas(),knew=rlKnown,wasO=rlOpen;rlTake(lk?lk.data():null,!!(ps.metadata&&ps.metadata.fromCache));if((rlHas()!==hadL||rlKnown!==knew||wasO!==rlOpen)&&!rlOpen)setTimeout(render,0);
     ps.docs.forEach(doc=>{const c=doc.data()||{},d=c.date;if(!d)return;seen[d]=1;if(RF.dirty[d])return;const l=RF.e[d];if(!l||(c.updated||0)>(l.updated||0)){RF.e[d]={date:d,mood:c.mood||"",went:c.went||"",change:c.change||"",text:c.text||"",updated:c.updated||0};ch=true}});
     for(const d in RF.e)if(!seen[d]&&!RF.dirty[d]&&!(ps.metadata&&ps.metadata.fromCache)){delete RF.e[d];ch=true}
