@@ -1,7 +1,7 @@
 /* ===== 2. Celebration moments: level up, a goal reached, a streak milestone. Full-screen rays, falling lotus petals, sparks,
    and the person's own Krishna art rising (shown as is: same file, no filters). Only fires for things new on this device. ===== */
 const VX_MS=[3,7,14,21,30,50,75,100,150,200,365];
-function celebState(){const L=lvOf(xpTotal(S)).n,st=topStreak(S),g=(S.goals||[]).filter(x=>+x.target>0&&+x.cur>=+x.target).map(x=>x.id);return {lv:L,st,g}}
+function celebState(){const L=lvOf(xpTotal(S)).n,st=topStreak(S),g=S.goals.filter(golHit).map(golKey);return {lv:L,st,g}}
 function celebCheck(){
   if(!me||peek||loading||!S.updated||lsGet(".celeb",1)===0)return;
   if(document.querySelector("#celeb,#focus,#galaxy,#trailer,.bday,#vcall.on"))return;
@@ -9,16 +9,16 @@ function celebCheck(){
   if(!seen){lsSet(".celebSeen",{...now,day:{}});return}
   const day=seen.day||{},t=today();let ev=null;
   if(now.lv>seen.lv)ev={k:"lv",n:now.lv};
-  else{const ng=now.g.find(id=>!(seen.g||[]).includes(id));if(ng)ev={k:"goal",g:S.goals.find(x=>x.id===ng)};
+  else{const ng=now.g.find(id=>!(seen.g||[]).includes(id));if(ng)ev={k:"goal",g:S.goals.find(x=>golKey(x)===ng)};
     else{const ms=VX_MS.filter(m=>m>(seen.st||0)&&m<=now.st).pop();if(ms&&day["st"+ms]!==t)ev={k:"streak",n:ms}}}
   if(ev&&ev.k==="streak")day["st"+ev.n]=t;
-  lsSet(".celebSeen",{lv:Math.max(now.lv,seen.lv||0),st:now.st,g:[...new Set([...(seen.g||[]).filter(id=>now.g.includes(id)||(S.goals||[]).some(x=>x.id===id)),...now.g])],day});
+  lsSet(".celebSeen",{lv:Math.max(now.lv,seen.lv||0),st:now.st,g:[...new Set([...(seen.g||[]).filter(id=>now.g.includes(id)||S.goals.some(x=>golKey(x)===id)),...now.g])],day});
   if(ev)setTimeout(()=>celebrate(ev),450)}
 function vxPetal(ctx,len,wid){ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(wid,-len*.25,wid*.85,-len*.78,0,-len);ctx.bezierCurveTo(-wid*.85,-len*.78,-wid,-len*.25,0,0);ctx.closePath()}
 function celebrate(ev){
   if(document.getElementById("celeb"))return;const K=kartSet(),art=S.heroKrishna===false?null:K[K.length-1];
   const T=ev.k==="lv"?{kick:"LEVEL UP",big:"Level "+ev.n,sub:(LVNAME(ev.n)!==LVNAME(ev.n-1)?"New rank: "+LVNAME(ev.n)+". ":LVNAME(ev.n)+" · ")+lvNeed(ev.n)+" XP to level "+(ev.n+1)+"."}
-    :ev.k==="goal"?{kick:"GOAL REACHED",big:ev.g?ev.g.title:"Goal reached",sub:ev.g?`${ev.g.cur}${ev.g.unit?" "+ev.g.unit:""} of ${ev.g.target}. You did what you said you would.`:""}
+    :ev.k==="goal"?{kick:"GOAL REACHED",big:ev.g?ev.g.title:"Goal reached",sub:ev.g?`${golOf(ev.g)}${ev.g.every?" this "+ev.g.every:""}. You did what you said you would.`:""}
     :{kick:"STREAK MILESTONE",big:ev.n+" days in a row",sub:ev.n>=30?"That's not a streak anymore. That's who you are.":ev.n>=14?"Two weeks and counting. Keep the fire going.":"Momentum is real. Don't break the chain."};
   const el=document.createElement("div");el.id="celeb";el.className="cb-"+ev.k;el.setAttribute("role","dialog");el.setAttribute("aria-label",T.kick);
   el.innerHTML=`<canvas aria-hidden="true"></canvas>${art?`<div class="cb-art" aria-hidden="true"><img src="${esc(art.src)}" alt=""></div>`:""}<div class="cb-txt"><small>${T.kick}</small><h2>${esc(T.big)}</h2><p>${esc(T.sub)}</p><button class="go" data-cb="x">Keep going</button></div>`;

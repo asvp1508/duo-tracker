@@ -36,5 +36,5 @@ function sunSpread(k){const days=sunDays(k),load={};days.forEach(d=>load[d]=sunL
 function sunIdeas(k){const end=addDays(k,6),I=[];
   S.events.filter(e=>!e.done&&e.type==="test"&&e.date>=today()&&e.date<=addDays(end,3)).slice(0,2).forEach(e=>I.push("Be ready for "+e.title));
   const g=gymDays(S,sunBefore(k));I.push(`Gym ${Math.min(6,Math.max(2,g+1))} days`);
-  S.goals.filter(x=>+x.cur<+x.target).slice(0,2).forEach(x=>I.push("Move forward on "+x.title));
+  S.goals.filter(x=>!golHit(x)).slice(0,2).forEach(x=>I.push("Move forward on "+x.title));
   I.push("In bed on time 5 nights");return I.map(x=>x.slice(0,80)).slice(0,5)}

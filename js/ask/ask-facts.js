@@ -23,8 +23,8 @@ function askRecord(Q){if(!askHas(Q,/\b(?:pr|pb|max|heaviest|best|record|most wei
   const P=askPeriod(Q),L=S.sets.filter(s=>n.includes(s.ex)&&askIn(P,s.date)).sort((a,b)=>b.w-a.w||b.r-a.r||(a.date<b.date?1:-1)),f=s=>+s.w+" "+S.unit+" × "+(+s.r);askTake(Q,/\b(?:pr|pb|max|heaviest|best|record|weight)\b/g);
   if(!L.length)return {read:n[0],...askNone,tab:"gym"};return {read:"Heaviest set · "+n[0]+(P?" · "+P.l:""),big:f(L[0]),sub:askDate(L[0].date)+(n.length>1?" · "+L[0].ex:""),rows:L.length>1?L.slice(1,5).map(s=>[askDate(s.date),f(s)]):null,tab:"gym"}}
 function askGoal(Q){if(!askHas(Q,/\b(?:how close|how far|progress|goals?)\b/)||!S.goals.length)return null;const was=Q.s;askTake(Q,/\b(?:how close|how far|progress|goals?|close|far)\b/g);
-  const n=askName(Q,S.goals.map(g=>g.title));if(!n.length){Q.s=was;return null}const g=S.goals.find(x=>x.title===n[0]),p=g.target?Math.round(100*g.cur/g.target):0;
-  return {read:"Goal · "+g.title,big:p+"%",sub:g.cur+" of "+g.target+" "+(g.unit||"")+(g.due?" · due "+askDate(g.due):""),tab:"goals"}}
+  const n=askName(Q,S.goals.map(g=>g.title));if(!n.length){Q.s=was;return null}const g=S.goals.find(x=>x.title===n[0]);
+  return {read:"Goal · "+g.title,big:goalPct(g)+"%",sub:golOf(g)+(g.every?" this "+g.every:"")+(g.due?" · due "+askDate(g.due):""),tab:"goals"}}
 function askOpenTodos(Q){if(!askHas(Q,/\bto ?-?dos?\b|\btasks?\b/)||!askHas(Q,/\b(?:left|open|overdue|do i have|due|remaining|still)\b/))return null;
   const od=askHas(Q,/\boverdue\b/),P=askPeriod(Q,true),t=today(),L=S.todos.filter(x=>!x.done&&(!od||(x.due&&x.due<t))&&(!P||askIn(P,x.due||""))).sort((a,b)=>(a.due||"9")<(b.due||"9")?-1:1);
   Q.s=" ";return {read:"To-dos · "+(od?"overdue":"open")+(P?" · "+P.l:""),big:askPl(L.length,"to-do"),sub:L.length?"":"All clear.",rows:L.slice(0,6).map(x=>[x.text,x.due?askDate(x.due):"no date"]),tab:"todo"}}

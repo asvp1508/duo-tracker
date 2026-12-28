@@ -1,0 +1,48 @@
+/* Goals tab: goal cards, the bar with its pace line, steps, history, your duo's goals (Dec 28) */
+.gl-head p{margin:0 0 4px}.gl-head .row{margin-bottom:6px}.gl-head h2{margin:0}
+.gl-help{margin:6px 0 4px;padding-left:20px;display:grid;gap:8px;max-width:68ch}
+.gl-sec>h2{margin:6px 4px 10px}
+.gl-grid{display:grid;gap:14px;align-items:start;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.gl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gl-card.open{grid-column:1/-1}}
+.gl-card{display:grid;gap:10px;padding:14px 18px 16px}
+.gl-top,.gl-donerow{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0;border:0;background:none;text-align:left;color:var(--ink)}
+.gl-top b,.gl-donerow b{display:block;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.gl-top small,.gl-donerow small,.gl-drow small{display:block;color:var(--mute);font-size:13px;font-weight:600}
+.gl-top>svg,.gl-donerow>svg{width:18px;height:18px;flex:none;color:var(--mute);transition:transform .2s}.gl-card.open .gl-top>svg{transform:rotate(90deg)}
+.gl-chip{flex:none;font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--panel2);color:var(--ink);white-space:nowrap}
+.gl-chip.good,.gl-chip.done{background:color-mix(in srgb,var(--ok) 20%,var(--panel));color:color-mix(in srgb,var(--ok) 75%,var(--ink))}
+.gl-chip.behind{background:color-mix(in srgb,var(--warn) 22%,var(--panel));color:color-mix(in srgb,var(--warn) 75%,var(--ink))}
+.gl-chip.late{background:color-mix(in srgb,var(--late) 22%,var(--panel));color:color-mix(in srgb,var(--late) 60%,var(--ink))}
+.gl-nums{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}
+.gl-bar{position:relative;height:12px;border-radius:99px;background:var(--track)}
+.gl-bar i{display:block;height:100%;border-radius:99px;background:var(--grad);min-width:0}
+.gl-bar.behind i{background:var(--warn)}.gl-bar.late i{background:var(--late)}.gl-bar.done i{background:var(--ok)}
+.gl-bar s{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px var(--panel)}
+.gl-sayit{margin:0;color:var(--mute);font-size:14px}
+.gl-why{margin:0;font-style:italic;overflow-wrap:anywhere}
+.gl-log{align-items:flex-end}.gl-log label span:first-child{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.gl-in{display:flex;align-items:center;gap:8px}.gl-in input{width:100%;max-width:140px}.gl-in em{font-style:normal;color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gl-more{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:6px}.gl-more h3{margin:12px 0 0}.gl-more p{margin:0}
+.gl-acts{margin-top:12px}
+.gl-steps li.done .grow{color:var(--mute);text-decoration:line-through}.gl-steps li.done .mute{display:inline-block;text-decoration:none}
+.gl-steps .grow{overflow-wrap:anywhere}
+.gl-bars{list-style:none;margin:6px 0 0;padding:0;display:flex;gap:8px;max-width:560px}
+.gl-bars li{flex:1 1 0;display:grid;gap:4px;justify-items:center;text-align:center;font-size:12px}
+.gl-bars i{display:flex;align-items:flex-end;width:100%;max-width:44px;height:72px;border-radius:8px;background:var(--track);overflow:hidden}
+.gl-bars u{display:block;width:100%;background:var(--blue);border-radius:8px 8px 0 0}.gl-bars .hit u{background:var(--ok)}
+.gl-bars small{color:var(--mute);font-size:11px;line-height:1.2}.gl-bars .now small{color:var(--ink);font-weight:800}
+.gl-line{display:block;width:100%;max-width:560px;height:110px;overflow:visible}.gl-ends{max-width:560px}
+.gl-line polyline{fill:none;stroke:var(--red);stroke-width:3;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.gl-line line{stroke:var(--mute);stroke-width:1.5;stroke-dasharray:5 5;vector-effect:non-scaling-stroke}
+.gl-done .gl-donerow+.gl-donerow{border-top:1px solid var(--line);border-radius:0}.gl-donerow{padding:8px 0}
+.gl-donerow i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ok);color:var(--on);font-style:normal;font-weight:800}
+.gl-drow{display:flex;align-items:center;gap:14px;padding:12px 0}.gl-drow+.gl-drow{border-top:1px solid var(--line)}
+.gl-drow .grow{display:grid;gap:5px}.gl-drow b{overflow-wrap:anywhere}.gl-drow>button{flex:none}
+@media(max-width:700px){
+ .gl-card{padding:12px 14px 14px}
+ .gl-log input[type=date]{order:3;flex:1 1 100%}
+ .gl-bars{gap:5px}
+ .gl-acts button{flex:1 1 auto}
+ .gl-do button{flex:none}
+}
+@media(prefers-reduced-motion:reduce){.gl-top>svg{transition:none}}

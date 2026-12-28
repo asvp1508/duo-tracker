@@ -30,7 +30,7 @@ export default async function () {
   });
   fails += await group("phone", { mine, now, viewport: { width: 390, height: 844 } }, async page => {
     const wide = (sel, min) => page.$eval(sel, (e, m) => e.getBoundingClientRect().width >= m, min);
-    await goTab(page, "goals");
+    await goTab(page, "goals"); await page.click('[data-act="golNew"]'); await page.click('text="Read 12 books"');
     check(await wide('[data-form="goal"] [name="due"]', 300), "Goal deadline box is wide enough to read");
     await goTab(page, "money");
     check(await page.$$eval(".mtop b", L => L.every(b => b.scrollWidth <= b.clientWidth + 1)), "Money amounts fit their boxes");
