@@ -7,7 +7,8 @@ const lyCatch=()=>{lyCatching=true;try{return catchUpBanner()}finally{lyCatching
 {const was=V.today;V.today=()=>{const h=was();return lookClean()&&!peek?lyToday(h):h}}
 /* what left Today */
 {const was=V.stats;V.stats=()=>was()+(lookClean()&&!peek?qBadgeCard(qBadges(S)).replace("card q-badges","card wide q-badges"):"")}
-{const was=V.dharma;V.dharma=()=>was()+(lookClean()&&!peek?gitaHTML(gitaDay(today()),"card wide"):"")}
+/* the verse of the day sits on Dharma, or on Krishna's tab while Dharma is put away */
+{const k=DHARMA_ON?"dharma":"coach",was=V[k];V[k]=()=>was()+(lookClean()&&!peek?gitaHTML(gitaDay(today()),"card wide"):"")}
 {const was=render;render=function(){
   if(tab==="me"&&!lookClean())tab="settings";
   if(lastTab!==tab)ui.lyAll=ui.lyMore=false;

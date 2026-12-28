@@ -15,7 +15,7 @@ function sunDraw(top){if(!SUNR)return;let el=document.getElementById("sunr");
   if(el.dataset.h!==h){const y=el.querySelector(".sun-body")?.scrollTop||0;el.dataset.h=h;el.innerHTML=h;el.querySelector(".sun-body").scrollTop=top?0:y}
   if(top)el.focus({preventScroll:true})}
 /* the last page */
-function sunEnd(){const n=SUNR.n,w=(sunOf(SUNR.k)||{wins:[]}).wins,K=kqOf(S),t=today(),deb=parseD(t).getDay()===0&&kqStarted(K)&&!(kqW(K,kqWeekOf(t)).deb||{}).f;
+function sunEnd(){const n=SUNR.n,w=(sunOf(SUNR.k)||{wins:[]}).wins,K=kqOf(S),t=today(),deb=DHARMA_ON&&parseD(t).getDay()===0&&kqStarted(K)&&!(kqW(K,kqWeekOf(t)).deb||{}).f;
   const did=[n.c?`${n.c} old to-do${n.c>1?"s":""} sorted`:"",n.p?`${n.p} thing${n.p>1?"s":""} given a day`:""].filter(Boolean).join(", ");
   return `<div class="sun-end"><span aria-hidden="true">🌅</span><h1>Your week is set</h1><p class="mute">${did?did+".":"You looked it all over."}</p>${w.length?`<ol>${w.map(x=>`<li>${esc(x.t)}</li>`).join("")}</ol>`:""}
    <div class="row"><button class="go" data-act="sunX">Close</button>${deb?`<button data-tab="dharma">Do the Dharma debrief too</button>`:""}</div></div>`}
