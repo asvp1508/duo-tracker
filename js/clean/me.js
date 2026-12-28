@@ -1,6 +1,6 @@
 /* ---------- clean layout: the Me place (Dec 25) ----------
    You at the top, a tile for each of your tabs, and the settings people actually look for. */
-const LY_TILE={goals:()=>{const n=(S.goals||[]).filter(g=>!g.done).length;return n?n+" going":"Set one"},skills:()=>{const n=S.skills.length;return n?S.skills.filter(s=>s.days[today()]).length+" of "+n+" today":"Add one"},
+const LY_TILE={goals:()=>{const n=S.goals.filter(g=>!golOver(g)).length;return n?n+" going":"Set one"},skills:()=>{const n=S.skills.length;return n?S.skills.filter(s=>s.days[today()]).length+" of "+n+" today":"Add one"},
   reflect:()=>"Only you see it",stats:()=>"+"+xpToday(S)+" XP today",money:()=>"Budget and savings",movie:()=>"One second a day"};
 V.me=()=>{const L=lvOf(xpTotal(S)),B=qBadges(S),T=lyTabs("me").filter(k=>k!=="me"&&k!=="settings");
   const row=(n,act,id)=>`<button data-act="${act}"${id!=null?` data-id="${id}"`:""}><span class="grow">${n}</span>${icon("lygo")}</button>`;

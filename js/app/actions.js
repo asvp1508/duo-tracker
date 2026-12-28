@@ -35,7 +35,6 @@ const ACT={
   gsync:()=>gSync(true),goff:()=>change(()=>{S.gcalOn=false;gTok=null},"Calendar sync off. Dates already added stay in Google Calendar."),
   skill:(id,b)=>{const s=find("skills",id),t=today(),on=!s.days[t];change(()=>{if(on)s.days[t]=1;else delete s.days[t]});if(on){const n=streak(s),el=document.querySelector(`[data-act="skill"][data-id="${CSS.escape(id)}"]`);burst(el,n>0&&n%7===0);if(n>1)toast(n%7===0?`🔥 ${n}-day streak! Huge.`:`🔥 ${n}-day streak`)}},
   goalPin:id=>{const g=find("goals",id);if(!g)return;const on=!g.pin;change(()=>{g.pin=on;if(on){const p=S.goals.filter(x=>x.pin&&x!==g);if(p.length>2)p[0].pin=false}},on?"Pinned. It shows at the top of every page.":"Unpinned")},
-  goal:(id,b)=>{const g=find("goals",id),was=+g.cur>=+g.target;change(()=>{g.cur=Math.max(0,+g.cur+ +b.dataset.n)});if(!was&&+g.cur>=+g.target){burst(document.querySelector(`[data-act="goal"][data-id="${CSS.escape(id)}"]`),true);toast("Goal reached: "+g.title)}},
   glass:n=>change(()=>{const d=ui.foodDay,c=S.water[d]||0;S.water[d]=(+n===c)?c-1:+n}),
   calSel:id=>{ui.calSel=id;render()},calMove:n=>{const[y,m]=ui.calMonth.split("-").map(Number);const d=new Date(y,m-1+ +n,1);ui.calMonth=d.getFullYear()+"-"+pad(d.getMonth()+1);render()},
   foodDay:n=>{ui.foodDay=addDays(ui.foodDay,+n);render()},

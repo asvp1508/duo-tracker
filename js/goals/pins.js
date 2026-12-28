@@ -1,0 +1,3 @@
+/* ---------- goals: pinned goals, on top of every page ---------- */
+function goalPinsHTML(){if(!me||loading)return "";const ps=S.goals.filter(g=>g.pin).slice(0,3);if(!ps.length)return "";
+  return `<div class="gpins" role="note" aria-label="Pinned goals">${ps.map(g=>{const p=goalPct(g),n=g.due?daysUntil(g.due):null;return `<a class="gpin${p>=100?" done":""}" href="#goals"><span class="gpi">${icon("goals")}</span><span class="grow"><b>${esc(g.title)}</b><span class="mute"> · ${esc(golOf(g))}${g.every?" this "+g.every:n!==null?" · "+(n<0?"deadline passed":n===0?"due today":n+" day"+(n===1?"":"s")+" left"):""}</span><span class="gbar"><i style="width:${p}%"></i></span></span><b class="num">${p}%</b></a>`}).join("")}</div>`}

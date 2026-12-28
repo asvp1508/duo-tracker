@@ -102,6 +102,8 @@ window.FIREBASE_CONFIG = {
 <link rel="stylesheet" href="css/call-bar.css">
 <link rel="stylesheet" href="css/call-ring.css">
 <link rel="stylesheet" href="css/night-button.css">
+<link rel="stylesheet" href="css/goals.css">
+<link rel="stylesheet" href="css/goals-form.css">
 <link rel="stylesheet" href="css/clean.css">
 <link rel="stylesheet" href="css/clean-today.css">
 <link rel="stylesheet" href="css/clean-phone.css">
@@ -114,7 +116,7 @@ window.FIREBASE_CONFIG = {
 <div id="goalPins"></div><main id="main"><section class="card">Loading…</section></main></div></div>
 <audio id="vcAudio" autoplay playsinline></audio><audio id="vcShareAudio" autoplay playsinline></audio>
 <div id="toast"><span id="toastMsg"></span><button id="undo">Undo</button></div>
-<!-- js/krishna/files.js, js/skills/files.js and js/load.js list every file. Fetched with no-cache (like the files they load) so a browser never pairs an old list with new files after an update. -->
-<script>Promise.all(["js/krishna/files.js","js/skills/files.js","js/load.js"].map(f=>fetch(f,{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.text()}))).then(T=>T.map((t,i)=>{const s=document.createElement("script");s.text=t+"\n//# sourceURL="+new URL(["js/krishna/files.js","js/skills/files.js","js/load.js"][i],location.href);document.body.appendChild(s)})).catch(()=>["js/krishna/files.js","js/skills/files.js","js/load.js"].forEach(f=>{const s=document.createElement("script");s.src=f;s.async=false;document.body.appendChild(s)}))</script>
+<!-- The files.js lists and js/load.js name every file. Fetched with no-cache (like the files they load) so a browser never pairs an old list with new files after an update. -->
+<script>Promise.all(["js/krishna/files.js","js/skills/files.js","js/goals/files.js","js/load.js"].map(f=>fetch(f,{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.text()}))).then(T=>T.map((t,i)=>{const s=document.createElement("script");s.text=t+"\n//# sourceURL="+new URL(["js/krishna/files.js","js/skills/files.js","js/goals/files.js","js/load.js"][i],location.href);document.body.appendChild(s)})).catch(()=>["js/krishna/files.js","js/skills/files.js","js/goals/files.js","js/load.js"].forEach(f=>{const s=document.createElement("script");s.src=f;s.async=false;document.body.appendChild(s)}))</script>
 </body>
 </html>

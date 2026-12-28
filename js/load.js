@@ -1,5 +1,5 @@
 /* Starts the app. The code is split by purpose. Files share one global scope and
-   run in this order, so code that runs straight away can only use what an earlier file defined. New file? Add it to this list in the right place. Krishna and Skills have lists: js/krishna/files.js, js/skills/files.js.
+   run in this order, so code that runs straight away can only use what an earlier file defined. New file? Add it to this list in the right place. Krishna, Skills and Goals have lists: files.js.
    Every file is fetched first, then all run back to back, so nothing (sign-in, a click) can happen while only half
    the app is loaded. */
 const DUO_FILES=[
@@ -125,7 +125,7 @@ const DUO_FILES=[
 "spotter/summary",
 "spotter/gym-card",
 "views/sleep-time-tabs",
-"views/skills-goals-tabs",
+...GOL_FILES,
 "views/reflect-tab",
 "duo/presence-write",
 "duo/presence-read",
@@ -316,7 +316,7 @@ const DUO_FILES=[
 "wiring/private-notes",
 "guide/day-list",
 "guide/day-guide",
-"wiring/day-guide",
+"wiring/day-guide","wiring/goals",
 "wiring/five-minutes",
 "trailer/month-data",
 "trailer/moments",

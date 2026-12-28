@@ -45,7 +45,6 @@ const FORMS={
   freeAdd:f=>{let a=toMin(f.a),b=toMin(f.b);if(a==null||b==null)return;if(b===0)b=1440;if(b<a&&b<dayStartH()*60)b+=1440;if(b-a<15)return toast("Make it at least 15 minutes");freeSet(w=>w.concat([[a,b]]))},
   ckMeals:f=>change(()=>{const c=ckCfg();S.checkin={...(S.checkin||{}),meals:c.meals.map(([nm,hh],i)=>[nm,f["m"+i]||hh])}},"Check-in times saved"),
   customM:f=>change(()=>{S.customM={f:Math.max(5,Math.min(180,+f.f||30)),b:Math.max(0,Math.min(60,+f.b||0))}},"Saved"),
-  goal:f=>change(()=>S.goals.push({id:uid(),title:f.title.trim(),cur:+f.cur||0,target:+f.target,unit:f.unit.trim(),due:f.due})),
   calls:f=>{const mt=String(f.meet||"").trim().replace(/^(https?:\/\/)?(meet\.google\.com\/)?/i,"https://meet.google.com/").replace(/[?#].*$/,"").toLowerCase();
     if(f.meet&&f.meet.trim()&&!MEET_RE.test(mt)){toast("That doesn't look like a Meet link. It should look like meet.google.com/abc-defg-hij");return}
     const ta=String(f.turnApp||"").trim().toLowerCase().replace(/^https?:\/\//,"").replace(/\.metered\.live.*$/,""),tk=String(f.turnKey||"").trim();
