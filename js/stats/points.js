@@ -39,7 +39,9 @@ function recs(){
     return {s,score,hrs,tot,why:up.length?`${up[0].title} ${whenTxt(daysUntil(up[0].date))}`:"Nothing due in the next 3 weeks"};
   }).sort((a,b)=>b.score-a.score);
 }
-const timerLabel=(X,t)=>t.cat==="Study"&&subjOf(X,t.subjectId)?"Studying "+subjOf(X,t.subjectId).name:t.cat;
+/* practice time keeps the skill's id where study time keeps the subject's */
+const skillOf=(X,t)=>t&&t.cat==="Skill"?X.skills.find(s=>s.id===t.subjectId):null;
+const timerLabel=(X,t)=>t.cat==="Study"&&subjOf(X,t.subjectId)?"Studying "+subjOf(X,t.subjectId).name:skillOf(X,t)?"Practicing "+skillOf(X,t).name:t.cat;
 /* S.sess: what a study session is for, kept across pauses, breaks and rounds: {todo,ev,mg:{text,at,done,off}} */
 const sessTag=t=>t&&t.cat==="Study"&&S.sess&&(S.sess.ev||S.sess.todo)?(S.sess.ev?{todo:S.sess.todo||"",ev:S.sess.ev}:{todo:S.sess.todo}):{};
 function startTimer(cat,subjectId,x){if(S.timer)stopTimer(true);S.paused=null;S.brk=null;if(!x)S.sess=null;S.timer={cat,subjectId:subjectId||"",start:Date.now()};if(cat==="Study"){S.timer.method=(x&&x.method)||S.studyMethod||"free";S.timer.round=(x&&x.round)||1}save();render()}

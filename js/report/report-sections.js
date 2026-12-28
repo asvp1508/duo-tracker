@@ -22,7 +22,7 @@ const RP_SEC={
   gym:{n:"Workouts",day:d=>{const G=rpGym(d);return G.rows.length?{sum:rpList([G.n?rpPl(G.n,"set"):"",G.min?G.min+" min of activity":""]),cols:[["Exercise",32],["Type",22],["What you did",46]],rows:G.rows}:null}},
   study:{n:"Study",day:d=>{const L=rpTime(d,true);return L.length?{sum:fmtDur(rpMs(L))+" in "+rpPl(L.length,"session"),cols:[["When",26],["Subject",24],["Worked on",37],["Length",13,"r"]],
     rows:L.map(e=>[rpSpan(e),subj(e.subjectId)?.name||"Study",rpList([(evOf(S,e.ev)||{}).title,e.note]),fmtDur(entryMs(e))])}:null}},
-  time:{n:"Other time",day:d=>{const L=rpTime(d,false);return L.length?{sum:fmtDur(rpMs(L)),cols:[["When",26],["Activity",61],["Length",13,"r"]],rows:L.map(e=>[rpSpan(e),rpList([e.cat,e.note]),fmtDur(entryMs(e))])}:null}},
+  time:{n:"Other time",day:d=>{const L=rpTime(d,false);return L.length?{sum:fmtDur(rpMs(L)),cols:[["When",26],["Activity",61],["Length",13,"r"]],rows:L.map(e=>[rpSpan(e),rpList([(skillOf(S,e)||{}).name||e.cat,e.note]),fmtDur(entryMs(e))])}:null}},
   todo:{n:"To-dos finished",day:d=>{const L=S.todos.filter(t=>t.done&&t.doneOn===d);return L.length?{sum:rpPl(L.length,"to-do"),cols:[["To-do",70],["Subject",30]],rows:L.map(t=>[t.text,subj(todoSubj(t))?.name||""])}:null}},
   calendar:{n:"Tests and due dates",day:d=>{const L=S.events.filter(e=>e.date===d).sort((a,b)=>(a.time||"")<(b.time||"")?-1:1);return L.length?{sum:rpPl(L.length,"item"),cols:[["What",48],["Type",16],["Subject",24],["Done",12,"r"]],
     rows:L.map(e=>[e.title,e.type==="test"?"Test":e.type==="assignment"?"Due":"Event",subj(e.subjectId)?.name||"",e.done?"Yes":""])}:null}},

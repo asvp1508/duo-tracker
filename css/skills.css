@@ -1,0 +1,20 @@
+/* Skills tab: the card for each skill, and adding one. A skill's own page is in skill-page.css. */
+.sktop h2{margin:0}.sktop p{margin:4px 0 0}
+.skcards{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}.skcards:empty{display:none}
+.skc{display:flex;flex-direction:column;gap:14px}.skc.done{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.skhead{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0;border:0;background:none;text-align:left}
+.skhead .grow b,.skhead .grow .mute,.skplans .grow b,.skplans .grow .mute{display:block}.skhead .grow b{font-size:17px;line-height:1.3}.skhead .grow .mute{font-weight:500}
+.skic{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;background:var(--panel2);font-size:21px;font-weight:800}
+.skst{text-align:right;line-height:1.15}.skst b{display:block;font-size:26px;letter-spacing:-.02em}.skst .mute{font-size:12px;font-weight:600}
+/* Sunday to Saturday */
+.skwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:12px;font-weight:700;color:var(--mute)}
+.skwk i{display:grid;place-items:center;height:30px;margin-bottom:4px;border-radius:9px;background:var(--track);font-style:normal;font-size:14px;color:var(--on)}
+.skwk .on i{background:var(--ok)}.skwk .off i{opacity:.45}.skwk .now{color:var(--ink)}.skwk .now i{outline:2px solid var(--blue);outline-offset:1px}
+.sknext{display:grid;gap:2px;margin-bottom:auto}.sknext:empty{display:none}.sknext b{font-size:15px;line-height:1.4}.sknext .mute{font-size:13px}
+.skbtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}
+.skbtn.go{background:var(--blue);color:var(--on);border-color:var(--blue)}.skbtn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.skapp{border-style:dashed}.skmore{min-height:52px;border-style:dashed;background:none}
+.skplans{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));margin:14px 0 22px}
+.skplans button{display:flex;align-items:center;gap:12px;padding:12px;text-align:left;background:var(--bg)}.skplans .mute{font-weight:500;font-size:13px;line-height:1.35}
+.skform{display:grid;gap:12px}.skform h3,.skform p{margin:0}.skform label:not(.opt){display:grid;gap:4px;font-size:14px;font-weight:600}.skadd .skform{max-width:520px}
+.skform input[type=number]{width:120px}.skform .row label input{width:100%}

@@ -1,6 +1,6 @@
 /* ---------- CSV export ---------- */
 const csvCell=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-const CSVS={study:["Study & time sessions",()=>[["date","start","end","minutes","category","subject","note","assignment"],...S.time.map(e=>[dayOf(e.start),new Date(e.start).toLocaleTimeString(),e.end?new Date(e.end).toLocaleTimeString():"",Math.round(entryMs(e)/6e4),e.cat,(subj(e.subjectId)||{}).name||"",e.note||"",(evOf(S,e.ev)||{}).title||""])]],
+const CSVS={study:["Study & time sessions",()=>[["date","start","end","minutes","category","subject","note","assignment"],...S.time.map(e=>[dayOf(e.start),new Date(e.start).toLocaleTimeString(),e.end?new Date(e.end).toLocaleTimeString():"",Math.round(entryMs(e)/6e4),e.cat,(subj(e.subjectId)||skillOf(S,e)||{}).name||"",e.note||"",(evOf(S,e.ev)||{}).title||""])]],
   sleep:["Sleep",()=>[["night of","bed","wake","hours","quality"],...S.sleep.map(e=>{let h="";try{h=sleepHrs(e).toFixed(2)}catch(x){}return [e.date,e.bed,e.wake,h,e.q||""]})]],
   food:["Food",()=>[["date","name","calories","protein"],...S.food.map(f=>[f.date,f.name,f.kcal||"",f.p||""])]],
   water:["Water",()=>[["date","glasses"],...Object.entries(S.water).sort()]],

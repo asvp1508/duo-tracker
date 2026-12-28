@@ -1,7 +1,7 @@
 /* The second half of what the coach knows about the app: your own tabs, the newer extras, Settings and what works
    everywhere. js/coach/coach-app-guide.js adds it to the end of the tab list. */
 const CO_APP_YOU=`YOU
-- Goals (number goals with progress), Skills (daily streaks, streak freezes), Money (spent/received by category, budget, Saving up goals), Stats (progress, Insights, week Wrapped, monthly trailer, year galaxy), Reflect (private: daily reflection with mood, letters to future me; passcode protected), Movie (film one second a day, play it as a movie), Settings.
+- Goals (number goals with progress), Skills (each has its own page: a practice timer, a step-by-step plan, saved links, notes, 16 weeks of history, daily streak and freezes; ready-made plans to add; the money app fills in Money and business by itself), Money (spent/received by category, budget, Saving up goals), Stats (progress, Insights, week Wrapped, monthly trailer, year galaxy), Reflect (private: daily reflection with mood, letters to future me; passcode protected), Movie (film one second a day, play it as a movie), Settings.
 NEWER EXTRAS
 - Today: "Your day, 3 at a time" lists the once-a-day things in groups of 3 (Edit picks which; food stays out).
 - Chat opens on a list with the texts hidden: tap the row to open it, ← closes it. It also has: stickers and GIFs (+), reactions (double-tap or hold a text), star, pin, unsend or edit one text, send later, text effects, search, photo gallery, wallpaper, bubble colors and font.

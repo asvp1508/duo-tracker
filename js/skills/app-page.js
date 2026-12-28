@@ -1,0 +1,6 @@
+/* The page of a skill that comes from a learning app: where you are in it and what you finished. Your duo sees only the streak and days,
+   because the rest is read live from your private folder and never copied into your shared data. */
+function skAppBody(sk){const r=peek?null:saInfo(sk.app),a=saApp(sk.app);
+  if(!r)return `<section class="card wide"><p class="mute">${peek?"This skill fills itself in from a learning app.":"Nothing from "+esc(a?.app||"the app")+" on this Google account right now. Your days here are kept."}</p></section>`;
+  return `<div class="wide skcols"><section class="card"><h2>Where you are</h2><p class="skbig">${esc(r.now)}</p><p class="mute">${esc(r.sub)}</p><h3>${esc(r.big)}</h3>${r.bars.map(([n,d,of])=>`<div class="skpart"><div class="row"><span class="grow">${esc(n)}</span><span class="num mute">${d} of ${of}</span></div><div class="bar"><i style="width:${d/of*100}%"></i></div></div>`).join("")}</section>
+  <section class="card"><h2>What you finished</h2><ul class="list">${r.log.slice(0,8).map(([at,t])=>`<li><span class="grow">${esc(t)}<br><span class="mute">${niceDate(dayOf(at))}, ${new Date(at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</span></span></li>`).join("")}</ul></section></div>`}
