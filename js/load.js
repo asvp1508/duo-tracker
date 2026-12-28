@@ -1,4 +1,4 @@
-/* Starts the app. The code is split into small files by purpose (see CLAUDE.md). They share one global scope and
+/* Starts the app. The code is split by purpose. Files share one global scope and
    run in this order, so code that runs straight away can only use what an earlier file defined. New file? Add it to this list in the right place. Krishna and Skills have lists: js/krishna/files.js, js/skills/files.js.
    Every file is fetched first, then all run back to back, so nothing (sign-in, a click) can happen while only half
    the app is loaded. */
@@ -95,6 +95,8 @@ const DUO_FILES=[
 "notify/care-note",
 "notify/morning-note",
 "notify/catch-up",
+"notify/must-log",
+"notify/must-log-show",
 "today/classic-today",
 "today/xp-levels",
 "today/quest-today",
@@ -474,6 +476,7 @@ const DUO_FILES=[
 "clean/today",
 "clean/me",
 "wiring/clean",
+"wiring/must-log",
 "app/keep-dropdowns",
 "sync/sign-in"];
 (async()=>{

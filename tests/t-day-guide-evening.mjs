@@ -7,8 +7,8 @@ export default async function () {
   let fails = 0;
   fails += await group("evening", { now: at(24, 21), mine: { ...mine, sleep: [{ id: "n", date: D(24), bed: "23:00", wake: "07:00", q: 3 }] } }, async page => {
     await goTab(page, "today"); check(await rows(page) === "sleep+ second dq", "At night, morning things like brain check drop out");
-    await page.evaluate(() => { change(() => S.dg = { skip: { d: today(), k: ["second", "dq", "trait", "skills", "todos", "study"] } }); });
-    check(/Before you sleep/.test(await main(page)) && await rows(page) === "refl night", "After the day's things, the evening group comes up by itself"); await shot(page, "day-5");
+    await page.evaluate(() => { change(() => S.dg = { skip: { d: today(), k: ["second", "dq", "skills", "todos", "study"] } }); });
+    check(/Before you sleep/.test(await main(page)) && await rows(page) === "refl", "After the day's things, the evening group comes up by itself"); await shot(page, "day-5");
     await page.evaluate(() => { change(() => S.dg = { skip: { d: "2026-12-23", k: ["second"] } }); });
     check(/ second/.test(await rows(page)), "A skip only counts for that day");
     await page.evaluate(() => { change(() => { S.breaks = [{ id: "b", kind: "vac", from: today(), to: today(), name: "" }]; }); });

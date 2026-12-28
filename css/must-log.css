@@ -1,0 +1,24 @@
+/* Log every day (js/notify/must-log-show.js): the bar on every tab and the full-screen list */
+#mlBar{position:sticky;top:0;z-index:6;width:min(1212px,100% - 2*max(3vw,14px));margin:12px auto 0;padding:14px 18px;background:var(--late,#fb7185);color:#1a0b10;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#mlBar[hidden]{display:none}
+#mlBar button,#mlSheet li>button:first-child{background:#1a0b10;color:#fff;border:0;font-weight:800;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+#mlBar svg,#mlSheet svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mlBar .mlhead{display:block;background:none;color:inherit;padding:0;font-size:24px;line-height:1.2;text-align:left}
+#mlBar small{display:block;font-size:14px;font-weight:600}
+.mlgo{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;max-height:104px;overflow-y:auto}
+#mlSheet{position:fixed;inset:0;z-index:70;display:grid;place-items:center;overflow-y:auto;padding:20px;background:var(--late,#fb7185);color:#1a0b10}
+.mlbox{width:min(520px,100%)}
+#mlSheet h2{margin:0;font-size:clamp(34px,9vw,52px);line-height:1.05;color:inherit}
+#mlSheet p{margin:10px 0 18px;font-size:17px;font-weight:600}
+#mlSheet ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-height:52vh;overflow-y:auto}
+#mlSheet li>button:first-child{width:100%;min-height:58px;font-size:18px;padding:10px 18px;border-radius:14px;text-align:left}
+#mlSheet .linkb{color:inherit;min-height:44px;font-weight:700;text-decoration:underline}
+#mlSheet .mllater{margin-top:14px}
+@media(max-width:700px){
+ #mlBar{width:auto;margin:0;border-radius:0;padding:8px 12px}
+ #mlBar .mlhead{font-size:18px;min-height:0;width:100%}#mlBar small{display:none}
+ .mlgo{flex-wrap:nowrap;max-height:none;overflow:auto hidden;scrollbar-width:none;margin:6px -12px 0;padding:0 12px}
+ .mlgo::-webkit-scrollbar{display:none}
+ .mlgo button{flex:none;max-width:70vw;padding:0 14px;font-size:14px}.mlgo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .ph-full #mlBar{flex:none}.ph-kb .mlgo{display:none}
+}
