@@ -1,4 +1,7 @@
-const TABS=[["today","Today"],["duo","Duo"],["chat","Chat"],["dharma","Dharma"],["study","Study"],["cards","Flashcards"],["calendar","Calendar"],["todo","To-do"],["food","Food"],["gym","Gym"],["sleep","Sleep"],["time","Time"],["skills","Skills"],["goals","Goals"],["money","Money"],["stats","Stats"],["reflect","Reflect"],["movie","Movie"],["grades","Grades"],["college","College"],["settings","Settings"],["me","Me"]];
+/* Dharma is put away for now (Dec 28), until its revamp. true brings back the tab, its Today cards, day guide steps and the rest.
+   Everyone's Dharma data (S.kq) stays saved either way. */
+const DHARMA_ON=false;
+const TABS=[["today","Today"],["duo","Duo"],["chat","Chat"],...(DHARMA_ON?[["dharma","Dharma"]]:[]),["study","Study"],["cards","Flashcards"],["calendar","Calendar"],["todo","To-do"],["food","Food"],["gym","Gym"],["sleep","Sleep"],["time","Time"],["skills","Skills"],["goals","Goals"],["money","Money"],["stats","Stats"],["reflect","Reflect"],["movie","Movie"],["grades","Grades"],["college","College"],["settings","Settings"],["me","Me"]];
 const CATS=["Study","Class","Gym","Work","Sleep","Social","Phone / screens","Chores","Other"];
 const LOGS=["food","sets","time","sleep"];
 let KEY="duoTracker.v1";
