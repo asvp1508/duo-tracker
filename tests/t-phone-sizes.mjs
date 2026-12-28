@@ -1,5 +1,6 @@
 /* Phone section sizes: long tabs are split up and nothing is wider than the screen.
-   Checked at set times of day, because Today shows other cards at night. */
+   Checked at set times of day, because Today shows other cards at night. The Sunday reset invite is only there on Sundays and
+   Mondays, so its height is left out: the result must not depend on which day the test runs. */
 import { openApp, goTab, check } from "./harness.mjs";
 import { busy } from "./phone-seed.mjs";
 const TABS = ["today", "todo", "calendar", "study", "cards", "grades", "college", "time", "food", "gym", "sleep", "duo", "chat", "goals", "skills", "money", "reflect", "stats", "coach", "settings"];
@@ -14,7 +15,7 @@ async function sizes(h, m, tabs) {
       if (t === "today" && h === 21) for (const c of [".lkrisk", ".snask", ".mocard", ".ckcard"]) check(await page.$(c), when + c + " is on Today, so this is a full evening");
       const secs = await page.$$eval(".phtabs button", L => L.map(b => b.dataset.ph));
       for (const s of secs.length ? secs : [""]) { if (s) await page.click(`[data-ph="${s}"]`);
-        const r = await page.evaluate(() => ({ h: document.documentElement.scrollHeight / innerHeight, w: Math.max(0, ...[...document.querySelectorAll("#main>*,#main .card,.top>*,.phtabs")].map(e => e.getBoundingClientRect().right)), any: [...document.querySelectorAll("#main .card")].some(c => c.getClientRects().length) }));
+        const r = await page.evaluate(() => ({ h: (document.documentElement.scrollHeight - (document.querySelector(".sunban")?.offsetHeight || 0)) / innerHeight, w: Math.max(0, ...[...document.querySelectorAll("#main>*,#main .card,.top>*,.phtabs")].map(e => e.getBoundingClientRect().right)), any: [...document.querySelectorAll("#main .card")].some(c => c.getClientRects().length) }));
         if (r.w > 361 || !r.any) wide.push(t + s); if (r.h > 3.4) tall.push(`${t} ${s}: ${r.h.toFixed(1)}`); } }
     check(!wide.length, when + "nothing is wider than the screen, no section is empty " + wide);
     check(!tall.length, when + "no section is longer than about 3 screens " + tall);
