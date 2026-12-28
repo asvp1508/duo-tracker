@@ -1,5 +1,5 @@
 /* On Today: only in the evening (8 PM until the day rolls over), or before noon if last night's is missing. Plus an open "Pull the reins" from your duo. */
-function kqToday(){if(peek)return "";const K=kqOf(S);if(!kqStarted(K))return "";const t=today(),h=new Date().getHours(),y=addDays(t,-1);
+function kqToday(){if(peek||!DHARMA_ON)return "";const K=kqOf(S);if(!kqStarted(K))return "";const t=today(),h=new Date().getHours(),y=addDays(t,-1);
   let d="";if((h>=20||h<dayStartH())&&!K.n[t]&&K.skip!==t)d=t;else if(h>=dayStartH()&&h<12&&!K.n[y]&&K.skip!==y&&kqLastReport(K)>=addDays(t,-7))d=y;
   if(ui.kq&&ui.kq.d&&(ui.kq.d===t||ui.kq.d===y)&&ui.kq.today)d=ui.kq.d;
   const calls=kqOpenCalls(),sn=kqSeason(),WK=kqIsWk(t),tr=kqTrOn(t,K),q=K.tr[t],wd=kqWD(t),wa=WK?kqWAns(K,kqWeekOf(t),tr.id):{},nA=WK?[...Array(Math.min(wd,6)).keys()].every(i=>wa[i]!=null):q&&q.t===tr.id?Object.keys(q.a||{}).length:0;

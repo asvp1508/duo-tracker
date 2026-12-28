@@ -3,7 +3,7 @@
    Each food is logged as its own entry, so totals, history and reports work the same. */
 const cbList=()=>(S.combos||[]).slice().sort((a,b)=>(b.n||0)-(a.n||0));
 const cbKcal=L=>L.reduce((a,f)=>a+(+f.kcal||0),0);
-const cbItem=f=>({name:f.name,kcal:+f.kcal||0,p:+f.p||0,c:+f.c||0,f:+f.f||0});
+const cbItem=f=>({name:f.name,kcal:+f.kcal||0,p:+f.p||0,c:+f.c||0,f:+f.f||0,...(f.z?{z:1}:{})}); /* z: js/notify/must-log.js */
 function cbLog(L,d,msg){change(()=>L.forEach(f=>S.food.push({id:uid(),date:d,...cbItem(f),at:Date.now()})),msg)}
 /* what you ate the day before that isn't on this day yet */
 function cbYest(d){const left=S.food.filter(f=>f.date===d).map(f=>foodKey(f.name));return S.food.filter(f=>f.date===addDays(d,-1)).filter(f=>{const i=left.indexOf(foodKey(f.name));if(i<0)return true;left.splice(i,1);return false})}

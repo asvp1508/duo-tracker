@@ -2,7 +2,7 @@
    Checked at set times of day, because Today shows other cards at night. */
 import { openApp, goTab, check } from "./harness.mjs";
 import { busy } from "./phone-seed.mjs";
-const TABS = ["today", "todo", "calendar", "study", "cards", "grades", "college", "time", "food", "gym", "sleep", "duo", "chat", "dharma", "goals", "skills", "money", "reflect", "stats", "coach", "settings"];
+const TABS = ["today", "todo", "calendar", "study", "cards", "grades", "college", "time", "food", "gym", "sleep", "duo", "chat", "goals", "skills", "money", "reflect", "stats", "coach", "settings"];
 const clock = (h, m) => { const d = new Date(); d.setHours(h, m, 0, 0); return d.getTime(); };
 /* goes through every section of the given tabs with the clock at h:m */
 async function sizes(h, m, tabs) {

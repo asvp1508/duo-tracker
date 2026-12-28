@@ -7,7 +7,7 @@
    The app calls Google's Gemini API straight from the browser; no key is ever in this repo.
    When you ask it to log or add something, the reply carries an ```actions``` JSON block. Nothing is added
    until you tap Add on the card under the reply. */
-TABS.splice(TABS.findIndex(t=>t[0]==="dharma"),0,["coach","Krishna"]);
+TABS.splice(TABS.findIndex(t=>t[0]==="study"),0,["coach","Krishna"]);
 QGROUPS[0][1].push("coach");
 if(location.hash==="#coach")tab="coach";
 IC.coach='<path d="M12 21.5V15"/><path d="M12 15.5C6.8 14 5 10.3 6.6 6.6 7.8 4 9.8 2.8 12 2.2c2.2.6 4.2 1.8 5.4 4.4 1.6 3.7-.2 7.4-5.4 8.9z"/><circle cx="12" cy="9" r="2.9"/><circle cx="12" cy="9.4" r=".9"/>';/* a peacock feather */

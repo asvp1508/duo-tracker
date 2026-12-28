@@ -4,7 +4,7 @@
    A coach reply (r "m") never switches the page you're on: coStay turns that into buttons under the reply. */
 function coStay(m){const T=Object.fromEntries(TABS),L=(m.acts||[]).map(a=>a.type==="open"?CO_TABN()[String(a.tab||"").trim().toLowerCase()]:a.type==="plan"?"today":"");
   const go=[...new Set(L)].filter(k=>k&&k!=="coach"&&T[k]),acts=(m.acts||[]).filter(a=>a.type!=="open");m.acts=acts.length?acts:undefined;if(go.length)m.go=go}
-const coGoHTML=m=>m.go&&m.go.length?`<div class="row" style="margin-top:8px">${m.go.map(k=>`<button data-tab="${esc(k)}">Go to ${esc(Object.fromEntries(TABS)[k]||k)}</button>`).join("")}</div>`:"";
+const coGoHTML=m=>m.go&&m.go.some(k=>CO_TABN()[k])?`<div class="row" style="margin-top:8px">${m.go.filter(k=>CO_TABN()[k]).map(k=>`<button data-tab="${esc(k)}">Go to ${esc(Object.fromEntries(TABS)[k]||k)}</button>`).join("")}</div>`:"";
 function coApply(m,say){if(m.r==="m")coStay(m);const acts=m.acts||[],auto=acts.filter(a=>!CO_ASK.has(a.type)),ask=acts.filter(a=>CO_ASK.has(a.type)&&coLabel(a));
   m.acts=ask.length?ask:undefined;const n=auto.map(coLabel).filter(Boolean).length;if(!n)return;
   coPost=[];const did=[];
