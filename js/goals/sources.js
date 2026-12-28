@@ -8,7 +8,7 @@ const golMoves=(X,w)=>movesOf(X).filter(m=>inWin(m.date,w));
 const golHours=(X,w,cat,id)=>timeIn(X,w,e=>e.cat===cat&&(!id||e.subjectId===id))/36e5;
 const GOL_SRC={
   study:{n:"Study time",unit:"hours",tab:"study",any:"Any subject",opt:X=>X.subjects.map(s=>[s.id,s.name]),v:(X,w,id)=>golHours(X,w,"Study",id)},
-  practice:{n:"Skill practice time",unit:"hours",tab:"skills",any:"Any skill",has:X=>X.time.some(e=>e.cat==="Skill"),opt:X=>X.skills.map(s=>[s.id,s.name]),v:(X,w,id)=>golHours(X,w,"Skill",id)},
+  practice:{n:"Skill practice time",unit:"hours",tab:"skills",any:"Any skill",has:X=>X.skills.length>0,opt:X=>X.skills.map(s=>[s.id,s.name]),v:(X,w,id)=>golHours(X,w,"Skill",id)},
   skill:{n:"Skill check-ins",unit:"check-ins",tab:"skills",any:"Any skill",opt:X=>X.skills.map(s=>[s.id,s.name]),v:(X,w,id)=>X.skills.filter(s=>!id||s.id===id).reduce((a,s)=>a+Object.keys(s.days||{}).filter(d=>inWin(d,w)).length,0)},
   todos:{n:"To-dos finished",unit:"to-dos",tab:"todo",v:(X,w)=>X.todos.filter(t=>t.done&&inWin(t.doneOn,w)).length},
   grade:{n:"Class grade",unit:"%",tab:"grades",level:1,opt:X=>((X.grades||{}).courses||[]).map(c=>[c.id,c.name]),v:(X,w,id)=>{const c=((X.grades||{}).courses||[]).find(c=>c.id===id);return c?courseGrade(c,"actual"):null}},

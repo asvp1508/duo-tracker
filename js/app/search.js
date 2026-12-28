@@ -7,7 +7,7 @@ function srchItems(){const I=[],add=(kind,tab,txt,sub,id,when)=>I.push({kind,tab
   S.subjects.forEach(s=>add("Subject","study",s.name,"",s.id));
   (S.cards||[]).forEach(c=>add("Flashcard","cards",c.q,c.a,c.id));
   S.goals.forEach(g=>add("Goal","goals",g.title,g.unit?g.cur+"/"+g.target+" "+g.unit:"",g.id));S.skills.forEach(k=>add("Skill","skills",k.name,"🔥 "+streak(k),k.id));
-  S.time.filter(e=>e.note).forEach(e=>add("Study note","study",e.note,((subj(e.subjectId)||{}).name||"")+" · "+niceDate(dayOf(e.start)),e.id,dayOf(e.start)));
+  S.time.filter(e=>e.note).forEach(e=>skillOf(S,e)?add("Practice note","skills",e.note,skillOf(S,e).name+" · "+niceDate(dayOf(e.start)),e.subjectId,dayOf(e.start)):add("Study note","study",e.note,((subj(e.subjectId)||{}).name||"")+" · "+niceDate(dayOf(e.start)),e.id,dayOf(e.start)));
   (S.bucket||[]).forEach(b=>add("Bucket list","duo",b.text,"",b.id));(S.money||[]).forEach(m=>add("Money","money",m.note||m.cat,money(+m.amt)+" · "+niceDate(m.date),m.id,m.date));
   (S.cds||[]).forEach(c=>add("Countdown","calendar",c.title,niceDate(c.date),c.id,c.date));
   try{if(!chatOff()&&!myLock())chatAll().filter(m=>m.x&&!m.s).forEach(m=>add("Chat","chat",m.x,(m.from===me?"You":firstName(m.from))+" · "+niceDate(dk(new Date(m.t))),m.id,dk(new Date(m.t))))}catch(e){}

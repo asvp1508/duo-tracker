@@ -1,0 +1,21 @@
+/* One skill's own page */
+.skpg{display:grid;gap:16px}.skpg h2{margin:0;font-size:24px;letter-spacing:-.02em}.skpg p{margin:2px 0 0}
+.skback{justify-self:start;min-height:36px;padding:0;border:0;background:none;color:var(--mute)}
+.skic.big{width:60px;height:60px;border-radius:18px;font-size:30px}
+.skstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
+.skstats b{display:block;text-align:left;font-size:26px;letter-spacing:-.02em;line-height:1.2}.skstats .mute{font-size:13px}
+.sknote{padding:12px 14px;border-radius:12px;background:var(--panel2)}.sknote .mute,.sknote b{display:block}
+.skpg .skwk{max-width:460px}.skpg>.skform{padding-top:16px;border-top:1px solid var(--line);max-width:520px}
+.skcols{display:grid;gap:16px;align-items:start}.skside{display:grid;gap:16px}
+@media(min-width:900px){.skcols{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.skplan .bar{margin:8px 0 4px}.skplan h3{margin:18px 0 2px}.skplan form{margin-top:14px}
+.skplan li.did .grow{color:var(--mute)}.skplan li.now .chk{border-color:var(--blue)}.skplan li.now .grow{font-weight:700}.skplan li.now .mute{font-weight:500}
+.skcols a.grow{overflow-wrap:anywhere;padding:8px 0}.skside form.row{margin-top:10px}
+/* a column is a week, Sunday on top */
+.skheat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;max-width:520px}
+.skheat i{aspect-ratio:1}.skheat i,.skkey i{border-radius:4px;background:var(--track)}.skheat .sklx{visibility:hidden}
+.skheat .skl1,.skkey .skl1{background:color-mix(in srgb,var(--ok) 30%,var(--track))}.skheat .skl2,.skkey .skl2{background:color-mix(in srgb,var(--ok) 65%,var(--track))}.skheat .skl3,.skkey .skl3{background:var(--ok)}
+.skkey{display:flex;align-items:center;gap:4px;margin:12px 0 0;font-size:13px}.skkey i{width:14px;height:14px}.skkey .skl0{margin-left:4px}.skkey .skl3{margin-right:4px}
+.sklog li.sksub{padding:0 0 0 14px;border-top:0}
+.skbig{margin:0;font-size:22px;font-weight:800;line-height:1.25;letter-spacing:-.01em}.skbig+.mute{margin:4px 0 0}
+.skpart{margin-top:12px}.skpart .bar{margin-top:4px}
