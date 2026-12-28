@@ -19,5 +19,5 @@ V.day=()=>{const t=today(S);let d=ui.peekDay&&ui.peekDay<=t?ui.peekDay:t;
    ${tile("skills","Skills · "+sk.length+"/"+S.skills.length,sk.length?sk.map(x=>`<div style="font-size:14px">✓ ${esc(x.name)}</div>`).join(""):none("None ticked."))}
    ${tile("todo","To-dos done · "+done.length,done.length?done.map(x=>`<div style="font-size:14px">✓ ${esc(x.text)}</div>`).join(""):none(S.todos.some(x=>x.doneOn)?"None finished this day.":"Nothing marked done."))}
    ${tile("calendar","On the calendar",evs.length?evs.map(e=>`<div style="font-size:14px"><b>${esc(e.title)}</b><br><span class="mute">${e.type==="test"?"Test":e.type==="assignment"?"Due":"Event"}${subjOf(S,e.subjectId)?" · "+esc(subjOf(S,e.subjectId).name):""}${e.done?" · done":""}</span></div>`).join(""):none("Nothing due."))}
-   ${tile("time","Other time",other.length?other.map(e=>`<div class="row" style="font-size:14px"><span class="grow">${esc(e.cat)}</span><span class="num mute">${fmtDur(entryMs(e))}</span></div>`).join(""):none("Nothing else tracked."))}
+   ${tile("time","Other time",other.length?other.map(e=>`<div class="row" style="font-size:14px"><span class="grow">${esc((skillOf(S,e)||{}).name||e.cat)}</span><span class="num mute">${fmtDur(entryMs(e))}</span></div>`).join(""):none("Nothing else tracked."))}
   </div></section>`};

@@ -2,7 +2,7 @@
 let focusOn=false;
 const elapsed=()=>S.timer?(S.timer.acc||0)+Date.now()-S.timer.start:S.paused?S.paused.acc:0;
 const focusClock=ms=>{const t=Math.max(0,Math.floor(ms/1e3)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,x=t%60;return (h?h+":"+pad(m):m)+":"+pad(x)};
-function focusInfo(){const t=S.timer||S.paused||(S.brk&&{...S.brk,cat:"Study"});if(!t)return null;const sub=t.cat==="Study"?subjOf(S,t.subjectId):null;return {t,name:sub?sub.name:t.cat,color:sub&&/^#[0-9a-f]{6}$/i.test(sub.color)?sub.color:"#8fb0ff"}}
+function focusInfo(){const t=S.timer||S.paused||(S.brk&&{...S.brk,cat:"Study"});if(!t)return null;const sub=t.cat==="Study"?subjOf(S,t.subjectId):null;return {t,name:sub?sub.name:(skillOf(S,t)||{}).name||t.cat,color:sub&&/^#[0-9a-f]{6}$/i.test(sub.color)?sub.color:"#8fb0ff"}}
 function openFocus(){const f=focusInfo();if(!f)return;try{bdAmbStop()}catch(e){}closeFocus(true);focusOn=true;
   const el=document.createElement("div");el.className="focus";el.id="focus";el.setAttribute("role","dialog");el.setAttribute("aria-label","Study session");
   el.innerHTML=`<canvas id="focusCv" aria-hidden="true"></canvas><div class="ftop"><span>duo · focus</span><button class="fx" data-act="focusExit" aria-label="Leave full screen (timer keeps going)">✕</button></div>
