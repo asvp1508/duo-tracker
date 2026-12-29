@@ -17,6 +17,7 @@ const DUO_FILES=[
 "data/backups",
 "sync/stay-live",
 "sync/two-devices",
+"sync/save-trouble",
 "core/change-toast-undo",
 "stats/work-stats",
 "stats/points",

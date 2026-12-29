@@ -4,6 +4,8 @@
    the two are put together with merge3, so a phone that was asleep can't wipe what the laptop added. While something here isn't
    saved to the cloud yet, that shared copy is also kept on the device (.basep), so closing the app doesn't break the merge. */
 let baseU=0,basepU=-1,sent=[],retryT=0,retryN=0;
+/* a screen that fails to draw must not count as a failed save, or stop the listeners from starting */
+const drawSafe=()=>{try{render()}catch(e){setTimeout(()=>{throw e})}};
 const logDoc=id=>id==="core"||LOGS.includes(id.split("-")[0]);
 const isDirty=()=>(S.updated||0)!==baseU;
 const partDocs=p=>Object.entries(p).map(([id,json])=>({id,data:()=>({json})}));
@@ -21,7 +23,7 @@ function takeParts(docs,sure){
     if(last)try{last=JSON.stringify(merge3(base,fix(JSON.parse(last)),R,newer))}catch(e){last=null}
     S=M}
   else{S=R;last=null}
-  setShared(docParts(docs),u);if(more)save();else keepLocal();render()}
+  setShared(docParts(docs),u);if(more)save();else keepLocal();drawSafe()}
 /* core first: every save changes it, so if it moves while the rest loads, the next try notices */
 async function fetchParts(){
   const col=db.collection("people/"+me+"/parts"),id=firebase.firestore.FieldPath.documentId(),o={source:"server"},core=await col.doc("core").get(o);
@@ -41,14 +43,15 @@ async function flush(){
     for(let n=0;;n++){
       const p=partsOf(S),u=S.updated||0;for(const id in written)if(!(id in p))p[id]="[]";
       const ids=Object.keys(p).filter(id=>written[id]!==p[id]);sent=[...sent.slice(-4),{u,p}];
-      const r=await liveWait(sendParts(p,u,ids),1e4);if(me!==who)return;
+      const r=await liveWait(sendParts(p,u,ids),2e4);if(me!==who)return;
       if(r===true){if(baseU<u)setShared(p,u);break}
       if(n>5)throw Error("another device keeps saving");
       if(r!==baseU){const d=await liveWait(fetchParts(),2e4);if(me!==who)return;takeParts(d,true);if(!assemble(d))setShared(docParts(d),r)}
     }
-    retryN=0;keepShared();liveOk();setSync(isDirty()?"Saving…":"Synced");
-  }catch(e){if(me===who){if(e&&e.code!=="timeout")liveErr(e);setSync(navigator.onLine===false?"Offline, showing saved data":"Saved on this device, sync failed");
-    if(!e||e.code!=="permission-denied")retryT=setTimeout(flush,Math.min(6e4,4e3*Math.pow(2,retryN++)))}}
+    retryN=0;SAVE_BAD="";keepShared();liveOk();setSync(isDirty()?"Saving…":"Synced");
+  }catch(e){if(me===who){SAVE_BAD=saveWhy(e);setSync(navigator.onLine===false?"Offline, showing saved data":saveBadWord());
+    /* only a broken database layer needs the listeners looked at; for the rest, leave the chat's connection alone */
+    if(liveBroken(e))liveErr(e);retryT=setTimeout(flush,SAVE_BAD==="denied"?6e4:Math.min(6e4,4e3*Math.pow(2,retryN++)))}}
   finally{saving=false}
   if(again){again=false;flush()}}
 /* don't sit on a change: send it when the app is hidden, and when it or the internet comes back */
@@ -56,7 +59,7 @@ const flushNow=()=>{if(!me||!db||loading)return;if(saveT){clearTimeout(saveT);sa
 document.addEventListener("visibilitychange",()=>{if(document.hidden?saveT:isDirty())flushNow()});addEventListener("online",flushNow);
 /* opening the app: docs = the parts Firestore gave (maybe its offline copy, so they can be older than what's here) */
 function openParts(docs){
-  sent=[];baseU=0;basepU=-1;written={};const R=assemble(docs),ru=R&&R.updated||0,lu=S.updated||0,k=lsGet(".basep",null);
+  sent=[];baseU=0;basepU=-1;SAVE_BAD="";written={};const R=assemble(docs),ru=R&&R.updated||0,lu=S.updated||0,k=lsGet(".basep",null);
   if(k&&k.p&&k.p.core&&lu>k.u){basepU=k.u;setShared(k.p,k.u);takeParts(docs);if(isDirty())flush();return}
   if(!R){if(lu)flush();return}
   if(lu>ru&&getBase()===lu){setShared(partsOf(S),lu);return} /* all saved, Firestore's offline copy is just behind */

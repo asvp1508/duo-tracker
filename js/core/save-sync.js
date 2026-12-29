@@ -3,7 +3,9 @@
 function partsOf(X){
   const core={...X};LOGS.forEach(k=>delete core[k]);
   const p={core:JSON.stringify(core)},tmp={};
-  LOGS.forEach(k=>X[k].forEach(e=>{const m=(k==="time"?dk(new Date(e.start)):e.date).slice(0,7);(tmp[k+"-"+m]=tmp[k+"-"+m]||[]).push(e)}));
+  /* one entry without a real date goes in its own "nodate" part, so it can't stop everything else from saving */
+  const mon=(k,e)=>{const m=String(k==="time"?dk(new Date(e.start)):e.date).slice(0,7);return /^\d{4}-\d\d$/.test(m)?m:"nodate"};
+  LOGS.forEach(k=>X[k].forEach(e=>{if(!e)return;const m=mon(k,e);(tmp[k+"-"+m]=tmp[k+"-"+m]||[]).push(e)}));
   for(const id in tmp)p[id]=JSON.stringify(tmp[id]);return p;
 }
 function assemble(docs){
