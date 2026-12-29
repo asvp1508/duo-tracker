@@ -11,25 +11,30 @@ function presSoon(){clearTimeout(presT);presT=setTimeout(()=>presWrite(),1500)}
    Never sent or shown while you have Chat hidden. Counts as typing for 7s after the last refresh. */
 const TYP={},TYP_FRESH=7e3,TYP_EVERY=4e3;let typSent=0,typT=null;
 function typingSend(on){if(!db||!me)return;if(on&&(chatOff()||!buddyIds().length))on=false;
-  if(on){if(Date.now()-typSent<TYP_EVERY)return;typSent=Date.now();db.doc("people/"+me).set({typing:{at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).catch(()=>{})}
-  else if(typSent){typSent=0;db.doc("people/"+me).set({typing:firebase.firestore.FieldValue.delete()},{merge:true}).catch(()=>{})}}
+  if(on){if(Date.now()-typSent<TYP_EVERY)return;typSent=Date.now();if(plnTyping(true))return;db.doc("people/"+me).set({typing:{at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).catch(()=>{})}
+  else if(typSent){typSent=0;if(plnTyping(false))return;db.doc("people/"+me).set({typing:firebase.firestore.FieldValue.delete()},{merge:true}).catch(()=>{})}}
 const typingNow=id=>!chatOff()&&!!TYP[id]&&Date.now()+skew-TYP[id]<TYP_FRESH;
 function typingPaint(){const el=document.getElementById("chatTyping");if(el){const who=buddyIds().filter(typingNow);el.innerHTML=who.length?`<span class="tdots" aria-hidden="true"><i></i><i></i><i></i></span>${esc(who.map(firstName).join(" & "))} ${who.length>1?"are":"is"} sending love…`:"";el.classList.toggle("on",!!who.length)}
   clearTimeout(typT);const next=Math.min(...Object.values(TYP).map(at=>at-skew+TYP_FRESH-Date.now()).filter(v=>v>0));if(isFinite(next))typT=setTimeout(()=>{presPaint()},next+50)}
 function presTake(doc){
   const d=doc.data({serverTimestamps:"estimate"})||{};
-  if(doc.id!==me){const ty=d.typing;if(ty&&ty.at&&ty.at.toMillis)TYP[doc.id]=ty.at.toMillis();else delete TYP[doc.id]}
+  if(doc.id!==me){const ty=d.typing;if(ty&&ty.at&&ty.at.toMillis)TYP[doc.id]=ty.at.toMillis();else if(!plnUp())delete TYP[doc.id]}
   const x=d.seen;if(!x||!x.at||!x.at.toMillis)return;
-  let at=x.at.toMillis();
+  const at=x.at.toMillis();
   // skew = server clock minus this device's clock, from the echo of my own write. A late echo only makes it look
   // bigger, so keep the smallest of the last few. No size limit: a phone clock can be off by much more than 30s.
-  if(doc.id===me){if(!doc.metadata.hasPendingWrites&&presAt&&Date.now()-presAt<2e4&&!skewSeen.has(presAt)){skewSeen.add(presAt);skewL.push(at-presAt);if(skewL.length>5)skewL.shift();skew=Math.min(...skewL)}return}
+  if(doc.id===me){if(!plnUp()&&!doc.metadata.hasPendingWrites&&presAt&&Date.now()-presAt<2e4&&!skewSeen.has(presAt)){skewSeen.add(presAt);skewL.push(at-presAt);if(skewL.length>5)skewL.shift();skew=Math.min(...skewL)}return}
+  presSeen(doc.id,x,at);
+}
+/* one person's {on,tab,act,ago} and when it was sent, from Firestore or the second line (duo/live-line.js). The newest one counts. */
+function presSeen(id,x,at,line=0){
+  if(!(at>0)||(PRES[id]&&PRES[id].line!==line&&PRES[id].raw>at))return;const raw=at;
   // the real moment of use: the write's landing time minus how long before it you'd last used the app (seen.ago above)
   const ago=+x.ago;if(!x.on&&x.tab===AGO_MARK&&isFinite(ago)&&ago>0&&ago<864e5)at-=ago;
   /* Trust "on" from current versions (ON_MARK) and from Dec 14-20 versions (PR 59+ send ago:0 with every "on").
      Only versions from before PR 52 send neither, and those were the ones counting "on screen" as online. */
   const tb=String(x.tab||""),ok=!!x.on&&(tb.startsWith(ON_MARK)||x.ago===0);
-  PRES[doc.id]={on:ok,tab:ok?tb.replace(ON_MARK,""):"",act:ok&&x.act==="reflect"?"reflect":"",at};
+  PRES[id]={raw,line,on:ok,tab:ok?tb.replace(ON_MARK,""):"",act:ok&&x.act==="reflect"?"reflect":"",at};
 }
 function presInfo(id){
   const x=PRES[id];if(!x)return null;const ago=Date.now()+skew-x.at;

@@ -6,6 +6,8 @@
    sender's app deletes its photos after 30 days (vnClean). Firebase Storage would need the paid Blaze plan. */
 const PIC={},PIC_MAX=400e3,PIC_SIDE=1280,PEND=[];
 const picRef=(who,id)=>db.collection("people/"+who+"/parts").doc("ph-"+id);
+/* a photo or voice note never changes, so the copy this device already has is good enough. Only a missing one costs a read. */
+const getSaved=ref=>ref.get({source:"cache"}).then(s=>s.exists?s:ref.get(),()=>ref.get());
 function picGot(id,d){const old=PIC[id];if(d&&old&&old.st==="ok")return;PIC[id]=d&&typeof d.d==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(d.d)?{st:"ok",u:URL.createObjectURL(dataBlob(d.d)),...(d.g?{g:d.g}:{})}:{st:"gone"};picFill(id)}
 const msgTxt=x=>x?(x.x||(x.g?"GIF":x.v?"🎤 Voice note":x.i?(x.i.g?"✨ Light drawing":"📷 Photo"):"")):"";
 function dataBlob(d){const [h,b]=d.split(","),bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:(h.match(/data:([^;]+)/)||[])[1]||"image/jpeg"})}
@@ -36,7 +38,7 @@ function picSend(msg,pic){
 }
 function picLoad(from,id){
   if(PIC[id]&&PIC[id].st!=="err")return;PIC[id]={st:"load"};
-  picRef(from,id).get().then(s=>{PIC[id]=null;picGot(id,s.exists?s.data():null)})
+  getSaved(picRef(from,id)).then(s=>{PIC[id]=null;picGot(id,s.exists?s.data():null)})
     .catch(()=>{PIC[id]={st:"err"};picFill(id)});
 }
 function picInner(id){const p=PIC[id]||{};return p.st==="ok"?`<img src="${p.u}" alt="Photo" loading="lazy" decoding="async">`:p.st==="gone"?`<span class="picno">Photo deleted</span>`:p.st==="err"?`<span class="picno">Couldn't load photo · tap to retry</span>`:`<span class="picld" aria-label="Loading photo"></span>`}

@@ -16,7 +16,8 @@ function keepShared(){
   if(basepU===baseU)return;if(lsSet(".basep",{u:baseU,p:written}))basepU=baseU;else try{localStorage.removeItem(KEY+".basep")}catch(e){}}
 /* the server's copy, from the listener (which can lag, so older ones are skipped) or straight from the server (sure) */
 function takeParts(docs,sure){
-  const R=assemble(docs),u=R&&R.updated||0;if(!R||(sure?u===baseU:u<=baseU))return;
+  const R=assemble(docs),u=R&&R.updated||0;if(!R||(!sure&&u<baseU))return;
+  if(u===baseU){if(sent.some(x=>x.u===u))return;const p=docParts(docs);if(Object.keys({...written,...p}).every(id=>(p[id]||"[]")===(written[id]||"[]")))return} /* same version, unless some of the logs came later than core */
   const own=sent.find(x=>x.u===u);if(own){setShared({...written,...own.p},u);keepShared();return}
   let more=false;
   if(isDirty()){const base=assemble(partDocs(written))||blank(),newer=S.updated>u,M=merge3(base,S,R,newer);M.updated=u;more=!mEq(M,R);
@@ -24,11 +25,8 @@ function takeParts(docs,sure){
     S=M}
   else{S=R;last=null}
   setShared(docParts(docs),u);if(more)save();else keepLocal();drawSafe()}
-/* core first: every save changes it, so if it moves while the rest loads, the next try notices */
-async function fetchParts(){
-  const col=db.collection("people/"+me+"/parts"),id=firebase.firestore.FieldPath.documentId(),o={source:"server"},core=await col.doc("core").get(o);
-  const logs=await Promise.all(LOGS.map(k=>col.where(id,">=",k+"-").where(id,"<",k+".").get(o)));
-  return (core.exists?[core]:[]).concat(...logs.map(q=>q.docs))}
+/* straight from the server, without the photos and voice notes */
+const fetchParts=()=>partsGet(me,{source:"server"});
 /* all parts go in together, and only if the server still has the copy they were made from. Answers true, or the time it has instead. */
 function sendParts(p,u,ids){
   const mine=db.doc("people/"+me),col=db.collection("people/"+me+"/parts"),from=baseU;
