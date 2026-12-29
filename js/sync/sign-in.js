@@ -11,16 +11,17 @@
   firebase.auth().onAuthStateChanged(async u=>{
     authReady=true;authUser=u;bdPrev=false;bdHer=null;try{bdClose();bdAmbStop()}catch(e){}
     unlistenAll();LIVE.relisten=null;
-    if(!u){me=null;render();return}
+    if(!u){rtStop();me=null;render();return}
     me=u.uid;KEY="duoTracker.v1."+me;pplReady=false;pplIds.clear();rfLoad();rlLoad();bdHer=null;bdBoxNote="";bdWho(u.email).then(async v=>{await bdOpenBox(u.email,v?BD.box:BD.box2);if(me!==u.uid)return;bdHer=v;bdCheck();bdHash()});
     try{S=fix(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=blank()}
-    names[me]=u.displayName||"";render();
+    names[me]=u.displayName||"";render();rtStart().catch(()=>{});
     try{
       const wait=setTimeout(()=>{setSync("Can't reach sync yet, still trying");if(loading){loading=false;render()}},10000);
-      const mine=await fdb.collection("people/"+me+"/parts").get();clearTimeout(wait);
+      /* no answer (such as the daily limit being used up) isn't a reason to stop: carry on with what this device has, and the listeners bring the rest */
+      let mine=null;try{mine=await fdb.collection("people/"+me+"/parts").get()}catch(e){if(e&&e.code==="permission-denied")throw e}clearTimeout(wait);if(me!==u.uid)return;
       db=fdb;fdb.doc("people/"+me).set({name:S.nick||authUser?.displayName||"",photo:authUser?.photoURL||"",email:authUser?.email||""},{merge:true}).catch(()=>{});try{rlCheck()}catch(e){}
-      openParts(mine.docs);
-      loading=false;setSync(isDirty()?"Saving…":"Synced");drawSafe();liveOk();
+      if(!mine&&S.updated&&getBase()===S.updated)setShared(partsOf(S),S.updated);else openParts(mine?mine.docs:[]);
+      loading=false;setSync(isDirty()?"Saving…":mine?"Synced":"Reconnecting…");drawSafe();if(mine)liveOk();
       const uid=me,listenAll=()=>{if(me!==uid)return;
       try{offs.push(rfListen())}catch(e){}try{offs.push(saListen())}catch(e){}try{offs.push(chatListen())}catch(e){}
       /* tells the header the truth: fromCache means Firestore thinks it's offline */

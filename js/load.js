@@ -238,6 +238,7 @@ const DUO_FILES=[
 "today/seasons",
 "chat/voice-notes",
 "chat/edit-messages",
+"chat/second-line",
 "wiring/question-bucket-capsule-voice",
 "wiring/chat-extras",
 "calendar/countdowns",
