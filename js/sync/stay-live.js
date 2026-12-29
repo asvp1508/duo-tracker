@@ -56,5 +56,5 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){LIVE.hid=D
 addEventListener("online",()=>liveCheck(true));
 addEventListener("offline",()=>{if(db&&me)setSync("Offline, showing saved data")});
 addEventListener("pageshow",e=>{if(e.persisted)liveCheck(true)});
-setInterval(()=>{if(document.visibilityState==="visible"&&db&&me&&Date.now()-LIVE.ok>12e4)liveCheck(false)},3e4);
+setInterval(()=>{if(document.visibilityState==="visible"&&db&&me&&Date.now()-LIVE.ok>(RT.on?5:2)*6e4)liveCheck(false)},3e4);
 document.addEventListener("click",e=>{if(e.target.id!=="sync"||!db||!me)return;if(LIVE.stuck)location.reload();else{saveTap();liveCheck(true)}});

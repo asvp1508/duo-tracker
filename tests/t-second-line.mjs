@@ -1,14 +1,7 @@
 /* Texts also go through the Realtime Database, so they arrive while Firestore is out of reads. (Rules and the real SDK aren't covered here.) */
 import { openApp, ME, BUD, goTab, check } from "./harness.mjs";
 import { chatDocs } from "./chat-seed.mjs";
-
-/* a tiny Realtime Database: one tree, one listener */
-const fake = page => page.evaluate(() => {
-  const T = window.__rt = { v: {} }; let cb = null;
-  const at = (p, make) => p.reduce((o, k) => o && (o[k] ??= make ? {} : undefined), T.v), tell = () => setTimeout(() => cb && cb({ val: () => JSON.parse(JSON.stringify(T.v)) }), 5);
-  const ref = p => ({ child: k => ref(p.concat(String(k).split("/"))), set: async x => { at(p.slice(0, -1), true)[p.at(-1)] = x; tell(); }, remove: async () => { const o = at(p.slice(0, -1)); if (o) delete o[p.at(-1)]; tell(); }, on: (e, f) => { cb = f; tell(); }, off: () => { cb = null; } });
-  T.tell = tell; firebase.database = () => ({ ref: () => ref([]) }); return rtStart();
-});
+import { fakeLine } from "./fake-second-line.mjs";
 
 export default async function () {
   const { page, errors, done } = await openApp({ extra: chatDocs(), theirs: { nick: "Dhiya" } });
@@ -16,7 +9,7 @@ export default async function () {
   const theirs = x => run(([u, x]) => { ((window.__rt.v.texts ??= {})[u] ??= {})[x.id] = x; window.__rt.tell(); }, [BUD.uid, x]);
   const wait = () => page.waitForTimeout(150);
   try {
-    await goTab(page, "chat"); await fake(page); await wait(); const now = Date.now();
+    await goTab(page, "chat"); await fakeLine(page); await wait(); const now = Date.now();
     await theirs({ id: "live1", t: now, x: "from the other line" }); await wait();
     check((await texts()).at(-1) === "from the other line", "Their text arrives without Firestore");
     await theirs({ id: "live1", t: now, x: "fixed it", e: now + 1 }); await wait(); check((await texts()).at(-1) === "fixed it", "So does an edit");

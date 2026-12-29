@@ -31,5 +31,6 @@ function presWrite(force){
   if(!on&&presSent.startsWith("false"))return;
   if(!force&&sig===presSent&&Date.now()-presAt<HB-3e3)return;
   presAt=Date.now();presSent=sig;
+  if(!plnPresence({on,tab:on?ON_MARK+t:AGO_MARK,act,ago:presAgo(on)}))return;
   db.doc("people/"+me).set({seen:{on,tab:on?ON_MARK+t:AGO_MARK,act,ago:presAgo(on),lt:firebase.firestore.FieldValue.delete(),at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).then(liveOk,()=>{});
 }

@@ -7,13 +7,14 @@
    doesn't matter which one arrives first, or whether one of them is down. Everyone writes only their own branch (rules in the console). */
 const RT={ref:null,texts:{},read:{},who:{},on:false,sent:{},ok:new Set(),healed:new Set()},RT_KEEP=4*864e5,RT_BACK=2*864e5;
 const rtMe=k=>RT.ref.child(k+"/"+me);
-function rtStop(){try{if(RT.ref)RT.ref.off()}catch(e){}Object.assign(RT,{ref:null,texts:{},read:{},who:{},on:false,sent:{},ok:new Set(),healed:new Set()})}
+function rtStop(){try{if(RT.ref){["texts","read","who","live","type"].forEach(k=>RT.ref.child(k).off());RT.ref.root.child(".info/serverTimeOffset").off()}}catch(e){}Object.assign(RT,{ref:null,texts:{},read:{},who:{},on:false,sent:{},ok:new Set(),healed:new Set()})}
 async function rtStart(){
   rtStop();const u=me;if(!FIREBASE_CONFIG.databaseURL)return;
   if(!firebase.database)await new Promise(ok=>{const s=document.createElement("script");s.src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js";s.onload=s.onerror=ok;document.head.append(s)});
   if(me!==u||!firebase.database||RT.ref)return;
   RT.ref=firebase.database().ref("duo");
-  RT.ref.on("value",s=>{if(me===u)rtTake(s.val()||{})},()=>{RT.on=false;RT.ref=null})}
+  const got={},ks=["texts","read","who"];
+  ks.forEach(k=>RT.ref.child(k).on("value",s=>{if(me!==u||!RT.ref)return;got[k]=s.val()||{};if(ks.every(n=>n in got)){const first=!RT.on;rtTake(got);if(first)plnStart()}},()=>{RT.on=false;RT.ref=null}))}
 const rtMap=o=>o&&typeof o==="object"?o:{};
 const rtMsg=x=>!!x&&typeof x.id==="string"&&+x.t>0&&(x.gone||typeof x.x==="string");
 function rtTake(v){
