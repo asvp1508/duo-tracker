@@ -20,11 +20,11 @@
       const mine=await fdb.collection("people/"+me+"/parts").get();clearTimeout(wait);
       db=fdb;fdb.doc("people/"+me).set({name:S.nick||authUser?.displayName||"",photo:authUser?.photoURL||"",email:authUser?.email||""},{merge:true}).catch(()=>{});try{rlCheck()}catch(e){}
       openParts(mine.docs);
-      loading=false;setSync(isDirty()?"Saving…":"Synced");render();liveOk();
+      loading=false;setSync(isDirty()?"Saving…":"Synced");drawSafe();liveOk();
       const uid=me,listenAll=()=>{if(me!==uid)return;
       try{offs.push(rfListen())}catch(e){}try{offs.push(saListen())}catch(e){}try{offs.push(chatListen())}catch(e){}
       /* tells the header the truth: fromCache means Firestore thinks it's offline */
-      offs.push(fdb.doc("people/"+me).onSnapshot({includeMetadataChanges:true},d=>{liveEcho(d.metadata);if(d.metadata.fromCache){if(/^(Synced|Refreshing…)$/.test(document.getElementById("sync").textContent))setSync(navigator.onLine===false?"Offline, showing saved data":"Reconnecting…")}else{if(/^(Reconnecting…|Offline, showing saved data|Can't reach sync)/.test(document.getElementById("sync").textContent))setSync(saving||saveT?"Saving…":"Synced")}},liveErr));
+      offs.push(fdb.doc("people/"+me).onSnapshot({includeMetadataChanges:true},d=>{liveEcho(d.metadata);if(d.metadata.fromCache){if(/^(Synced|Refreshing…)$/.test(document.getElementById("sync").textContent))setSync(navigator.onLine===false?"Offline, showing saved data":"Reconnecting…")}else{if(/^(Reconnecting…|Offline, showing saved data|Can't reach sync)/.test(document.getElementById("sync").textContent))setSync(syncWord())}},liveErr));
       offs.push(fdb.collection("people/"+me+"/parts").onSnapshot(ps=>{
         const vcc=ps.docChanges().find(x=>x.doc.id==="call");if(vcc){try{vcMineDoc(vcc.type==="removed"?null:vcc.doc.data())}catch(e){}}
         if(ps.docs.some(d=>logDoc(d.id)&&d.metadata&&d.metadata.hasPendingWrites))return;

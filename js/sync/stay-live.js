@@ -8,7 +8,7 @@ function setSync(t){const el=document.getElementById("sync");el.textContent=t;el
    the page reloads by itself, but only while the network is up and you're not in the middle of typing something.
    Your data is in localStorage before any of this, and the reload's normal start-up pushes anything unsynced. */
 const LIVE={ok:0,err:0,t:null,hid:0,busy:false,stuck:false,tries:0,relisten:null,fdb:null,ask:0};
-function liveOk(){LIVE.ok=Date.now();LIVE.err=0;LIVE.tries=0;if(LIVE.stuck){LIVE.stuck=false;setSync("Synced")}}
+function liveOk(){LIVE.ok=Date.now();LIVE.err=0;LIVE.tries=0;if(LIVE.stuck){LIVE.stuck=false;setSync(syncWord())}saveAgain()}
 /* My own doc changes with every heartbeat. The local copy shows up at once and proves nothing; Firestore only marks it "not pending" once
    the listening connection brought it back. So a copy still pending after ECHO_MS means texts can't get in either, even though saving works. */
 const ECHO_MS=12e3;
@@ -32,7 +32,7 @@ async function liveCheck(away){
     if(!away){try{await liveWait(ref.get({source:"server"}),8e3);ok=true}catch(e){if(liveBroken(e))throw e}}
     if(!ok){await liveWait(LIVE.fdb.disableNetwork().then(()=>LIVE.fdb.enableNetwork()),6e3).catch(e=>{if(liveBroken(e))throw e});
       await liveWait(ref.get({source:"server"}),12e3)}
-    liveOk();setSync(saving||saveT?"Saving…":"Synced");
+    liveOk();setSync(syncWord());
   }catch(e){
     if(navigator.onLine===false)setSync("Offline, showing saved data");
     else if(liveBroken(e)||++LIVE.tries>=2)liveStuck();
@@ -55,4 +55,4 @@ addEventListener("online",()=>liveCheck(true));
 addEventListener("offline",()=>{if(db&&me)setSync("Offline, showing saved data")});
 addEventListener("pageshow",e=>{if(e.persisted)liveCheck(true)});
 setInterval(()=>{if(document.visibilityState==="visible"&&db&&me&&Date.now()-LIVE.ok>12e4)liveCheck(false)},3e4);
-document.addEventListener("click",e=>{if(e.target.id!=="sync"||!db||!me)return;if(LIVE.stuck)location.reload();else liveCheck(true)});
+document.addEventListener("click",e=>{if(e.target.id!=="sync"||!db||!me)return;if(LIVE.stuck)location.reload();else{saveTap();liveCheck(true)}});
