@@ -35,6 +35,7 @@ async function liveCheck(away){
     liveOk();setSync(syncWord());
   }catch(e){
     if(navigator.onLine===false)setSync("Offline, showing saved data");
+    else if(e&&e.code==="resource-exhausted"){SAVE_BAD="full";setSync(isDirty()?saveBadWord():"Daily limit reached. Texts still work")}
     else if(liveBroken(e)||++LIVE.tries>=2)liveStuck();
     else{setSync("Can't reach sync, trying again");setTimeout(()=>liveCheck(true),15e3)}
   }finally{LIVE.busy=false}
@@ -48,7 +49,8 @@ async function liveStuck(){
   let net=false;try{net=(await liveWait(fetch(location.href,{method:"HEAD",cache:"no-store"}),6e3)).ok}catch(e){}
   if(!net){LIVE.stuck=false;setSync("Offline, showing saved data");return}
   let lastAuto=0;try{lastAuto=+sessionStorage.getItem("duoLiveReload")||0}catch(e){}
-  if(liveSafe()&&Date.now()-lastAuto>2*6e4){try{sessionStorage.setItem("duoLiveReload",Date.now())}catch(e){}location.reload()}
+  /* texts still arrive by the second line (chat/second-line.js): then a reload can wait, it would only bring up the passcode again */
+  if(liveSafe()&&Date.now()-lastAuto>(RT.on?30:2)*6e4){try{sessionStorage.setItem("duoLiveReload",Date.now())}catch(e){}location.reload()}
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden){LIVE.hid=Date.now();return}const away=LIVE.hid&&Date.now()-LIVE.hid>=8e3;LIVE.hid=0;if(away)liveCheck(true);else if(LIVE.stuck)liveStuck()});
 addEventListener("online",()=>liveCheck(true));
