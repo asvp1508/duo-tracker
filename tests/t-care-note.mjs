@@ -13,7 +13,7 @@ export default async function () {
 
   await run("reader", async () => {
     await goTab(page, "today");
-    check(same(await texts(), ["read this whenever", "easy day"]), "Three days later both notes are still on Today, the long-gone one isn't");
+    check(same(await texts(), ["easy day", "read this whenever"]), "Three days later both notes are still on Today, newest first, the long-gone one isn't");
     check(/Left for you on .*Dec 23/.test(await page.textContent(".care-h")), "An older note says which day it was left");
     check(await page.evaluate(() => !gentle()), "The gentle day itself still ends with the day");
     await page.click('[data-act="careGone"][data-id="n2"]'); await page.waitForTimeout(200);
