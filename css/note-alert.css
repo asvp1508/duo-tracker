@@ -1,0 +1,13 @@
+/* A note was left for you (js/notify/note-alert.js): the bar on every tab. #topBars also holds the logging bar (must-log.css) */
+#topBars{position:sticky;top:0;z-index:6}
+#topBars #mlBar{position:static}
+#cnBar{width:min(1212px,100% - 2*max(3vw,14px));margin:12px auto 0}
+#cnBar[hidden]{display:none}
+#cnBar button{width:100%;min-height:52px;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 18px;border:0;border-radius:18px;background:var(--ink);color:var(--bg);text-align:left;font-size:17px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#cnBar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cnBar i{font-style:normal;font-weight:800;font-size:14px;padding:8px 16px;border-radius:99px;background:var(--bg);color:var(--ink)}
+@media(max-width:700px){
+ #cnBar{width:auto;margin:8px 10px 0}
+ #cnBar button{min-height:46px;font-size:15px;padding-left:14px}
+ .ph-full #topBars{flex:none}
+}

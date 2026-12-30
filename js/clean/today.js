@@ -15,7 +15,7 @@ function lyDuo(){const L=buddyIds();if(!L.length||featOff("duo"))return "";const
 /* once, for anyone who hasn't picked a layout: what changed and the way back */
 const lyHello=()=>S.look==="clean"||nfFresh()?"":`<section class="card lyhello"><b>Duo has a cleaner layout</b><p class="mute">Everything is still here, sorted into 5 tabs. The mic and camera are at the top of every screen.</p><div class="row"><button class="go" data-act="look" data-id="clean">Got it</button><button data-act="look" data-id="full">Go back to the old one</button></div></section>`;
 /* one notice, and how many more are waiting */
-function lyNotices(L){if(!L.length)return "";const at=el=>{const n=phName(el);return LY_SOON.test(n)?0:LY_LATE.test(n)?2:1},Q=L.map(el=>[at(el),el]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),n=Q.length-1;
+function lyNotices(L){if(!L.length)return "";const at=el=>{const n=phName(el);return /card care/.test(n)?-1:LY_SOON.test(n)?0:LY_LATE.test(n)?2:1},Q=L.map(el=>[at(el),el]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),n=Q.length-1;
   return `<div class="ly-notes">${(ui.lyMore?Q:Q.slice(0,1)).map(el=>el.outerHTML).join("")}${n?`<button class="linkb ly-mid" data-act="lyMore" aria-expanded="${!!ui.lyMore}">${ui.lyMore?"Show less":n+" more reminder"+(n>1?"s":"")}</button>`:""}</div>`}
 function lyToday(html){const t=document.createElement("template");t.innerHTML=lyHello()+lyCatch()+html;const box=t.content;featHide(box);
   const night=box.querySelector(".sncard");if(night)night.remove(); /* going to sleep / I'm awake: always on top, never waits behind a notice */
