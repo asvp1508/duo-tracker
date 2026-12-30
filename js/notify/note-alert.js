@@ -3,7 +3,7 @@
    middle of texting. A bar (#cnBar) stays on top until you open it, Today gets a badge, and it rings once per device.
    None of these say what the note says: on Today it stays closed until you tap Open.
    S.careSeen = ids of notes you opened, synced, so opening on your phone clears your laptop too. */
-const CN_FROM=Date.parse("2026-12-30T19:00:00Z"); /* notes from before this were already read, so they don't ring now */
+const CN_FROM=Date.parse("2026-12-30T08:00:00Z"); /* notes from before that day don't ring. That day's do: one of them sat unseen behind an older note */
 const cnNew=c=>+c.at>=CN_FROM&&!(S.careSeen||[]).includes(c.id)&&(!c.mo||moLocked(c,S)); /* a morning note opens by logging sleep */
 const cnList=()=>!me||loading||denied?[]:careAll().filter(cnNew);
 const cnText=L=>{const c=L[L.length-1],n=firstName(c.from);return L.length>1&&L.every(x=>x.from===c.from)?`${n} left you ${L.length} notes`:L.length>1?`You have ${L.length} new notes`:c.mo?`${n} left you a morning note`:`${n} left you something`};
