@@ -34,3 +34,8 @@
 .lkrow{display:flex;flex-wrap:wrap;gap:8px}.lkdot{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line)}.lkdot.none{font-size:11px}.lkdot.on{outline:2px solid var(--blue);outline-offset:2px}
 .lkchk{display:flex;gap:10px;align-items:flex-start}.lkchk input{width:20px;height:20px;min-height:0;flex:none}.lkchk small{display:block;color:var(--mute);margin-top:3px}
 .lkclear{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+/* Copy: pick days */
+.ctxgo button{flex:1;min-height:46px;white-space:nowrap}.ctxall{margin-top:14px}
+.ctxday{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 4px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0}.ctxday small{color:var(--mute)}
+.ctxday i{flex:none;width:22px;height:22px;border:2px solid var(--mute);border-radius:7px;display:grid;place-items:center;font:800 14px/1 Manrope,sans-serif}
+.ctxday[aria-checked=true] i{background:var(--blue);border-color:var(--blue);color:var(--on)}.ctxday[aria-checked=true] i::before{content:"✓"}

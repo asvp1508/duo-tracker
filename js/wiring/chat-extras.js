@@ -17,6 +17,7 @@ Object.assign(ACT,{
   laterSet:v=>{const t=+v||new Date((document.getElementById("laterAt")||{}).value).getTime();if(!(t>Date.now()+3e4))return toast("Pick a time that's still ahead");if(t>Date.now()+366*864e5)return toast("Pick a time within a year");
     ui.at=t;sheetClose();chatRePaint();chatFocus()},
   sheetX:()=>sheetClose(),chatPanel:k=>panelOpen(k),panelMore:()=>panelMore(),panelGo:id=>panelGo(id),
+  ctxCopy:()=>ctxCopy(),ctxSave:()=>ctxSave(),ctxDay:d=>ctxDay(d),ctxAll:()=>ctxAll(),
   panelUnstar:id=>{star(id);const b=document.getElementById("cpBody");if(b)b.innerHTML=starredHTML()},
   lookSet:v=>lookSet(v),trayOpen:k=>{popClose();trayOpen(k)},stickerSend:id=>stickerSend(id),gifSend:i=>gifSend(i),gifSave:()=>gifSave(),
   chatFirst:()=>jumpFirst(),chatDown:()=>jumpDown()});
