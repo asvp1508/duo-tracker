@@ -1,0 +1,3 @@
+/* What a look says about itself: one line at the end of Today's stage cards with the way back, and the tile in Settings. */
+const lwBack=()=>`<section class="card lw-back"><span class="grow"><b>This is the Glass look</b><span class="mute">Every tab has it. Your old look and theme are kept.</span></span><button data-act="lwOff">Go back to my old look</button></section>`;
+const lwTile=()=>{const on=lwOn();return `<button class="tile lw-tile" data-act="${on?"lwOff":"lwGo"}" aria-pressed="${on}"><b>Glass${on?" ✓":""}</b><span>${on?"On now. Tap to go back to your old look and theme.":"Colour moving behind real glass, on every tab. It has its own colours."}</span></button>`};

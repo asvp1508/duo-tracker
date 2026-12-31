@@ -10,10 +10,10 @@ function glReady(G,cb){const gl=G.gl,par=gl.getExtension("KHR_parallel_shader_co
 function glLink({gl,pr,f}){if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.warn("shader",gl.getShaderInfoLog(f));return null}gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
   return {gl,uR:gl.getUniformLocation(pr,"R"),uT:gl.getUniformLocation(pr,"T")}}
-function glDraw(G,t){const gl=G.gl,c=gl.canvas;gl.viewport(0,0,c.width,c.height);gl.uniform2f(G.uR,c.width,c.height);gl.uniform1f(G.uT,t);gl.drawArrays(gl.TRIANGLES,0,3)}
+function glDraw(G,t){const gl=G.gl,c=gl.canvas;G.each?.(t);gl.viewport(0,0,c.width,c.height);gl.uniform2f(G.uR,c.width,c.height);gl.uniform1f(G.uT,t);gl.drawArrays(gl.TRIANGLES,0,3)}
 function glStart(fx,L){const def=GLS[fx],cv=document.createElement("canvas");L.appendChild(cv);const M=glMake(cv,def.f);let G=null;if(!M){cv.remove();L.style.background=def.bg;return}
   const coarse=matchMedia("(pointer:coarse)").matches,still=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  Object.assign(GLX,{gl:M.gl,cv,fx,...glPaceStart(coarse),time:M.gl.getExtension("EXT_disjoint_timer_query")});
+  Object.assign(GLX,{gl:M.gl,cv,fx,...glPaceStart(coarse),...(def.px?{px:def.px[+!coarse],base:def.px[+!coarse]/2}:{}),...(def.fast?{step:15}:{}),time:M.gl.getExtension("EXT_disjoint_timer_query")});
   /* As many pixels as the graphics chip has time for (GLX.px), never more than the screen really has. */
   const size=()=>{const w=innerWidth,h=innerHeight,d=Math.min(2,devicePixelRatio||1);GLX.cap=w*h*d*d;const s=Math.sqrt(Math.min(GLX.px,GLX.cap)/(w*h));cv.width=Math.max(32,Math.round(w*s));cv.height=Math.max(32,Math.round(h*s))};
   /* The scene's own clock: it moves on only when a frame is drawn, so after a pause the picture carries on instead of jumping ahead. */
@@ -27,7 +27,7 @@ function glStart(fx,L){const def=GLS[fx],cv=document.createElement("canvas");L.a
   const frame=ts=>{GLX.raf=requestAnimationFrame(frame);if(document.hidden||document.querySelector("#focus,#trailer,#desk,#sand,#jarvis,#airDraw")){GLX.last=GLX.prev=0;return}
     const dt=glPace(ts,size);if(!dt)return;clock+=dt/1000;glTimed(G,now(),size)};
   /* the theme's gradient stays up until the picture is ready, then it fades in */
-  glReady(M,g=>{if(GLX.cv!==cv)return;if(!g){glStop();L.style.background=def.bg;return}G=g;size();glDraw(G,now());cv.classList.add("on");if(!still)GLX.raf=requestAnimationFrame(frame)})}
+  glReady(M,g=>{if(GLX.cv!==cv)return;if(!g){glStop();L.style.background=def.bg;return}G=g;g.each=def.each?.(g.gl);size();glDraw(G,now());cv.classList.add("on");if(!still)GLX.raf=requestAnimationFrame(frame)})}
 addEventListener("resize",()=>{clearTimeout(glStart.rt);glStart.rt=setTimeout(()=>GLX.resize&&GLX.resize(),150)});
 /* Settings tiles show a saved frame of each shader (img/themes, made by tests/make-theme-pictures.mjs). Drawing them live meant building
    all twenty shaders at once, which froze the app for seconds. */

@@ -1,0 +1,31 @@
+/* Glass over the app: smoked glass cards with bright rims over the moving colour (js/looks/glass-shader.js). No blur filters: a blur over
+   something that moves is redone on every frame. */
+html[data-fx=glass]{--gl:rgba(34,6,30,.62);--rim:inset 0 1.5px 1px -.5px rgba(255,255,255,.72),inset 0 0 0 1px rgba(255,255,255,.13),inset 0 -1.5px 2px -1px rgba(255,255,255,.34),inset 0 16px 22px -18px rgba(255,255,255,.42)}
+html[data-fx=glass] :is(#main .card,.ly-folds,.ly-rows,#goalPins>*){background:var(--gl);border:0;border-radius:26px;box-shadow:var(--rim),0 14px 30px -14px rgba(20,0,18,.6)}
+html[data-fx=glass] #main .ly-body>.card{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);border-radius:20px}
+html[data-fx=glass] #main :is(h1,h2,.big){font-family:Archivo,Manrope,sans-serif;letter-spacing:-.03em}
+html[data-fx=glass] #main h2{font-size:21px}
+/* buttons, chips and fields */
+html[data-fx=glass] :is(#main,.top,.sheet,.npanel) button:not(.x,.linkb,[data-c],.ly-x,.q-row,.ly-who,.nitem,.chk,.ly-fold>*,.ly-rows>*,.cal *,.tile,.msg *,.go,.red,.on){border-color:rgba(255,255,255,.2);background-color:rgba(255,255,255,.1)}
+html[data-fx=glass] #main button:is(.go,.red),html[data-fx=glass] .sheet button.go{background:#fff;color:#3a0a26;border-color:#fff;box-shadow:none;border-radius:99px;font-family:Archivo,Manrope,sans-serif}
+html[data-fx=glass] #main :is(input,select,textarea){background-color:rgba(20,2,18,.5);border-color:rgba(255,255,255,.2)}
+html[data-fx=glass] #main :is(.list li,.q-row){border-color:rgba(255,255,255,.14)}
+html[data-fx=glass] :is(.bell,#voBtn,#camBtn,#srchBtn){background:rgba(34,6,30,.55)!important;color:#fff!important;border:0!important;box-shadow:var(--rim)}
+html[data-fx=glass] #sync{color:#fff}
+html[data-fx=glass] .phtabs{background:none}html[data-fx=glass] .phtabs button{background:#3a0f30;color:#fff;border-color:rgba(255,255,255,.2)}html[data-fx=glass] .phtabs button.on{background:#fff;color:#3a0a26}
+html[data-fx=glass] .pill{background:rgba(34,6,30,.6);color:#fff;box-shadow:var(--rim)}html[data-fx=glass] .top .pill button{color:#fff;border:0}
+/* the menu */
+html[data-fx=glass] .side{background:rgba(26,3,24,.5);border-color:rgba(255,255,255,.16)}
+html[data-fx=glass] body .side button{color:#fff}
+html[data-fx=glass] body.quest .side button.ly-place.on{background:rgba(255,255,255,.16);box-shadow:var(--rim);border-radius:99px}
+html[data-fx=glass] body.quest .side button.on svg{color:#fff}
+html[data-fx=glass] .q-brand span{background:#fff!important;color:#3a0a26!important}
+html[data-fx=glass] #subs button{color:#fff}html[data-fx=glass] #subs button.on{background:rgba(34,6,30,.55);border-color:transparent;box-shadow:var(--rim)}
+html[data-fx=glass] #main .q-hero{background:none;box-shadow:none}
+/* chat */
+html[data-fx=glass] #main .chatlog{background:none;border-color:transparent}
+/* the study timer keeps Krishna; the clock and buttons follow the look */
+html[data-fx=glass] .focus .ftime{font-family:Archivo,sans-serif;font-weight:800;letter-spacing:-.05em}
+html[data-fx=glass] .focus .fctl button{background:rgba(255,255,255,.1);border:0;box-shadow:var(--rim)}
+#lwStage :is(.q-row,.lw-go button,.lw-cap,.lw-by){text-shadow:0 1px 7px rgba(40,0,30,.55)}
+@media(max-width:700px){html[data-fx=glass] .side:not(.open){background:rgba(34,6,30,.985)}html[data-fx=glass] :is(#main .card,.ly-folds){border-radius:22px}}

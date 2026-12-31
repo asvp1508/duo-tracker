@@ -1,9 +1,9 @@
 /* ---------- Quest look (Dec 19): Today as a game. Everything is worked out from what you already log; nothing new is stored except S.look.
    Colours come from the theme: --red is your accent, --blue the second accent, --warn the gold for XP. Classic look is untouched (S.look="classic"). ---------- */
-const lookQuest=()=>S.look!=="classic";
+const lookQuest=()=>lwOn()||S.look!=="classic";
 /* The clean layout (Dec 25, js/clean) is the default and keeps the Quest styling. "full" is Quest with every tab in the menu and every
    card on Today. An older saved "quest" gets the clean layout too: it was only ever the default. */
-const lookClean=()=>lookQuest()&&S.look!=="full";
+const lookClean=()=>lwOn()||lookQuest()&&S.look!=="full";
 const QXP={studyMin:1,skill:10,sleep:10,sleepGood:10,glass:2,waterGoal:10,meal:5,todo:15,gym:30};
 function xpTotal(X){if(!X)return 0;let x=0;const sg=+X.sleepGoal||8,wg=+X.waterGoal||8;
   for(const e of X.time||[])if(e.cat==="Study"&&e.end)x+=Math.floor((e.end-e.start)/6e4)*QXP.studyMin;

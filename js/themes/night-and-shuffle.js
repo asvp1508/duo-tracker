@@ -13,6 +13,6 @@ function shufflePick(slot){const ks=shufflePool(),n=ks.length;if(!n)return null;
   /* Walk a shuffled order of the pool, a new order each round; the first of a round is never the last of the round before. */
   const perm=c=>{let x=(c*2654435761+12345)>>>0;const r=()=>(x=(Math.imul(x,1103515245)+12345)>>>0)/4294967296,o=ks.map((_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o};
   const c=Math.floor(slot/n),o=perm(c);if(n>2&&o[0]===perm(c-1)[n-1])[o[0],o[1]]=[o[1],o[0]];return ks[o[((slot%n)+n)%n]]}
-const themeNow=()=>{const p=nightPref();if(nightNow()&&(THEMES[p.k]||p.k==="custom"))return p.k;return (S.shuffle&&shufflePick())||S.theme||"ocean"};
+const themeNow=()=>{if(lwOn())return lwKey();const p=nightPref();if(nightNow()&&(THEMES[p.k]||p.k==="custom"))return p.k;return (S.shuffle&&shufflePick())||S.theme||"ocean"};
 setInterval(()=>{try{if(me&&!peek&&S.shuffle&&!ui.themeDraft){const k=themeNow();if(k!==localStorage.getItem("duoTracker.theme"))applyTheme(k);const c=document.querySelector(".shuf");if(c)c.outerHTML=shuffleCard()}}catch(e){}},2e4);
 {let was=null;setInterval(()=>{const n=nightNow();if(was!==null&&n!==was&&me)render();was=n},6e4)}

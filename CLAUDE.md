@@ -19,6 +19,7 @@ Files should be split according to their purpose, with each file having a max of
 - `css/` holds the styles. They load in the order listed in `index.html`, and later files win, so keep that order.
 - `js/` holds the app code, one folder per area (`chat/`, `dharma/`, `study/`, `views/`, `themes/` and so on).
 - `js/load.js` lists every script in the order it runs. All scripts share one global scope, so code that runs straight away (not inside a function) can only use what an earlier file defined. A new script file has to be added to that list in the right place. Skills has its own list, `js/skills/files.js`. So does Goals, `js/goals/files.js`, and Krishna, `js/krishna/files.js`, slotted in before `js/coach/` (he is what the Coach tab became: `js/krishna/` is who he is, `js/coach/` is the chat and what it can do).
+- `js/looks/` is the look over the whole app (Glass): `files.js` has two lists, one before the backgrounds start and one after the clean layout. `S.lw` is "off" for the layout and theme from before.
 - `js/wiring/` hooks each batch of features into the tabs (wrapping `V.*` views, adding to `ACT` and `FORMS`). Keep these after the features they wire up.
 - `sw-app.js` keeps the js and css of the live version on the device, so opening the app only asks the server for the page. A deploy (new `Last-Modified` stamp) fetches everything fresh.
 - `js/sync/sign-in.js` runs last and starts Firebase sign-in, so the whole app is loaded before any data arrives.
