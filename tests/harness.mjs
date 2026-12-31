@@ -34,7 +34,7 @@ export async function openApp({ mine, theirs, extra, viewport = { width: 1280, h
   await page.route(/gstatic\.com\/firebasejs\/.*firebase-app-compat/, r => r.fulfill({ contentType: "text/javascript", body: stub }));
   /* Feature tests run in the Quest layout, where every tab and card is on screen. The default layout folds most of them away and has its
      own tests (t-clean-*.mjs), which pass look: "clean". */
-  const seed = { me: as, docs: seedDocs({ mine: { look: "full", ...mine }, theirs, extra }) };
+  const seed = { me: as, docs: seedDocs({ mine: { look: "full", lw: "off", ...mine }, theirs, extra }) };
   await page.addInitScript(([s, n]) => {
     window.__SEED = s;
     if (!window.__TOUR) { try { localStorage.setItem("duoTracker.v1." + s.me.uid + ".news", JSON.stringify("dec24")); localStorage.setItem("duoTracker.v1." + s.me.uid + ".tour", "1"); } catch (e) {} }
