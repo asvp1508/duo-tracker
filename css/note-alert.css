@@ -11,3 +11,6 @@
  #cnBar button{min-height:46px;font-size:15px;padding-left:14px}
  .ph-full #topBars{flex:none}
 }
+/* on top of the full-screen logging list too */
+#mlSheet .mlnote{width:100%;min-height:58px;margin-bottom:22px;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 18px;border:0;border-radius:18px;background:#fff;color:#1a0b10;font-size:17px;text-align:left}
+.mlnote b{flex:1}.mlnote i{font-style:normal;font-weight:800;font-size:14px;padding:8px 16px;border-radius:99px;background:#1a0b10;color:#fff}

@@ -10,7 +10,7 @@ const mlDay=d=>d===today()||d===calToday()?"":" · "+cuD(d);
 const mlHead=n=>`${n} thing${n===1?"":"s"} to log`;
 const mlBtn=(x,i)=>`<button data-act="mlGo" data-id="${i}">${icon(ML_ICON[x.k])}<span>${esc(x.t+mlDay(x.d))}</span></button>`;
 function mlPaint(){
-  mlList=!me||!rlOpen||denied?[]:mlDue();const n=mlList.length;
+  mlList=!me||!rlOpen||denied||cnReading()?[]:mlDue();const n=mlList.length;
   const h=n?`<button class="mlhead" data-act="mlOpen">${mlHead(n)}<small>This stays until it's all in.</small></button><div class="mlgo">${mlList.map(mlBtn).join("")}</div>`:"";
   if(mlBar.dataset.h!==h){mlBar.dataset.h=h;mlBar.innerHTML=h;mlBar.hidden=!n;
     const s=document.getElementById("mlSheet");if(s){if(n)s.innerHTML=mlSheetHTML();else mlShut()}}
@@ -18,7 +18,7 @@ function mlPaint(){
   mlN=n}
 const mlWho=()=>{const b=buddyIds()[0];return b?firstName(b):"Your duo"};
 function mlSheetHTML(){const wait=new Date().getHours()>=21||nowMin()>=1440?10:20;
-  return `<div class="mlbox" role="dialog" aria-modal="true" aria-labelledby="mlT"><h2 id="mlT">${mlHead(mlList.length)}</h2>
+  return `<div class="mlbox" role="dialog" aria-modal="true" aria-labelledby="mlT">${cnList().length?`<button class="mlnote" data-act="cnOpen">💌 <b>${esc(cnText(cnList()))}</b><i>Open</i></button>`:""}<h2 id="mlT">${mlHead(mlList.length)}</h2>
    <p>${esc(mlWho())} wants every day logged from Monday, Dec 28.${mlList.some(x=>x.k==="food"||x.k==="nums")?" Food needs calories and protein.":""}</p>
    <ul>${mlList.map((x,i)=>`<li>${mlBtn(x,i)}${x.k==="food"||x.k==="water"?`<button class="linkb" data-act="mlSay" data-id="${i}">${x.k==="food"?(x.none?"I didn't eat":"That's all I ate"):x.w?"That's all I drank":"I didn't drink any"}</button>`:""}</li>`).join("")}</ul>
    <button class="linkb mllater" data-act="mlLater" data-id="${wait}">Not now, remind me in ${wait} minutes</button></div>`}
