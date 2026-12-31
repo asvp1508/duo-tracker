@@ -1,0 +1,9 @@
+/* Inside a scene's shadow root: the ground every look's own css/looks/<key>.css stands on. Sizes are in cqw/cqh, parts of .box. */
+*{box-sizing:border-box;margin:0;min-width:0}[hidden]{display:none!important}
+.box{position:absolute;left:0;top:0;width:var(--w0);height:var(--h0);transform:scale(var(--z));transform-origin:0 0;container-type:size;font:16px/1.4 Figtree,system-ui,sans-serif;color:#f4f1ea;--b:0px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+h1,h2,h3{font-weight:inherit;font-size:inherit}img{display:block;max-width:100%}
+#app,.pg{position:absolute;inset:0;overflow:hidden}#app{isolation:isolate;user-select:none;-webkit-user-select:none}.pg{z-index:2}
+.pg.focus{visibility:hidden;opacity:0}
+.tk b,.tk small{overflow:hidden;text-overflow:ellipsis}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
