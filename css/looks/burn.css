@@ -1,0 +1,5 @@
+/* Burn: a dark room, a flame, and tasks typed on strips of paper (the paper and its words are drawn, so they can burn). */
+@import "kit.css";
+.burn{background:#070505;--disp:"Special Elite",Courier,monospace;--soft:#ffdcb8d0}.burn h1{font-size:min(10cqw,40px)}.burn h1 em{font-size:.7em}.burn .lead>*{transition:none!important;transform:none;opacity:1}
+.burn .tasks{display:grid;gap:7px}.burn .tk{padding:0 18px;transform:none!important}.burn .tk i{display:none}.burn .tk b,.burn .tk small{color:#0000;font-family:var(--disp);font-weight:400}.burn .tk.done b{color:#ffb36b;opacity:.7;transition:color .5s .9s}
+@container (min-width:820px){.burn .tasks{gap:9px}}

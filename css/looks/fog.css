@@ -1,0 +1,5 @@
+/* Foggy window: a sun drawn with a finger, and the words over it by hand. */
+@import "kit.css";
+.fog{background:#0a0d16;--disp:"Caveat Brush","Marker Felt",cursive;--soft:#fff}.fog h1{font-size:min(14cqw,58px);line-height:.95}.fog h1 em{font-size:.62em}.fog .today{background:linear-gradient(#0000 34%,#0a0d16b8 62%,#0a0d16d9)}.fog h1,.fog .tk b{text-shadow:0 2px 8px #000a}.fog .lead>*{transition:none!important;transform:none;opacity:1}
+.fog .tk b{font:400 25px/1.3 var(--disp);text-decoration:none!important}.fog .tk i{display:none}.fog .tk small,.fog .foot{font-weight:600;text-shadow:0 1px 5px #000a}.fog .foot b{font-size:25px}
+@container (min-width:820px){.fog .today{background:linear-gradient(90deg,#0000 45%,#0a0d16cc 72%)}.fog h1{font-size:7cqw}.fog .tk b{font-size:31px}}

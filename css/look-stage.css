@@ -38,3 +38,5 @@ body.lw main{margin-top:var(--lwh,0px)}
 @media(max-width:700px) and (max-height:700px){#lwStage.lw-big .q-row:nth-child(n+5){display:none}}
 /* no 3D on this device: the word and the rows are drawn the plain way */
 #lwStage.lw-flat .lw-t{position:static;opacity:1;display:grid;place-items:center;height:100%;font:800 min(20vh,24vw)/1 Archivo,sans-serif}#lwStage.lw-flat :is(.q-row,.lw-go button){background:rgba(34,6,30,.5)}
+/* the empty strip on top of the page lies over the foot of the scene: let taps through to it */
+body.lwtoday #main{pointer-events:none}body.lwtoday #main>*{pointer-events:auto}

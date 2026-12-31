@@ -18,6 +18,7 @@ export default async function () {
       await page.evaluate(k => ACT.lwSet(k), k);
       const ok = await page.waitForFunction(k => LWS.K && LWS.K.root.className.startsWith(k) && LWS.K.t > .1, k, { timeout: 20000 }).catch(() => 0);
       const r = ok && await page.evaluate(() => { const R = LWS.K.root, b = R.querySelectorAll(".pg.today [data-task]"), go = R.querySelector(".pg.today [data-lwgo]"); return { rows: b.length, go: !!go, junk: /undefined|NaN|\[object/.test(R.innerText) }; });
+      if (r) { await page.evaluate(() => (LWS.K.root.querySelector('.pg.today [data-act="water"]') || lwSc).click()); await page.waitForTimeout(60); }
       if (!r || r.rows !== 6 || !r.go || r.junk || errors.length) bad.push(k + JSON.stringify(r) + errors.splice(0).join());
     }
     check(!bad.length, "Every look opens with six rows, the timer and real numbers " + bad);
@@ -26,9 +27,10 @@ export default async function () {
     const hit = q => page.evaluate(q => { const b = [...LWS.K.root.querySelectorAll(".pg.today button")].find(b => b.matches(q) || b.dataset.task && LWD.tasks[b.dataset.task].act === q); b.click(); }, q);
     await page.evaluate(() => ACT.lwSet("lotus")); await page.waitForFunction(() => LWS.K?.root.className.startsWith("lotus"));
     const was = await page.evaluate(() => lwDay.left); await hit("todo");
-    check(await page.evaluate(() => S.todos.filter(t => t.done).length === 1 && LWD.tasks.length === 6 && LWD.tasks.filter(t => t.done).length === 1 && LWS.K.root.querySelectorAll(".tk.done").length === 1), "Ticking a row ticks the to-do, and it stays in its place");
-    check(await page.evaluate(() => lwDay.left) === was - 1, "And one less is left");
-    await hit('[data-act="water"]'); check(await page.evaluate(() => S.water[today()]) === 1, "Water counts");
+    check(await page.evaluate(() => S.todos.filter(t => t.done).length === 1 && LWD.tasks.length === 6 && LWD.tasks.filter(t => t.done).length === 1 && LWS.K.root.querySelectorAll(".tk.done").length === 1), "Ticking a row ticks the to-do in place");
+    check(await page.evaluate(() => lwDay.left) === was - 1, "One less is left");
+    check(await page.evaluate(() => { const m = document.getElementById("main"); return !document.elementsFromPoint(9, m.getBoundingClientRect().top + 4).includes(m); }), "Taps reach the scene's foot");
+    const w0 = await page.evaluate(() => S.water[today()] || 0); await hit('[data-act="water"]'); check(await page.evaluate(() => S.water[today()]) === w0 + 1, "Water counts");
     await hit("[data-lwgo]"); await page.waitForTimeout(200); if (await page.$("#startSheet")) await page.click("#startSheet .go");
     check(await page.evaluate(() => !!S.timer && !!document.getElementById("focus")), "The timer starts, with Krishna"); await page.evaluate(() => closeFocus());
   });

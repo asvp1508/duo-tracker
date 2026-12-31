@@ -1,0 +1,4 @@
+/* Dive: the tunnel, and a black strip for the words. */
+@import "kit.css";
+.dive{background:#000;--disp:Anton,Impact,sans-serif}.dive h1 span{display:none}.dive h1 em{font-size:.8em}.dive .today{padding-bottom:0}.dive .lead{background:#000000fa;margin:0 calc(var(--pad)*-1 - 2px);padding:14px calc(var(--pad) + 2px) 14px}.dive .tk+.tk,.dive .foot{border-top:1px solid #ffffff2e}
+@container (min-width:820px){.dive .today{padding-bottom:24px}.dive .lead{margin:0;padding:26px 32px 24px}}

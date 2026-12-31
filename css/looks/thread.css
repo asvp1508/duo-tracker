@@ -1,0 +1,3 @@
+/* Thread: denim, and dashed seams. */
+@import "kit.css";
+.thread{background:#1d2c4c;--disp:Fredoka,Figtree,sans-serif;--soft:#dbe4f5}.thread h1{font-weight:700}.thread h1 span{display:none}.thread h1 em{font-size:.8em}.thread .tk+.tk,.thread .foot{border-top:2px dashed #dbe4f540}.thread .tk.done b{text-decoration:none}.thread .lead>*{transition:none!important;transform:none;opacity:1}.thread .foot b{font-weight:600}
