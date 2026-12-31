@@ -8,9 +8,11 @@ export default async function () {
   const other = (id, food) => run(([u, id, food]) => { const k = `people/${u}/parts/core`, c = JSON.parse(window.__store.get(k).json); c.todos.push({ id, text: id }); c.updated = Date.now() + 5; window.__store.set(k, { json: JSON.stringify(c) });
     if (food) window.__store.set(`people/${u}/parts/food-${today().slice(0, 7)}`, { json: JSON.stringify([{ id: food, date: today(), name: "egg", kcal: 70 }]) }); }, [ME.uid, id, food]);
   try {
-    await page.waitForTimeout(1500);
+    /* the app's own first saves have to be out first: the fake Firestore doesn't redo a transaction when a doc changes halfway, the real one does */
+    await page.waitForTimeout(1500); await page.waitForFunction(() => !isDirty() && !saving && !saveT, null, { timeout: 15000 });
     await other("laptop", "f1"); await run(() => change(() => { S.todos.push({ id: "phone", text: "phone" }); S.water[today()] = 2; }));
-    await page.waitForTimeout(1800); let c = await core();
+    /* two saves of 0.8 s each, one after the other: wait for the result, since a slow machine needs longer than that */
+    await page.waitForFunction(u => { const t = JSON.parse(window.__store.get(`people/${u}/parts/core`).json).todos.map(x => x.id); return t.includes("phone") && t.includes("laptop") && !isDirty(); }, ME.uid, { timeout: 15000 }).catch(() => {}); let c = await core();
     check(["t0", "laptop", "phone"].every(id => c.todos.some(t => t.id === id)) && Object.values(c.water).includes(2), "Both devices' changes are in the cloud");
     check(await run(() => S.todos.length === 3 && S.food.length === 1 && !isDirty()), "And on this device, food too");
 
