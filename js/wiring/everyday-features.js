@@ -11,7 +11,7 @@ Object.assign(ACT,{
 });
 for(const k of ["stop","focusStop"]){const was=ACT[k];ACT[k]=(...a)=>{if(lkStay())was(...a)}}
 FORMS.combo=f=>cbSave(f);
-FORMS.moNote=f=>{const t=String(f.text||"").trim().slice(0,600);if(!buddies[f.to]||!t)return toast("Write something first");moAdd(f.to,t,false)};
+FORMS.moNote=f=>{const t=String(f.text||"").trim();if(careLong(t))return;if(!buddies[f.to]||!t)return toast("Write something first");moAdd(f.to,t,false)};
 /* a morning note opens by itself at 6 AM, also in an app that was left open */
 let moT=Date.now();
 setInterval(()=>{if(!me||loading||!rlOpen)return;const was=moT;moT=Date.now();
