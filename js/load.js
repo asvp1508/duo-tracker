@@ -97,6 +97,7 @@ const DUO_FILES=[
 "notify/catch-up",
 "notify/must-log",
 "notify/must-log-show",
+"notify/note-place",
 "notify/note-alert",
 "today/classic-today",
 "today/xp-levels",

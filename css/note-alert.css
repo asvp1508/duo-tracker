@@ -1,15 +1,16 @@
-/* A note was left for you (js/notify/note-alert.js): the bar on every tab. #topBars also holds the logging bar (must-log.css) */
-#topBars{position:sticky;top:0;z-index:6}
-#topBars #mlBar{position:static}
-#cnBar{width:min(1212px,100% - 2*max(3vw,14px));margin:12px auto 0}
+/* A note was left for you: the bar on top of everything (js/notify/note-place.js). --cnh = how tall it is right now */
+#cnBar{position:sticky;top:0;z-index:7;background:var(--bg);padding:8px max(3vw,14px)}
 #cnBar[hidden]{display:none}
-#cnBar button{width:100%;min-height:52px;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 18px;border:0;border-radius:18px;background:var(--ink);color:var(--bg);text-align:left;font-size:17px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#mlBar{top:var(--cnh,0px)}
+body.cn-over>#cnBar{position:fixed;inset:0 0 auto;z-index:100}
+body.cn-over>:is(#focus,#desk,#jarvis,#sunr,#wrap,#sand,#galaxy,#bookov){top:var(--cnh)}
+#cnBar button{width:100%;max-width:1212px;margin:0 auto;min-height:52px;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 18px;border:0;border-radius:18px;background:var(--ink);color:var(--bg);text-align:left;font-size:17px;}
 #cnBar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cnBar i{font-style:normal;font-weight:800;font-size:14px;padding:8px 16px;border-radius:99px;background:var(--bg);color:var(--ink)}
 @media(max-width:700px){
- #cnBar{width:auto;margin:8px 10px 0}
+ #cnBar{padding:6px 10px}
  #cnBar button{min-height:46px;font-size:15px;padding-left:14px}
- .ph-full #topBars{flex:none}
+ .ph-full #cnBar{flex:none}
 }
 /* on top of the full-screen logging list too */
 #mlSheet .mlnote{width:100%;min-height:58px;margin-bottom:22px;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 18px;border:0;border-radius:18px;background:#fff;color:#1a0b10;font-size:17px;text-align:left}
