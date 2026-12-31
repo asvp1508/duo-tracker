@@ -23,6 +23,8 @@ body.lw main{margin-top:var(--lwh,0px)}
 .lw-back{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.lw-back .mute{display:block}
 .lw-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:14px}
 .lw-tile{aspect-ratio:3/4.6;display:flex;align-items:flex-end;padding:10px;border-radius:14px;background-size:cover;background-position:center;color:#fff;text-align:left;font-size:14px;line-height:1.15}.lw-tile[aria-pressed=true]{outline:3px solid #fff;outline-offset:2px}
+/* phones: two rows to swipe through, so Settings stays short */
+@media(max-width:700px){.lw-tiles{grid-template:auto auto/none;grid-auto-flow:column;grid-auto-columns:112px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;margin:10px -13px 0;padding:4px 13px}.lw-tile{scroll-snap-align:center}}
 #lwScene{position:fixed;z-index:0;top:0;left:224px;right:0;height:100vh;height:100dvh;overflow:hidden}#lwScene[hidden]{display:none}#lwScene.gone{pointer-events:none}
 #lwBack{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--bg) 30%,transparent),color-mix(in srgb,var(--bg) 45%,transparent) 30%,color-mix(in srgb,var(--bg) 80%,transparent) 75%),var(--l) center/cover var(--bg)}
 @media(max-width:700px){

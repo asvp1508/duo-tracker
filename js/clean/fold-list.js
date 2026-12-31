@@ -21,5 +21,5 @@ const LY_PHONE={
   study:[["Bookshelf",/shelfcard/]],calendar:[["All upcoming",/All upcoming/],["Test prep",/plancard/]],gym:[["Recovery",/rccard/],["This week",/This week/]],
   sleep:[["This week",/This week/]],duo:[["Scores and bets",/lkcard|Head to head|Study this week|betcard|betdone/],["Time to talk",/free today|Time to talk/]],dharma:[["This week's trait",/kqtr|kqboss/]]};
 /* Settings: every part is a row, on a phone and a laptop */
-const LY_SETTINGS=[["Theme",/ Theme|Seasons/],["Layout and home page",/card wide Look|Home page|Display|Study focus/],["You and your day"],["Passcode",/passcode/i],["Alerts",/Sounds and alerts|Notifications|card Chat|Micro goals|card Calls/],["Backups and data",/Backups|Moving to|New Google|Old accounts|Recently deleted|Storage|Export|rpcard/],["Help",/Report a problem|Help/]];
+const LY_SETTINGS=[["Looks",/lw-picker/],["Theme",/ Theme|Seasons/],["Layout and home page",/card wide Look|Home page|Display|Study focus/],["You and your day"],["Passcode",/passcode/i],["Alerts",/Sounds and alerts|Notifications|card Chat|Micro goals|card Calls/],["Backups and data",/Backups|Moving to|New Google|Old accounts|Recently deleted|Storage|Export|rpcard/],["Help",/Report a problem|Help/]];
 const LY_LABEL={Theme:"Theme",Alerts:"Sounds, alerts and calls"};
