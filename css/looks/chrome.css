@@ -1,0 +1,6 @@
+/* Chrome: no cards, words straight on the ground, the metal is the only object. */
+@import "kit.css";
+.chrome{background:#040202;--disp:Unbounded,sans-serif}.chrome h1{font-weight:300;letter-spacing:-.05em;font-size:min(10cqw,42px)}.chrome h1 span{transform-origin:20% 60%}.chrome h1 em{font-size:.5em;letter-spacing:-.03em}
+.chrome .tk{border-top:1px solid #ffffff26}.chrome .tk i{border:1.5px solid #ffffff8c;transition:transform .2s,background .2s}.chrome .tk.done i{background:linear-gradient(150deg,#fff,#7d818c 48%,#1b1c22 52%,#e9ecf5);border-color:#0000;transform:scale(1.15)}.chrome .tk.done b{text-decoration:none;opacity:.5}
+.chrome .foot{border-top:1px solid #ffffff26}.chrome .foot b{font-weight:300;font-size:18px;letter-spacing:-.05em}
+@container (min-width:820px){.chrome .today{flex-direction:row-reverse}.chrome h1{font-size:5cqw}.chrome h1 span{font-size:2.1em;line-height:.85}.chrome .lead{max-width:500px}.chrome .spot{flex:1.25}}

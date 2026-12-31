@@ -1,0 +1,27 @@
+/* Thread: everything big is sewn, stitch by stitch, into denim. Finish a task and it gets sewn through. The timer re-stitches itself every second. */
+old("thread",{cap:0,start(K){const g=K.cv.getContext("2d",{alpha:false});let k,cloth,cg,sew,sg,q=[],tip=null,m,mx;
+  const pal={today:["#ff5a36","#ffc23d","#ff8fa8"]};
+  const mix=(h,t)=>{const n=parseInt(h.slice(1),16),f=v=>Math.max(0,Math.min(255,t>0?v+(255-v)*t:v*(1+t)))|0;return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+  const denim=()=>{const S=256,[c,x]=paper2d(S,S);x.fillStyle="#1d2c4c";x.fillRect(0,0,S,S);for(let y=0;y<S;y+=2)for(let X=0;X<S;X+=2){const tw=((X+y)/2|0)%4,r=Math.random();x.fillStyle=tw<2?`rgba(120,150,205,${.1+r*.17})`:`rgba(4,8,22,${.16+r*.22})`;x.fillRect(X,y,2,2)}for(let i=0;i<90;i++){x.fillStyle=`rgba(170,195,240,${Math.random()*.08})`;x.fillRect(Math.random()*S,0,1,S)}return c};
+  /* One stitch: a dark edge, the thread, and a light along its back. */
+  const stitch=(c,s)=>{const [x1,y1,x2,y2,w,col,sh]=s;c.lineCap="round";const L=(a,b,d)=>{c.strokeStyle=a;c.lineWidth=b;c.beginPath();c.moveTo(x1+d,y1+d);c.quadraticCurveTo((x1+x2)/2+d,(y1+y2)/2+d-w*.3,x2+d,y2+d);c.stroke()};L("rgba(0,0,0,.42)",w*1.25,w*.55);L(mix(col,-.42),w*1.12,0);L(mix(col,sh),w*.74,-w*.06);c.strokeStyle=mix(col,Math.min(.75,sh+.42));c.lineWidth=w*.24;c.beginPath();c.moveTo(x1+(x2-x1)*.3-w*.12,y1+(y2-y1)*.3-w*.16);c.lineTo(x1+(x2-x1)*.62-w*.12,y1+(y2-y1)*.62-w*.16);c.stroke()};
+  /* Fill any shape with satin stitches by scanning it in slanted columns. */
+  const satin=(draw,box,col,gap=3)=>{const [X,Y,W,H]=box.map(Math.round),out=[];m.width=W;m.height=H;mx.setTransform(1,0,0,1,-X,-Y);mx.fillStyle=mx.strokeStyle="#fff";draw(mx);const d=mx.getImageData(0,0,W,H).data,sl=.34;for(let c=-H*sl;c<W;c+=gap){let on=-1;for(let y=0;y<=H;y++){const x=Math.round(c+y*sl),a=y<H&&x>=0&&x<W&&d[(y*W+x)*4+3]>120;if(a&&on<0)on=y;if(!a&&on>=0){let y0=on;while(y-y0>1.5){const n=y-y0>110?y0+80+Math.random()*16:y;out.push([X+c+y0*sl,Y+y0,X+c+n*sl,Y+n,gap*1.16,col,Math.sin(c*.045)*.13+Math.random()*.08]);y0=n+.6}on=-1}}}return out};
+  const leaf=(cx,cy,a,r0,r1,w,col,gap=3)=>{const o=[],c=Math.cos(a),s=Math.sin(a);for(let r=r0;r<r1;r+=gap){const t=(r-r0)/(r1-r0),h=w*Math.pow(Math.sin(Math.PI*Math.pow(t,.8)),.75)+.5;for(const d of [-1,1])o.push([cx+c*r,cy+s*r,cx+c*(r+h*.45)-s*h*d,cy+s*(r+h*.45)+c*h*d,gap*1.12,col,d*.1+Math.sin(t*5)*.08])}return o};
+  const word=(t,x,y,sz,col)=>satin(c=>{c.font=`${sz}px Fredoka, "Arial Rounded MT Bold", Arial, sans-serif`;c.font=`700 ${sz}px Fredoka, "Arial Rounded MT Bold", Arial, sans-serif`;c.textAlign="center";c.textBaseline="middle";c.fillText(t,x,y)},[x-sz*.36*Math.max(1.1,t.length),y-sz*.55,sz*.72*Math.max(1.1,t.length),sz*1.1],col,Math.max(2.3,sz*.017));
+  const patch=(x,y,w,h)=>{sg.save();sg.beginPath();sg.rect(x,y,w,h);sg.clip();sg.drawImage(cloth,0,0,K.W,K.H);sg.restore()};
+  const flower=(p,R,n,c,layers)=>{const o=[];for(let l=0;l<layers;l++)for(let i=0;i<n;i++)o.push(...leaf(p.x,p.y,(i+(l%2)/2)/n*6.283-1.571,R*(.62+l*.16),R*(.62+l*.16)+R*.21,R*(l?.085:.075),c[l%3],Math.max(2.6,R*.018)));return o};
+  const design=()=>{const p=K.spot(),R=p.r*.98,c=pal.today,o=[];o.push(...word(String(D.left()),p.x,p.y+R*.04,R*(D.left()>9?.8:1),c[0]),...flower(p,R,16,[c[1],c[2],c[0]],2));
+    
+    
+    
+    
+    D.tasks.forEach(t=>{if(t.done)o.push(...strike(t))});return o};
+  const strike=t=>{const b=$(`[data-task="${t.id}"] b`,K.app);if(!b)return[];const r=BOX(b),w=Math.min(r.width,t.t.length*8.6+10),o=[];for(let i=0;i<w;i+=8)o.push([r.left+i,r.top+r.height*.72,r.left+i+7,r.top+r.height*.3,2.6,pal.today[t.id%3],.05],[r.left+i+7,r.top+r.height*.72,r.left+i,r.top+r.height*.3,2.6,pal.today[t.id%3],.1]);return o};
+  const all=()=>{if(!sg)return;patch(0,0,K.W,K.H);const d=design();q=d.map((s,i)=>s);K.rate=Math.max(24,d.length/52)};
+  document.fonts.load('700 40px Fredoka',"0").catch(()=>{}).then(()=>K.on&&all());m=document.createElement("canvas");mx=m.getContext("2d",{willReadFrequently:true});const tile=denim();
+  return{size(){k=Math.min(2,devicePixelRatio||1);const w=Math.round(K.W*k),h=Math.round(K.H*k);K.cv.width=w;K.cv.height=h;[cloth,cg]=paper2d(w,h);cg.scale(k/1.3,k/1.3);cg.fillStyle=cg.createPattern(tile,"repeat");cg.fillRect(0,0,K.W*1.4,K.H*1.4);cg.setTransform(k,0,0,k,0,0);const v=cg.createRadialGradient(K.W*.4,K.H*.3,0,K.W*.5,K.H*.5,Math.max(K.W,K.H)*.8);v.addColorStop(0,"rgba(255,255,255,.07)");v.addColorStop(1,"rgba(0,0,10,.55)");cg.fillStyle=v;cg.fillRect(0,0,K.W,K.H);[sew,sg]=paper2d(w,h);sg.setTransform(k,0,0,k,0,0);patch(0,0,K.W,K.H)},
+    tab(){all()},on(w,t){if(w==="task"){const b=BOX($(`[data-task="${t.id}"]`,K.app));const p=K.spot(),R=p.r*.98;patch(p.x-R*.58,p.y-R*.56,R*1.16,R*1.14);if(!t.done)patch(b.left,b.top,b.width,b.height);q.push(...(t.done?strike(t):[]),...word(String(D.left()),p.x,p.y+R*.04,R*(D.left()>9?.8:1),pal.today[0]));K.rate=Math.max(24,q.length/34)}
+      if(w==="water"){all()}},
+    frame(t,dt){let n=Math.ceil(K.rate*dt*60)||0;while(n-->0&&q.length){const s=q.shift();stitch(sg,s);tip=[s[2],s[3],t]}g.setTransform(1,0,0,1,0,0);if(sew&&(q.length||!K.still)){g.drawImage(sew,0,0);K.still=!q.length}
+      if(q.length&&tip){g.setTransform(k,0,0,k,0,0);const [x,y]=tip;g.strokeStyle="#e9eef7";g.lineWidth=3;g.lineCap="round";g.beginPath();g.moveTo(x,y);g.lineTo(x+34,y-46);g.stroke();g.strokeStyle="#8d97a8";g.lineWidth=1;g.beginPath();g.moveTo(x+3,y-2);g.lineTo(x+35,y-45);g.stroke()}}}}});

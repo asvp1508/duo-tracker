@@ -1,0 +1,4 @@
+/* Sand: a calm serif over real sand. */
+@import "kit.css";
+.sand{background:#1a1210;--disp:Marcellus,Georgia,serif;--soft:#ffeeddd9}.sand h1{text-shadow:0 1px 8px #000a}.sand .tasks{background:#120b0ac7;margin:12px -6px 0;padding:2px 14px;border-radius:4px}.sand .tk{min-height:40px}.sand .tk+.tk{border-top:1px solid #ffeedd26}.sand .foot{background:#120b0ac7;margin:6px -6px 0;padding:9px 14px;border-radius:4px}
+@container (min-width:820px){.sand .tk{min-height:49px}}

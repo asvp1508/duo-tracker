@@ -2,7 +2,8 @@
    It lives in its own shadow root, so the scene's styles and the app's can't touch each other. Its files are fetched the first time it's
    needed; after that it's kept and only pauses when you leave Today. */
 const lwSc=document.createElement("div");lwSc.id="lwScene";lwSc.hidden=true;document.querySelector(".top").before(lwSc);
-const LW_DOWN={tiger:18,waves:16,rose:26,dragon:-6},LWS={z:1,W:0,H:0},LW_CODE={},LW_ALSO={race:["race-phone","race-laptop"]};
+const LW_DOWN={tiger:18,waves:16,rose:26,dragon:-6},LWS={z:1,W:0,H:0},LW_CODE={},LW_ALSO={race:["race-phone","race-laptop"],chrome:["gl","kit","chrome-metal"],balloon:["gl","kit","balloon-shapes"],pop:["kit","pit"],flap:["gl","kit"]};
+for(const k of ["light","paint","burn","fog","sand","pins","thread","dive"])LW_ALSO[k]=["gl","kit"];
 const lwGet=u=>fetch(u,{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(u);return r.text()});
 const lwCode=k=>LW_CODE[k]||(LW_CODE[k]=Promise.all([...(LW_ALSO[k]||[]),k].map(f=>lwGet(`js/looks/s/${f}.js`))).then(T=>{let def;
   new Function("say20","D","V","v","rows","$","$$","pad","hm","ease","glaze","CALM","BOX","PX","PY","SZ",T.join("\n")+`\n//# sourceURL=${location.origin}/js/looks/s/${k}.js`)((_,o)=>def=o,LWD,LWV,lwV,lwTk,(q,e)=>e.querySelector(q),(q,e)=>[...e.querySelectorAll(q)],pad,m=>fmtDur(m*6e4),lwEase,lwGlaze,lwCalm,lwBox,lwPX,lwPY,LWS);return def}).catch(e=>{delete LW_CODE[k];throw e}));

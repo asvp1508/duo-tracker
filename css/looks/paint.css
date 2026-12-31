@@ -1,0 +1,4 @@
+/* Paint: wet colour above, a black strip of words below. */
+@import "kit.css";
+.paint{background:#000;--disp:Anton,Impact,sans-serif}.paint h1 em{font-size:1em}.paint .today{padding-bottom:0}.paint .lead{background:#000000fa;margin:0 calc(var(--pad)*-1 - 2px);padding:14px calc(var(--pad) + 2px) 14px}.paint .tk{border-top:1px solid #ffffff2b}.paint .foot{border-top:1px solid #ffffff2b}
+@container (min-width:820px){.paint .today{padding-bottom:24px}.paint .lead{margin:0;padding:26px 32px 24px;border-radius:4px}}

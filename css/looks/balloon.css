@@ -1,0 +1,4 @@
+/* Balloon: foil numbers on a warm ground, soft round rows. */
+@import "kit.css";
+.balloon{background:#9e0d47;--disp:Fredoka,Figtree,sans-serif;font-family:Fredoka,Figtree,sans-serif}.balloon h1{font-weight:700}.balloon h1 span{display:none}.balloon h1 em{font-size:.85em}
+.balloon .tasks{display:grid;gap:6px}.balloon .tk{min-height:41px;padding:0 16px;border-radius:26px;background:#00000030}.balloon .tk b{font-weight:500}.balloon .tk.done{background:#0000}.balloon .foot{padding-inline:12px}.balloon .foot b{font-weight:600}

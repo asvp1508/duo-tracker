@@ -1,0 +1,3 @@
+/* Flip board: everything is drawn on the flaps, the buttons lie over their rows unseen. */
+@import "kit.css";
+.flap{background:#0c0c0e}.flap .spot{display:none}.flap .hits button{position:absolute;min-height:0}.flap .hits button:active{background:#ffffff1f;transform:none}

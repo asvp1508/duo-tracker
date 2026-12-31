@@ -1,0 +1,15 @@
+/* The plain ground the older looks stand on: a space for the picture, then the words. Each look's own file sets type, colours and places. */
+:where(#app){--pad:20px;--ink:#fff;--soft:#ffffffd0;--line:#ffffff30;--disp:Figtree,sans-serif;color:var(--ink)}
+.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.today{display:flex;flex-direction:column;padding:calc(var(--t) + 44px) var(--pad) 12px}
+.spot{flex:1 1 0;min-height:90px;position:relative}.lead{flex:none;position:relative}
+h1{font:400 min(11.5cqw,46px)/1 var(--disp)}h1 em{font-style:normal;font-size:.6em}h1 span{display:inline-block}
+.tasks{margin-top:12px}.tk{display:flex;align-items:center;gap:12px;width:100%;min-height:43px}
+.tk b{flex:1;font-weight:600;font-size:17px;white-space:nowrap}.tk small{font-size:14px;color:var(--soft);white-space:nowrap}
+.tk i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid currentColor;transition:background .2s}.tk.done i{background:currentColor}
+.tk.done b{text-decoration:line-through;opacity:.65}.tk:active{transform:scale(.985)}
+.foot{display:flex;justify-content:space-between;padding-top:12px}.foot b{display:block;font:400 21px/1.1 var(--disp);white-space:nowrap}.foot small{font-size:14px;color:var(--soft)}
+.bits{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}.bits i{position:absolute}
+.lead>*{opacity:0;transform:translateY(16px)}.in .lead>*{opacity:1;transform:none;transition:opacity .35s,transform .35s cubic-bezier(.2,.9,.3,1)}
+@container (min-width:820px){:where(#app){--pad:5cqw}h1{font-size:min(5.4cqw,76px)}
+  .today{flex-direction:row;align-items:center;gap:4cqw;padding:52px var(--pad) 24px}.spot{height:min(82cqh,54cqw);flex:1.5}.lead{flex:1;max-width:460px}.tk{min-height:50px}.tk b{font-size:19px}.foot b{font-size:25px}}

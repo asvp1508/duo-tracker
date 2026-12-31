@@ -1,0 +1,6 @@
+/* Light: black, gold light and one calm serif. The painting is shown exactly as it is, no filters. */
+@import "kit.css";
+.light{background:#000;--disp:Marcellus,Georgia,serif;--soft:#ffe9cfc9}.light .kr{position:absolute;opacity:0;height:66%;width:auto;max-width:none;aspect-ratio:4096/2731;top:0;left:50%;transform:translateX(-53%);transition:opacity .9s}.light .kr.on{opacity:1}
+.light .fade{position:absolute;inset:0;background:linear-gradient(#0000 40%,#000 60%)}.light .sp{pointer-events:none;z-index:3}
+.light .tk{min-height:41px}.light .tk i{width:9px;height:9px;margin:0 6px;border:0;background:#ffb648;box-shadow:0 0 14px 3px #ff9a2e80;transition:transform .3s,opacity .3s}.light .tk b{font-weight:500}.light .tk.done i{transform:scale(.35);opacity:.6}.light .foot b{color:#ffb648}
+@container (min-width:820px){.light .kr{height:108%;top:-2%;left:66%}.light .fade{background:linear-gradient(90deg,#000 30%,#0000 52%),linear-gradient(#0000 82%,#000)}.light .today{flex-direction:row-reverse}.light .spot{flex:1.7}.light .lead{max-width:420px}}
