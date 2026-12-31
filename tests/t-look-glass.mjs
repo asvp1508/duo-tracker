@@ -1,4 +1,4 @@
-/* The Glass look (Dec 31): on by default, every tab has it, Today's rows still work from the stage, and the old look and theme come back. */
+/* The Glass look (Dec 31): every tab has it, Today's rows still work from the stage, and the old look and theme come back. */
 import { openApp, goTab, check } from "./harness.mjs";
 import { mine, theirs, seen } from "./clean-seed.mjs";
 
@@ -6,7 +6,7 @@ export default async function () {
   let fails = 0;
   const run = async (name, fn) => { try { await fn(); } catch (e) { fails++; console.log("  " + name + ": " + e.message); } };
   for (const viewport of [{ width: 375, height: 740 }, { width: 1280, height: 800 }]) {
-    const { page, errors, done } = await openApp({ mine: { ...mine, look: "full", theme: "forest", lw: undefined }, theirs, viewport });
+    const { page, errors, done } = await openApp({ mine: { ...mine, look: "full", theme: "forest", lw: "glass" }, theirs, viewport });
     const fx = () => page.evaluate(() => document.documentElement.dataset.fx || "");
     await run("tabs", async () => {
       const bad = [];
@@ -28,7 +28,7 @@ export default async function () {
       await page.evaluate(() => scrollTo(0, 9999)); await page.click('.lw-back [data-act="lwOff"]');
       check(await fx() === "" && await page.evaluate(() => S.look === "full" && S.theme === "forest" && !lookClean()), "One tap brings back the layout and theme from before");
       check(!await seen(page, "#lwStage") && await page.$eval("#main", e => getComputedStyle(e).marginTop) === "0px", "With nothing left behind");
-      await goTab(page, "settings"); await page.evaluate(() => document.querySelector(".lw-tile").click()); check(await fx() === "glass", "Settings puts it on again");
+      await goTab(page, "settings"); await page.evaluate(() => document.querySelector('.lw-tile[data-id="glass"]').click()); check(await fx() === "glass", "Settings puts it on again");
       await page.evaluate(() => ACT.theme("night")); check(await fx() === "" && await page.evaluate(() => S.theme) === "night", "Picking a theme switches it off");
     });
     await run("errors", async () => check(!errors.length, "no script errors " + errors.join("\n")));

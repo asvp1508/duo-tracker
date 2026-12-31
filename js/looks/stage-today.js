@@ -5,8 +5,9 @@ let lwDay={rows:[],left:0};
 /* html = Today as the clean layout drew it, with every row of Your day in it */
 function lwSplit(html){const t=document.createElement("template");t.innerHTML=html;const card=t.content.querySelector(".ly-day"),L=card?[...card.querySelectorAll(".q-row")]:[];
   const more=L.find(r=>r.dataset.tab==="todo"&&/more to-do/.test(r.textContent)),n=more?+(more.textContent.match(/\d+/)||[1])[0]:0;
-  lwDay={left:L.filter(r=>!r.classList.contains("done")).length-(more?1:0)+n,all:L.length,rows:L.slice(0,LW_ROWS).map(r=>r.outerHTML)};
-  if(card){card.querySelector('[data-act="lyAll"]')?.remove();L.slice(0,LW_ROWS).forEach(r=>r.remove());if(L.length<=LW_ROWS)card.remove();else card.querySelector("h2").textContent="The rest of your day"}
+  const R=lwKey()==="glass"?L.slice(0,LW_ROWS):lwPick(L);
+  lwDay={left:L.filter(r=>!r.classList.contains("done")).length-(more?1:0)+n,all:L.length,rows:R.map(r=>r.outerHTML)};
+  if(card){card.querySelector('[data-act="lyAll"]')?.remove();R.forEach(r=>r.remove());if(L.length<=R.length)card.remove();else card.querySelector("h2").textContent="The rest of your day"}
   t.content.querySelector(".q-hero h1")?.remove();return t.innerHTML}
 function lwBuddy(){const id=buddyIds()[0],X=buddies[id];if(!X||featOff("duo"))return "";return esc(firstName(id))+(X.timer?" is "+esc(timerLabel(X,X.timer)).replace(/^[A-Z]/,c=>c.toLowerCase()):" has "+xpToday(X)+" XP today")}
 function lwTodayHTML(){const t=S.timer||S.paused,w=S.water[today()]||0;
