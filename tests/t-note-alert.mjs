@@ -34,10 +34,7 @@ export default async function () {
       await goTab(page, "study"); await arrive(page, [old, note("n2", "one more", now + 1e3)]); check(await bar(page), "A second note alerts again");
       await arrive(page, [old]); check(!await bar(page) && !await badge(), "Taking it back clears the alert");
     });
-  fails += await group("note alert, morning and lock", { now, mine: { look: "clean" }, theirs: { nick: "Radha", care: [note("m", "rise", now, { mo: "2027-01-01" })] } }, async page => {
-    check(/left you a morning note/.test(await bar(page)), "A morning note alerts too");
-    await page.click("#cnBar button"); await page.waitForTimeout(200);
-    check(!await bar(page) && !/rise/.test(await page.innerHTML("#main")) && /left you a morning note/.test(await page.textContent("#main")), "And still waits for sleep to be logged");
+  fails += await group("note alert, passcode screen", { now, mine: { look: "clean" }, theirs: { nick: "Radha", care: [] } }, async page => {
     await arrive(page, [note("n3", "x", now)]); await page.evaluate(() => { rlOpen = false; render(); });
     check(!await bar(page), "Nothing shows on the passcode screen");
   });

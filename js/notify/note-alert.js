@@ -4,7 +4,7 @@
    None of these say what the note says: on Today it stays closed until you tap Open.
    S.careSeen = ids of notes you opened, synced, so opening on your phone clears your laptop too. */
 const CN_FROM=Date.parse("2026-12-30T08:00:00Z"); /* notes from before that day don't ring. That day's do: one of them sat unseen behind an older note */
-const cnNew=c=>+c.at>=CN_FROM&&!(S.careSeen||[]).includes(c.id)&&(!c.mo||moLocked(c,S)); /* a morning note opens by logging sleep */
+const cnNew=c=>+c.at>=CN_FROM&&!(S.careSeen||[]).includes(c.id)&&!moLocked(c); /* a morning note says nothing before its 6 AM */
 const cnList=()=>!me||loading||denied?[]:careAll().filter(cnNew);
 const cnText=L=>{const c=L[L.length-1],n=firstName(c.from);return L.length>1&&L.every(x=>x.from===c.from)?`${n} left you ${L.length} notes`:L.length>1?`You have ${L.length} new notes`:c.mo?`${n} left you a morning note`:`${n} left you something`};
 
@@ -28,7 +28,7 @@ function cnRing(L){const told=lsGet(".cnTold",[]),nw=L.filter(c=>!told.includes(
   ping("alert");osNotify(cnText(nw),"Open Duo to see it","note")}
 
 /* on Today: closed until you open it */
-const cnCard=c=>`<section class="card care moseal"><div class="care-h"><span class="care-k" aria-hidden="true">💌</span><span class="grow"><b>${esc(firstName(c.from))} left you something</b><small class="mute">Left ${esc(careWhen(c))}</small></span><button class="go" data-act="cnOpen" data-id="${esc(c.id)}">Open</button></div></section>`;
+const cnCard=c=>`<section class="card care moseal"><div class="care-h"><span class="care-k" aria-hidden="true">💌</span><span class="grow"><b>${esc(firstName(c.from))} left you ${c.mo?"a morning note":"something"}</b><small class="mute">Left ${esc(careWhen(c))}</small></span><button class="go" data-act="cnOpen" data-id="${esc(c.id)}">Open</button></div></section>`;
 /* the bar opens everything new, the card only its own note */
 function cnOpen(id){const L=cnList().filter(c=>!id||c.id===id);if(!L.length)return cnPaint();
   S.careSeen=[...(S.careSeen||[]),...L.map(c=>c.id)].slice(-200);save();goTo("today");
