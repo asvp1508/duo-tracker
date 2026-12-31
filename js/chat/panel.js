@@ -1,11 +1,11 @@
-/* ---------- Search, Starred, Photos and Look: one page with four tabs, behind the search button in the chat header ---------- */
-const PANEL=[["search","Search"],["starred","Starred"],["photos","Photos"],["look","Look"]];
+/* ---------- Search, Starred, Photos, Copy (copy-texts.js) and Look: one page with five tabs, behind the search button in the chat header ---------- */
+const PANEL=[["search","Search"],["starred","Starred"],["photos","Photos"],["copy","Copy"],["look","Look"]];
 let panelQ="",panelN=60;
 function panelOpen(k){
   const el=chatSheet("chatPanel","Chat",`<div class="cptabs" role="tablist">${PANEL.map(([id,n])=>`<button type="button" role="tab" aria-selected="${id===k}" class="${id===k?"on":""}" data-act="chatPanel" data-id="${id}">${n}</button>`).join("")}</div><div id="cpBody"></div>`);
-  panelN=60;const b=el.querySelector("#cpBody");
+  panelN=60;if(k==="copy")ctxOff.clear();const b=el.querySelector("#cpBody");
   if(k==="search"){b.innerHTML=`<input id="cpQ" type="search" placeholder="Search your texts" aria-label="Search your texts" enterkeyhint="search" value="${esc(panelQ)}"><div id="cpOut"></div>`;searchPaint();b.querySelector("#cpQ").focus()}
-  else b.innerHTML=k==="starred"?starredHTML():k==="photos"?galleryHTML():lookHTML()}
+  else b.innerHTML=k==="starred"?starredHTML():k==="photos"?galleryHTML():k==="copy"?ctxHTML():lookHTML()}
 document.addEventListener("input",e=>{if(e.target.id==="cpQ"){panelQ=e.target.value;panelN=60;searchPaint()}});
 
 /* the bit of a long text around the match */

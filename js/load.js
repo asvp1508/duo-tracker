@@ -147,7 +147,7 @@ const DUO_FILES=[
 "chat/send-later",
 "chat/effects",
 "chat/jump",
-"chat/panel",
+"chat/panel","chat/copy-texts",
 "chat/look-list",
 "chat/look",
 "chat/sticker-list",
