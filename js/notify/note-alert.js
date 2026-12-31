@@ -8,15 +8,15 @@ const cnNew=c=>+c.at>=CN_FROM&&!(S.careSeen||[]).includes(c.id)&&!moLocked(c); /
 const cnList=()=>!me||loading||denied?[]:careAll().filter(cnNew);
 const cnText=L=>{const c=L[L.length-1],n=firstName(c.from);return L.length>1&&L.every(x=>x.from===c.from)?`${n} left you ${L.length} notes`:L.length>1?`You have ${L.length} new notes`:c.mo?`${n} left you a morning note`:`${n} left you something`};
 
-/* this bar and the logging bar share one holder, so they stack instead of covering each other when you scroll */
-const topBars=document.createElement("div");topBars.id="topBars";mlBar.before(topBars);
 const cnBar=document.createElement("section");cnBar.id="cnBar";cnBar.setAttribute("role","status");cnBar.hidden=true;
-topBars.append(cnBar,mlBar);
+cnHome();
 
 function cnPaint(){
   const L=cnList(),on=L.length>0&&rlOpen,h=on?`<button data-act="cnOpen"><span aria-hidden="true">💌</span><b>${esc(cnText(L))}</b><i>Open</i></button>`:"";
-  if(cnBar.dataset.h!==h){cnBar.dataset.h=h;cnBar.innerHTML=h;cnBar.hidden=!on;phFit()}
-  cnBadge(on?L.length:0);cnRing(L)}
+  if(cnBar.dataset.h!==h){cnBar.dataset.h=h;cnBar.innerHTML=h;cnBar.hidden=!on}
+  cnPlace();  cnBadge(on?L.length:0);cnRing(L)}
+/* the logging bar and its full-screen list (must-log-show.js) leave a note you just opened alone for 5 minutes */
+let cnRead=0;const cnReading=()=>Date.now()-cnRead<3e5;
 /* the first Today button in the menu, whichever layout is on */
 function cnBadge(n){const b=document.querySelector('#tabs .ly-place,#tabs [data-tab="today"]');let e=document.getElementById("cnBadge");
   if(!n||!b)return e?.remove();
@@ -31,5 +31,5 @@ function cnRing(L){const told=lsGet(".cnTold",[]),nw=L.filter(c=>!told.includes(
 const cnCard=c=>`<section class="card care moseal"><div class="care-h"><span class="care-k" aria-hidden="true">💌</span><span class="grow"><b>${esc(firstName(c.from))} left you ${c.mo?"a morning note":"something"}</b><small class="mute">Left ${esc(careWhen(c))}</small></span><button class="go" data-act="cnOpen" data-id="${esc(c.id)}">Open</button></div></section>`;
 /* the bar opens everything new, the card only its own note */
 function cnOpen(id){const L=cnList().filter(c=>!id||c.id===id);if(!L.length)return cnPaint();
-  S.careSeen=[...(S.careSeen||[]),...L.map(c=>c.id)].slice(-200);save();goTo("today");
+  S.careSeen=[...(S.careSeen||[]),...L.map(c=>c.id)].slice(-200);cnRead=Date.now();save();cnLeave();goTo("today");
   const el=document.querySelector("#main .care");if(el){el.scrollIntoView({block:"center"});burst(el,true)}}
