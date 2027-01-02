@@ -246,7 +246,7 @@ const DUO_FILES=[
 "today/morning-brief",
 "today/break-mode",
 "stats/burnout",
-"money/money",
+"money/rollover","money/money",
 "wiring/countdowns-brief-burnout-money",
 "data/recently-deleted",
 "app/search",
