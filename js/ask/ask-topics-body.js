@@ -14,7 +14,7 @@ function askGym(Q){const T=re=>askTake(Q,re),mv=movesOf(S),timed=askHas(Q,/\b(?:
   const ran=T(/\bran\b/)?["Run"]:[],ty=ran.concat(askName(Q,[...new Set(mv.map(m=>m.type).filter(Boolean))]));
   if(ty.length){const L=mv.filter(m=>ty.includes(m.type));return timed?minutes(L,ty[0]):askGymDays([],L,ty.join(" + "))}
   const ex=askName(Q,[...new Set(S.sets.map(s=>s.ex).filter(Boolean))]);if(ex.length)return askGymDays(S.sets.filter(s=>ex.includes(s.ex)),[],ex.slice(0,3).join(" + "),{ex});
-  const p=T(/\b(chest|back|shoulders?|arms?|legs?|glutes?|core|abs)\b/);
+  const p=T(/\b(chest|back|neck|shoulders?|arms?|legs?|glutes?|core|abs)\b/);
   if(p){const w=p[1].slice(0,3)==="abs"?"Core":Object.keys(PARTS).find(k=>k.toLowerCase().startsWith(p[1].slice(0,3)));return askGymDays(S.sets.filter(s=>partOf(s)===w),[],w)}
   if(T(/\b(?:gym|work(?:ed|ing)? ?-?out|workouts?|lift|lifted|lifting|exercised?|exercising|train|trained|training)\b/))return timed&&mv.length&&!S.sets.length?minutes(mv,"Workouts"):askGymDays(S.sets,mv.filter(m=>m.kind!=="meditate"),"Gym and workouts")}
 function askBody(Q){const T=re=>askTake(Q,re);

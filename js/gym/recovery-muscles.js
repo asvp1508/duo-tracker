@@ -1,9 +1,12 @@
 /* ---------- muscle recovery (2026-12-24): which muscles each exercise and activity works ----------
    A main muscle counts a whole set, a helper counts half. The first rule that matches the name wins, so the
    narrow ones come first ("leg curl" before "curl"). A name no rule knows falls back to the body part it was logged under. */
-const RC_M={chest:"Chest",back:"Back",shoulders:"Shoulders",biceps:"Biceps",triceps:"Triceps",core:"Core",glutes:"Glutes",quads:"Quads",hams:"Hamstrings",calves:"Calves"};
-const RC_PART={Chest:["chest"],Back:["back"],Shoulders:["shoulders"],Arms:["biceps","triceps"],Legs:["quads","hams","calves"],Glutes:["glutes"],Core:["core"],"Full body":["quads","glutes","back","shoulders"]};
+const RC_M={neck:"Neck",chest:"Chest",back:"Back",shoulders:"Shoulders",biceps:"Biceps",triceps:"Triceps",core:"Core",glutes:"Glutes",quads:"Quads",hams:"Hamstrings",calves:"Calves"};
+const RC_PART={Chest:["chest"],Back:["back"],Shoulders:["shoulders"],Neck:["neck"],Arms:["biceps","triceps"],Legs:["quads","hams","calves"],Glutes:["glutes"],Core:["core"],"Full body":["quads","glutes","back","shoulders"]};
+/* "behind the neck press" is a shoulder press */
+const RC_NECK=/^(?!.*behind).*\bneck\b|chin tuck/;
 const RC_EX=[
+  [RC_NECK,"neck",""],
   [/tricep|skull|push-?down|close.?grip/,"triceps",""],
   [/leg curl|hamstring|\brdl\b|romanian|stiff.?leg|good morning|nordic/,"hams","glutes"],
   [/calf|calves/,"calves",""],
