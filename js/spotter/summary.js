@@ -14,7 +14,7 @@ function spDone(){const X=SP;if(!X||X.err)return;const R=X.C.reps;if(!R.length&&
     <div><span>Reps</span><div class="sp-step"><button type="button" data-act="spFix" data-id="-1" aria-label="One less">−</button><b class="num" id="spCount">${X.count}</b><button type="button" data-act="spFix" data-id="1" aria-label="One more">+</button></div></div></div>
    <div class="row"><button class="go grow">Log set, do another</button><button type="submit" value="end">Log and finish</button></div><button type="button" class="sp-skip" data-act="spSkip">Don't log this one</button></form>`;
   document.getElementById("spForm").addEventListener("submit",e=>{e.preventDefault();e.stopPropagation();spLog(e.target.elements.w.value,e.submitter&&e.submitter.value==="end")})}
-function spLog(w,end){const X=SP,R=X.C.reps;if(!X.sheet)return;const x={id:uid(),date:today(),ex:X.name,w:Math.max(0,+w||0),r:X.count,ai:{ok:Math.min(X.count,R.filter(r=>!r.slips.length).length),s:Math.round(R.reduce((a,r)=>a+r.ms,0)/1e3)}};
+function spLog(w,end){const X=SP,R=X.C.reps;if(!X.sheet)return;const x={id:uid(),date:today(),ex:X.name,w:Math.max(0,+w||0),r:X.count,u:S.unit,ai:{ok:Math.min(X.count,R.filter(r=>!r.slips.length).length),s:Math.round(R.reduce((a,r)=>a+r.ms,0)/1e3)}};
   const pt=partOf(x);if(pt)x.part=pt;X.w=x.w;ui.gymEx=X.name;ui.gymExPick=false;change(()=>S.sets.push(x),"Set logged");
   if(end)return spClose();X.sets++;X.rest=Date.now();spAgain()}
 function spAgain(){const X=SP;X.sheet=false;X.el.classList.remove("sp-end");X.C=spCounter(X.mv);X.trail=[];X.hotTill=0;X.sayTill=0;document.getElementById("spSheet").innerHTML="";document.getElementById("spN").textContent="0";document.getElementById("spReps").innerHTML=""}
