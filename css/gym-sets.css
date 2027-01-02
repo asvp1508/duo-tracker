@@ -1,0 +1,8 @@
+/* Editing logged sets, and changing old weights to lb or kg (Jan 2) */
+.seted{flex:1;display:grid;gap:10px;padding:6px 0}.seted label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.sethree{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px}.sethree label{min-width:0}.seted input{width:100%;min-width:0}
+.unlist{max-height:340px;overflow:auto;margin:10px 0 14px;padding:0 12px 8px;border-radius:14px;background:var(--panel2)}
+.unlist h3{margin:12px 0 2px;font-size:14px}
+.unrow{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line)}.unrow input{flex:none;width:20px;height:20px;min-height:0}
+.unrow .grow{min-width:0;overflow-wrap:anywhere}.unrow .num{text-align:right}
+@media(max-width:480px){.sethree{grid-template-columns:1fr 1fr}.sethree label:last-child{grid-column:1/-1}}
