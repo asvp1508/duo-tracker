@@ -1,14 +1,12 @@
 /* The daily looks: a new one each day by the date alone, all of them draw your real day without errors, their rows do what the app's rows do,
    and every tab fits. */
 import { openApp, goTab, check } from "./harness.mjs";
-import { mine, theirs } from "./clean-seed.mjs";
+import { dec31, theirs } from "./clean-seed.mjs";
 
-/* the clock here is always Dec 31, so the to-dos are due around it and not around the real today */
-const todos = mine.todos.map((t, i) => ({ ...t, due: i < 2 ? "2026-12-31" : "2027-01-03" }));
 export default async function () {
   let fails = 0;
   const run = async (name, fn) => { try { await fn(); } catch (e) { fails++; console.log("  " + name + ": " + e.message); } };
-  const { page, errors, done } = await openApp({ mine: { ...mine, lw: undefined, todos }, theirs, viewport: { width: 390, height: 760 }, now: Date.parse("2026-12-31T15:00:00") });
+  const { page, errors, done } = await openApp({ mine: dec31, theirs, viewport: { width: 390, height: 760 }, now: Date.parse("2026-12-31T15:00:00") });
   await run("daily", async () => {
     check(await page.evaluate(() => lwKey()) === "glass", "The first day is Glass");
     const days = await page.evaluate(() => { const out = []; for (let i = 1; i <= LOOKS.length; i++) { out.push(lwKey(addDays("2026-12-31", i))); } return out; });
