@@ -72,6 +72,7 @@ button.mini{min-height:30px;min-width:30px;padding:0 8px;border-radius:9px;font-
 .mtop{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.mtop div{background:var(--hi);border-radius:14px;padding:12px}.mtop b{display:block;font-size:24px;text-align:left}
 .mform{display:grid;grid-template-columns:auto 110px 1fr;gap:8px;margin-top:14px;align-items:center}.mform input[name=note]{grid-column:1/3}.mform .go{grid-column:3}@media(max-width:620px){.mform{grid-template-columns:1fr 1fr}.mform .seg,.mform input[name=note]{grid-column:1/-1}.mform .go{grid-column:auto}}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}.seg label{display:block}.seg input{position:absolute;opacity:0;pointer-events:none}.seg span{display:block;padding:8px 14px;font-weight:700;cursor:pointer}.seg input:checked+span{background:var(--blue);color:var(--on)}.seg input:focus-visible+span{outline:2px solid var(--blue)}
+.mroll{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.mroll .seg{margin-top:10px}.mroll p{margin:8px 0 0;font-size:14px}.mroll .mute{font-size:13px;font-weight:500}
 .msave{padding:10px 0;border-top:1px solid var(--line)}.msave:first-of-type{border-top:0}
 
 /* ===== Dec 19 batch 5 ===== */
