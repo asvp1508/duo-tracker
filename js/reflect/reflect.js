@@ -5,7 +5,8 @@ const MOODS=[["1","😞","Rough"],["2","😕","Meh"],["3","😐","Okay"],["4","�
 let RF={e:{},dirty:{}},rfState="",rfT=null,rfDay="",rfBusy=false,rfSeen=0; /* rfSeen: when your account's entries first arrived */
 function rfLoad(){RF=lsGet(".refl",null)||{};RF.e=RF.e||{};RF.dirty=RF.dirty||{};rfDay=today();rfState="";rfSeen=0}
 const rfStore=()=>lsSet(".refl",RF);
-/* Listening skips the one-second clips (docs named z-…, js/movie/clip-store.js): they're big, and only the movie needs them. */
+/* Listening skips docs named z-… : the closet's pictures, and the one-second clips of the Movie tab (removed Jan 2027, clips kept:
+   z-c-<date> and z-i-<month>). They're big, and nothing here needs them. */
 const rfCol=()=>{const c=db.collection("people/"+me+"/private");return {doc:id=>c.doc(id),onSnapshot:(...a)=>c.where(firebase.firestore.FieldPath.documentId(),"<","z-").onSnapshot(...a)}};
 const rfHas=x=>!!(x&&!x.del&&(x.mood||String(x.went||"").trim()||String(x.change||"").trim()||String(x.text||"").trim()));
 function rfMsg(){const n=Object.keys(RF.dirty).length;if(n&&rfStuck().length&&rfState!=="rules")return "Not in your account yet, only on this device. Trying again…";return rfState==="rules"?"Saved on this device only. Private syncing needs a one-time Firebase rules update.":rfState==="off"?"Saved on this device. It syncs when you're back online.":n?"Saving…":"Saved privately"}

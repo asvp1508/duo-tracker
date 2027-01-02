@@ -4,7 +4,7 @@
 const featOff=k=>!!(S.off||{})[k];
 /* always there: without these you couldn't get back */
 const FEAT_KEEP=new Set(["today","study","me","settings","chat"]);
-const FEAT_SKIP=new Set(["voice","ask","jarvis","second","closet","air","photo","face"]); /* always on, or part of a tab that has its own switch */
+const FEAT_SKIP=new Set(["voice","ask","jarvis","closet","air","photo","face"]); /* always on, or part of a tab that has its own switch */
 const featTabs=()=>TABS.filter(t=>!FEAT_KEEP.has(t[0])).map(t=>[t[0],t[1]]);
 const featList=()=>NF_ALL.filter(x=>!FEAT_SKIP.has(x[0]));
 /* take what's off out of a freshly drawn tab */

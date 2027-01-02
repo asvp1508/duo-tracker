@@ -1,7 +1,7 @@
 /* ---------- clean layout: the Me place (Dec 25) ----------
    You at the top, a tile for each of your tabs, and the settings people actually look for. */
 const LY_TILE={goals:()=>{const n=S.goals.filter(g=>!golOver(g)).length;return n?n+" going":"Set one"},skills:()=>{const n=S.skills.length;return n?S.skills.filter(s=>s.days[today()]).length+" of "+n+" today":"Add one"},
-  reflect:()=>"Only you see it",stats:()=>"+"+xpToday(S)+" XP today",money:()=>"Budget and savings",movie:()=>"One second a day"};
+  reflect:()=>"Only you see it",stats:()=>"+"+xpToday(S)+" XP today",money:()=>"Budget and savings"};
 V.me=()=>{const L=lvOf(xpTotal(S)),B=qBadges(S),T=lyTabs("me").filter(k=>k!=="me"&&k!=="settings");
   const row=(n,act,id)=>`<button data-act="${act}"${id!=null?` data-id="${id}"`:""}><span class="grow">${n}</span>${icon("lygo")}</button>`;
   return `<section class="card wide ly-me">${qRing(me,L.n)}<span class="grow"><b>${esc(firstName(me))}</b><span class="mute">Level ${L.n} · ${B.filter(b=>b.got).length} of ${B.length} badges this week</span></span></section>

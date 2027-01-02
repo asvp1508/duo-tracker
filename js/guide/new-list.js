@@ -21,8 +21,7 @@ const NF_LIST=[["Study",[
   ["brain","sleep","Brain check","A 30-second reaction game that shows how sharp you are after the night you had.",".brccard","brcOpen"],
   ["closet","closet","Closet","Add photos of your clothes, then swipe through outfits that fit the weather. Only you can see it.","#main>.card"]]],
 ["Just for you",[
-  ["letter","reflect","Letters to future me","Write to yourself and pick the day it opens. No peeking early.",".futureletters","flNew"],
-  ["second","movie","One second a day","Film one second every day and watch it back as a movie of your year.",".sechero","secFilm"]]],
+  ["letter","reflect","Letters to future me","Write to yourself and pick the day it opens. No peeking early.",".futureletters","flNew"]]],
 ["Looking back",[
   ["trailer","stats","Your trailer","Your month as a 30-second video, with your numbers and best moments.",".trban"],
   ["ghost","stats","Race your past self","A ghost of an earlier week or month races you on study, gym and sleep.",".grace"],
