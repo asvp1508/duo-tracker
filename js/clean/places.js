@@ -4,7 +4,7 @@
    phone they're a row of buttons under the header (#subs). */
 const LY_PLACES=[["today","Today","today",["today","todo","calendar","coach"]],["study","Study","study",["study","cards","grades","college","time"]],
   ["body","Body","body",["food","gym","sleep","closet"]],["us","Us","duo",["chat","duo","dharma"]],
-  ["me","Me","me",["me","goals","skills","reflect","stats","money","movie","settings"]]];
+  ["me","Me","me",["me","goals","skills","reflect","stats","money","settings"]]];
 IC.body='<circle cx="12" cy="5" r="2.3"/><path d="M5 9.2c4.5 1.4 9.5 1.4 14 0M12 10.3v4.2M12 14.5l-3 6M12 14.5l3 6"/>';
 IC.me='<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/>';
 const lyName=k=>k==="me"?"Overview":(TABS.find(t=>t[0]===k)||[])[1]||"";

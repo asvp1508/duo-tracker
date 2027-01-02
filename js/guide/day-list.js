@@ -17,7 +17,6 @@ const DG_ALL=[
   {k:"fit",n:()=>"Pick your outfit",ic:"closet",tab:"closet",at:".clout",b:"Pick",till:12,has:()=>{if(dgHour()<12)clLoad();return CL.u===me&&clItems().length>0},done:()=>clWore(today()).length>0,s:()=>"From your closet"},
   {k:"plan",n:()=>"Plan my day",ic:"day",tab:"today",does:()=>ACT.dpTalk(),b:"Say it",till:15,has:()=>dpHas()||!!dgKey(),done:()=>dpHas(),s:()=>"Say what you need to get done"},
   {k:"brain",n:()=>"Brain check",ic:"stats",tab:"today",does:()=>ACT.brcOpen(),b:"Start",till:DG_EVE,has:()=>brcSleptOn(S,today())!=null||brcOf(S,today()).length>0,done:()=>brcOf(S,today()).length>0,s:()=>{return `You slept ${brcH(brcSleptOn(S,today()))}. Takes 30 seconds`}},
-  {k:"second",n:()=>"Film today's second",ic:"movie",tab:"today",does:()=>ACT.secFilm(),b:"Film",quiet:1,done:()=>secHas(today()),s:()=>"For the movie of your year"},
   {k:"dq",n:()=>"Answer the duo question",ic:"duo",tab:"duo",at:".dqcard",b:"Answer",quiet:1,has:()=>buddyIds().length>0,done:()=>!!(S.dq||{})[today()],s:()=>dqOf(today())},
   ...(DHARMA_ON?[{k:"trait",n:()=>"Today's Dharma situation",ic:"dharma",tab:"dharma",at:".kqtr",b:"Open",has:()=>kqStarted(kqOf(S)),done:dgDharma,s:()=>kqTrOn(today()).n}]:[]),
   {k:"skills",n:()=>S.skills.length===1?S.skills[0].name:"Your daily skills",ic:"skills",tab:"skills",at:"#main>.card",b:"Open",has:()=>S.skills.length>0,done:()=>dgSkills()===S.skills.length,s:()=>S.skills.length===1?"Your daily skill":`${dgSkills()} of ${S.skills.length} done`},

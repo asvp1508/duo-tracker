@@ -14,7 +14,7 @@ function lyDayCard(box,due,boss){
     if(el.dataset.act==="water"&&!el.classList.contains("done")){const x=el.querySelector(".q-xp");if(x)x.insertAdjacentHTML("beforebegin",'<span class="ly-plus">+1</span>')}
     return {n,done:el.classList.contains("done"),h:el.outerHTML}});
   for(const e of due)R.push({n:daysUntil(e.date)<=(e.remind??2)?1:4,h:`<button class="q-row" data-tab="calendar"><i></i><span class="grow">${esc(e.title)} <span class="mute">· ${e.type==="test"?"test ":"due "}${whenTxt(daysUntil(e.date))}${boss&&boss.ev.id===e.id?`, ${boss.ready}% ready`:""}</span></span></button>`});
-  for(const {x,done} of dgList())if(!LY_SAME.has(x.k)&&!featOff(x.tab)&&!featOff(x.k)&&!(x.k==="second"&&featOff("movie"))&&(!x.eve||done||dgEve()))
+  for(const {x,done} of dgList())if(!LY_SAME.has(x.k)&&!featOff(x.tab)&&!featOff(x.k)&&(!x.eve||done||dgEve()))
     R.push({n:4,done,h:done?`<div class="q-row done"><i></i><span class="grow">${esc(x.n())}</span></div>`
       :`<div class="q-row ly-do"><i></i><button class="grow" data-act="dgGo" data-id="${x.k}">${esc(x.n())}</button><button class="linkb ly-skip" data-act="dgSkip" data-id="${x.k}" aria-label="Skip for today: ${esc(x.n())}">Skip</button></div>`});
   const more=S.todos.filter(x=>!x.done).length-3;
