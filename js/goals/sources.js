@@ -15,7 +15,7 @@ const GOL_SRC={
   gym:{n:"Workout days",unit:"days",tab:"gym",day:1,v:(X,w)=>gymDays(X,w)},
   move:{n:"Workout minutes",unit:"minutes",tab:"gym",any:"Any kind",opt:()=>Object.entries(MOVES).map(([k,m])=>[k,m.l]),v:(X,w,k)=>golMoves(X,w).filter(m=>!k||m.kind===k).reduce((a,m)=>a+(+m.min||0),0)},
   dist:{n:"Distance",unit:X=>X.unit==="lb"?"mi":"km",tab:"gym",any:"All cardio",opt:X=>golNames(MOVES.cardio.types),v:(X,w,t)=>golMoves(X,w).filter(m=>!t||m.type===t).reduce((a,m)=>a+(+m.dist||0),0)},
-  lift:{n:"Heaviest lift",unit:X=>X.unit,tab:"gym",level:1,opt:X=>golNames(X.sets.map(s=>s.ex).concat(Object.values(PARTS).flat())),v:(X,w,ex)=>X.sets.filter(s=>s.ex===ex&&s.date<=w.b).reduce((a,s)=>Math.max(a,+s.w||0),0)},
+  lift:{n:"Heaviest lift",unit:X=>X.unit,tab:"gym",level:1,opt:X=>golNames(X.sets.map(s=>s.ex).concat(Object.keys(PARTS).flatMap(p=>exList(p,X)))),v:(X,w,ex)=>X.sets.filter(s=>s.ex===ex&&s.date<=w.b).reduce((a,s)=>Math.max(a,+s.w||0),0)},
   sleep:{n:"Nights with enough sleep",unit:"nights",tab:"sleep",day:1,v:(X,w)=>X.sleep.filter(e=>inWin(e.date,w)&&sleepHrs(e)>=(+X.sleepGoal||8)).length},
   water:{n:"Water goal days",unit:"days",tab:"food",day:1,v:(X,w)=>waterDays(X,w)},
   protein:{n:"Protein goal days",unit:"days",tab:"food",day:1,v:(X,w)=>{const d={};X.food.forEach(f=>{if(inWin(f.date,w))d[f.date]=(d[f.date]||0)+(+f.p||0)});return Object.values(d).filter(p=>p>=(+(X.foodGoal||{}).p||150)).length}},
